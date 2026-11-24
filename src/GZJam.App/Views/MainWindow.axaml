@@ -220,7 +220,7 @@
     </Border>
 
     <!-- ───────────── Decks + mixer ───────────── -->
-    <Grid x:Name="DecksRow" Grid.Row="1" ColumnDefinitions="*,212,*" RowDefinitions="*,Auto" ColumnSpacing="12">
+    <Grid x:Name="DecksRow" Grid.Row="1" ColumnDefinitions="*,212,*" ColumnSpacing="12">
       <!-- The row is as tall as the decks or the mixer column need, whichever is more. With four
            decks, 3 sits under 1 and 4 under 2, all four the same height (MainWindow.ApplyDeckLayout). -->
       <Grid x:Name="LeftDecks" RowDefinitions="*,Auto">
@@ -232,7 +232,7 @@
 
       <!-- The mixer strip: the speakers' meter and limit light, main and phones faders, the phones
            mix, the crossfader -->
-      <Border x:Name="MixerPanel" Grid.Column="1" Grid.RowSpan="2" Classes="panel" Padding="14,12">
+      <Border x:Name="MixerPanel" Grid.Column="1" Classes="panel" Padding="14,12">
         <Grid RowDefinitions="*,Auto,Auto" RowSpacing="6" DataContext="{Binding Mixer}" x:DataType="vm:MixerViewModel">
           <Grid x:Name="UprightFaders" ColumnDefinitions="44,*,*" RowDefinitions="*,Auto" RowSpacing="5">
             <c:LevelMeter x:Name="MainMeter" IsMono="{Binding IsMono}" Left="{Binding LevelLeft}" Right="{Binding LevelRight}"
@@ -333,62 +333,65 @@
                     IsVisible="False" DataContext="{Binding Deck4}" />
       </Grid>
 
-      <!-- One deck (#462): what plays next, under the deck. The other player, as a row like the
-           decks' atop the queue: its play key starts it in the room (with nothing playing there),
-           and a song dropped on it loads it, protected as on a deck. -->
-      <Border x:Name="NextStrip" Grid.Row="1" Classes="panel deck-row next-strip" IsVisible="False"
+      <!-- One deck (#462): UP NEXT beside the deck, the mixer on its right (MainWindow.ApplySingleDeck).
+           A list, not a player, so it doesn't read as a second deck: no play key (⏭ on the deck
+           starts the next song), no big time. The next song is the other player's, with its 🎧
+           and EQ; a song dropped on it loads it, protected as on a deck. Under it, the queue's
+           next few (NextLater). -->
+      <Border x:Name="NextStrip" Grid.Column="1" Classes="deck-row next-strip" IsVisible="False"
               DataContext="{Binding AirLine.Waiting, FallbackValue={x:Null}}" x:DataType="vm:DeckViewModel"
               Classes.empty="{Binding !HasTrack, FallbackValue=True}" ClipToBounds="True">
-        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="10" Margin="10,6">
-          <Button x:Name="NextPlayButton" Classes="play deck-row-play" Width="30" Height="30" Classes.playing="{Binding IsPlaying}"
-                  Command="{Binding TogglePlayCommand}" IsEnabled="{Binding HasTrack, FallbackValue=False}" ToolTip.Tip="Play it now (with nothing else playing)"
-                  Foreground="{StaticResource Deck1Brush}" BorderBrush="{StaticResource Deck1Brush}" VerticalAlignment="Center">
-            <Panel>
-              <c:ShapeIcon Data="{StaticResource IconPlay}" Width="10" Height="10" Fill="{Binding $parent[Button].Foreground}" IsVisible="{Binding !IsPlaying}" />
-              <c:ShapeIcon Data="{StaticResource IconPause}" Width="9" Height="9" Fill="{Binding $parent[Button].Foreground}" IsVisible="{Binding IsPlaying}" />
-            </Panel>
-          </Button>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" MinWidth="54">
-            <TextBlock Classes="deck-name" Text="NEXT" Foreground="{StaticResource Deck1Brush}" />
-            <StackPanel Orientation="Horizontal" Spacing="5">
+        <Grid x:Name="NextRows" RowDefinitions="Auto,Auto,*">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Classes="label" Text="UP NEXT" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
               <Border Classes="led red" Classes.on="{Binding StatusLight}" IsVisible="{Binding ShowsStatus}" Width="5" Height="5" VerticalAlignment="Center" />
               <TextBlock x:Name="NextStatus" Classes="status" Text="{Binding Status}" FontSize="9.5" />
             </StackPanel>
-          </StackPanel>
-          <c:AlbumArt Grid.Column="2" Classes="song" Width="30" Height="30" CornerRadius="2" VerticalAlignment="Center"
-                      SongPath="{Binding Track.Path, FallbackValue={x:Null}}" />
-          <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="1">
-            <TextBlock x:Name="NextTitle" Text="{Binding Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"
-                       IsVisible="{Binding HasTrack}" />
-            <TextBlock Classes="muted" FontSize="11.5" TextTrimming="CharacterEllipsis"
-                       Text="{Binding Track.DisplayArtist, FallbackValue='Double-click a song, or drag one here'}" />
-          </StackPanel>
-          <Border Grid.Column="4" Classes="hint" VerticalAlignment="Center"
-                  IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-            <TextBlock Text="{Binding Hint}" />
-          </Border>
-          <Button x:Name="NextEqButton" Grid.Column="5" Classes="eq-chip" Classes.on="{Binding Eq.IsSet}" VerticalAlignment="Center"
-                  IsVisible="{Binding HasTrack}" ToolTip.Tip="EQ for this song: low, mid, high (e.g. less hiss)">
-            <StackPanel Orientation="Horizontal" Spacing="4">
-              <Border Classes="led accent" Classes.on="{Binding Eq.IsSet}" />
-              <TextBlock Text="EQ" />
+          </Grid>
+          <!-- The next song -->
+          <Grid x:Name="NextSong" Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="9">
+            <c:AlbumArt x:Name="NextArt" Classes="song" CornerRadius="2" VerticalAlignment="Center"
+                        SongPath="{Binding Track.Path, FallbackValue={x:Null}}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+              <TextBlock x:Name="NextTitle" Text="{Binding Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"
+                         IsVisible="{Binding HasTrack}" />
+              <TextBlock x:Name="NextArtist" Classes="muted" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                         Text="{Binding Track.DisplayArtist, FallbackValue='Double-click a song, or drag one here'}" />
             </StackPanel>
-            <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="eq">
-                <v:EqPanel DataContext="{Binding Eq}" />
-              </Flyout>
-            </Button.Flyout>
-          </Button>
-          <Button x:Name="NextPreviewButton" Grid.Column="6" Classes="row-icon deck-preview" Classes.active="{Binding IsPreviewed}"
-                  Command="{Binding PreviewSongCommand}" IsEnabled="{Binding CanPreview, FallbackValue=False}" ToolTip.Tip="{Binding PreviewTip}"
-                  IsVisible="{Binding HasTrack}" VerticalAlignment="Center">
-            <Path Data="{StaticResource IconHeadphones}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.2" Stretch="Uniform" Width="14" Height="13" />
-          </Button>
-          <StackPanel Grid.Column="7" VerticalAlignment="Center" MinWidth="64" IsVisible="{Binding HasTrack}">
-            <TextBlock x:Name="NextLength" Classes="mono readout-text" Text="{Binding TimeLeftText}" FontSize="15" FontWeight="SemiBold"
-                       HorizontalAlignment="Right" Foreground="{StaticResource Deck1Brush}" />
-            <TextBlock Classes="muted mono" Text="{Binding BpmText, StringFormat='{}{0} BPM'}" FontSize="10.5" HorizontalAlignment="Right" />
-          </StackPanel>
+            <Button x:Name="NextPreviewButton" Grid.Column="2" Classes="row-icon deck-preview" Classes.active="{Binding IsPreviewed}"
+                    Command="{Binding PreviewSongCommand}" IsEnabled="{Binding CanPreview, FallbackValue=False}" ToolTip.Tip="{Binding PreviewTip}"
+                    IsVisible="{Binding HasTrack}" VerticalAlignment="Center">
+              <Path Data="{StaticResource IconHeadphones}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.2" Stretch="Uniform" Width="14" Height="13" />
+            </Button>
+            <Button x:Name="NextEqButton" Grid.Column="3" Classes="eq-chip" Classes.on="{Binding Eq.IsSet}" VerticalAlignment="Center"
+                    IsVisible="{Binding HasTrack}" ToolTip.Tip="EQ for this song: low, mid, high (e.g. less hiss)">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Border Classes="led accent" Classes.on="{Binding Eq.IsSet}" />
+                <TextBlock Text="EQ" />
+              </StackPanel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="eq">
+                  <v:EqPanel DataContext="{Binding Eq}" />
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <TextBlock x:Name="NextLength" Grid.Column="4" Classes="muted mono" Text="{Binding LengthText}" FontSize="12"
+                       VerticalAlignment="Center" MinWidth="34" TextAlignment="Right" IsVisible="{Binding HasTrack}" />
+          </Grid>
+          <!-- Then the queue's next few, as many as fit -->
+          <ItemsControl x:Name="NextLater" Grid.Row="2" ClipToBounds="True" x:DataType="vm:QueueItem">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:QueueItem">
+                <Grid Classes="next-later" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock TextTrimming="CharacterEllipsis" FontSize="12">
+                    <Run Text="{Binding Title}" /><Run Classes="muted" Text="{Binding Artist, StringFormat=' · {0}'}" Foreground="{StaticResource MutedBrush}" />
+                  </TextBlock>
+                  <TextBlock Grid.Column="1" Classes="muted mono" Text="{Binding DurationText}" FontSize="11.5" MinWidth="34" TextAlignment="Right" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </Grid>
       </Border>
     </Grid>

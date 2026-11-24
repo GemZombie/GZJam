@@ -152,8 +152,7 @@ public partial class MainWindow
             {
                 if (Vm.CompactDecks && !Vm.DecksHidden)
                 {
-                    MixerPanel.MaxHeight = Math.Max(LeftDecks.DesiredSize.Height, RightDecks.DesiredSize.Height)
-                        + (Vm.SingleDeck ? NextStrip.DesiredSize.Height : 0);   // one deck: beside the Next strip too (#462)
+                    MixerPanel.MaxHeight = Math.Max(LeftDecks.DesiredSize.Height, RightDecks.DesiredSize.Height);
                 }
             }, DispatcherPriority.Loaded);
         }
@@ -178,15 +177,18 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// One deck (#462): the deck takes the width of the decks, the mixer beside it on the right,
-    /// with no crossfader or side keys (playing the next song puts it in the room), and the Next
-    /// strip under the deck. Both players' views share the place; the one the room hears shows.
+    /// One deck (#462): the deck on the left, as in most players, UP NEXT beside it, and the
+    /// mixer on the right, with no crossfader or side keys (playing the next song puts it in the
+    /// room). Both players' views share the deck's place; the one the room hears shows.
     /// </summary>
     private void ApplySingleDeck(bool single)
     {
-        DecksRow.ColumnDefinitions = ColumnDefinitions.Parse(single ? "*,212" : "*,212,*");
+        DecksRow.ColumnDefinitions = ColumnDefinitions.Parse(single ? "2*,*,212" : "*,212,*");
         Grid.SetColumn(RightDecks, single ? 0 : 2);
-        Deck2View.Classes.Set("meter-left", !single);   // its meter beside the mixer, as Deck 1's
+        Grid.SetColumn(MixerPanel, single ? 2 : 1);
+        NextStrip.Classes.Set("compact", Vm.CompactDecks);
+        NextLater.ItemsSource = single ? Vm.AirLine?.Later : null;
+        Deck2View.Classes.Set("meter-left", !single);   // its meter on the right, as Deck 1's
         Deck2View.Accent = (IBrush)this.FindResource(single ? "Deck1Brush" : "Deck2Brush")!;
         Crossfader.IsVisible = LeftSideButton.IsVisible = RightSideButton.IsVisible = !single;
         NextStrip.IsVisible = single;

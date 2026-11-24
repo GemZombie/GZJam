@@ -958,7 +958,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool _single;
 
     /// <summary>
-    /// One deck on screen (#462): the song the room hears, with what's next under it, for DJs who
+    /// One deck on screen (#462): the song the room hears, with what's next beside it, for DJs who
     /// play from a list. Two decks underneath (<see cref="ActiveDecks"/>), so the next song is
     /// loaded and read ahead, and the gap and auto-play work as with two; there's just no crossfader
     /// to move: playing the next song puts it in the room.
@@ -1153,6 +1153,46 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SingleDeck));
         OnPropertyChanged(nameof(DeckCount));
         Settings.DeckCountChanged();
+    }
+
+    /// <summary>
+    /// One deck's ⏭ (#462). With the song paused or ended, the next starts at once (the top of the
+    /// queue, if nothing's loaded); while it plays, it fades out and the next starts after the gap,
+    /// counting down as auto-play does, whether auto-play is on or not.
+    /// </summary>
+    internal void PlayNext(DeckViewModel from)
+    {
+        if (!_single || AutoPlay is not { } auto || ActiveDecks.FirstOrDefault(d => d != from) is not { } next || next.IsPlaying)
+            return;
+        if (!next.IsReady && !(Queue.Items.Count > 0 && auto.LoadNext(next)))
+        {
+            from.ShowHint("Nothing's next: queue a song, or drag one onto UP NEXT");
+            return;
+        }
+        if (from.IsPlaying)
+        {
+            Log.Info($"Deck {from.Label}: next song (fade out, then Deck {next.Label} after the gap)");
+            auto.PlayNextAfter(from);
+            from.FadeOutAtOnce();
+            return;
+        }
+        Log.Info($"Deck {from.Label}: next song (Deck {next.Label} now)");
+        next.TogglePlayCommand.Execute(null);
+        if (next.IsPlaying)
+            Retire(from);
+    }
+
+    /// <summary>
+    /// One deck (#462): a song that's had its turn doesn't stay in UP NEXT. The queue's next song
+    /// takes its place, or the player is emptied.
+    /// </summary>
+    private void Retire(DeckViewModel deck)
+    {
+        if (deck.IsPlaying || !deck.HasTrack)
+            return;
+        if (Queue.Items.Count > 0 && AutoPlay is { } auto && auto.LoadNext(deck))
+            return;
+        deck.EjectCommand.Execute(null);
     }
 
     /// <summary>
@@ -1813,6 +1853,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             analysis.MusicPlaying = Preview?.IsActive == true || AnyDeckPlaying();   // the library analyzed gently meanwhile (#369)
         RefreshDecks();
         AirLine?.Refresh();
+        if (_single && AirLine?.Waiting is { IsFinished: true } played)
+            Retire(played);   // one deck: the song that ended, once the next has started (#462)
         Preview?.Refresh();
         KeepNight();
         Room.Refresh();

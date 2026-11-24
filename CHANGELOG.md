@@ -16,12 +16,14 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 New:
 
 - **One deck, for playing from a list** (#462). Settings › Decks › *Decks* now offers one, two
-  or four. With one, the deck shows the song the room hears, the width of the decks, with its
-  waveform, time, EQ, FADE OUT and play key; what plays next is on a strip under it, with its own
-  🎧 and EQ. There's no crossfader, CUE or deck numbers: play the next song and the room hears it.
-  Underneath it's still two players, so the next song is read ahead and auto-play's gap works as
-  before; the song that ended stays on the deck until the next one starts. Compact and hidden work
-  as with two decks, their rows saying NOW PLAYING and NEXT.
+  or four. With one, the deck on the left shows the song the room hears, with its waveform, time,
+  EQ, FADE OUT, play key and a new ⏭; beside it, UP NEXT lists the next song (with its own 🎧 and
+  EQ) and the queue's next few after it; the mixer is on the right. There's no crossfader, CUE or
+  deck numbers. ⏭ plays the next song: at once if the song is paused or over, otherwise after
+  fading it out and the gap, counting down, auto-play on or not. Underneath it's still two
+  players, so the next song is read ahead and auto-play's gap works as before; the song that ended
+  stays on the deck until the next one starts. Compact and hidden work as with two decks, their
+  rows saying NOW PLAYING and NEXT.
 
 Fixed:
 

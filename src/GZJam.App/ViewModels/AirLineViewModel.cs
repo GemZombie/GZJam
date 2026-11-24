@@ -24,7 +24,7 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
     public bool HasNow => Now is not null;
 
     /// <summary>
-    /// With one deck (#462): the other player, whose song plays next, for the strip under the deck.
+    /// With one deck (#462): the other player, whose song plays next, for the Next box beside the deck.
     /// Null with two or four decks.
     /// </summary>
     [ObservableProperty]
@@ -34,6 +34,23 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
     {
         oldValue?.RowNameChanged();
         newValue?.RowNameChanged();
+    }
+
+    /// <summary>With one deck (#462): the queue's next few, under the next song in UP NEXT. Empty otherwise.</summary>
+    public ObservableCollection<QueueItem> Later { get; } = [];
+
+    private void UpdateLater(bool single)
+    {
+        // As many as fit beside the deck: four by a full-size one, two by a compact one.
+        int count = single ? Math.Min(owner.CompactDecks ? 2 : 4, queue.Items.Count) : 0;
+        bool same = Later.Count == count;
+        for (int i = 0; same && i < count; i++)
+            same = Later[i] == queue.Items[i];
+        if (same)
+            return;   // most ticks
+        Later.Clear();
+        for (int i = 0; i < count; i++)
+            Later.Add(queue.Items[i]);
     }
 
     /// <summary>What's next, "Title · Artist"; empty when nothing is loaded or queued.</summary>
@@ -63,6 +80,7 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
             ?? (single && Now is { HasTrack: true } shown && decks.Contains(shown) ? shown : null)
             ?? (live is { HasTrack: true } || single ? live : null);
         Waiting = single ? decks.FirstOrDefault(d => d != Now) : null;
+        UpdateLater(single);
         UpdateOrder(decks, Now ?? live);
 
         DeckViewModel? other = null;

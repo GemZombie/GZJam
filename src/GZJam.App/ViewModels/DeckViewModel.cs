@@ -625,6 +625,10 @@ public sealed partial class DeckViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsFadeArmed { get; private set; }
 
+    /// <summary>One deck's ⏭ (#462), on a song the room hears: the first of two taps, as for FADE OUT.</summary>
+    [ObservableProperty]
+    public partial bool IsNextArmed { get; private set; }
+
     /// <summary>
     /// The keys are on this deck (#404): ↑ from the queue's first song came here, to the deck that
     /// plays next. Shown in the selection's blue; Space previews its song.
@@ -764,6 +768,8 @@ public sealed partial class DeckViewModel : ObservableObject
     public string PreviewTip => "Hear this song in your headphones from the start; the deck stays where it is" + KeyTip(KeyCommand.Preview);
     public string FadeOutTip => "Fade out and stop (length in Settings)" + KeyTip(KeyCommand.FadeOut);
 
+    public string PlayNextTip => "Next song: now, or when this one has faded out (and after the gap)";
+
     private string KeyTip(KeyCommand command) => _owner.Keys.Tip(new(command, Number));
 
     /// <summary>The deck's number, 1 to 4.</summary>
@@ -801,6 +807,9 @@ public sealed partial class DeckViewModel : ObservableObject
 
     /// <summary>Time left, whichever readout the deck shows: for the line in place of hidden decks (#164).</summary>
     public string TimeLeftText => HasTrack ? "-" + Format.Duration(TimeLeft) : "";
+
+    /// <summary>The time left with no minus: for a song not yet playing, its length (one deck's UP NEXT, #462).</summary>
+    public string LengthText => HasTrack ? Format.Duration(TimeLeft) : "";
 
     /// <summary>How long before the music ends the readout starts blinking, as on CDJs.</summary>
     internal static readonly TimeSpan EndingWarning = TimeSpan.FromSeconds(30);
@@ -966,15 +975,17 @@ public sealed partial class DeckViewModel : ObservableObject
         Log.Info($"Deck {Label}: pause ({how}){(Deck.IsPlaying ? " -- STILL PLAYING" : "")}");
     }
 
-    private async void Arm(bool fade = false)
+    private async void Arm(bool fade = false, bool next = false)
     {
         Disarm();   // one key armed at a time: the second tap must be on the same key
         var armed = _armed = new CancellationTokenSource();
-        if (fade)
+        if (next)
+            IsNextArmed = true;
+        else if (fade)
             IsFadeArmed = true;
         else
             IsPauseArmed = true;
-        ShowHint(fade ? FadeHint : PauseHint);
+        ShowHint(next ? NextHint : fade ? FadeHint : PauseHint);
         try
         {
             await Task.Delay(ArmedFor, armed.Token);
@@ -987,14 +998,15 @@ public sealed partial class DeckViewModel : ObservableObject
             Disarm();
     }
 
-    private const string PauseHint = "Tap again to pause", FadeHint = "Tap again to fade out";
+    private const string PauseHint = "Tap again to pause", FadeHint = "Tap again to fade out",
+        NextHint = "Tap again to fade out for the next song";
 
     private void Disarm()
     {
         _armed?.Cancel();
         _armed = null;
-        IsPauseArmed = IsFadeArmed = false;
-        if (Hint is PauseHint or FadeHint)
+        IsPauseArmed = IsFadeArmed = IsNextArmed = false;
+        if (Hint is PauseHint or FadeHint or NextHint)
             Hint = null;
     }
 
@@ -1014,6 +1026,23 @@ public sealed partial class DeckViewModel : ObservableObject
             return;
         }
         FadeOutAtOnce();
+    }
+
+    /// <summary>
+    /// One deck's ⏭ (#462). With the song paused or ended, the next starts at once; while it plays
+    /// (two taps if pausing takes two), it fades out and the next starts after the gap.
+    /// </summary>
+    [RelayCommand]
+    private void PlayNext()
+    {
+        if (IsPlaying && PauseNeedsConfirm && !IsNextArmed)
+        {
+            Arm(next: true);
+            Log.Info($"Deck {Label}: next song armed (needs a second tap)");
+            return;
+        }
+        Disarm();
+        _owner.PlayNext(this);
     }
 
     /// <summary>FADE OUT with no second tap, as <see cref="PauseAtOnce"/> pauses (#435).</summary>
@@ -1354,7 +1383,7 @@ public sealed partial class DeckViewModel : ObservableObject
         return true;
     }
 
-    private async void ShowHint(string text)
+    internal async void ShowHint(string text)
     {
         Hint = text;
         await Task.Delay(2500);
@@ -1417,7 +1446,7 @@ public sealed partial class DeckViewModel : ObservableObject
     {
         TrackListening();
         UpdateMatch();
-        if ((IsPauseArmed || IsFadeArmed) && !PauseNeedsConfirm)
+        if ((IsPauseArmed || IsFadeArmed || IsNextArmed) && !PauseNeedsConfirm)
             Disarm();   // no longer on air (or the setting changed): a single tap pauses or fades again
         // Where it's heard, not where it's been read to (#417): the output holds what's read for
         // a moment before it's played, and the playhead and times went that far ahead.
@@ -1495,7 +1524,7 @@ public sealed partial class DeckViewModel : ObservableObject
         nameof(IsPlaying), nameof(IsInRoom), nameof(IsOnAir), nameof(IsOffAir), nameof(Status), nameof(StatusLight), nameof(ShowsStatus),
         nameof(CanSeek), nameof(Progress), nameof(AirProgress), nameof(PauseNeedsConfirm), nameof(IsCueOn), nameof(IsFinished),
         nameof(IsReady), nameof(CurrentBpm), nameof(BpmText), nameof(BpmCaption), nameof(ReadoutText), nameof(TimeLeftText),
-        nameof(ReadoutCaption), nameof(IsEnding), nameof(IsReadoutDimmed), nameof(CanPreview), nameof(IsPreviewed),
+        nameof(LengthText), nameof(ReadoutCaption), nameof(IsEnding), nameof(IsReadoutDimmed), nameof(CanPreview), nameof(IsPreviewed),
     ];
 
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
@@ -1557,7 +1586,10 @@ public sealed partial class DeckViewModel : ObservableObject
             DeckReadout.Bpm => (Readout, (long)Math.Round((shownBpm ?? -1) * 10), 0, 0),
             _ => (Readout, left, 0, 0),
         }, nameof(ReadoutText));
+        bool leftChanged = _stale || _shown.TimeLeftText != left;
         Raise(ref _shown.TimeLeftText, left, nameof(TimeLeftText));
+        if (leftChanged)
+            RaiseNow(nameof(LengthText));
         Raise(ref _shown.ReadoutCaption, Readout switch
         {
             DeckReadout.Elapsed => (Readout, Seconds(Deck.Length), 0, 0),

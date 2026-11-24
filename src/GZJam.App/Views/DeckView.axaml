@@ -429,6 +429,11 @@
                       IsVisible="{Binding IsPlaying}" />
           </Panel>
         </Button>
+        <!-- One deck (#462): the next song, now with nothing playing, else after a fade and the gap -->
+        <Button x:Name="NextSongButton" Classes="hw next-song single-only" Classes.armed="{Binding IsNextArmed}"
+                Command="{Binding PlayNextCommand}" ToolTip.Tip="{Binding PlayNextTip}">
+          <PathIcon Data="{StaticResource IconNextSong}" Width="13" Height="13" />
+        </Button>
         <!-- Cue: this deck in the headphones, whatever the crossfader is doing -->
         <ToggleButton x:Name="CueButton" Classes="hw cue-button decks-only" IsChecked="{Binding IsCueOn}"
                       ToolTip.Tip="{Binding CueTip}">

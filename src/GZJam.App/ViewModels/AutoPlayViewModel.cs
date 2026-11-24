@@ -29,6 +29,27 @@ public sealed partial class AutoPlayViewModel : ObservableObject
     /// <summary>With <see cref="WaitAfterEach"/>: the deck lined up and waiting for the DJ to press play.</summary>
     private DeckViewModel? _waiting;
 
+    /// <summary>
+    /// One deck's ⏭ (#462): the deck fading out, after which the next song starts after the gap,
+    /// as auto-play goes on, whether auto-play is on or not.
+    /// </summary>
+    private DeckViewModel? _skipFrom;
+
+    /// <summary>
+    /// One deck's ⏭ while a song plays (#462): when it has faded out, the next starts after the
+    /// gap, as auto-play does (with the countdown and the crossfader's glide), even with auto-play off.
+    /// </summary>
+    public void PlayNextAfter(DeckViewModel fading) => _skipFrom = fading;
+
+    /// <summary>Loads the next song (the top of the queue) onto a deck that isn't playing. Returns whether it's ready.</summary>
+    public bool LoadNext(DeckViewModel deck)
+    {
+        if (deck.IsPlaying)
+            return false;
+        LoadNextOnto(deck);
+        return deck.IsReady;
+    }
+
     public AutoPlayViewModel(MainWindowViewModel owner, MixEngine mix, QueueViewModel queue, AppSettings settings)
     {
         _owner = owner;
@@ -418,12 +439,14 @@ public sealed partial class AutoPlayViewModel : ObservableObject
     /// <summary>A deck's music stopped: its song ended or was faded out.</summary>
     public void OnDeckFinished(DeckViewModel deck)
     {
-        if (!IsOn || Crossfade.Side(deck.Deck.Index) != _mix.LiveSide || _pending is not null || _waiting is not null)
+        bool skip = _skipFrom == deck;   // ⏭: the next song, asked for
+        _skipFrom = null;
+        if (!(IsOn || skip) || Crossfade.Side(deck.Deck.Index) != _mix.LiveSide || _pending is not null || _waiting is not null)
             return;   // only the song the room was hearing advances the set
         _current = deck;
 
         // The night's end, as set: the song playing then was the last.
-        if (StopAt is { } stopAt && Now() >= stopAt)
+        if (IsOn && !skip && StopAt is { } stopAt && Now() >= stopAt)
         {
             IsOn = false;
             StopAt = null;
@@ -438,11 +461,14 @@ public sealed partial class AutoPlayViewModel : ObservableObject
             LoadNextOnto(next);
         if (!next.IsReady)
         {
-            IsOn = false;
-            _owner.ShowNotice("Auto-play stopped: the queue is empty.");
+            if (IsOn)
+            {
+                IsOn = false;
+                _owner.ShowNotice("Auto-play stopped: the queue is empty.");
+            }
             return;
         }
-        if (WaitAfterEach || StopAfterThisSong)
+        if (!skip && (WaitAfterEach || StopAfterThisSong))
         {
             // Lined up for the teacher, or for the DJ after an announcement: the crossfader goes
             // over (the room is silent), and the song waits for play. Pressing play on it carries
@@ -470,9 +496,10 @@ public sealed partial class AutoPlayViewModel : ObservableObject
     /// <summary>Runs on every UI tick: starts a deck when its gap is up, keeps the next deck loaded.</summary>
     public void Tick()
     {
-        if (!IsOn)
-            return;
-        SetAutoFades();   // follows the crossfader and each new song
+        if (!IsOn && _pending is null)
+            return;   // off, unless ⏭ has a song waiting out the gap
+        if (IsOn)
+            SetAutoFades();   // follows the crossfader and each new song
 
         if (_waiting is { IsPlaying: true } started)
         {
@@ -490,7 +517,8 @@ public sealed partial class AutoPlayViewModel : ObservableObject
                 Start(pending.Deck);
             }
         }
-        Refill();
+        if (IsOn)
+            Refill();
         OnPropertyChanged(nameof(Status));
     }
 
