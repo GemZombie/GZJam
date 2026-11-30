@@ -9,8 +9,8 @@ using GZJam.Library;
 namespace GZJam.App.Tests;
 
 /// <summary>
-/// One deck (#462): the song the room hears, with what's next beside it, for DJs who play from a
-/// list. Two players underneath, so the next song is ready and auto-play's gap works as with two.
+/// One deck (#462): the song the room hears, with what's next atop the queue, for DJs who play
+/// from a list. Two players underneath, so the next song is ready and auto-play's gap works as with two.
 /// </summary>
 public sealed class SingleDeckTests
 {
@@ -38,7 +38,7 @@ public sealed class SingleDeckTests
     }
 
     [AvaloniaFact]
-    public void One_deck_shows_one_player_on_the_left_next_beside_it_and_the_mixer_without_a_crossfader()
+    public void One_deck_shows_one_player_with_the_mixer_beside_it_and_the_next_song_atop_the_queue()
     {
         using var app = OneDeck();
         var vm = app.ViewModel;
@@ -50,46 +50,57 @@ public sealed class SingleDeckTests
         Assert.False(Find<DeckView>(app, "Deck2View").IsEffectivelyVisible);
         Assert.True(Find<DeckView>(app, "Deck1View").IsSingle);
         Assert.False(Find<Control>(app, "Crossfader").IsVisible);
-        Assert.True(Find<Border>(app, "NextStrip").IsEffectivelyVisible);
         Assert.Same(vm.Deck2, vm.AirLine!.Waiting);
 
-        // The deck on the left, as in most players; Next beside it, the mixer on the right, all
-        // one height.
+        // The deck across to the mixer, both one height, compact too: no box for what's next.
         DeckView deck = Find<DeckView>(app, "Deck1View");
-        Control next = Find<Border>(app, "NextStrip"), mixer = Find<Control>(app, "MixerPanel");
-        double deckX = deck.TranslatePoint(default, app.Window)!.Value.X;
-        double nextX = next.TranslatePoint(default, app.Window)!.Value.X;
+        Control mixer = Find<Control>(app, "MixerPanel");
+        double deckRight = deck.TranslatePoint(new Point(deck.Bounds.Width, 0), app.Window)!.Value.X;
         double mixerX = mixer.TranslatePoint(default, app.Window)!.Value.X;
-        Assert.True(deckX < nextX && nextX < mixerX);
-        Assert.True(deck.Bounds.Width > next.Bounds.Width * 1.5);
-        Assert.Equal(deck.Bounds.Height, next.Bounds.Height, 1);
-
-        // Beside compact decks, no taller than they are.
+        Assert.InRange(mixerX - deckRight, 0, 20);
+        Assert.Null(app.Window.FindControl<Border>("NextStrip"));
         vm.DeckSize = DeckSize.Compact;
         AppHarness.Settle(100);
-        Assert.Equal(DeckView.CompactHeight, next.Bounds.Height, 1);
         Assert.Equal(DeckView.CompactHeight, deck.Bounds.Height, 1);
-        vm.Queue.Add(Enumerable.Range(1, 6).Select(i => app.ToneTrack($"Queued {i}", 5)));
-        AppHarness.Settle(100);
-        Assert.Equal(2, vm.AirLine.Later.Count);
-        Assert.Equal(DeckView.CompactHeight, next.Bounds.Height, 1);   // still, with the queue's songs under the next
         vm.DeckSize = DeckSize.Full;
         AppHarness.Settle(100);
 
-        // No CUE, headphones key, Eject or tempo fader on it; ⏭ instead. UP NEXT has no play key.
+        // Nothing on the other player: no NEXT row, the queue's first song is next. Once one's
+        // on it, it's atop the queue, with its 🎧 and EQ and no play key.
+        Border next = Find<Border>(app, "QueueNext");
+        Assert.False(next.IsEffectivelyVisible);
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, app.ToneTrack("Up next", 20)));
+        AppHarness.Settle(100);
+        Assert.True(next.IsEffectivelyVisible);
+        Assert.Same(vm.Deck2, next.DataContext);
+        Assert.Equal("Up next", Find<TextBlock>(app, "QueueNextTitle").Text);
+        Assert.True(Find<Control>(app, "QueueNextPreviewButton").IsEffectivelyVisible);
+        Assert.True(Find<Control>(app, "QueueNextEqButton").IsEffectivelyVisible);
+        Assert.DoesNotContain(next.GetLogicalDescendants().OfType<Button>(), b => b.Classes.Contains("play"));
+        Assert.True(next.TranslatePoint(default, app.Window)!.Value.Y
+            < Find<Control>(app, "QueueList").TranslatePoint(default, app.Window)!.Value.Y);
+
+        // No CUE, headphones key, Eject or tempo fader on the deck; ⏭ instead.
         Assert.True(Find<Control>(deck, "NextSongButton").IsEffectivelyVisible);
-        Assert.Null(app.Window.FindControl<Button>("NextPlayButton"));
         Assert.False(Find<Control>(deck, "CueButton").IsEffectivelyVisible);
         Assert.False(Find<Control>(deck, "PreviewButton").IsEffectivelyVisible);
         Assert.False(Find<Control>(deck, "TempoFader").IsEffectivelyVisible);
         Assert.False(Find<Control>(deck, "DeckName").IsEffectivelyVisible);
+
+        // Hidden decks have their own rows atop the queue, the next among them.
+        vm.DeckSize = DeckSize.Hidden;
+        AppHarness.Settle(100);
+        Assert.False(next.IsEffectivelyVisible);
+        Assert.True(Find<Control>(app, "QueueDecks").IsEffectivelyVisible);
+        vm.DeckSize = DeckSize.Full;
+        AppHarness.Settle(100);
 
         vm.SetDeckCount(2);
         AppHarness.Settle(100);
         Assert.False(vm.SingleDeck);
         Assert.True(Find<DeckView>(app, "Deck2View").IsEffectivelyVisible);
         Assert.True(Find<Control>(app, "Crossfader").IsVisible);
-        Assert.False(Find<Border>(app, "NextStrip").IsVisible);
+        Assert.False(next.IsEffectivelyVisible);
         Assert.True(Find<Control>(deck, "CueButton").IsEffectivelyVisible);
         Assert.False(Find<Control>(deck, "NextSongButton").IsEffectivelyVisible);
         Assert.Null(vm.AirLine.Waiting);
@@ -157,7 +168,7 @@ public sealed class SingleDeckTests
     }
 
     [AvaloniaFact]
-    public void Next_song_with_the_song_paused_starts_the_next_at_once_and_the_queue_fills_up_next()
+    public void Next_song_with_the_song_paused_starts_the_next_at_once_and_the_queue_gives_the_one_after()
     {
         using var app = OneDeck();
         var vm = app.ViewModel;
@@ -169,8 +180,7 @@ public sealed class SingleDeckTests
         vm.Deck1.TogglePlayCommand.Execute(null);   // paused
         app.Play(0.05);
         AppHarness.Settle(50);
-        Assert.Equal([second, third], vm.AirLine!.Later.Select(i => i.Track));
-        Assert.Equal(2, Find<ItemsControl>(app, "NextLater").ItemCount);
+        Assert.Null(vm.AirLine!.NextInQueue);   // nothing read ahead: the queue's first is next
 
         // Nothing on the other player: ⏭ takes the top of the queue, and the paused song makes way
         // for the one after it.
@@ -182,7 +192,9 @@ public sealed class SingleDeckTests
         Assert.Same(vm.Deck2, vm.AirLine.Now);
         Assert.Equal(third, vm.Deck1.Track);
         Assert.Same(vm.Deck1, vm.AirLine.Waiting);
-        Assert.Empty(vm.AirLine.Later);
+        Assert.Same(vm.Deck1, vm.AirLine.NextInQueue);
+        Assert.Equal("Third", Find<TextBlock>(app, "QueueNextTitle").Text);
+        Assert.Empty(vm.Queue.Items);
     }
 
     [AvaloniaFact]
@@ -222,7 +234,7 @@ public sealed class SingleDeckTests
     }
 
     [AvaloniaFact]
-    public void A_song_dropped_on_the_next_strip_loads_the_waiting_player()
+    public void A_song_dropped_on_the_next_row_loads_the_waiting_player()
     {
         using var app = OneDeck();
         var vm = app.ViewModel;
@@ -231,12 +243,14 @@ public sealed class SingleDeckTests
         vm.Deck1!.TogglePlayCommand.Execute(null);
         app.Play(0.1);
 
-        Assert.Same(vm.Deck2, app.Window.FindControl<Border>("NextStrip")!.DataContext);
+        Assert.Same(vm.Deck2, vm.AirLine!.Waiting);
         Assert.True(vm.CanLoad(vm.Deck2!));
         Assert.False(vm.CanLoad(vm.Deck1));   // the one playing is protected, as on a deck
         AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, next));
+        app.Play(0.05);
         AppHarness.Settle(50);
-        Assert.Equal("Next", Find<TextBlock>(app, "NextTitle").Text);
+        Assert.Same(vm.Deck2, Find<Border>(app, "QueueNext").DataContext);
+        Assert.Equal("Next", Find<TextBlock>(app, "QueueNextTitle").Text);
     }
 
     [AvaloniaFact]

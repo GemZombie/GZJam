@@ -146,15 +146,15 @@ says so, and how to avoid it (choose another output as Windows' default).
 Two decks to start with. Settings › Decks › *Decks* offers one, two or four (four: Deck 3 under
 Deck 1, Deck 4 under Deck 2, each half height).
 
-**One deck**, if you play from a list rather than mixing: the deck on the left shows the song the
-room hears, **UP NEXT** beside it lists what's coming, and the mixer is on the right. At the top of
-UP NEXT is the song that plays next, with its 🎧 to hear it in the headphones and its own EQ; under
-it, the queue's next few. Double-click a song, or drag it onto UP NEXT, to make it next; the queue
-and auto-play feed it as usual. There's no crossfader, CUE or deck numbers. **⏭** on the deck plays
-the next song: at once if the song playing is paused or over; while it plays, it fades it out and
-the next starts after the gap, as auto-play would, whether auto-play is on or not (two taps, if
-you chose two taps to pause). Through the gap, the song that ended stays on the deck and UP NEXT
-counts down (*STARTS IN 3*) until the next one starts. The tempo, rarely needed this way, is in the
+**One deck**, if you play from a list rather than mixing: the deck shows the song the room hears,
+with the mixer beside it, and the queue is your list. The song that plays next is at its top,
+marked **NEXT**, with its 🎧 to hear it in the headphones and its own EQ. Double-click a song, or
+drag it onto NEXT, to make it next; the queue and auto-play feed it as usual. There's no
+crossfader, CUE or deck numbers. **⏭** on the deck plays the next song: at once if the song
+playing is paused or over; while it plays, it fades it out and the next starts after the gap, as
+auto-play would, whether auto-play is on or not (two taps, if you chose two taps to pause).
+Through the gap, the song that ended stays on the deck and NEXT counts down (*STARTS IN 3*) until
+the next one starts. The tempo, rarely needed this way, is in the
 deck's **⋯** menu. Compact and hidden decks work as with two, their rows saying NOW PLAYING and
 NEXT. Underneath it's two players, so the next song is read ahead and starts without a blip.
 

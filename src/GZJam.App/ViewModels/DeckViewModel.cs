@@ -808,7 +808,7 @@ public sealed partial class DeckViewModel : ObservableObject
     /// <summary>Time left, whichever readout the deck shows: for the line in place of hidden decks (#164).</summary>
     public string TimeLeftText => HasTrack ? "-" + Format.Duration(TimeLeft) : "";
 
-    /// <summary>The time left with no minus: for a song not yet playing, its length (one deck's UP NEXT, #462).</summary>
+    /// <summary>The time left with no minus: for a song not yet playing, its length (one deck's NEXT atop the queue, #462).</summary>
     public string LengthText => HasTrack ? Format.Duration(TimeLeft) : "";
 
     /// <summary>How long before the music ends the readout starts blinking, as on CDJs.</summary>

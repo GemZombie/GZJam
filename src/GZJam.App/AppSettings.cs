@@ -105,7 +105,7 @@ public sealed class AppSettings
     internal bool? ExtraBufferingBefore17 { get; set; }
 
     /// <summary>
-    /// How many decks are on screen: 1 (the song the room hears, with what's next beside it: two
+    /// How many decks are on screen: 1 (the song the room hears, with what's next atop the queue: two
     /// players underneath, #462), 2, or 4 (half height, 1 and 3 on the left of the mixer, 2 and 4
     /// on the right).
     /// </summary>

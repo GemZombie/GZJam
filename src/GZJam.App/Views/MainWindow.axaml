@@ -332,68 +332,6 @@
         <v:DeckView x:Name="Deck4View" Grid.Row="1" Classes="meter-left" Label="4" Accent="{StaticResource Deck4Brush}"
                     IsVisible="False" DataContext="{Binding Deck4}" />
       </Grid>
-
-      <!-- One deck (#462): UP NEXT beside the deck, the mixer on its right (MainWindow.ApplySingleDeck).
-           A list, not a player, so it doesn't read as a second deck: no play key (⏭ on the deck
-           starts the next song), no big time. The next song is the other player's, with its 🎧
-           and EQ; a song dropped on it loads it, protected as on a deck. Under it, the queue's
-           next few (NextLater). -->
-      <Border x:Name="NextStrip" Grid.Column="1" Classes="deck-row next-strip" IsVisible="False"
-              DataContext="{Binding AirLine.Waiting, FallbackValue={x:Null}}" x:DataType="vm:DeckViewModel"
-              Classes.empty="{Binding !HasTrack, FallbackValue=True}" ClipToBounds="True">
-        <Grid x:Name="NextRows" RowDefinitions="Auto,Auto,*">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBlock Classes="label" Text="UP NEXT" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-              <Border Classes="led red" Classes.on="{Binding StatusLight}" IsVisible="{Binding ShowsStatus}" Width="5" Height="5" VerticalAlignment="Center" />
-              <TextBlock x:Name="NextStatus" Classes="status" Text="{Binding Status}" FontSize="9.5" />
-            </StackPanel>
-          </Grid>
-          <!-- The next song -->
-          <Grid x:Name="NextSong" Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="9">
-            <c:AlbumArt x:Name="NextArt" Classes="song" CornerRadius="2" VerticalAlignment="Center"
-                        SongPath="{Binding Track.Path, FallbackValue={x:Null}}" />
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-              <TextBlock x:Name="NextTitle" Text="{Binding Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"
-                         IsVisible="{Binding HasTrack}" />
-              <TextBlock x:Name="NextArtist" Classes="muted" FontSize="11.5" TextTrimming="CharacterEllipsis"
-                         Text="{Binding Track.DisplayArtist, FallbackValue='Double-click a song, or drag one here'}" />
-            </StackPanel>
-            <Button x:Name="NextPreviewButton" Grid.Column="2" Classes="row-icon deck-preview" Classes.active="{Binding IsPreviewed}"
-                    Command="{Binding PreviewSongCommand}" IsEnabled="{Binding CanPreview, FallbackValue=False}" ToolTip.Tip="{Binding PreviewTip}"
-                    IsVisible="{Binding HasTrack}" VerticalAlignment="Center">
-              <Path Data="{StaticResource IconHeadphones}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.2" Stretch="Uniform" Width="14" Height="13" />
-            </Button>
-            <Button x:Name="NextEqButton" Grid.Column="3" Classes="eq-chip" Classes.on="{Binding Eq.IsSet}" VerticalAlignment="Center"
-                    IsVisible="{Binding HasTrack}" ToolTip.Tip="EQ for this song: low, mid, high (e.g. less hiss)">
-              <StackPanel Orientation="Horizontal" Spacing="4">
-                <Border Classes="led accent" Classes.on="{Binding Eq.IsSet}" />
-                <TextBlock Text="EQ" />
-              </StackPanel>
-              <Button.Flyout>
-                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="eq">
-                  <v:EqPanel DataContext="{Binding Eq}" />
-                </Flyout>
-              </Button.Flyout>
-            </Button>
-            <TextBlock x:Name="NextLength" Grid.Column="4" Classes="muted mono" Text="{Binding LengthText}" FontSize="12"
-                       VerticalAlignment="Center" MinWidth="34" TextAlignment="Right" IsVisible="{Binding HasTrack}" />
-          </Grid>
-          <!-- Then the queue's next few, as many as fit -->
-          <ItemsControl x:Name="NextLater" Grid.Row="2" ClipToBounds="True" x:DataType="vm:QueueItem">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:QueueItem">
-                <Grid Classes="next-later" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                  <TextBlock TextTrimming="CharacterEllipsis" FontSize="12">
-                    <Run Text="{Binding Title}" /><Run Classes="muted" Text="{Binding Artist, StringFormat=' · {0}'}" Foreground="{StaticResource MutedBrush}" />
-                  </TextBlock>
-                  <TextBlock Grid.Column="1" Classes="muted mono" Text="{Binding DurationText}" FontSize="11.5" MinWidth="34" TextAlignment="Right" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </Grid>
-      </Border>
     </Grid>
 
     <!-- Drag up for smaller decks and more songs, further for hidden ones; down for bigger (or tap): MainWindow.Decks -->
@@ -1410,6 +1348,66 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <!-- One deck (#462): the song that plays next, at the top of the queue, as in most players.
+               It's on the other player, read ahead, so it has its 🎧 and EQ; no play key (⏭ on the
+               deck starts it). Shown once loaded; till then the queue's first song is next. A song
+               dropped on it loads it, as on a deck. -->
+          <Panel x:Name="QueueNextPanel" Grid.Row="1" IsVisible="{Binding AirLine.NextInQueue, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+            <Border x:Name="QueueNext" Classes="deck-row queue-next" Classes.key-selected="{Binding IsKeySelected}" ClipToBounds="True"
+                    DataContext="{Binding AirLine.NextInQueue, FallbackValue={x:Null}}" x:DataType="vm:DeckViewModel">
+              <c:FitRow x:Name="QueueNextRow" Spacing="6" FillMinWidth="74" Margin="0,0,2,0">
+                <Panel Width="26" />
+                <Panel c:FitRow.Key="Number" c:FitRow.DropOrder="9" Classes="q-number" Width="20" />
+                <c:AlbumArt c:FitRow.Key="Art" c:FitRow.DropOrder="7" Classes="q-art" Width="30" Height="30" CornerRadius="2" VerticalAlignment="Center" Margin="2,0,0,0"
+                            SongPath="{Binding Track.Path, FallbackValue={x:Null}}" />
+                <StackPanel c:FitRow.Key="Title" c:FitRow.Fills="True" VerticalAlignment="Center" Margin="0,6" Spacing="1">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock x:Name="QueueNextName" Classes="deck-name" Text="NEXT" Foreground="{StaticResource Deck1Brush}" />
+                    <TextBlock Classes="status" Text="{Binding Status}" FontSize="9.5" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock x:Name="QueueNextTitle" Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                  <c:PriorityRow Spacing="6">
+                    <Button x:Name="QueueNextEqButton" Classes="eq-chip" Classes.on="{Binding Eq.IsSet}" VerticalAlignment="Center"
+                            ToolTip.Tip="EQ for this song: low, mid, high (e.g. less hiss)">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Border Classes="led accent" Classes.on="{Binding Eq.IsSet}" />
+                        <TextBlock Text="EQ" />
+                      </StackPanel>
+                      <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="eq">
+                          <v:EqPanel DataContext="{Binding Eq}" />
+                        </Flyout>
+                      </Button.Flyout>
+                    </Button>
+                    <TextBlock Classes="muted" Text="{Binding Track.DisplayArtist, FallbackValue=''}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  </c:PriorityRow>
+                </StackPanel>
+                <TextBlock c:FitRow.Key="Album" c:FitRow.DropOrder="1" Classes="muted q-album" Text="{Binding Track.Album, FallbackValue={x:Null}}" FontSize="11" Margin="4,0,0,0"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock c:FitRow.Key="Genre" c:FitRow.DropOrder="2" Classes="muted q-genre" Text="{Binding Track.Genre, FallbackValue={x:Null}}" FontSize="11" Margin="4,0,0,0"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock c:FitRow.Key="Year" c:FitRow.DropOrder="3" Classes="muted mono q-year" Text="{Binding Track.Year, FallbackValue={x:Null}}" FontSize="11" Margin="4,0,0,0"
+                           VerticalAlignment="Center" />
+                <TextBlock c:FitRow.Key="Played" c:FitRow.DropOrder="4" Classes="muted mono q-played" FontSize="11" Margin="4,0,0,0" TextAlignment="Right" VerticalAlignment="Center"
+                           Text="{Binding Track.LastPlayedUtc, Converter={x:Static app:Converters.Ago}, FallbackValue={x:Null}}" />
+                <c:RatingIcon c:FitRow.Key="Rating" c:FitRow.DropOrder="6" Classes="q-rating" Rating="{Binding Track.Rating}" ShowUnrated="False" Width="12" Height="12"
+                              VerticalAlignment="Center" />
+                <c:EnergyIcon c:FitRow.Key="Energy" c:FitRow.DropOrder="5" Classes="q-energy" Energy="{Binding Track.Energy}" ShowUnset="False" Width="12" Height="10"
+                              Margin="3,0,0,0" VerticalAlignment="Center" />
+                <TextBlock c:FitRow.Key="BPM" c:FitRow.DropOrder="11" Classes="muted mono q-bpm" Text="{Binding BpmText}" FontSize="11" Margin="3,0,0,0"
+                           TextAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock c:FitRow.Key="Starts" c:FitRow.DropOrder="8" Classes="muted mono q-starts" Text="{Binding StartsText}" FontSize="11" Margin="3,0,0,0"
+                           TextAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock x:Name="QueueNextLength" c:FitRow.Key="Time" c:FitRow.DropOrder="13" Classes="muted mono q-time" Text="{Binding LengthText}" FontSize="11" Margin="3,0,0,0"
+                           TextAlignment="Right" VerticalAlignment="Center" />
+                <Button x:Name="QueueNextPreviewButton" c:FitRow.DropOrder="10" Classes="row-icon q-preview deck-preview" Classes.active="{Binding IsPreviewed}"
+                        Command="{Binding PreviewSongCommand}" IsEnabled="{Binding CanPreview}" ToolTip.Tip="{Binding PreviewTip}"
+                        Width="24" VerticalAlignment="Center">
+                  <c:ShapeIcon Data="{StaticResource IconHeadphones}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.2" Width="14" Height="13" />
+                </Button>
+              </c:FitRow>
+            </Border>
+          </Panel>
 
           <Panel Grid.Row="2" x:Name="QueueArea" Background="Transparent">
             <ListBox x:Name="QueueList" Classes="queue" ItemsSource="{Binding Queue.Items}" SelectionMode="Multiple">

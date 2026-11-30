@@ -958,7 +958,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool _single;
 
     /// <summary>
-    /// One deck on screen (#462): the song the room hears, with what's next beside it, for DJs who
+    /// One deck on screen (#462): the song the room hears, with what's next atop the queue, for DJs who
     /// play from a list. Two decks underneath (<see cref="ActiveDecks"/>), so the next song is
     /// loaded and read ahead, and the gap and auto-play work as with two; there's just no crossfader
     /// to move: playing the next song puts it in the room.
@@ -1166,7 +1166,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         if (!next.IsReady && !(Queue.Items.Count > 0 && auto.LoadNext(next)))
         {
-            from.ShowHint("Nothing's next: queue a song, or drag one onto UP NEXT");
+            from.ShowHint("Nothing's next: queue a song");
             return;
         }
         if (from.IsPlaying)
@@ -1183,7 +1183,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// One deck (#462): a song that's had its turn doesn't stay in UP NEXT. The queue's next song
+    /// One deck (#462): a song that's had its turn isn't left as next. The queue's next song
     /// takes its place, or the player is emptied.
     /// </summary>
     private void Retire(DeckViewModel deck)

@@ -688,6 +688,12 @@
   <Style Selector="Border.deck-row.drop-no">
     <Setter Property="Background" Value="#33F04444" />
   </Style>
+  <!-- One deck's next song atop the queue (#462) -->
+  <Style Selector="Border.deck-row.queue-next">
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
   <Style Selector="c|AirBar.deck-row-bar">
     <Setter Property="Height" Value="3" />
     <Setter Property="VerticalAlignment" Value="Bottom" />
@@ -1378,44 +1384,4 @@
     <Setter Property="Background" Value="{StaticResource SelectionActiveHoverBrush}" />
   </Style>
 
-  <!-- One deck's UP NEXT (#462): a list, recessed into the page, not a panel like the deck beside
-       it; smaller beside compact decks, with as many of the queue's songs as fit. -->
-  <Style Selector="Border.deck-row.next-strip">
-    <Setter Property="Background" Value="{StaticResource BgBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Padding" Value="14,10" />
-  </Style>
-  <Style Selector="Border.next-strip Grid#NextRows">
-    <Setter Property="RowSpacing" Value="8" />
-  </Style>
-  <Style Selector="Border.next-strip Grid#NextSong">
-    <Setter Property="Margin" Value="0,0,0,2" />
-  </Style>
-  <Style Selector="Border.next-strip c|AlbumArt#NextArt">
-    <Setter Property="Width" Value="36" />
-    <Setter Property="Height" Value="36" />
-  </Style>
-  <Style Selector="Border.next-strip ItemsControl#NextLater">
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-    <Setter Property="BorderThickness" Value="0,1,0,0" />
-    <Setter Property="Padding" Value="0,4,0,0" />
-  </Style>
-  <Style Selector="Grid.next-later">
-    <Setter Property="Margin" Value="0,3" />
-  </Style>
-  <Style Selector="Border.next-strip.compact">
-    <Setter Property="Padding" Value="12,7" />
-  </Style>
-  <Style Selector="Border.next-strip.compact Grid#NextRows">
-    <Setter Property="RowSpacing" Value="4" />
-  </Style>
-  <Style Selector="Border.next-strip.compact c|AlbumArt#NextArt">
-    <Setter Property="Width" Value="30" />
-    <Setter Property="Height" Value="30" />
-  </Style>
-  <Style Selector="Border.next-strip.compact Grid.next-later">
-    <Setter Property="Margin" Value="0,1" />
-  </Style>
 </Styles>

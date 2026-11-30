@@ -177,21 +177,17 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// One deck (#462): the deck on the left, as in most players, UP NEXT beside it, and the
-    /// mixer on the right, with no crossfader or side keys (playing the next song puts it in the
-    /// room). Both players' views share the deck's place; the one the room hears shows.
+    /// One deck (#462): the deck, as in most players, with the mixer on its right and no
+    /// crossfader or side keys (playing the next song puts it in the room). Both players' views
+    /// share the deck's place; the one the room hears shows. The next song is atop the queue.
     /// </summary>
     private void ApplySingleDeck(bool single)
     {
-        DecksRow.ColumnDefinitions = ColumnDefinitions.Parse(single ? "2*,*,212" : "*,212,*");
+        DecksRow.ColumnDefinitions = ColumnDefinitions.Parse(single ? "*,212" : "*,212,*");
         Grid.SetColumn(RightDecks, single ? 0 : 2);
-        Grid.SetColumn(MixerPanel, single ? 2 : 1);
-        NextStrip.Classes.Set("compact", Vm.CompactDecks);
-        NextLater.ItemsSource = single ? Vm.AirLine?.Later : null;
         Deck2View.Classes.Set("meter-left", !single);   // its meter on the right, as Deck 1's
         Deck2View.Accent = (IBrush)this.FindResource(single ? "Deck1Brush" : "Deck2Brush")!;
         Crossfader.IsVisible = LeftSideButton.IsVisible = RightSideButton.IsVisible = !single;
-        NextStrip.IsVisible = single;
         Grid.SetColumn(RoomEqKey, single ? 0 : 1);
         Grid.SetColumnSpan(RoomEqKey, single ? 3 : 1);
         RoomEqKey.Margin = single ? default : new Thickness(6, 0);

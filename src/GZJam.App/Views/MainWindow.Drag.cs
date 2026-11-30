@@ -277,10 +277,10 @@ public partial class MainWindow
         return IsOver(QueueArea, at) ? QueueArea : null;
     }
 
-    /// <summary>Hidden decks' rows atop the queue (#177), and one deck's Next box (#462), when they show.</summary>
+    /// <summary>Hidden decks' rows atop the queue (#177), and one deck's next song there (#462), when they show.</summary>
     private IEnumerable<Border> DeckRows => (QueueDecks.IsEffectivelyVisible
         ? QueueDecks.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("deck-row"))
-        : []).Concat(NextStrip.IsEffectivelyVisible ? [NextStrip] : []);
+        : []).Concat(QueueNext.IsEffectivelyVisible ? [QueueNext] : []);
 
     private static void SetRowDropState(Border row, bool? accepted)
     {
