@@ -86,6 +86,7 @@ public sealed class SingleDeckTests
         Assert.False(Find<Control>(deck, "PreviewButton").IsEffectivelyVisible);
         Assert.False(Find<Control>(deck, "TempoFader").IsEffectivelyVisible);
         Assert.False(Find<Control>(deck, "DeckName").IsEffectivelyVisible);
+        Assert.False(Find<Control>(deck, "DeckMeter").IsEffectivelyVisible);   // MAIN's meter says it all
 
         // Hidden decks have their own rows atop the queue, the next among them.
         vm.DeckSize = DeckSize.Hidden;
@@ -102,6 +103,7 @@ public sealed class SingleDeckTests
         Assert.True(Find<Control>(app, "Crossfader").IsVisible);
         Assert.False(next.IsEffectivelyVisible);
         Assert.True(Find<Control>(deck, "CueButton").IsEffectivelyVisible);
+        Assert.True(Find<Control>(deck, "DeckMeter").IsEffectivelyVisible);
         Assert.False(Find<Control>(deck, "NextSongButton").IsEffectivelyVisible);
         Assert.Null(vm.AirLine.Waiting);
     }
@@ -343,6 +345,35 @@ public sealed class SingleDeckTests
         AppHarness.Settle(50);
         Assert.False(Find<Control>(app, "PlayedPanel").IsEffectivelyVisible);
         Assert.Empty(vm.AirLine.Played);
+    }
+
+    [AvaloniaFact]
+    public void The_first_run_asks_one_deck_or_two_beside_adding_music()
+    {
+        using var app = new AppHarness();
+        var vm = app.ViewModel;
+        foreach (var root in app.Database.GetRoots())
+            vm.Library.RemoveRoot(root.Id);
+        AppHarness.Settle(100);
+        Assert.True(vm.Library.HasNoRoots);   // as on the first day
+
+        Control choice = Find<Control>(app, "FirstRunDecks");
+        Button one = Find<Button>(app, "ChooseOneDeck"), two = Find<Button>(app, "ChooseTwoDecks");
+        Assert.True(choice.IsEffectivelyVisible);
+        Assert.Contains("on", two.Classes);   // two to start with
+        Assert.DoesNotContain("on", one.Classes);
+        app.Screenshot("first-run-decks");
+
+        one.Command!.Execute(one.CommandParameter);
+        AppHarness.Settle(50);
+        Assert.True(vm.SingleDeck);
+        Assert.Equal(1, app.Settings.DeckCount);
+        Assert.Contains("on", one.Classes);
+        Assert.DoesNotContain("on", two.Classes);
+        two.Command!.Execute(two.CommandParameter);
+        AppHarness.Settle(50);
+        Assert.False(vm.SingleDeck);
+        Assert.Equal(2, app.Settings.DeckCount);
     }
 
     [AvaloniaFact]

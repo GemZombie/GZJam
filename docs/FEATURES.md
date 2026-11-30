@@ -2600,8 +2600,10 @@ is what's playing and what's next.
   hidden rows): with nothing else on air, the crossfader is set to its side at once (silent:
   nothing is playing) and it plays; with a song on air, refused with a hint.
 - `DeckView.IsSingle` (class `single`): `decks-only` parts left off (number, CUE, 🎧, Eject, tempo
-  fader); ⋯ always shows, with Tempo steps (±8%) in it. `DecksRow` is "*,212": both players'
+  fader, and the deck's meter: with no crossfader it shows what MAIN's does); ⋯ always shows, with Tempo steps (±8%) in it. `DecksRow` is "*,212": both players'
   views share column 0 (the one `Now` names shows, in Deck 1's color), the mixer column 1.
+- The first run asks (`FirstRunDecks`, in the empty library's "Add your music folder" panel, so
+  it goes with it): one deck or two, `MainWindowViewModel.ChooseDecks`; four in Settings.
 - `DeckViewModel.RowName` / `AccentLabel`: NOW PLAYING / NEXT and Deck 1's color for the rows atop
   the queue and the hidden decks' line.
 - The gap, made visible (part 2): with no crossfader gliding across to watch, a silent gap could
