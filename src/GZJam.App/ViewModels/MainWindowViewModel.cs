@@ -43,6 +43,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             OpenServerPlaylistFolders = settings.OpenServerPlaylistFolders,
         };
         Art = new AlbumArtCache(database, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(database.DatabasePath))!, "art"));
+        NowPlaying = new NowPlayingViewModel(this, settings);
         Queue = new QueueViewModel();
         Queue.Items.CollectionChanged += (_, _) =>
         {
@@ -207,6 +208,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     /// <summary>Songs' album art, for the decks, queue and library.</summary>
     public AlbumArtCache Art { get; }
+
+    /// <summary>The now-playing screen for a second monitor (#464).</summary>
+    public NowPlayingViewModel NowPlaying { get; }
 
     /// <summary>What's happening in the background (copying songs out, scanning, then analyzing), for the top bar.</summary>
     public string? BackgroundStatus => ExportStatus ?? Servers.SyncStatus ?? Library.ScanStatus ?? Servers.KeepWholeStatus
@@ -1867,6 +1871,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         if (_single && AirLine?.Waiting is { IsFinished: true } played)
             Retire(played);   // one deck: the song that ended, once the next has started (#462)
         Preview?.Refresh();
+        NowPlaying.Tick();   // about once a second, while it's open (#464)
         KeepNight();
         Room.Refresh();
         if (!_roomHasHeardMusic && Decks.Any(d => d.IsOnAir))

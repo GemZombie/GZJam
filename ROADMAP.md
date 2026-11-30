@@ -211,6 +211,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
   playing with its waveform and EQ, the next song atop the queue, ⏭ to play it, no crossfader.
   Through the gap the deck counts down large, and tonight's played songs sit above the queue, so
   the night reads as one list.
+- [A now-playing screen](https://github.com/GemZombie/GZJam/issues/464) for a second monitor: the
+  song playing, large, with its album art and the last few songs, for the dancers.
 
 ## Planned next
 

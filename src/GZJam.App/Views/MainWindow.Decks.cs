@@ -80,6 +80,12 @@ public partial class MainWindow
                     ApplyTouchMode();
                     ApplyDeckLayout();   // the compact mixer's crossfader is finger-sized too
                 }
+                else if (e.PropertyName == nameof(SettingsViewModel.NowPlayingScreen))
+                {
+                    ApplyNowPlaying();
+                    if (vm.Settings.NowPlayingScreen && _nowPlaying is null)
+                        vm.ShowNotice("The now-playing screen shows on a second screen: plug one in.", 6);
+                }
             };
             if (vm.AirLine is { } airLine)
             {

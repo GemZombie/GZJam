@@ -24,6 +24,7 @@ public enum KeyCommand
     QueueWide,
     FullScreen,
     Settings,
+    NowPlayingScreen,
 }
 
 /// <summary>A key's action: a command, and for the deck ones, which deck (1 to 4).</summary>
@@ -56,6 +57,7 @@ public readonly record struct KeyAction(KeyCommand Command, int Deck = 0)
         KeyCommand.QueueWide => "The queue takes the room in the middle, and back",
         KeyCommand.FullScreen => "Full screen, and back",
         KeyCommand.Settings => "Settings, and closed again",
+        KeyCommand.NowPlayingScreen => "The now-playing screen on a second monitor, and off",
         _ => Command.ToString(),
     };
 
@@ -295,7 +297,7 @@ public sealed class KeyMap
         new(KeyCommand.CrossfadeTo1), new(KeyCommand.CrossfadeTo2), new(KeyCommand.AutoPlay),
         new(KeyCommand.MainUp), new(KeyCommand.MainDown), new(KeyCommand.PhonesUp), new(KeyCommand.PhonesDown),
         new(KeyCommand.Search), new(KeyCommand.SongInfo), new(KeyCommand.CompactDecks), new(KeyCommand.HideDecks),
-        new(KeyCommand.QueueWide), new(KeyCommand.FullScreen), new(KeyCommand.Settings),
+        new(KeyCommand.QueueWide), new(KeyCommand.FullScreen), new(KeyCommand.Settings), new(KeyCommand.NowPlayingScreen),
     ];
 
     /// <summary>GZJam's own keys for an action, on this computer.</summary>

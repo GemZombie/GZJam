@@ -2573,6 +2573,26 @@ A DJ trying GZJam on a laptop saw 6 songs in the library and 5 in the queue (Mix
   with a `CustomSortComparer`. A tag sharing a name with one of GZJam's columns is "Energy (tag)".
 - Not in the queue's parts, *Search only in* or exports yet.
 
+### Status: a now-playing screen (#464, 1.10)
+
+For a second monitor facing the dancers (a portable one, a projector): what the room hears, large.
+
+- `NowPlayingViewModel`: the song on air (`AirLine.Now`, else any deck on air), or the last one
+  for `StillPlaying` (30 s: a gap, a pause), then LAST PLAYED; its `AirProgress`; the last three of
+  `History.Tonight` (the song shown left out once it's recorded); `AirLine.NextText` only with
+  `AppSettings.NowPlayingShowsNext`. Never ratings, energy or labels. Read once a second, from
+  `MainWindowViewModel.Tick`, and only while it's open (`IsShown`).
+- `NowPlayingWindow`: laid out at 1920 x 1080 in a `Viewbox`, so any screen gets the same; dark,
+  no pointer, Esc turns it off. The full picture (`AlbumArtFinder`) decoded off the UI thread at
+  720 wide over the small cached one; a server's song keeps the small one.
+- `MainWindow.NowPlaying`: `AppSettings.NowPlayingScreen` (Settings › Screen, `KeyCommand.NowPlayingScreen`,
+  no key to start with) opens it full screen on `ChooseNowPlayingScreen`'s pick, the biggest
+  screen GZJam's window isn't mostly on; one screen, none (and a notice). `Screens.Changed`
+  closes it when its screen goes and opens it when one comes. Not followed: GZJam's window
+  dragged onto its screen.
+- A `Run` bound to a record's property binds two ways and wrote its `StringFormat` back without end
+  (a stack overflow): the earlier songs' runs are `Mode=OneWay`.
+
 ### Status: one deck (#462, 1.10)
 
 From a DJ who plays from a list (Embrace and Apple Music): two decks were confusing; what matters

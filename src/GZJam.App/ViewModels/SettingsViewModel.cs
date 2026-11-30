@@ -327,6 +327,35 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>The now-playing screen on a second monitor (see <see cref="AppSettings.NowPlayingScreen"/>).</summary>
+    public bool NowPlayingScreen
+    {
+        get => _settings.NowPlayingScreen;
+        set
+        {
+            if (value == _settings.NowPlayingScreen)
+                return;
+            _settings.NowPlayingScreen = value;
+            Log.Info($"Now-playing screen {(value ? "on" : "off")}");
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>What's next on the now-playing screen (see <see cref="AppSettings.NowPlayingShowsNext"/>).</summary>
+    public bool NowPlayingShowsNext
+    {
+        get => _settings.NowPlayingShowsNext;
+        set
+        {
+            if (value == _settings.NowPlayingShowsNext)
+                return;
+            _settings.NowPlayingShowsNext = value;
+            Log.Info($"Now-playing screen: what's next {(value ? "shown" : "not shown")}");
+            OnPropertyChanged();
+            _owner.NowPlaying.Refresh();
+        }
+    }
+
     /// <summary>Smaller decks (also switched from the top bar, the key and the grip).</summary>
     public bool CompactDecks
     {
