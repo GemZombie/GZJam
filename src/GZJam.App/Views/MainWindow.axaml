@@ -987,6 +987,29 @@
                        Text="GZJam shows your folders exactly as they are on disk, and never moves or renames your files unless you ask it to." />
             <Button Content="Add folder…" HorizontalAlignment="Center" Padding="16,8" Click="OnAddFolderClick"
                     Background="{StaticResource AccentBrush}" Foreground="White" />
+            <!-- The first run (#462): how the DJ plays. Gone with the empty library, as this is;
+                 four decks, and this again, in Settings › Decks. -->
+            <StackPanel x:Name="FirstRunDecks" Spacing="8" Margin="0,22,0,0" HorizontalAlignment="Center">
+              <TextBlock Classes="label" Text="HOW DO YOU DJ?" HorizontalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                <Button x:Name="ChooseOneDeck" Classes="deck-choice" Classes.on="{Binding SingleDeck}"
+                        Command="{Binding ChooseDecksCommand}" CommandParameter="1">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="One deck" FontWeight="SemiBold" FontSize="13.5" />
+                    <TextBlock Classes="muted" Text="I play from a list: what's playing, and what's next" FontSize="11.5" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="ChooseTwoDecks" Classes="deck-choice" Classes.on="{Binding TwoDecks}"
+                        Command="{Binding ChooseDecksCommand}" CommandParameter="2">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Two decks" FontWeight="SemiBold" FontSize="13.5" />
+                    <TextBlock Classes="muted" Text="I mix: a crossfader, and the next song on its own deck" FontSize="11.5" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <TextBlock Classes="muted" FontSize="11" HorizontalAlignment="Center"
+                         Text="Change it any time, or choose four, in Settings › Decks." />
+            </StackPanel>
           </StackPanel>
           <Border x:Name="AlsoOnBar" Grid.Row="2" Classes="chip" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                   Margin="0,0,0,12" Padding="12,6" IsVisible="{Binding Library.HasFooter}" ZIndex="2">

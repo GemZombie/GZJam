@@ -16,9 +16,10 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 New:
 
 - **One deck, for playing from a list** (#462). Settings › Decks › *Decks* now offers one, two
-  or four. With one, the deck shows the song the room hears, with its waveform, time, EQ, FADE
-  OUT, play key and a new ⏭, and the mixer is beside it. There's no crossfader, CUE or deck
-  numbers. The song that plays next is at the top of the queue, marked NEXT, with its own 🎧 and
+  or four, and GZJam's first run asks: one deck ("I play from a list") or two ("I mix"). With one,
+  the deck shows the song the room hears, with its waveform, time, EQ, FADE OUT, play key and a
+  new ⏭, and the mixer is beside it. There's no crossfader, CUE, deck numbers or deck meter
+  (MAIN's shows the same). The song that plays next is at the top of the queue, marked NEXT, with its own 🎧 and
   EQ. ⏭ plays it: at once if the song is paused or over, otherwise after fading it out and the
   gap, counting down, auto-play on or not. Underneath it's still two players, so the next song is
   read ahead and auto-play's gap works as before. With no crossfader to watch, the gap is easy to

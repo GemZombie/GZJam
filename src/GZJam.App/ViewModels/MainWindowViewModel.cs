@@ -968,6 +968,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>How many decks are on screen: 1, 2 or 4.</summary>
     public int DeckCount => _single ? 1 : _deckCount;
 
+    /// <summary>Two decks on screen: the usual, for the first run's choice.</summary>
+    public bool TwoDecks => DeckCount == 2;
+
+    /// <summary>
+    /// The first run's choice (#462), beside adding music: one deck to play from a list, or two
+    /// to mix. Four, and this again, are in Settings › Decks.
+    /// </summary>
+    [RelayCommand]
+    private void ChooseDecks(string count) => SetDeckCount(int.Parse(count, CultureInfo.InvariantCulture));
+
     /// <summary>Smaller decks, for more songs in the library and queue (see <see cref="AppSettings.CompactDecks"/>).</summary>
     public bool CompactDecks
     {
@@ -1152,6 +1162,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(FourDecks));
         OnPropertyChanged(nameof(SingleDeck));
         OnPropertyChanged(nameof(DeckCount));
+        OnPropertyChanged(nameof(TwoDecks));
         Settings.DeckCountChanged();
     }
 

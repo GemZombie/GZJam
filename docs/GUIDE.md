@@ -143,14 +143,15 @@ says so, and how to avoid it (choose another output as Windows' default).
 
 ## Decks
 
-Two decks to start with. Settings › Decks › *Decks* offers one, two or four (four: Deck 3 under
-Deck 1, Deck 4 under Deck 2, each half height).
+Two decks to start with, unless you chose one the first time GZJam opened (it asks, beside adding
+your music). Settings › Decks › *Decks* offers one, two or four (four: Deck 3 under Deck 1, Deck 4
+under Deck 2, each half height).
 
 **One deck**, if you play from a list rather than mixing: the deck shows the song the room hears,
 with the mixer beside it, and the queue is your list. The song that plays next is at its top,
 marked **NEXT**, with its 🎧 to hear it in the headphones and its own EQ. Double-click a song, or
 drag it onto NEXT, to make it next; the queue and auto-play feed it as usual. There's no
-crossfader, CUE or deck numbers. **⏭** on the deck plays the next song: at once if the song
+crossfader, CUE, deck numbers or deck meter (MAIN's shows the same). **⏭** on the deck plays the next song: at once if the song
 playing is paused or over; while it plays, it fades it out and the next starts after the gap, as
 auto-play would, whether auto-play is on or not (two taps, if you chose two taps to pause).
 Through the gap, the song that ended stays on the deck, marked *ENDED*, and the deck counts down
