@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GZJam.App.ViewModels"
+        xmlns:c="using:GZJam.App.Controls"
+        x:Class="GZJam.App.Views.NowPlayingWindow"
+        x:DataType="vm:NowPlayingViewModel"
+        Title="GZJam · Now playing"
+        Background="#07090C" ShowInTaskbar="False" CanResize="True"
+        Width="960" Height="540" WindowStartupLocation="Manual">
+  <!-- The now-playing screen (#464), full screen on a second monitor facing the dancers: laid out
+       for 1920 x 1080 and scaled to the screen, so it reads the same on a portable monitor or a
+       projector. Dark, and still: it changes about once a second (NowPlayingViewModel). -->
+  <Viewbox Stretch="Uniform">
+    <Grid Width="1920" Height="1080">
+      <!-- Nothing played yet tonight: only the name, quietly -->
+      <TextBlock x:Name="IdleName" Text="GZJam" FontSize="64" FontWeight="SemiBold" Foreground="#2A303A"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsIdle}" />
+
+      <Grid Margin="110,96,110,84" RowDefinitions="*,Auto" IsVisible="{Binding !IsIdle}">
+        <!-- The song: art, then what it is -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="88" IsVisible="{Binding HasSong}">
+          <Border x:Name="ArtFrame" Width="640" Height="640" CornerRadius="14" ClipToBounds="True" VerticalAlignment="Center"
+                  Background="#0E1116">
+            <Panel>
+              <!-- The small picture GZJam already has, at once; the full one over it once it's read -->
+              <c:AlbumArt x:Name="SmallArt" SongPath="{Binding ArtPath}" CornerRadius="14" Accent="{StaticResource AccentBrush}" />
+              <Image x:Name="BigArt" Stretch="UniformToFill" />
+            </Panel>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="14">
+            <TextBlock x:Name="HeadingText" Text="{Binding Heading}" FontSize="30" FontWeight="Bold" LetterSpacing="6"
+                       Foreground="{StaticResource AccentBrush}" />
+            <TextBlock x:Name="TitleText" Text="{Binding Title}" FontSize="92" FontWeight="SemiBold" Foreground="#F2F4F7"
+                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" LineHeight="104" />
+            <TextBlock x:Name="ArtistText" Text="{Binding Artist}" FontSize="54" Foreground="#C5CBD5"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="DetailsText" Text="{Binding Details}" FontSize="36" Foreground="#7C8594"
+                       TextTrimming="CharacterEllipsis" />
+            <!-- How far into the song: slim, in the accent -->
+            <Border Height="8" CornerRadius="4" Background="#1A1F27" Margin="0,34,0,0" ClipToBounds="True"
+                    IsVisible="{Binding IsPlaying}">
+              <c:AirBar x:Name="SongBar" Progress="{Binding Progress}" Fill="{StaticResource AccentBrush}" />
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <!-- Earlier tonight, latest first, and what's next if the DJ shows it -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="80" Margin="0,56,0,0">
+          <StackPanel Spacing="10" IsVisible="{Binding HasEarlier}">
+            <TextBlock Text="EARLIER" FontSize="24" FontWeight="Bold" LetterSpacing="5" Foreground="#5D6574" />
+            <ItemsControl x:Name="EarlierList" ItemsSource="{Binding Earlier}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NowPlayingEarlier">
+                  <Grid ColumnDefinitions="150,*" Margin="0,4">
+                    <TextBlock Text="{Binding When}" FontSize="30" Foreground="#5D6574" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" FontSize="34" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                      <Run Text="{Binding Title, Mode=OneWay}" Foreground="#C5CBD5" FontWeight="SemiBold" />
+                      <Run Text="{Binding Artist, Mode=OneWay, StringFormat='  {0}'}" Foreground="#7C8594" />
+                    </TextBlock>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="10" MaxWidth="620" VerticalAlignment="Bottom" IsVisible="{Binding HasNext}">
+            <TextBlock Text="UP NEXT" FontSize="24" FontWeight="Bold" LetterSpacing="5" Foreground="#5D6574" />
+            <TextBlock x:Name="NextLine" Text="{Binding NextText}" FontSize="34" Foreground="#C5CBD5" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Viewbox>
+</Window>

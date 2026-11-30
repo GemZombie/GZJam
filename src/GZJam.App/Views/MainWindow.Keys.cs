@@ -107,6 +107,9 @@ public partial class MainWindow
             case KeyCommand.FullScreen:
                 ToggleFullScreen();   // #155
                 return true;
+            case KeyCommand.NowPlayingScreen:
+                Vm.Settings.NowPlayingScreen = !Vm.Settings.NowPlayingScreen;   // #464
+                return true;
             case KeyCommand.Settings:
                 if (IsSettingsOpen)
                     CloseSettings();

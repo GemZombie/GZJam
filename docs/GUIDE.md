@@ -1067,7 +1067,7 @@ no title bar (and so no close button), or a touch screen. It asks first while th
 - **Decks:** *Decks* (one, two or four), *Compact decks*, *Fade-out length*, *Loading a playing deck* (Block it, Ask first, Allow
   it), *Pausing or fading out the live deck* (Tap, or Tap twice).
 - **Screen:** **Touch mode**: bigger keys, rows, menus and crossfader for fingers. Touch works
-  either way.
+  either way. **Now-playing screen**: see [A screen for the dancers](#a-screen-for-the-dancers).
 - **Keys:** your own keyboard shortcuts. See [Choosing your own keys](#choosing-your-own-keys).
 - **Library:** *Songs you add go to* (where *Add to my music* copies songs, from a server or Files), *Import from Mixxx*, *Import playlists*, *Ratings in the song files*, **Back up my library**, **Restore a backup**, *Start over with
   an empty library*, and *Near a BPM* (how far `~bpm:` reaches).
@@ -1092,6 +1092,20 @@ under `backups`.
 ---
 
 ## At a gig
+
+### A screen for the dancers
+
+With a second monitor plugged into the laptop (a portable one, or the venue's projector), turn on
+Settings › Screen › **Now-playing screen**. The song the room hears fills it: its album art,
+title and artist, album and year, and a slim bar for how far in it is; under it, the last three
+songs with when they played. **Show what's next** adds the song after it (off to start with, so
+nothing's given away). It never shows your hearts, energy or labels.
+
+It goes full screen on the monitor GZJam's window isn't on, never on yours: with one screen it
+waits, and it shows as soon as a second is plugged in. Unplugged mid-night, it closes quietly and
+comes back when plugged in again. Press **Esc** on it, or give it a key in Settings › Keys, to
+turn it off. It changes about once a second and nothing on it moves, so it costs the laptop
+little; still, try it with your monitor before a night.
 
 ### Plugging into the venue's sound
 

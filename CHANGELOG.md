@@ -29,6 +29,12 @@ New:
   one list, top to bottom: the last three, or all of them with *Show all*. 🎧 previews one, its
   menu is History's, and dragging one back into the queue plays it again. Compact and hidden work
   as with two decks, their rows saying NOW PLAYING and NEXT; hidden decks' line counts down too.
+- **A now-playing screen for a second monitor** (#464). Plug in a portable monitor or a projector
+  and turn on Settings › Screen › *Now-playing screen*: the song the room hears fills it, with
+  its album art, artist, album and year and a slim bar for how far in, and the last three songs
+  under it, for the dancers. What's next can show too (off by default). It goes on the screen
+  GZJam's window isn't on, never on yours; unplugged mid-night it closes, and comes back when
+  plugged in again. Esc on it, or a key you choose, turns it off.
 
 Fixed:
 

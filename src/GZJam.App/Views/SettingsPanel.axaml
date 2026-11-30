@@ -240,6 +240,27 @@
                 <ToggleButton x:Name="TouchModeSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding TouchMode}" />
               </Grid>
             </Border>
+            <!-- #464 -->
+            <TextBlock Classes="settings-group" Text="NOW-PLAYING SCREEN" />
+            <Border Classes="settings-card">
+              <StackPanel>
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="setting" Text="On a second monitor" />
+                    <TextBlock Classes="setting-help" Text="What's playing, large, with its album art and the last few songs: full screen on the other monitor (a portable one, say), for the dancers. It shows whenever one's plugged in, never on yours. Esc on it, or its key (see Keys), turns it off." />
+                  </StackPanel>
+                  <ToggleButton x:Name="NowPlayingSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding NowPlayingScreen}" />
+                </Grid>
+                <Border Classes="settings-rule" />
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NowPlayingScreen}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="setting" Text="Show what's next" />
+                    <TextBlock Classes="setting-help" Text="The song after this one, too. Off, nothing's given away." />
+                  </StackPanel>
+                  <ToggleButton x:Name="NowPlayingNextSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding NowPlayingShowsNext}" />
+                </Grid>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </ScrollViewer>
 

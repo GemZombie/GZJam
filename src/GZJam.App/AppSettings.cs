@@ -118,6 +118,15 @@ public sealed class AppSettings
     public bool TouchMode { get; set; }
 
     /// <summary>
+    /// The now-playing screen (#464): what the room hears, large, full screen on a second monitor
+    /// (the one GZJam's window isn't on) whenever one's plugged in. Off by default.
+    /// </summary>
+    public bool NowPlayingScreen { get; set; }
+
+    /// <summary>The now-playing screen shows what's next too. Off by default: it can spoil a surprise.</summary>
+    public bool NowPlayingShowsNext { get; set; }
+
+    /// <summary>
     /// Smaller decks, so the library and queue show more songs (a laptop's screen). Switched from
     /// the top bar, with Ctrl/Cmd+D, or the grip under the decks; DJs flip it back and forth.
     /// </summary>
