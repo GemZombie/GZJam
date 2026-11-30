@@ -13,6 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 1.10.0-beta.1.
+
+## 1.10.0-beta.1 (2026-11-30)
+
+The first beta of 1.10: **one deck**, for DJs who play from a list rather than mixing, and a
+**now-playing screen** for a second monitor, for the dancers. One deck is a new way of using
+GZJam (pick it in Settings › Decks, or the first time GZJam opens), so it's a beta first: try it
+on a night, and say what feels wrong.
+
 New:
 
 - **One deck, for playing from a list** (#462). Settings › Decks › *Decks* now offers one, two

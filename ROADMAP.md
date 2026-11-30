@@ -207,6 +207,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
+**In 1.10,** to try now in [1.10.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.10.0-beta.1):
+
 - [One deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the song
   playing with its waveform and EQ, the next song atop the queue, ⏭ to play it, no crossfader.
   Through the gap the deck counts down large, and tonight's played songs sit above the queue, so
@@ -222,11 +224,11 @@ Fixes come as 1.9.1, 1.9.2 and so on. Found something? Say so in
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
 
+**1.10: one deck, and a screen for the dancers,** in beta now (see above).
+
 **After that:**
 - [Keys without Ctrl](https://github.com/GemZombie/GZJam/issues/454): plain keys you choose, which
   work when you're not typing in a box
-- [Single deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the
-  song playing with its waveform and EQ, what's next atop the queue, and the night as one list
 - [Group different versions of the same song](https://github.com/GemZombie/GZJam/issues/9), to
   choose between them when it's time to play one
 - [iTunes / Music as a library source](https://github.com/GemZombie/GZJam/issues/97), kept in
