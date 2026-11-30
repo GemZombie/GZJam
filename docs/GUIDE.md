@@ -143,8 +143,24 @@ says so, and how to avoid it (choose another output as Windows' default).
 
 ## Decks
 
-Two decks to start with; four if you turn on **Four decks** in Settings › Decks (Deck 3 under
+Two decks to start with. Settings › Decks › *Decks* offers one, two or four (four: Deck 3 under
 Deck 1, Deck 4 under Deck 2, each half height).
+
+**One deck**, if you play from a list rather than mixing: the deck shows the song the room hears,
+with the mixer beside it, and the queue is your list. The song that plays next is at its top,
+marked **NEXT**, with its 🎧 to hear it in the headphones and its own EQ. Double-click a song, or
+drag it onto NEXT, to make it next; the queue and auto-play feed it as usual. There's no
+crossfader, CUE or deck numbers. **⏭** on the deck plays the next song: at once if the song
+playing is paused or over; while it plays, it fades it out and the next starts after the gap, as
+auto-play would, whether auto-play is on or not (two taps, if you chose two taps to pause).
+Through the gap, the song that ended stays on the deck, marked *ENDED*, and the deck counts down
+where its time was (*NEXT SONG IN 3*), its light blinking and a bar along its top draining, until
+the next one starts. Above the next song, **PLAYED TONIGHT** lists the songs already played,
+dimmed, so the night reads top to bottom: the last three, or all of them with *Show all*. 🎧
+previews one, right-click gives History's menu, and dragging one back into the queue plays it
+again (a double-click does nothing there, so a played song isn't made next by mistake). The tempo,
+rarely needed this way, is in the deck's **⋯** menu. Compact and hidden decks work as with two, their rows saying NOW PLAYING and
+NEXT. Underneath it's two players, so the next song is read ahead and starts without a blip.
 
 **Deck size:** on a laptop, the decks can be made smaller so the library and queue show more songs.
 The switch beside the gear in the top bar has three keys: **full** decks, **compact** decks, and
@@ -1047,7 +1063,7 @@ no title bar (and so no close button), or a touch screen. It asks first while th
   level** (how loud songs come out once matched: *Usual*, or 2, 4 or 7 dB lower for more headroom
   on a mixer or PA that clips easily, so turn its channel up to make up for it), and **Protection
   against crackles** (Normal: higher if the sound crackles or drops out, see below).
-- **Decks:** *Four decks*, *Compact decks*, *Fade-out length*, *Loading a playing deck* (Block it, Ask first, Allow
+- **Decks:** *Decks* (one, two or four), *Compact decks*, *Fade-out length*, *Loading a playing deck* (Block it, Ask first, Allow
   it), *Pausing or fading out the live deck* (Tap, or Tap twice).
 - **Screen:** **Touch mode**: bigger keys, rows, menus and crossfader for fingers. Touch works
   either way.

@@ -91,7 +91,9 @@ release.
   next day.
 
 **Decks**
-- Two decks, or four in the same space.
+- One deck, two, or four in the same space. One is for playing from a list: the song playing,
+  with the next song atop the queue, ⏭ to play it, and no crossfader; two players underneath, so the next song
+  is ready and the gap works as with two.
 - Double-click a song to put it on the deck that plays next, never the one on air.
 - Compact decks for a laptop: smaller decks, so the library and queue show more songs. Or hide
   the decks, for the most songs on screen: they sit at the top of the queue, in the order the room
@@ -205,7 +207,10 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
-Nothing yet since 1.9.0.
+- [One deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the song
+  playing with its waveform and EQ, the next song atop the queue, ⏭ to play it, no crossfader.
+  Through the gap the deck counts down large, and tonight's played songs sit above the queue, so
+  the night reads as one list.
 
 ## Planned next
 
@@ -219,7 +224,7 @@ Fixes come as 1.9.1, 1.9.2 and so on. Found something? Say so in
 - [Keys without Ctrl](https://github.com/GemZombie/GZJam/issues/454): plain keys you choose, which
   work when you're not typing in a box
 - [Single deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the
-  song playing with its waveform and EQ, what's next under it, and the night as one list
+  song playing with its waveform and EQ, what's next atop the queue, and the night as one list
 - [Group different versions of the same song](https://github.com/GemZombie/GZJam/issues/9), to
   choose between them when it's time to play one
 - [iTunes / Music as a library source](https://github.com/GemZombie/GZJam/issues/97), kept in

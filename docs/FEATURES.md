@@ -2573,6 +2573,53 @@ A DJ trying GZJam on a laptop saw 6 songs in the library and 5 in the queue (Mix
   with a `CustomSortComparer`. A tag sharing a name with one of GZJam's columns is "Energy (tag)".
 - Not in the queue's parts, *Search only in* or exports yet.
 
+### Status: one deck (#462, 1.10)
+
+From a DJ who plays from a list (Embrace and Apple Music): two decks were confusing; what matters
+is what's playing and what's next.
+
+- `AppSettings.DeckCount` 1: `MainWindowViewModel.SingleDeck`, with `ActiveDecks` still Decks 1
+  and 2. Nothing in the audio changes: read-ahead, auto-play's gap and its crossfader glide work
+  as with two; the crossfader is just not on screen.
+- `AirLineViewModel.Now` is the deck on screen. With one deck it holds on to the song that ended
+  (or was paused) until another plays to the room, though the gap's glide moves the crossfader
+  across underneath. `Waiting` is the other player; `NextInQueue` is it once loaded, with the
+  decks on screen, shown atop the queue as a queue row marked NEXT (`QueueNext`, a `deck-row`, so
+  drops reach it through `DeckRows`), with its 🎧, EQ and length, the same columns as the queue's.
+  Till something's on it, the queue's first song is next.
+- Why atop the queue: a box beside the deck for what's next (first with a play key, big time and
+  art; then as a list of the next few) read as a second deck, the confusion one deck is for. In
+  most players the next song is just the top of the queue.
+- ⏭ (`DeckViewModel.PlayNext`, `MainWindowViewModel.PlayNext`): with the song paused or over, the
+  other player starts at once (the queue's top loaded first if it's empty); while it plays, it
+  fades out (`AutoPlayViewModel.PlayNextAfter`) and `OnDeckFinished` goes on as auto-play would,
+  gap and countdown, even with auto-play off (its `Tick` runs while a gap is pending). Two taps on
+  air if pausing takes two (`IsNextArmed`). A song that's had its turn isn't left as next
+  (`MainWindowViewModel.Retire`): the queue's next takes its place, or the player is emptied.
+- Play on a player out of the room (`DeckViewModel.PutInRoom`, still there for keys and the
+  hidden rows): with nothing else on air, the crossfader is set to its side at once (silent:
+  nothing is playing) and it plays; with a song on air, refused with a hint.
+- `DeckView.IsSingle` (class `single`): `decks-only` parts left off (number, CUE, 🎧, Eject, tempo
+  fader); ⋯ always shows, with Tempo steps (±8%) in it. `DecksRow` is "*,212": both players'
+  views share column 0 (the one `Now` names shows, in Deck 1's color), the mixer column 1.
+- `DeckViewModel.RowName` / `AccentLabel`: NOW PLAYING / NEXT and Deck 1's color for the rows atop
+  the queue and the hidden decks' line.
+- The gap, made visible (part 2): with no crossfader gliding across to watch, a silent gap could
+  look like GZJam stopped. The deck on screen says ENDED (`DeckViewModel.IsEnded`: finished, one
+  deck), and through the gap `AirLineViewModel.Refresh` gives it the next player's countdown
+  (`ShowNextStartsIn`): `Countdown` / `CompactCountdown` take the readout's place (NEXT SONG IN 3,
+  light blinking as STARTS IN's does) and `GapBar`, in the deck's color where the on-air bar
+  goes, drains (`GapLeft`, from `GapLength`, the gap when it began). The NEXT rows atop the queue
+  blink their light by STARTS IN, and the hidden decks' line says STARTS IN 3 for NEXT.
+- Tonight, top to bottom (part 3): `HistoryViewModel.Tonight` is tonight's session's plays,
+  whichever session the History tab shows; `AirLineViewModel.Played` the ones shown above the
+  queue (`PlayedPanel` / `PlayedList`, its own row in `QueueLists` above NEXT), the last
+  `PlayedFolded` (3) unless `IsPlayedOpen`. The song on the deck, recorded after 30 seconds as
+  History counts it, is left out while it's `Now`'s. Rows as the queue's (`FitRow`, same keys) so
+  the columns line up, the time played in the grip and number's room, at 55%. 🎧, History's menu
+  (`PlayedMenu`, the History handlers acting on `_playsList`, the list last pressed) and drag
+  (a copy, as from History); no double-click, next to NEXT.
+
 ### Status: hidden decks atop the queue (#177, 0.9.4)
 
 - A DJ's suggestion after trying hidden decks (#164): the line at the top said what's playing and

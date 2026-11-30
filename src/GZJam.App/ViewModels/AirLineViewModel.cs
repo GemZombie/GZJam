@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using GZJam.Audio;
 using GZJam.Library;
 
@@ -23,6 +24,78 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
 
     public bool HasNow => Now is not null;
 
+    /// <summary>
+    /// With one deck (#462): the other player, whose song plays next. Null with two or four decks.
+    /// </summary>
+    [ObservableProperty]
+    public partial DeckViewModel? Waiting { get; private set; }
+
+    partial void OnNowChanged(DeckViewModel? oldValue, DeckViewModel? newValue)
+    {
+        oldValue?.RowNameChanged();
+        newValue?.RowNameChanged();
+    }
+
+    /// <summary>
+    /// With one deck on screen (#462): the waiting player once a song's on it, shown atop the queue
+    /// as the song that plays next. Null otherwise (hidden decks have their own rows there).
+    /// </summary>
+    [ObservableProperty]
+    public partial DeckViewModel? NextInQueue { get; private set; }
+
+    /// <summary>
+    /// With one deck (#462): tonight's played songs above the queue, so the night reads as one
+    /// list. The song on the deck isn't among them till another takes its place (it's played
+    /// once the room has heard 30 seconds, as History counts it). The last few, unless opened.
+    /// </summary>
+    public ObservableCollection<PlayItem> Played { get; } = [];
+
+    /// <summary>How many played songs show folded.</summary>
+    public const int PlayedFolded = 3;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlayedToggleText))]
+    public partial bool IsPlayedOpen { get; set; }
+
+    /// <summary>Tonight's played songs, the one on the deck aside: for the header and the toggle.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPlayed), nameof(PlayedHeader), nameof(CanFoldPlayed), nameof(PlayedToggleText))]
+    public partial int PlayedCount { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPlayed))]
+    public partial bool PlayedOn { get; private set; }
+
+    public bool ShowsPlayed => PlayedOn && PlayedCount > 0;
+    public string PlayedHeader => $"PLAYED TONIGHT · {PlayedCount}";
+    public bool CanFoldPlayed => PlayedCount > PlayedFolded;
+    public string PlayedToggleText => IsPlayedOpen ? "Show fewer" : $"Show all {PlayedCount}";
+
+    [RelayCommand]
+    private void TogglePlayed() => IsPlayedOpen = !IsPlayedOpen;
+
+    partial void OnIsPlayedOpenChanged(bool value) => UpdatePlayed(owner.SingleDeck);
+
+    private (bool, int, PlayItem?, bool, bool) _played;
+
+    private void UpdatePlayed(bool single)
+    {
+        var tonight = owner.History.Tonight;
+        // The song on the deck, already recorded: not played yet, as far as the list goes.
+        bool onDeck = tonight.Count > 0 && Now?.Track is { } track && tonight[^1].Record.Path == track.Path;
+        var key = (single, tonight.Count, tonight.Count > 0 ? tonight[0] : null, onDeck, IsPlayedOpen);
+        if (key == _played)
+            return;   // most ticks
+        _played = key;
+        int count = single ? tonight.Count - (onDeck ? 1 : 0) : 0;
+        int from = IsPlayedOpen ? 0 : Math.Max(0, count - PlayedFolded);
+        Played.Clear();
+        for (int i = from; i < count; i++)
+            Played.Add(tonight[i]);
+        PlayedCount = count;
+        PlayedOn = single;
+    }
+
     /// <summary>What's next, "Title · Artist"; empty when nothing is loaded or queued.</summary>
     [ObservableProperty]
     public partial string NextText { get; private set; } = "";
@@ -42,10 +115,23 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
     {
         var decks = owner.ActiveDecks;
         DeckViewModel? live = decks.FirstOrDefault(d => d.Deck == mix.LiveDeck);
+        bool single = owner.SingleDeck;
         Now = live is { IsOnAir: true } ? live
             : decks.FirstOrDefault(d => d.IsOnAir)
-            ?? (live is { HasTrack: true } ? live : null);
+            // One deck (#462): the song that ended (or was paused) stays on screen until the next
+            // one starts, though auto-play's gap moves the crossfader across underneath.
+            ?? (single && Now is { HasTrack: true } shown && decks.Contains(shown) ? shown : null)
+            ?? (live is { HasTrack: true } || single ? live : null);
+        Waiting = single ? decks.FirstOrDefault(d => d != Now) : null;
+        foreach (DeckViewModel d in decks)
+        {
+            // One deck: the song on screen counts down to the next through the gap.
+            bool counts = single && d == Now && Waiting is { StartsIn: not null };
+            d.ShowNextStartsIn(counts ? Waiting!.StartsIn : null, counts ? Waiting!.GapLength : 0);
+        }
+        NextInQueue = single && !owner.DecksHidden && Waiting is { HasTrack: true } waiting ? waiting : null;
         UpdateOrder(decks, Now ?? live);
+        UpdatePlayed(single);
 
         DeckViewModel? other = null;
         foreach (DeckViewModel d in decks)
@@ -54,10 +140,14 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
                 other = d;   // a loaded deck, one off air first
         }
         Track? next = other?.Track ?? (queue.Items.Count > 0 ? queue.Items[0].Track : null);
-        if ((other, next) == _next && next?.DisplayTitle == _nextTitle && next?.DisplayArtist == _nextArtist)
+        // Through the gap, the line counts down too (#462): there's no crossfader to see moving.
+        int startsIn = other?.StartsIn is { } left ? (int)Math.Max(1, Math.Ceiling(left)) : 0;
+        if ((other, next) == _next && next?.DisplayTitle == _nextTitle && next?.DisplayArtist == _nextArtist && single == _nextSingle
+            && startsIn == _nextStartsIn)
             return;   // the same as on the last tick: no text made again (#365)
-        (_next, _nextTitle, _nextArtist) = ((other, next), next?.DisplayTitle, next?.DisplayArtist);
-        NextFrom = other is not null ? $"NEXT · DECK {other.Label}" : next is not null ? "NEXT · QUEUE" : "NEXT";
+        (_next, _nextTitle, _nextArtist, _nextSingle, _nextStartsIn) = ((other, next), next?.DisplayTitle, next?.DisplayArtist, single, startsIn);
+        string label = startsIn > 0 ? $"STARTS IN {startsIn}" : "NEXT";
+        NextFrom = other is not null ? single ? label : $"{label} · DECK {other.Label}" : next is not null ? "NEXT · QUEUE" : "NEXT";
         NextText = next is null ? "" : Describe(next);
     }
 
@@ -76,6 +166,8 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
     /// <summary>Where the next song came from on the last tick, and what it said, so its text is made only when it changes.</summary>
     private (DeckViewModel? Deck, Track? Track) _next;
     private string? _nextTitle, _nextArtist;
+    private bool _nextSingle;
+    private int _nextStartsIn;
 
     private void UpdateOrder(IReadOnlyList<DeckViewModel> decks, DeckViewModel? first)
     {

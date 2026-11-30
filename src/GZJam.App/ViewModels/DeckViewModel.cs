@@ -625,6 +625,10 @@ public sealed partial class DeckViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsFadeArmed { get; private set; }
 
+    /// <summary>One deck's ⏭ (#462), on a song the room hears: the first of two taps, as for FADE OUT.</summary>
+    [ObservableProperty]
+    public partial bool IsNextArmed { get; private set; }
+
     /// <summary>
     /// The keys are on this deck (#404): ↑ from the queue's first song came here, to the deck that
     /// plays next. Shown in the selection's blue; Space previews its song.
@@ -657,7 +661,13 @@ public sealed partial class DeckViewModel : ObservableObject
     public bool IsOffAir => IsPlaying && !IsInRoom;
 
     public string Status => IsOnAir ? _owner.AutoPlay?.StopsAfter(this) == true ? "ON AIR · LAST SONG" : "ON AIR" : IsOffAir ? "OFF AIR"
-        : StartsIn is { } left ? $"STARTS IN {Math.Max(1, Math.Ceiling(left)):0}" : "";
+        : StartsIn is { } left ? $"STARTS IN {Math.Max(1, Math.Ceiling(left)):0}" : IsEnded ? "ENDED" : "";
+
+    /// <summary>
+    /// One deck (#462): the song on screen played to its end or was faded out, and stays there
+    /// till the next one starts. Says ENDED where ON AIR was.
+    /// </summary>
+    public bool IsEnded => IsFinished && !IsPlaying && _owner.SingleDeck;
 
     /// <summary>
     /// Auto-play starts this deck after the gap, this many seconds from now; null if it isn't
@@ -670,6 +680,8 @@ public sealed partial class DeckViewModel : ObservableObject
         {
             if (field == value)
                 return;
+            if (field is null && value is { } from)
+                GapLength = from;   // the whole gap, for the bar that drains through it
             field = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsStarting));
@@ -678,14 +690,56 @@ public sealed partial class DeckViewModel : ObservableObject
         }
     }
 
+    /// <summary>How long the gap <see cref="StartsIn"/> counts down was, when it began.</summary>
+    internal double GapLength { get; private set; }
+
     /// <summary>Waiting out auto-play's gap: the status line shows, as when playing.</summary>
     public bool IsStarting => StartsIn is not null;
+
+    /// <summary>
+    /// One deck (#462): on the song on screen, through the gap after it, the seconds till the next
+    /// one starts; null otherwise. With no crossfader gliding across to watch, a silent gap could
+    /// look like GZJam stopped, so the deck counts down large, its light blinking, and a bar along
+    /// its top drains. Set by <see cref="AirLineViewModel"/> each tick.
+    /// </summary>
+    public double? NextStartsIn { get; private set; }
+
+    private double _gapLength;
+
+    internal void ShowNextStartsIn(double? left, double gapLength)
+    {
+        if (NextStartsIn == left && _gapLength == gapLength)
+            return;
+        bool was = NextStartsIn is not null;
+        string text = NextStartsInText;
+        bool light = GapLight;
+        (NextStartsIn, _gapLength) = (left, gapLength);
+        OnPropertyChanged(nameof(NextStartsIn));
+        OnPropertyChanged(nameof(GapLeft));
+        if (was != left is not null)
+            OnPropertyChanged(nameof(IsCountingDown));
+        if (text != NextStartsInText)
+            OnPropertyChanged(nameof(NextStartsInText));
+        if (light != GapLight)
+            OnPropertyChanged(nameof(GapLight));
+    }
+
+    public bool IsCountingDown => NextStartsIn is not null;
+
+    /// <summary>Whole seconds, as STARTS IN counts them.</summary>
+    public string NextStartsInText => NextStartsIn is { } left ? $"{Math.Max(1, Math.Ceiling(left)):0}" : "";
+
+    /// <summary>The gap still to go, 1 to 0: the bar along the deck's top drains with it.</summary>
+    public double GapLeft => NextStartsIn is { } left && _gapLength > 0 ? Math.Clamp(left / _gapLength, 0, 1) : 0;
+
+    /// <summary>The countdown's light, blinking as the next deck's does (<see cref="StatusLight"/>).</summary>
+    public bool GapLight => NextStartsIn is { } left && left % 0.5 >= 0.25;
 
     /// <summary>The status line's light: on air, or blinking (twice a second) while it counts down to starting.</summary>
     public bool StatusLight => IsOnAir || StartsIn is { } left && left % 0.5 >= 0.25;
 
     /// <summary>The status line shows: playing, or about to.</summary>
-    public bool ShowsStatus => IsPlaying || IsStarting;
+    public bool ShowsStatus => IsPlaying || IsStarting || IsEnded;
 
     /// <summary>The cue button: this deck in the headphones. Independent of the crossfader.</summary>
     public bool IsCueOn
@@ -764,10 +818,27 @@ public sealed partial class DeckViewModel : ObservableObject
     public string PreviewTip => "Hear this song in your headphones from the start; the deck stays where it is" + KeyTip(KeyCommand.Preview);
     public string FadeOutTip => "Fade out and stop (length in Settings)" + KeyTip(KeyCommand.FadeOut);
 
+    public string PlayNextTip => "Next song: now, or when this one has faded out (and after the gap)";
+
     private string KeyTip(KeyCommand command) => _owner.Keys.Tip(new(command, Number));
 
     /// <summary>The deck's number, 1 to 4.</summary>
     public int Number => int.TryParse(Label, out int number) ? number : 0;
+
+    /// <summary>
+    /// The deck's name on its row atop the queue and on the hidden decks' line: "DECK 2", or with
+    /// one deck (#462), where the numbers mean nothing, what it is: "NOW PLAYING" or "NEXT".
+    /// </summary>
+    public string RowName => !_owner.SingleDeck ? $"DECK {Label}" : _owner.AirLine?.Now == this ? "NOW PLAYING" : "NEXT";
+
+    /// <summary>Whose color the deck wears: its own, or with one deck (#462) always Deck 1's, as the one deck on screen does.</summary>
+    public string AccentLabel => _owner.SingleDeck ? "1" : Label;
+
+    internal void RowNameChanged()
+    {
+        OnPropertyChanged(nameof(RowName));
+        OnPropertyChanged(nameof(AccentLabel));
+    }
 
     private void OnKeysChanged(object? sender, EventArgs e)
     {
@@ -786,6 +857,9 @@ public sealed partial class DeckViewModel : ObservableObject
 
     /// <summary>Time left, whichever readout the deck shows: for the line in place of hidden decks (#164).</summary>
     public string TimeLeftText => HasTrack ? "-" + Format.Duration(TimeLeft) : "";
+
+    /// <summary>The time left with no minus: for a song not yet playing, its length (one deck's NEXT atop the queue, #462).</summary>
+    public string LengthText => HasTrack ? Format.Duration(TimeLeft) : "";
 
     /// <summary>How long before the music ends the readout starts blinking, as on CDJs.</summary>
     internal static readonly TimeSpan EndingWarning = TimeSpan.FromSeconds(30);
@@ -860,6 +934,8 @@ public sealed partial class DeckViewModel : ObservableObject
             return;
         if (!IsPlaying)
         {
+            if (_owner.SingleDeck && !IsInRoom && !PutInRoom())
+                return;
             if (IsInRoom && _owner.OnAirBeside(this) is { } other)
             {
                 // Two songs at once in the room, with no fader between them.
@@ -887,6 +963,24 @@ public sealed partial class DeckViewModel : ObservableObject
             Pause("tap");
         }
         Refresh();
+    }
+
+    /// <summary>
+    /// With one deck (#462) there's no crossfader on screen, so playing the next song puts it in
+    /// the room, while nothing else is playing there: two songs at once would need a fade between
+    /// them. Returns whether it's in the room now.
+    /// </summary>
+    private bool PutInRoom()
+    {
+        if (_owner.ActiveDecks.FirstOrDefault(d => d != this && d.IsOnAir) is { } playing)
+        {
+            ShowHint("A song is playing. Fade it out first");
+            Log.Info($"Deck {Label}: play refused (one deck; Deck {playing.Label} is playing to the room)");
+            return false;
+        }
+        _owner.Mixer?.SetNow(Crossfade.Side(Deck.Index));
+        Log.Info($"Deck {Label}: in the room to play (one deck)");
+        return true;
     }
 
     /// <summary>A completed press-and-hold on play/pause: always pauses. Returns whether it paused.</summary>
@@ -931,15 +1025,17 @@ public sealed partial class DeckViewModel : ObservableObject
         Log.Info($"Deck {Label}: pause ({how}){(Deck.IsPlaying ? " -- STILL PLAYING" : "")}");
     }
 
-    private async void Arm(bool fade = false)
+    private async void Arm(bool fade = false, bool next = false)
     {
         Disarm();   // one key armed at a time: the second tap must be on the same key
         var armed = _armed = new CancellationTokenSource();
-        if (fade)
+        if (next)
+            IsNextArmed = true;
+        else if (fade)
             IsFadeArmed = true;
         else
             IsPauseArmed = true;
-        ShowHint(fade ? FadeHint : PauseHint);
+        ShowHint(next ? NextHint : fade ? FadeHint : PauseHint);
         try
         {
             await Task.Delay(ArmedFor, armed.Token);
@@ -952,14 +1048,15 @@ public sealed partial class DeckViewModel : ObservableObject
             Disarm();
     }
 
-    private const string PauseHint = "Tap again to pause", FadeHint = "Tap again to fade out";
+    private const string PauseHint = "Tap again to pause", FadeHint = "Tap again to fade out",
+        NextHint = "Tap again to fade out for the next song";
 
     private void Disarm()
     {
         _armed?.Cancel();
         _armed = null;
-        IsPauseArmed = IsFadeArmed = false;
-        if (Hint is PauseHint or FadeHint)
+        IsPauseArmed = IsFadeArmed = IsNextArmed = false;
+        if (Hint is PauseHint or FadeHint or NextHint)
             Hint = null;
     }
 
@@ -979,6 +1076,23 @@ public sealed partial class DeckViewModel : ObservableObject
             return;
         }
         FadeOutAtOnce();
+    }
+
+    /// <summary>
+    /// One deck's ⏭ (#462). With the song paused or ended, the next starts at once; while it plays
+    /// (two taps if pausing takes two), it fades out and the next starts after the gap.
+    /// </summary>
+    [RelayCommand]
+    private void PlayNext()
+    {
+        if (IsPlaying && PauseNeedsConfirm && !IsNextArmed)
+        {
+            Arm(next: true);
+            Log.Info($"Deck {Label}: next song armed (needs a second tap)");
+            return;
+        }
+        Disarm();
+        _owner.PlayNext(this);
     }
 
     /// <summary>FADE OUT with no second tap, as <see cref="PauseAtOnce"/> pauses (#435).</summary>
@@ -1319,7 +1433,7 @@ public sealed partial class DeckViewModel : ObservableObject
         return true;
     }
 
-    private async void ShowHint(string text)
+    internal async void ShowHint(string text)
     {
         Hint = text;
         await Task.Delay(2500);
@@ -1382,7 +1496,7 @@ public sealed partial class DeckViewModel : ObservableObject
     {
         TrackListening();
         UpdateMatch();
-        if ((IsPauseArmed || IsFadeArmed) && !PauseNeedsConfirm)
+        if ((IsPauseArmed || IsFadeArmed || IsNextArmed) && !PauseNeedsConfirm)
             Disarm();   // no longer on air (or the setting changed): a single tap pauses or fades again
         // Where it's heard, not where it's been read to (#417): the output holds what's read for
         // a moment before it's played, and the playhead and times went that far ahead.
@@ -1460,7 +1574,7 @@ public sealed partial class DeckViewModel : ObservableObject
         nameof(IsPlaying), nameof(IsInRoom), nameof(IsOnAir), nameof(IsOffAir), nameof(Status), nameof(StatusLight), nameof(ShowsStatus),
         nameof(CanSeek), nameof(Progress), nameof(AirProgress), nameof(PauseNeedsConfirm), nameof(IsCueOn), nameof(IsFinished),
         nameof(IsReady), nameof(CurrentBpm), nameof(BpmText), nameof(BpmCaption), nameof(ReadoutText), nameof(TimeLeftText),
-        nameof(ReadoutCaption), nameof(IsEnding), nameof(IsReadoutDimmed), nameof(CanPreview), nameof(IsPreviewed),
+        nameof(LengthText), nameof(ReadoutCaption), nameof(IsEnding), nameof(IsReadoutDimmed), nameof(CanPreview), nameof(IsPreviewed),
     ];
 
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
@@ -1522,7 +1636,10 @@ public sealed partial class DeckViewModel : ObservableObject
             DeckReadout.Bpm => (Readout, (long)Math.Round((shownBpm ?? -1) * 10), 0, 0),
             _ => (Readout, left, 0, 0),
         }, nameof(ReadoutText));
+        bool leftChanged = _stale || _shown.TimeLeftText != left;
         Raise(ref _shown.TimeLeftText, left, nameof(TimeLeftText));
+        if (leftChanged)
+            RaiseNow(nameof(LengthText));
         Raise(ref _shown.ReadoutCaption, Readout switch
         {
             DeckReadout.Elapsed => (Readout, Seconds(Deck.Length), 0, 0),

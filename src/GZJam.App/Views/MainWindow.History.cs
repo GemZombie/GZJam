@@ -13,10 +13,17 @@ namespace GZJam.App.Views;
 /// <summary>The Queue / History tabs and the History list: preview, re-queue, load to a deck, drag out; name, export or delete a session.</summary>
 public partial class MainWindow
 {
-    private DragStarter? _historyDrag;
+    private DragStarter? _historyDrag, _playedDrag;
+
+    /// <summary>
+    /// The list of plays the menu and keys act on: History, or one deck's played songs above the
+    /// queue (#462), whichever was pressed last.
+    /// </summary>
+    private ListBox _playsList = null!;
 
     private void InitializeHistory()
     {
+        _playsList = HistoryList;
         HistoryList.AddHandler(PointerPressedEvent, OnHistoryPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         _historyDrag = new DragStarter(this, HistoryList, item => DragFromHistory((PlayItem)item), HistoryMenu);
         FlyoutMenus.FillAsItOpens(HistoryMenu, _ =>
@@ -25,6 +32,15 @@ public partial class MainWindow
             HistoryEqItem.IsEnabled = SelectedPlays().Count == 1;
             HistoryInfoItem.IsEnabled = SelectedPlays().Count > 0;
         });
+        PlayedList.AddHandler(PointerPressedEvent, OnHistoryPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        _playedDrag = new DragStarter(this, PlayedList, item => DragFromHistory((PlayItem)item), PlayedMenu);
+        FlyoutMenus.FillAsItOpens(PlayedMenu, _ =>
+        {
+            PlayedEqItem.IsEnabled = SelectedPlays().Count == 1;
+            PlayedInfoItem.IsEnabled = SelectedPlays().Count > 0;
+        });
+        PlayedList.GotFocus += (_, _) => _playsList = PlayedList;
+        HistoryList.GotFocus += (_, _) => _playsList = HistoryList;
         NameSessionFlyout.Opened += (_, _) =>
         {
             SessionNameBox.Text = Vm.History.SelectedName ?? "";
@@ -103,7 +119,7 @@ public partial class MainWindow
         }
     }
 
-    private List<PlayItem> SelectedPlays() => HistoryList.SelectedItems?.OfType<PlayItem>().ToList() ?? [];
+    private List<PlayItem> SelectedPlays() => _playsList.SelectedItems?.OfType<PlayItem>().ToList() ?? [];
 
     private void OnQueueTabClick(object? sender, RoutedEventArgs e) => Vm.ShowHistory = false;
 
@@ -113,17 +129,18 @@ public partial class MainWindow
 
     private void OnHistoryPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not { DataContext: PlayItem item })
+        if (sender is not ListBox list || (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not { DataContext: PlayItem item })
             return;
-        var point = e.GetCurrentPoint(HistoryList);
+        _playsList = list;
+        var point = e.GetCurrentPoint(list);
         if (point.Properties.IsRightButtonPressed)
         {
-            if (HistoryList.SelectedItems?.Contains(item) != true)
-                HistoryList.SelectedItem = item;
+            if (list.SelectedItems?.Contains(item) != true)
+                list.SelectedItem = item;
         }
         else if (point.Properties.IsLeftButtonPressed)
         {
-            _historyDrag?.Pressed(e, item);
+            (list == PlayedList ? _playedDrag : _historyDrag)?.Pressed(e, item);
         }
     }
 
@@ -133,8 +150,8 @@ public partial class MainWindow
         var plays = SelectedPlays();
         if (!plays.Contains(pressed))
         {
-            HistoryList.SelectedItems?.Clear();
-            HistoryList.SelectedItem = pressed;
+            _playsList.SelectedItems?.Clear();
+            _playsList.SelectedItem = pressed;
             plays = [pressed];
         }
         return new TrackDrag(plays.Select(p => p.Track).ToList(), null);

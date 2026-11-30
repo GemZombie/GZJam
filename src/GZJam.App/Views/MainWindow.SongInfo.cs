@@ -67,7 +67,7 @@ public partial class MainWindow
     private bool ShowSelectedSongInfo()
     {
         IReadOnlyList<Track> tracks = QueueList.IsKeyboardFocusWithin ? [.. SelectedQueueItems().Select(i => i.Track)]
-            : HistoryList.IsKeyboardFocusWithin ? [.. SelectedPlays().Select(p => p.Track)]
+            : HistoryList.IsKeyboardFocusWithin || PlayedList.IsKeyboardFocusWithin ? [.. SelectedPlays().Select(p => p.Track)]
             : SelectedTracks();
         if (tracks.Count == 0)
             return false;
