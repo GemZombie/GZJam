@@ -69,6 +69,12 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
             ?? (single && Now is { HasTrack: true } shown && decks.Contains(shown) ? shown : null)
             ?? (live is { HasTrack: true } || single ? live : null);
         Waiting = single ? decks.FirstOrDefault(d => d != Now) : null;
+        foreach (DeckViewModel d in decks)
+        {
+            // One deck: the song on screen counts down to the next through the gap.
+            bool counts = single && d == Now && Waiting is { StartsIn: not null };
+            d.ShowNextStartsIn(counts ? Waiting!.StartsIn : null, counts ? Waiting!.GapLength : 0);
+        }
         NextInQueue = single && !owner.DecksHidden && Waiting is { HasTrack: true } waiting ? waiting : null;
         UpdateOrder(decks, Now ?? live);
 
@@ -79,10 +85,14 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
                 other = d;   // a loaded deck, one off air first
         }
         Track? next = other?.Track ?? (queue.Items.Count > 0 ? queue.Items[0].Track : null);
-        if ((other, next) == _next && next?.DisplayTitle == _nextTitle && next?.DisplayArtist == _nextArtist && single == _nextSingle)
+        // Through the gap, the line counts down too (#462): there's no crossfader to see moving.
+        int startsIn = other?.StartsIn is { } left ? (int)Math.Max(1, Math.Ceiling(left)) : 0;
+        if ((other, next) == _next && next?.DisplayTitle == _nextTitle && next?.DisplayArtist == _nextArtist && single == _nextSingle
+            && startsIn == _nextStartsIn)
             return;   // the same as on the last tick: no text made again (#365)
-        (_next, _nextTitle, _nextArtist, _nextSingle) = ((other, next), next?.DisplayTitle, next?.DisplayArtist, single);
-        NextFrom = other is not null ? single ? "NEXT" : $"NEXT · DECK {other.Label}" : next is not null ? "NEXT · QUEUE" : "NEXT";
+        (_next, _nextTitle, _nextArtist, _nextSingle, _nextStartsIn) = ((other, next), next?.DisplayTitle, next?.DisplayArtist, single, startsIn);
+        string label = startsIn > 0 ? $"STARTS IN {startsIn}" : "NEXT";
+        NextFrom = other is not null ? single ? label : $"{label} · DECK {other.Label}" : next is not null ? "NEXT · QUEUE" : "NEXT";
         NextText = next is null ? "" : Describe(next);
     }
 
@@ -102,6 +112,7 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
     private (DeckViewModel? Deck, Track? Track) _next;
     private string? _nextTitle, _nextArtist;
     private bool _nextSingle;
+    private int _nextStartsIn;
 
     private void UpdateOrder(IReadOnlyList<DeckViewModel> decks, DeckViewModel? first)
     {

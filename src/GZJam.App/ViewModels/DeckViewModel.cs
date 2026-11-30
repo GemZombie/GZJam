@@ -661,7 +661,13 @@ public sealed partial class DeckViewModel : ObservableObject
     public bool IsOffAir => IsPlaying && !IsInRoom;
 
     public string Status => IsOnAir ? _owner.AutoPlay?.StopsAfter(this) == true ? "ON AIR · LAST SONG" : "ON AIR" : IsOffAir ? "OFF AIR"
-        : StartsIn is { } left ? $"STARTS IN {Math.Max(1, Math.Ceiling(left)):0}" : "";
+        : StartsIn is { } left ? $"STARTS IN {Math.Max(1, Math.Ceiling(left)):0}" : IsEnded ? "ENDED" : "";
+
+    /// <summary>
+    /// One deck (#462): the song on screen played to its end or was faded out, and stays there
+    /// till the next one starts. Says ENDED where ON AIR was.
+    /// </summary>
+    public bool IsEnded => IsFinished && !IsPlaying && _owner.SingleDeck;
 
     /// <summary>
     /// Auto-play starts this deck after the gap, this many seconds from now; null if it isn't
@@ -674,6 +680,8 @@ public sealed partial class DeckViewModel : ObservableObject
         {
             if (field == value)
                 return;
+            if (field is null && value is { } from)
+                GapLength = from;   // the whole gap, for the bar that drains through it
             field = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsStarting));
@@ -682,14 +690,56 @@ public sealed partial class DeckViewModel : ObservableObject
         }
     }
 
+    /// <summary>How long the gap <see cref="StartsIn"/> counts down was, when it began.</summary>
+    internal double GapLength { get; private set; }
+
     /// <summary>Waiting out auto-play's gap: the status line shows, as when playing.</summary>
     public bool IsStarting => StartsIn is not null;
+
+    /// <summary>
+    /// One deck (#462): on the song on screen, through the gap after it, the seconds till the next
+    /// one starts; null otherwise. With no crossfader gliding across to watch, a silent gap could
+    /// look like GZJam stopped, so the deck counts down large, its light blinking, and a bar along
+    /// its top drains. Set by <see cref="AirLineViewModel"/> each tick.
+    /// </summary>
+    public double? NextStartsIn { get; private set; }
+
+    private double _gapLength;
+
+    internal void ShowNextStartsIn(double? left, double gapLength)
+    {
+        if (NextStartsIn == left && _gapLength == gapLength)
+            return;
+        bool was = NextStartsIn is not null;
+        string text = NextStartsInText;
+        bool light = GapLight;
+        (NextStartsIn, _gapLength) = (left, gapLength);
+        OnPropertyChanged(nameof(NextStartsIn));
+        OnPropertyChanged(nameof(GapLeft));
+        if (was != left is not null)
+            OnPropertyChanged(nameof(IsCountingDown));
+        if (text != NextStartsInText)
+            OnPropertyChanged(nameof(NextStartsInText));
+        if (light != GapLight)
+            OnPropertyChanged(nameof(GapLight));
+    }
+
+    public bool IsCountingDown => NextStartsIn is not null;
+
+    /// <summary>Whole seconds, as STARTS IN counts them.</summary>
+    public string NextStartsInText => NextStartsIn is { } left ? $"{Math.Max(1, Math.Ceiling(left)):0}" : "";
+
+    /// <summary>The gap still to go, 1 to 0: the bar along the deck's top drains with it.</summary>
+    public double GapLeft => NextStartsIn is { } left && _gapLength > 0 ? Math.Clamp(left / _gapLength, 0, 1) : 0;
+
+    /// <summary>The countdown's light, blinking as the next deck's does (<see cref="StatusLight"/>).</summary>
+    public bool GapLight => NextStartsIn is { } left && left % 0.5 >= 0.25;
 
     /// <summary>The status line's light: on air, or blinking (twice a second) while it counts down to starting.</summary>
     public bool StatusLight => IsOnAir || StartsIn is { } left && left % 0.5 >= 0.25;
 
     /// <summary>The status line shows: playing, or about to.</summary>
-    public bool ShowsStatus => IsPlaying || IsStarting;
+    public bool ShowsStatus => IsPlaying || IsStarting || IsEnded;
 
     /// <summary>The cue button: this deck in the headphones. Independent of the crossfader.</summary>
     public bool IsCueOn

@@ -212,7 +212,7 @@ public sealed class SingleDeckTests
     }
 
     [AvaloniaFact]
-    public void Through_auto_plays_gap_the_song_that_ended_stays_on_screen_until_the_next_starts()
+    public void Through_auto_plays_gap_the_song_that_ended_stays_on_screen_counting_down_to_the_next()
     {
         using var app = OneDeck(gap: 1);
         var vm = app.ViewModel;
@@ -228,9 +228,44 @@ public sealed class SingleDeckTests
         Assert.Same(vm.Deck1, vm.AirLine.Now);
         Assert.StartsWith("STARTS IN", vm.Deck2!.Status);
 
+        // The deck says the song ended and counts down large, a bar along its top draining.
+        AppHarness.Settle(20);
+        DeckView deck = Find<DeckView>(app, "Deck1View");
+        Assert.Equal("ENDED", vm.Deck1!.Status);
+        Assert.True(vm.Deck1.ShowsStatus);
+        Assert.True(vm.Deck1.IsCountingDown);
+        Assert.Equal("1", vm.Deck1.NextStartsInText);
+        Assert.InRange(vm.Deck1.GapLeft, 0.01, 0.6);
+        Assert.True(Find<Control>(deck, "Countdown").IsEffectivelyVisible);
+        Assert.True(Find<Control>(deck, "GapBar").IsEffectivelyVisible);
+        Assert.False(vm.Deck2.IsCountingDown);               // only the deck on screen
+        Assert.Equal(vm.Deck2.Status, Find<TextBlock>(app, "QueueNextStatus").Text);
+
         PlayUntil(app, () => vm.Deck2.IsOnAir);
         app.Play(0.05);
+        AppHarness.Settle(20);
         Assert.Same(vm.Deck2, vm.AirLine.Now);
+        Assert.False(vm.Deck1.IsCountingDown);
+        Assert.False(vm.Deck2.IsCountingDown);
+        Assert.Equal("ON AIR", vm.Deck2.Status);
+        Assert.False(Find<Control>(Find<DeckView>(app, "Deck2View"), "Countdown").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void Hidden_the_line_counts_down_through_the_gap()
+    {
+        using var app = OneDeck(gap: 2);
+        var vm = app.ViewModel;
+        vm.Queue.Add(Enumerable.Range(1, 3).Select(i => app.ToneTrack($"Song {i}", 1)).ToList());
+        vm.QueuePanelOpen = false;   // the line under the top bar, not rows atop the queue
+        vm.DeckSize = DeckSize.Hidden;
+        vm.AutoPlay!.IsOn = true;
+        PlayUntil(app, () => vm.Deck2!.IsStarting);
+        app.Play(0.05);
+        Assert.StartsWith("STARTS IN", vm.AirLine!.NextFrom);
+        PlayUntil(app, () => vm.Deck2!.IsOnAir);
+        app.Play(0.05);
+        Assert.Equal("NEXT", vm.AirLine.NextFrom);
     }
 
     [AvaloniaFact]
@@ -287,5 +322,19 @@ public sealed class SingleDeckTests
         app.Screenshot("single-deck-compact");
         vm.DeckSize = DeckSize.Hidden;
         app.Screenshot("single-deck-hidden");
+    }
+
+    [AvaloniaFact]
+    public void Screenshot_one_deck_through_the_gap()
+    {
+        using var app = OneDeck(gap: 6);
+        var vm = app.ViewModel;
+        vm.Queue.Add(new[] { "Moten Swing", "Tain't What You Do", "One O'Clock Jump" }.Select(t => app.ToneTrack(t, 1)).ToList());
+        vm.AutoPlay!.IsOn = true;
+        PlayUntil(app, () => vm.Deck2!.IsStarting);
+        PlayUntil(app, () => vm.Deck2!.StartsIn < 3.5);
+        app.Screenshot("single-deck-gap");
+        vm.DeckSize = DeckSize.Compact;
+        app.Screenshot("single-deck-gap-compact");
     }
 }

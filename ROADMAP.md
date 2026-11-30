@@ -209,7 +209,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 - [One deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the song
   playing with its waveform and EQ, the next song atop the queue, ⏭ to play it, no crossfader.
-  Still to come for it: a bigger countdown through the gap, and tonight's played songs above the queue.
+  Through the gap the deck counts down large. Still to come for it: tonight's played songs above
+  the queue.
 
 ## Planned next
 

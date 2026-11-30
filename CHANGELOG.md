@@ -21,9 +21,11 @@ New:
   numbers. The song that plays next is at the top of the queue, marked NEXT, with its own 🎧 and
   EQ. ⏭ plays it: at once if the song is paused or over, otherwise after fading it out and the
   gap, counting down, auto-play on or not. Underneath it's still two players, so the next song is
-  read ahead and auto-play's gap works as before; the song that ended stays on the deck until the
-  next one starts. Compact and hidden work as with two decks, their rows saying NOW PLAYING and
-  NEXT.
+  read ahead and auto-play's gap works as before. With no crossfader to watch, the gap is easy to
+  see: the song that ended stays on the deck, marked ENDED, and the deck counts down large (*NEXT
+  SONG IN 3*), its light blinking and a bar along its top draining, until the next one starts.
+  Compact and hidden work as with two decks, their rows saying NOW PLAYING and NEXT; hidden
+  decks' line counts down too.
 
 Fixed:
 

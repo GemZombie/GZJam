@@ -263,7 +263,18 @@
             </c:PriorityRow>
           </Grid>
         </StackPanel>
+        <!-- One deck (#462), through auto-play's gap: the next song's countdown where the time was -->
+        <StackPanel x:Name="Countdown" Grid.Column="2" VerticalAlignment="Top" IsVisible="{Binding IsCountingDown}" Spacing="2"
+                    ToolTip.Tip="The next song starts after the gap (set by AUTO-PLAY)">
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <Border Classes="led red" Classes.on="{Binding GapLight}" VerticalAlignment="Center" />
+            <TextBlock Classes="status" Text="NEXT SONG IN" />
+          </StackPanel>
+          <TextBlock x:Name="CountdownText" Classes="mono readout-text" Text="{Binding NextStartsInText}" FontSize="38" FontWeight="SemiBold"
+                     HorizontalAlignment="Right" LineHeight="40" Foreground="{Binding Accent, RelativeSource={RelativeSource AncestorType=v:DeckView}}" />
+        </StackPanel>
         <Button Grid.Column="2" Classes="readout" Classes.empty="{Binding !HasTrack}" Command="{Binding CycleReadoutCommand}" VerticalAlignment="Top"
+                IsVisible="{Binding !IsCountingDown}"
                 ToolTip.Tip="Tap to switch between time left, time elapsed and BPM. Right-click if the BPM is wrong.">
           <Button.ContextMenu>
             <ContextMenu x:Name="ReadoutBpmMenu" />
@@ -313,7 +324,15 @@
             </Flyout>
           </Button.Flyout>
         </Button>
+        <StackPanel x:Name="CompactCountdown" Grid.Column="5" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center"
+                    IsVisible="{Binding IsCountingDown}" ToolTip.Tip="The next song starts after the gap (set by AUTO-PLAY)">
+          <Border Classes="led red" Classes.on="{Binding GapLight}" VerticalAlignment="Center" />
+          <TextBlock Classes="status" Text="NEXT SONG IN" VerticalAlignment="Center" />
+          <TextBlock Classes="mono readout-text" Text="{Binding NextStartsInText}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"
+                     MinWidth="20" TextAlignment="Right" Foreground="{Binding Accent, RelativeSource={RelativeSource AncestorType=v:DeckView}}" />
+        </StackPanel>
         <Button Grid.Column="5" Classes="readout" Classes.empty="{Binding !HasTrack}" Command="{Binding CycleReadoutCommand}" VerticalAlignment="Center"
+                IsVisible="{Binding !IsCountingDown}"
                 ToolTip.Tip="Tap to switch between time left, time elapsed and BPM.">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <TextBlock Classes="mono readout-text" Classes.blink="{Binding IsReadoutDimmed}" Text="{Binding ReadoutText}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"
@@ -499,6 +518,9 @@
     </Grid>
     <c:AirBar x:Name="AirBar" Classes="onair-bar" Progress="{Binding AirProgress}" Fill="{StaticResource OnAirBrush}"
               IsVisible="{Binding IsOnAir}" IsHitTestVisible="False" />
+    <!-- One deck (#462): through the gap, a bar in the deck's color draining to the next song -->
+    <c:AirBar x:Name="GapBar" Classes="onair-bar" Progress="{Binding GapLeft}" Fill="{Binding Accent, RelativeSource={RelativeSource AncestorType=v:DeckView}}"
+              IsVisible="{Binding IsCountingDown}" IsHitTestVisible="False" />
     </Panel>
   </Border>
 </UserControl>

@@ -2604,8 +2604,14 @@ is what's playing and what's next.
   views share column 0 (the one `Now` names shows, in Deck 1's color), the mixer column 1.
 - `DeckViewModel.RowName` / `AccentLabel`: NOW PLAYING / NEXT and Deck 1's color for the rows atop
   the queue and the hidden decks' line.
-- Still to come under #462: a bigger countdown through the gap, with a draining bar; tonight's
-  played songs above the queue.
+- The gap, made visible (part 2): with no crossfader gliding across to watch, a silent gap could
+  look like GZJam stopped. The deck on screen says ENDED (`DeckViewModel.IsEnded`: finished, one
+  deck), and through the gap `AirLineViewModel.Refresh` gives it the next player's countdown
+  (`ShowNextStartsIn`): `Countdown` / `CompactCountdown` take the readout's place (NEXT SONG IN 3,
+  light blinking as STARTS IN's does) and `GapBar`, in the deck's color where the on-air bar
+  goes, drains (`GapLeft`, from `GapLength`, the gap when it began). The NEXT rows atop the queue
+  blink their light by STARTS IN, and the hidden decks' line says STARTS IN 3 for NEXT.
+- Still to come under #462: tonight's played songs above the queue.
 
 ### Status: hidden decks atop the queue (#177, 0.9.4)
 

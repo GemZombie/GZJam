@@ -1304,7 +1304,10 @@
                       <StackPanel c:FitRow.DropOrder="14" VerticalAlignment="Center" Spacing="2" MinWidth="50">
                         <TextBlock Classes="deck-name" Text="{Binding RowName}"
                                    Foreground="{Binding AccentLabel, Converter={x:Static app:Converters.DeckAccent}}" />
-                        <TextBlock Classes="status" Classes.air="{Binding IsOnAir}" Text="{Binding Status}" FontSize="9.5" />
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                          <Border Classes="led red" Classes.on="{Binding StatusLight}" IsVisible="{Binding IsStarting}" Width="5" Height="5" VerticalAlignment="Center" />
+                          <TextBlock Classes="status" Classes.air="{Binding IsOnAir}" Text="{Binding Status}" FontSize="9.5" />
+                        </StackPanel>
                       </StackPanel>
                       <c:AlbumArt c:FitRow.Key="Art" c:FitRow.DropOrder="7" Classes="q-art song" Width="30" Height="30" CornerRadius="2" VerticalAlignment="Center" Margin="2,0,0,0"
                                   SongPath="{Binding Track.Path, FallbackValue={x:Null}}" />
@@ -1363,7 +1366,8 @@
                 <StackPanel c:FitRow.Key="Title" c:FitRow.Fills="True" VerticalAlignment="Center" Margin="0,6" Spacing="1">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock x:Name="QueueNextName" Classes="deck-name" Text="NEXT" Foreground="{StaticResource Deck1Brush}" />
-                    <TextBlock Classes="status" Text="{Binding Status}" FontSize="9.5" VerticalAlignment="Center" />
+                    <Border Classes="led red" Classes.on="{Binding StatusLight}" IsVisible="{Binding IsStarting}" Width="5" Height="5" VerticalAlignment="Center" />
+                    <TextBlock x:Name="QueueNextStatus" Classes="status" Text="{Binding Status}" FontSize="9.5" VerticalAlignment="Center" />
                   </StackPanel>
                   <TextBlock x:Name="QueueNextTitle" Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
                   <c:PriorityRow Spacing="6">

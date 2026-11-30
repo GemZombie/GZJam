@@ -153,7 +153,8 @@ drag it onto NEXT, to make it next; the queue and auto-play feed it as usual. Th
 crossfader, CUE or deck numbers. **⏭** on the deck plays the next song: at once if the song
 playing is paused or over; while it plays, it fades it out and the next starts after the gap, as
 auto-play would, whether auto-play is on or not (two taps, if you chose two taps to pause).
-Through the gap, the song that ended stays on the deck and NEXT counts down (*STARTS IN 3*) until
+Through the gap, the song that ended stays on the deck, marked *ENDED*, and the deck counts down
+where its time was (*NEXT SONG IN 3*), its light blinking and a bar along its top draining, until
 the next one starts. The tempo, rarely needed this way, is in the
 deck's **⋯** menu. Compact and hidden decks work as with two, their rows saying NOW PLAYING and
 NEXT. Underneath it's two players, so the next song is read ahead and starts without a blip.
