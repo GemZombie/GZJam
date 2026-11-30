@@ -43,10 +43,31 @@ public sealed partial class HistoryViewModel : ObservableObject
     {
         _database = database;
         Reload();
+        LoadTonight();
     }
 
     public ObservableCollection<SessionChoice> Sessions { get; } = [];
     public ObservableCollection<PlayItem> Plays { get; } = [];
+
+    /// <summary>
+    /// Tonight's session's songs, in the order played, whichever session the History tab shows:
+    /// one deck's played songs above the queue (#462).
+    /// </summary>
+    public ObservableCollection<PlayItem> Tonight { get; } = [];
+
+    private long? _tonightSession;
+
+    private void LoadTonight()
+    {
+        Tonight.Clear();
+        _tonightSession = _current?.Id;
+        if (_current is null)
+            return;
+        var records = _database.GetPlays(_current.Id);
+        var tracks = _database.FindTracks(records.Select(r => r.Path));
+        foreach (PlayRecord record in records)
+            Tonight.Add(new PlayItem(record, tracks.GetValueOrDefault(record.Path) ?? record.ToTrack(), Tonight.Count + 1));
+    }
 
     [ObservableProperty]
     public partial SessionChoice? SelectedSession { get; set; }
@@ -109,6 +130,8 @@ public sealed partial class HistoryViewModel : ObservableObject
             _current = null;
         SelectedSession = null;
         Reload();
+        if (wasCurrent)
+            LoadTonight();
         SessionDeleted?.Invoke(wasCurrent);
     }
 
@@ -123,6 +146,10 @@ public sealed partial class HistoryViewModel : ObservableObject
         _current ??= _database.StartOrContinueSession(playedUtc, ContinueWithin);
         PlayRecord record = _database.AddPlay(_current.Id, track, playedUtc, deck, tempoPercent, duration);
         Log.Info($"History: \"{record.DisplayTitle}\" ({track.Path})");
+        if (_tonightSession == _current.Id && (Tonight.Count == 0 || Tonight[^1].Record.PlayedUtc <= record.PlayedUtc))
+            Tonight.Add(new PlayItem(record, _database.FindTrack(record.Path) ?? record.ToTrack(), Tonight.Count + 1));
+        else
+            LoadTonight();   // tonight's first, or one that went on air before the last recorded
 
         // Tonight's list on screen, and the song is its latest: it's added as a row, rather than the
         // night read again (#360). Otherwise (the first song, or one that went on air before the last

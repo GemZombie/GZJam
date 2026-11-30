@@ -1020,6 +1020,14 @@
   <Style Selector="ToggleButton.tab:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="#0DFFFFFF" />
   </Style>
+  <!-- One deck's played songs above the queue (#462): a line under them, as under the rows atop it -->
+  <Style Selector="StackPanel#PlayedPanel">
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style Selector="ListBox.played">
+    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
   <Style Selector="ListBox.history ListBoxItem:nth-child(1)">
     <Setter Property="BorderThickness" Value="0" />
   </Style>

@@ -24,8 +24,10 @@ New:
   read ahead and auto-play's gap works as before. With no crossfader to watch, the gap is easy to
   see: the song that ended stays on the deck, marked ENDED, and the deck counts down large (*NEXT
   SONG IN 3*), its light blinking and a bar along its top draining, until the next one starts.
-  Compact and hidden work as with two decks, their rows saying NOW PLAYING and NEXT; hidden
-  decks' line counts down too.
+  Tonight's played songs sit above it all, dimmed, in the order played, so the night reads as
+  one list, top to bottom: the last three, or all of them with *Show all*. 🎧 previews one, its
+  menu is History's, and dragging one back into the queue plays it again. Compact and hidden work
+  as with two decks, their rows saying NOW PLAYING and NEXT; hidden decks' line counts down too.
 
 Fixed:
 

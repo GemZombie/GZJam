@@ -155,8 +155,11 @@ playing is paused or over; while it plays, it fades it out and the next starts a
 auto-play would, whether auto-play is on or not (two taps, if you chose two taps to pause).
 Through the gap, the song that ended stays on the deck, marked *ENDED*, and the deck counts down
 where its time was (*NEXT SONG IN 3*), its light blinking and a bar along its top draining, until
-the next one starts. The tempo, rarely needed this way, is in the
-deck's **⋯** menu. Compact and hidden decks work as with two, their rows saying NOW PLAYING and
+the next one starts. Above the next song, **PLAYED TONIGHT** lists the songs already played,
+dimmed, so the night reads top to bottom: the last three, or all of them with *Show all*. 🎧
+previews one, right-click gives History's menu, and dragging one back into the queue plays it
+again (a double-click does nothing there, so a played song isn't made next by mistake). The tempo,
+rarely needed this way, is in the deck's **⋯** menu. Compact and hidden decks work as with two, their rows saying NOW PLAYING and
 NEXT. Underneath it's two players, so the next song is read ahead and starts without a blip.
 
 **Deck size:** on a laptop, the decks can be made smaller so the library and queue show more songs.

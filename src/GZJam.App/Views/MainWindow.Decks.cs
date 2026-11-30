@@ -90,6 +90,11 @@ public partial class MainWindow
                         ColorAirLine(airLine.Now);
                         ShowSingleDeck();
                     }
+                    else if (e.PropertyName == nameof(AirLineViewModel.IsPlayedOpen) && airLine.Played.Count > 0)
+                    {
+                        // One deck's played songs, opened: the latest (next to NEXT) in view, as folded.
+                        Dispatcher.UIThread.Post(() => PlayedList.ScrollIntoView(airLine.Played.Count - 1), DispatcherPriority.Loaded);
+                    }
                 };
                 ColorAirLine(airLine.Now);
             }

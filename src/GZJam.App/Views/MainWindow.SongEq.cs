@@ -31,7 +31,7 @@ public partial class MainWindow
     private void OnHistoryEqClick(object? sender, RoutedEventArgs e)
     {
         if (SelectedPlays() is [var play])
-            ShowSongEq(play.Track, HistoryList.ContainerFromItem(play) ?? HistoryList, PlacementMode.LeftEdgeAlignedTop);
+            ShowSongEq(play.Track, _playsList.ContainerFromItem(play) ?? _playsList, PlacementMode.LeftEdgeAlignedTop);
     }
 
     /// <summary>The song's EQ panel, open beside <paramref name="at"/>.</summary>

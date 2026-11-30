@@ -289,6 +289,63 @@ public sealed class SingleDeckTests
     }
 
     [AvaloniaFact]
+    public void Tonights_played_songs_sit_above_the_queue_folded_to_the_last_few()
+    {
+        using var app = OneDeck();
+        var vm = app.ViewModel;
+        var played = Enumerable.Range(1, 5).Select(i => app.ToneTrack($"Played {i}", 5)).ToList();
+        for (int i = 0; i < played.Count; i++)
+            vm.History.Record(played[i], DateTime.UtcNow.AddMinutes(i - 10), "1", 0, TimeSpan.FromMinutes(3));
+        app.Play(0.05);
+        AppHarness.Settle(50);
+
+        // The last three, oldest first, so the latest is next to NEXT; all five on asking.
+        Assert.True(Find<Control>(app, "PlayedPanel").IsEffectivelyVisible);
+        Assert.Equal(["Played 3", "Played 4", "Played 5"], vm.AirLine!.Played.Select(p => p.Title));
+        Assert.Equal("PLAYED TONIGHT · 5", Find<TextBlock>(app, "PlayedHeader").Text);
+        Button toggle = Find<Button>(app, "PlayedToggle");
+        Assert.True(toggle.IsEffectivelyVisible);
+        Assert.Equal("Show all 5", toggle.Content);
+        toggle.Command!.Execute(null);
+        AppHarness.Settle(50);
+        Assert.Equal(5, Find<ListBox>(app, "PlayedList").ItemCount);
+        Assert.Equal("Show fewer", toggle.Content);
+        toggle.Command.Execute(null);
+        AppHarness.Settle(50);
+        Assert.Equal(3, vm.AirLine.Played.Count);
+
+        // Above the queue (and NEXT), below the column names.
+        double playedY = Find<Control>(app, "PlayedPanel").TranslatePoint(default, app.Window)!.Value.Y;
+        Assert.True(playedY < Find<Control>(app, "QueueArea").TranslatePoint(default, app.Window)!.Value.Y);
+
+        // The song on the deck, recorded once the room has heard 30 seconds: not played yet, as
+        // far as the list goes, till another takes its place.
+        Track playing = app.ToneTrack("Playing", 20);
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck1!, playing));
+        vm.Deck1!.TogglePlayCommand.Execute(null);
+        app.Play(0.1);
+        vm.History.Record(playing, DateTime.UtcNow, "1", 0, TimeSpan.FromSeconds(20));
+        app.Play(0.05);
+        Assert.Equal(5, vm.AirLine.PlayedCount);
+        Assert.DoesNotContain(vm.AirLine.Played, p => p.Title == "Playing");
+        vm.Deck1.TogglePlayCommand.Execute(null);   // paused: still on the deck
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, app.ToneTrack("Next", 20)));
+        vm.Deck1.PlayNextCommand.Execute(null);
+        app.Play(0.1);
+        AppHarness.Settle(50);
+        Assert.Same(vm.Deck2, vm.AirLine.Now);
+        Assert.Equal(6, vm.AirLine.PlayedCount);
+        Assert.Equal("Playing", vm.AirLine.Played[^1].Title);
+
+        // With two decks, History has them; nothing above the queue.
+        vm.SetDeckCount(2);
+        app.Play(0.05);
+        AppHarness.Settle(50);
+        Assert.False(Find<Control>(app, "PlayedPanel").IsEffectivelyVisible);
+        Assert.Empty(vm.AirLine.Played);
+    }
+
+    [AvaloniaFact]
     public void Going_to_one_deck_turns_cue_off_and_the_setting_offers_one_two_and_four()
     {
         using var app = new AppHarness();
@@ -315,6 +372,10 @@ public sealed class SingleDeckTests
         AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, app.ToneTrack("Tain't What You Do", 187)));
         vm.Queue.Add(new[] { ("One O'Clock Jump", 188), ("Jumpin' at the Woodside", 190), ("Swingin' the Blues", 250), ("Every Tub", 260) }
             .Select(s => { Track t = app.ToneTrack(s.Item1, 5); t.Duration = TimeSpan.FromSeconds(s.Item2); return t; }));
+        var played = new[] { ("Moten Swing", 192), ("Lester Leaps In", 191), ("Shiny Stockings", 206), ("Corner Pocket", 238), ("Topsy", 254) };
+        for (int i = 0; i < played.Length; i++)
+            vm.History.Record(app.ToneTrack(played[i].Item1, 5), DateTime.UtcNow.AddMinutes(4 * (i - played.Length)), "1", 0,
+                TimeSpan.FromSeconds(played[i].Item2));
         vm.Deck1!.TogglePlayCommand.Execute(null);
         app.Play(0.5);
         app.Screenshot("single-deck");

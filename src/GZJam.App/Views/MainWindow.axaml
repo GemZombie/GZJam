@@ -1246,7 +1246,7 @@
                        Text="Songs appear here once the room has heard them for 30 seconds." />
           </Grid>
 
-          <Grid x:Name="QueueLists" Grid.Row="2" RowDefinitions="Auto,Auto,*" IsVisible="{Binding ShowQueue}">
+          <Grid x:Name="QueueLists" Grid.Row="2" RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding ShowQueue}">
           <!-- The column names (#188), laid out as the rows are, so they give way alike: drag one to
                move it, the line beside it (on the title's side) to resize it (MainWindow.QueueHeader). Not a sort: the
                queue's order is the running order. -->
@@ -1277,12 +1277,77 @@
                            HotBrush="{StaticResource AccentBrush}" IsHitTestVisible="False" />
             </Panel>
           </Border>
-          <Border x:Name="QueueColumnDropLine" Grid.RowSpan="3" Width="2" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}"
+          <Border x:Name="QueueColumnDropLine" Grid.RowSpan="4" Width="2" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}"
                   IsVisible="False" IsHitTestVisible="False" />
+          <!-- One deck (#462): tonight's played songs above the queue, dimmed, in the order played, so
+               the night reads as one list, top to bottom. The last few, or all (scrolling). 🎧 and
+               the menu as in History; drag one back into the queue to play it again. No
+               double-click: next to NEXT, it could make a played song next by mistake. -->
+          <StackPanel x:Name="PlayedPanel" Grid.Row="1" IsVisible="{Binding AirLine.ShowsPlayed, FallbackValue=False}">
+            <Grid ColumnDefinitions="*,Auto" Margin="10,6,8,2">
+              <TextBlock x:Name="PlayedHeader" Classes="label" Text="{Binding AirLine.PlayedHeader, FallbackValue=''}" VerticalAlignment="Center" />
+              <Button x:Name="PlayedToggle" Grid.Column="1" Classes="link" Padding="0" FontSize="11" Content="{Binding AirLine.PlayedToggleText, FallbackValue=''}"
+                      Command="{Binding AirLine.TogglePlayedCommand, FallbackValue={x:Null}}" IsVisible="{Binding AirLine.CanFoldPlayed, FallbackValue=False}"
+                      Foreground="{StaticResource AccentBrush}" ToolTip.Tip="All of tonight's played songs, or only the last few" />
+            </Grid>
+            <ListBox x:Name="PlayedList" Classes="queue played" ItemsSource="{Binding AirLine.Played, FallbackValue={x:Null}}" SelectionMode="Multiple"
+                     MaxHeight="260">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:PlayItem">
+                  <Panel Margin="0,0,2,0" Background="Transparent" Opacity="0.55">
+                    <!-- As the queue's rows, so the columns line up: when it played where the grip and number are -->
+                    <c:FitRow Spacing="6" FillMinWidth="74">
+                      <TextBlock Classes="muted mono" Text="{Binding TimeText}" FontSize="10.5" Width="52" TextAlignment="Right"
+                                 VerticalAlignment="Center" ToolTip.Tip="When it played" />
+                      <c:AlbumArt c:FitRow.Key="Art" c:FitRow.DropOrder="7" Classes="q-art" Width="30" Height="30" CornerRadius="2" VerticalAlignment="Center" Margin="2,0,0,0"
+                                  SongPath="{Binding Track.Path}" />
+                      <StackPanel c:FitRow.Key="Title" c:FitRow.Fills="True" VerticalAlignment="Center" Margin="0,7">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="muted" Text="{Binding Artist}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <TextBlock c:FitRow.Key="Album" c:FitRow.DropOrder="1" Classes="muted q-album" Text="{Binding Track.Album}" FontSize="11" Margin="4,0,0,0"
+                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock c:FitRow.Key="Genre" c:FitRow.DropOrder="2" Classes="muted q-genre" Text="{Binding Track.Genre}" FontSize="11" Margin="4,0,0,0"
+                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock c:FitRow.Key="Year" c:FitRow.DropOrder="3" Classes="muted mono q-year" Text="{Binding Track.Year}" FontSize="11" Margin="4,0,0,0"
+                                 VerticalAlignment="Center" />
+                      <Panel c:FitRow.Key="Played" c:FitRow.DropOrder="4" Classes="q-played" />
+                      <c:RatingIcon c:FitRow.Key="Rating" c:FitRow.DropOrder="6" Classes="q-rating" Rating="{Binding Track.Rating}" ShowUnrated="False" Width="12" Height="12"
+                                    VerticalAlignment="Center" />
+                      <c:EnergyIcon c:FitRow.Key="Energy" c:FitRow.DropOrder="5" Classes="q-energy" Energy="{Binding Track.Energy}" ShowUnset="False" Width="12" Height="10"
+                                    Margin="3,0,0,0" VerticalAlignment="Center" />
+                      <TextBlock c:FitRow.Key="BPM" c:FitRow.DropOrder="11" Classes="muted mono q-bpm" Text="{Binding BpmText}" FontSize="11" Margin="3,0,0,0"
+                                 TextAlignment="Right" VerticalAlignment="Center" />
+                      <Panel c:FitRow.Key="Starts" c:FitRow.DropOrder="8" Classes="q-starts" />
+                      <TextBlock c:FitRow.Key="Time" c:FitRow.DropOrder="13" Classes="muted mono q-time" Text="{Binding DurationText}" FontSize="11" Margin="3,0,0,0"
+                                 TextAlignment="Right" VerticalAlignment="Center" />
+                      <Button c:FitRow.DropOrder="10" Classes="row-icon q-preview" Click="OnPreviewHistoryItemClick" ToolTip.Tip="Preview in headphones"
+                              Width="24" VerticalAlignment="Center">
+                        <c:ShapeIcon Data="{StaticResource IconHeadphones}" Stroke="{Binding $parent[Button].Foreground}"
+                              StrokeThickness="2.2" Width="14" Height="13" />
+                      </Button>
+                    </c:FitRow>
+                  </Panel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+              <ListBox.ContextMenu>
+                <ContextMenu x:Name="PlayedMenu">
+                  <MenuItem Header="Add to queue" Click="OnHistoryAddToQueueClick" />
+                  <Separator />
+                  <MenuItem Header="Preview in headphones" Click="OnHistoryPreviewClick" />
+                  <MenuItem x:Name="PlayedEqItem" Header="EQ…" Click="OnHistoryEqClick"
+                            ToolTip.Tip="This song's EQ, heard in the headphones and used when it's loaded" />
+                  <Separator />
+                  <MenuItem x:Name="PlayedInfoItem" Header="Song info…" Click="OnHistoryInfoClick" />
+                  <MenuItem Header="Show in folder tree" Click="OnHistoryShowInTreeClick" />
+                </ContextMenu>
+              </ListBox.ContextMenu>
+            </ListBox>
+          </StackPanel>
           <!-- Hidden decks atop the queue, in the order the room will hear them (#177): the one it
                hears now with its play key, time left and on-air bar, then the next, then the queue.
                A song dropped on one loads it, protected as on the deck itself. -->
-          <ItemsControl x:Name="QueueDecks" Grid.Row="1" ItemsSource="{Binding AirLine.Order, FallbackValue={x:Null}}"
+          <ItemsControl x:Name="QueueDecks" Grid.Row="2" ItemsSource="{Binding AirLine.Order, FallbackValue={x:Null}}"
                         IsVisible="{Binding DecksInQueue}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="vm:DeckViewModel">
@@ -1355,7 +1420,7 @@
                It's on the other player, read ahead, so it has its 🎧 and EQ; no play key (⏭ on the
                deck starts it). Shown once loaded; till then the queue's first song is next. A song
                dropped on it loads it, as on a deck. -->
-          <Panel x:Name="QueueNextPanel" Grid.Row="1" IsVisible="{Binding AirLine.NextInQueue, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+          <Panel x:Name="QueueNextPanel" Grid.Row="2" IsVisible="{Binding AirLine.NextInQueue, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
             <Border x:Name="QueueNext" Classes="deck-row queue-next" Classes.key-selected="{Binding IsKeySelected}" ClipToBounds="True"
                     DataContext="{Binding AirLine.NextInQueue, FallbackValue={x:Null}}" x:DataType="vm:DeckViewModel">
               <c:FitRow x:Name="QueueNextRow" Spacing="6" FillMinWidth="74" Margin="0,0,2,0">
@@ -1413,7 +1478,7 @@
             </Border>
           </Panel>
 
-          <Panel Grid.Row="2" x:Name="QueueArea" Background="Transparent">
+          <Panel Grid.Row="3" x:Name="QueueArea" Background="Transparent">
             <ListBox x:Name="QueueList" Classes="queue" ItemsSource="{Binding Queue.Items}" SelectionMode="Multiple">
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="vm:QueueItem">

@@ -2611,7 +2611,14 @@ is what's playing and what's next.
   light blinking as STARTS IN's does) and `GapBar`, in the deck's color where the on-air bar
   goes, drains (`GapLeft`, from `GapLength`, the gap when it began). The NEXT rows atop the queue
   blink their light by STARTS IN, and the hidden decks' line says STARTS IN 3 for NEXT.
-- Still to come under #462: tonight's played songs above the queue.
+- Tonight, top to bottom (part 3): `HistoryViewModel.Tonight` is tonight's session's plays,
+  whichever session the History tab shows; `AirLineViewModel.Played` the ones shown above the
+  queue (`PlayedPanel` / `PlayedList`, its own row in `QueueLists` above NEXT), the last
+  `PlayedFolded` (3) unless `IsPlayedOpen`. The song on the deck, recorded after 30 seconds as
+  History counts it, is left out while it's `Now`'s. Rows as the queue's (`FitRow`, same keys) so
+  the columns line up, the time played in the grip and number's room, at 55%. 🎧, History's menu
+  (`PlayedMenu`, the History handlers acting on `_playsList`, the list last pressed) and drag
+  (a copy, as from History); no double-click, next to NEXT.
 
 ### Status: hidden decks atop the queue (#177, 0.9.4)
 
