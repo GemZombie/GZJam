@@ -7,6 +7,9 @@
 # macOS unless unticked. It also runs for pull requests that
 # only touch docs: a required check that never runs would leave them waiting for ever.
 
+# macOS is pinned to macos-15 (Apple Silicon): since November 2026 macos-latest is macOS 26, whose
+# runners are short, and jobs on it sat queued till cancelled. Back to macos-latest once that's over.
+
 name: CI
 
 on:
@@ -32,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name == 'pull_request' || inputs.macos) && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        os: ${{ fromJSON((github.event_name == 'pull_request' || inputs.macos) && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:

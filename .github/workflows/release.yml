@@ -40,7 +40,7 @@ jobs:
           - name: windows
             os: windows-latest
           - name: macos
-            os: macos-latest
+            os: macos-15   # see ci.yml
           - name: linux
             os: ubuntu-latest
     runs-on: ${{ matrix.os }}
