@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using GZJam.App.Controls;
+using GZJam.App.ViewModels;
 using GZJam.App.Views;
 
 namespace GZJam.App.Tests;
@@ -42,6 +43,28 @@ public sealed class AirBarTests
         vm.Mixer.Crossfader = 1;
         app.Play(0.1);
         Assert.False(bar.IsVisible);
+    }
+
+    /// <summary>On a compact deck, the waveform right under it shows how far in the song is (#469).</summary>
+    [AvaloniaFact]
+    public void A_compact_deck_has_no_on_air_bar()
+    {
+        using var app = new AppHarness();
+        var vm = app.ViewModel;
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck1!, app.ToneTrack("Song", seconds: 20)));
+        vm.Mixer!.Crossfader = 0;
+        vm.Deck1!.TogglePlayCommand.Execute(null);
+        app.Play(0.1);
+        var bar = app.Window.FindControl<DeckView>("Deck1View")!.FindControl<AirBar>("AirBar")!;
+        Assert.True(bar.IsEffectivelyVisible);
+
+        vm.DeckSize = DeckSize.Compact;
+        AppHarness.Settle(100);
+        Assert.False(bar.IsEffectivelyVisible);
+
+        vm.DeckSize = DeckSize.Full;
+        AppHarness.Settle(100);
+        Assert.True(bar.IsEffectivelyVisible);
     }
 
     [AvaloniaFact]

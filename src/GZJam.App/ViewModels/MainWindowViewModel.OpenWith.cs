@@ -56,12 +56,12 @@ public sealed partial class MainWindowViewModel
             // The room is hearing a song: this one only in the headphones.
             if (!HasCueOutput)
             {
-                ShowNotice($"Deck {onAir.Label} is on air, so {track.DisplayTitle} would go to the headphones: choose a headphone output in Settings.", seconds: 8);
+                ShowNotice($"{(_single ? "A song is playing" : $"Deck {onAir.Label} is on air")}, so {track.DisplayTitle} would go to the headphones: choose a headphone output in Settings.", seconds: 8);
                 return OpenedTo.Nothing;
             }
             Preview?.PlayFromStart(track);
             Log.Info($"Opened from the file manager, in the headphones (Deck {onAir.Label} on air): {path}");
-            ShowNotice($"In the headphones: {track.DisplayTitle}. Deck {onAir.Label} is on air, so the room hears no change.{others}", seconds: 8);
+            ShowNotice($"In the headphones: {track.DisplayTitle}. {(_single ? "A song is playing" : $"Deck {onAir.Label} is on air")}, so the room hears no change.{others}", seconds: 8);
             return OpenedTo.Headphones;
         }
 
@@ -71,7 +71,7 @@ public sealed partial class MainWindowViewModel
             deck.TogglePlayCommand.Execute(null);
         Log.Info($"Opened from the file manager, playing on Deck {deck.Label}: {path}");
         if (others.Length > 0)
-            ShowNotice($"Playing {track.DisplayTitle} on Deck {deck.Label}.{others}", seconds: 8);
+            ShowNotice(_single ? $"Playing {track.DisplayTitle}.{others}" : $"Playing {track.DisplayTitle} on Deck {deck.Label}.{others}", seconds: 8);
         return OpenedTo.Deck;
     }
 }

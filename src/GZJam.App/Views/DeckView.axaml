@@ -517,8 +517,11 @@
         </Button>
       </c:FitRow>
     </Grid>
-    <c:AirBar x:Name="AirBar" Classes="onair-bar" Progress="{Binding AirProgress}" Fill="{StaticResource OnAirBrush}"
-              IsVisible="{Binding IsOnAir}" IsHitTestVisible="False" />
+    <!-- Not on a compact deck (#469): its waveform, right under it, shows how far in the song is -->
+    <Panel Classes="full-only" IsHitTestVisible="False">
+      <c:AirBar x:Name="AirBar" Classes="onair-bar" Progress="{Binding AirProgress}" Fill="{StaticResource OnAirBrush}"
+                IsVisible="{Binding IsOnAir}" IsHitTestVisible="False" />
+    </Panel>
     <!-- One deck (#462): through the gap, a bar in the deck's color draining to the next song -->
     <c:AirBar x:Name="GapBar" Classes="onair-bar" Progress="{Binding GapLeft}" Fill="{Binding Accent, RelativeSource={RelativeSource AncestorType=v:DeckView}}"
               IsVisible="{Binding IsCountingDown}" IsHitTestVisible="False" />

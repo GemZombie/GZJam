@@ -13,7 +13,25 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.10.0-beta.1.
+Changed:
+
+- **One deck: the song playing is in the list too** (#470), as NOW PLAYING between tonight's
+  played songs and NEXT, so the night reads top to bottom: played, playing, next, queued.
+- **Compact decks have no on-air bar** (#469): the waveform right under it already shows how far
+  into the song it is. Full-size decks keep it.
+
+Fixed:
+
+- **One deck, auto-play off: the next song takes the deck when one ends** (#472), ready, so play
+  starts it. Before, the song that ended stayed and play started it again. Auto-play's *Wait after
+  each song* works the same way with one deck.
+- **One deck: a song dropped on NEXT goes in ahead** (#468): the song that was next moves down to
+  the top of the queue, auto-play on or off. With auto-play off, it was replaced.
+- **One deck names no decks** (#473): auto-play no longer says "Next: Deck 2" (NEXT atop the
+  queue shows it), its countdown says *Next song in 0:03*, and notices about a song playing say
+  so rather than naming a deck.
+- **The BPM, Label and Filter buttons' text is centered** (#471); it sat high unless touch mode
+  was on.
 
 ## 1.10.0-beta.1 (2026-11-30)
 
