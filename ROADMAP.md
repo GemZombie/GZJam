@@ -207,7 +207,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
-**In 1.10,** to try now in [1.10.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.10.0-beta.1):
+**In 1.10,** to try now in [1.10.0-beta.2](https://github.com/GemZombie/GZJam/releases/tag/v1.10.0-beta.2):
 
 - [One deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the song
   playing with its waveform and EQ, the next song atop the queue, ⏭ to play it, no crossfader.

@@ -13,6 +13,13 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 1.10.0-beta.2.
+
+## 1.10.0-beta.2 (2026-12-01)
+
+The second beta of 1.10, with one deck smoothed out from a tester's notes on beta.1. Still a beta:
+try it on a night, and say what feels wrong.
+
 Changed:
 
 - **One deck: the song playing is in the list too** (#470), as NOW PLAYING between tonight's
