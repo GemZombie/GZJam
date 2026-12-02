@@ -154,9 +154,12 @@ drag it onto NEXT, to make it next; the queue and auto-play feed it as usual. Th
 crossfader, CUE, deck numbers or deck meter (MAIN's shows the same). **⏭** on the deck plays the next song: at once if the song
 playing is paused or over; while it plays, it fades it out and the next starts after the gap, as
 auto-play would, whether auto-play is on or not (two taps, if you chose two taps to pause).
-Through the gap, the song that ended stays on the deck, marked *ENDED*, and the deck counts down
+With auto-play off, when a song ends the next one takes the deck, ready: press play to start it.
+With auto-play on, through the gap, the song that ended stays on the deck, marked *ENDED*, and the deck counts down
 where its time was (*NEXT SONG IN 3*), its light blinking and a bar along its top draining, until
-the next one starts. Above the next song, **PLAYED TONIGHT** lists the songs already played,
+the next one starts. Dropping a song on NEXT puts it in ahead: the song that was next moves down
+to the top of the queue. The song playing is in the list too, as **NOW PLAYING**, between NEXT
+and **PLAYED TONIGHT**, the songs already played,
 dimmed, so the night reads top to bottom: the last three, or all of them with *Show all*. 🎧
 previews one, right-click gives History's menu, and dragging one back into the queue plays it
 again (a double-click does nothing there, so a played song isn't made next by mistake). The tempo,

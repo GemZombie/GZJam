@@ -130,9 +130,14 @@ public sealed class SingleDeckTests
         Assert.False(vm.Deck2.IsPlaying);
         Assert.NotNull(vm.Deck2.Hint);
 
-        // Once it's over, the song that ended stays on screen, and Next plays to the room.
+        // Once it's over, with auto-play off, the next song takes the deck, ready (#472), and play
+        // plays it to the room. With nothing queued, the song that ended makes way.
         PlayUntil(app, () => !vm.Deck1.IsPlaying);
-        Assert.Same(vm.Deck1, vm.AirLine!.Now);
+        AppHarness.Settle(50);
+        Assert.Same(vm.Deck2, vm.AirLine!.Now);
+        Assert.True(vm.Deck2.IsReady);
+        Assert.False(vm.Deck1.HasTrack);
+        Assert.True(Find<DeckView>(app, "Deck2View").IsEffectivelyVisible);
         vm.Deck2.TogglePlayCommand.Execute(null);
         app.Play(0.1);
         Assert.True(vm.Deck2.IsOnAir);
@@ -143,6 +148,157 @@ public sealed class SingleDeckTests
         Assert.False(Find<DeckView>(app, "Deck1View").IsEffectivelyVisible);
         Assert.Equal("NOW PLAYING", vm.Deck2.RowName);
         Assert.Equal("NEXT", vm.Deck1.RowName);
+    }
+
+    /// <summary>
+    /// Auto-play off (#472): when the song ends, the next takes the deck ready to play, the song
+    /// that ended goes to tonight's played songs and the queue's next becomes NEXT.
+    /// </summary>
+    [AvaloniaFact]
+    public void With_auto_play_off_the_next_song_takes_the_deck_when_one_ends_and_play_starts_it()
+    {
+        using var app = OneDeck();
+        var vm = app.ViewModel;
+        Track first = app.ToneTrack("First", 1), second = app.ToneTrack("Second", 20), third = app.ToneTrack("Third", 20);
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck1!, first));
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, second));
+        vm.Queue.Add([third]);
+        Assert.False(vm.AutoPlay!.IsOn);
+        vm.Deck1!.TogglePlayCommand.Execute(null);
+
+        PlayUntil(app, () => !vm.Deck1.IsPlaying && vm.AirLine!.Now == vm.Deck2);
+        app.Play(0.3);   // nothing starts by itself
+        AppHarness.Settle(50);
+        Assert.False(vm.Deck2!.IsPlaying);
+        Assert.Same(vm.Deck2, vm.AirLine!.Now);
+        Assert.Equal("Second", Find<TextBlock>(app, "QueueNowTitle").Text);
+        Assert.Equal(third, vm.Deck1.Track);
+        Assert.Same(vm.Deck1, vm.AirLine.NextInQueue);
+        Assert.Empty(vm.Queue.Items);
+
+        vm.Deck2.TogglePlayCommand.Execute(null);   // play on the deck: the next song
+        app.Play(0.1);
+        Assert.True(vm.Deck2.IsOnAir);
+        Assert.False(vm.Deck1.IsPlaying);
+    }
+
+    /// <summary>
+    /// Auto-play's Wait after each song, with one deck (#472): the next song waits on screen, so
+    /// play on the deck starts it, and auto-play carries on from there.
+    /// </summary>
+    [AvaloniaFact]
+    public void Waiting_after_each_song_puts_the_next_on_screen_for_play()
+    {
+        using var app = OneDeck();
+        var vm = app.ViewModel;
+        var tracks = Enumerable.Range(1, 3).Select(i => app.ToneTrack($"Song {i}", 1)).ToList();
+        vm.Queue.Add(tracks);
+        vm.AutoPlay!.WaitAfterEach = true;
+        vm.AutoPlay.IsOn = true;
+        app.Play(0.1);
+        Assert.Same(vm.Deck1, vm.AirLine!.Now);
+
+        PlayUntil(app, () => !vm.Deck1!.IsPlaying && vm.AirLine.Now == vm.Deck2);
+        app.Play(0.3);
+        Assert.False(vm.Deck2!.IsPlaying);
+        Assert.Equal(tracks[1], vm.Deck2.Track);
+        Assert.Equal("The next song is ready: press play", vm.AutoPlay.Status);
+
+        vm.Deck2.TogglePlayCommand.Execute(null);
+        app.Play(0.1);
+        Assert.True(vm.Deck2.IsOnAir);
+        Assert.True(vm.AutoPlay.IsOn);
+    }
+
+    /// <summary>One deck names no decks (#473): auto-play's line says what it does in songs.</summary>
+    [AvaloniaFact]
+    public void Auto_plays_line_names_no_decks()
+    {
+        using var app = OneDeck(gap: 2);
+        var vm = app.ViewModel;
+        vm.Queue.Add(Enumerable.Range(1, 3).Select(i => app.ToneTrack($"Song {i}", 1)).ToList());
+        vm.AutoPlay!.IsOn = true;
+        app.Play(0.1);
+        Assert.True(vm.Deck2!.IsReady);
+        Assert.Equal("", vm.AutoPlay.Status);   // NEXT atop the queue says it
+
+        PlayUntil(app, () => vm.Deck2.IsStarting);
+        Assert.StartsWith("Next song in ", vm.AutoPlay.Status);
+        Assert.DoesNotContain("Deck", vm.AutoPlay.Status);
+
+        // Two decks say which, as before.
+        vm.AutoPlay.IsOn = false;
+        PlayUntil(app, () => !vm.Deck1!.IsPlaying);
+        vm.SetDeckCount(2);
+        vm.AutoPlay.IsOn = true;
+        app.Play(0.1);
+        Assert.StartsWith("Next: Deck ", vm.AutoPlay.Status);
+    }
+
+    /// <summary>
+    /// The song on the deck is in the list too (#470), as NOW PLAYING between tonight's played
+    /// songs and NEXT; not with two decks, nor with the decks hidden (they have their own rows).
+    /// </summary>
+    [AvaloniaFact]
+    public void The_song_playing_is_in_the_list_as_now_playing()
+    {
+        using var app = OneDeck();
+        var vm = app.ViewModel;
+        Border now = Find<Border>(app, "QueueNow");
+        Assert.False(now.IsEffectivelyVisible);   // nothing on the deck
+
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck1!, app.ToneTrack("Playing", 20)));
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, app.ToneTrack("Up next", 20)));
+        vm.Deck1!.TogglePlayCommand.Execute(null);
+        app.Play(0.1);
+        AppHarness.Settle(50);
+        Assert.True(now.IsEffectivelyVisible);
+        Assert.Same(vm.Deck1, now.DataContext);
+        Assert.Equal("NOW PLAYING", Find<TextBlock>(app, "QueueNowName").Text);
+        Assert.Equal("Playing", Find<TextBlock>(app, "QueueNowTitle").Text);
+        Assert.Equal("ON AIR", Find<TextBlock>(app, "QueueNowStatus").Text);
+        Assert.Equal(vm.Deck1.TimeLeftText, Find<TextBlock>(app, "QueueNowTimeLeft").Text);
+        double y(string name) => Find<Control>(app, name).TranslatePoint(default, app.Window)!.Value.Y;
+        Assert.True(y("QueueNow") < y("QueueNext"));
+        Assert.True(y("QueueNext") < y("QueueList"));
+
+        vm.DeckSize = DeckSize.Hidden;
+        AppHarness.Settle(100);
+        Assert.False(now.IsEffectivelyVisible);
+        vm.DeckSize = DeckSize.Full;
+        AppHarness.Settle(100);
+        Assert.True(now.IsEffectivelyVisible);
+
+        vm.Deck1.TogglePlayCommand.Execute(null);   // pause (one tap twice, by default)
+        vm.Deck1.TogglePlayCommand.Execute(null);
+        app.Play(0.05);
+        vm.SetDeckCount(2);
+        AppHarness.Settle(100);
+        Assert.False(now.IsEffectivelyVisible);
+    }
+
+    /// <summary>
+    /// A song dropped on NEXT with auto-play off goes in ahead: the song that was next moves down
+    /// to the top of the queue, not lost (#468).
+    /// </summary>
+    [AvaloniaFact]
+    public void A_song_dropped_on_next_with_auto_play_off_moves_the_next_down()
+    {
+        using var app = OneDeck();
+        var vm = app.ViewModel;
+        Track playing = app.ToneTrack("Playing", 20), next = app.ToneTrack("Next", 20), later = app.ToneTrack("Later", 20),
+            dropped = app.ToneTrack("Dropped", 20);
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck1!, playing));
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, next));
+        vm.Queue.Add([later]);
+        vm.Deck1!.TogglePlayCommand.Execute(null);
+        app.Play(0.1);
+        Assert.False(vm.AutoPlay!.IsOn);
+
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck2!, dropped));
+        app.Play(0.05);
+        Assert.Equal(dropped, vm.Deck2!.Track);
+        Assert.Equal([next, later], vm.Queue.Items.Select(i => i.Track));
     }
 
     [AvaloniaFact]

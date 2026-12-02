@@ -78,15 +78,18 @@ public sealed partial class AutoPlayViewModel : ObservableObject
         {
             if (!IsOn)
                 return "";
+            // One deck names no decks (#473): there's only the one, and the next song atop the queue.
+            bool single = _owner.SingleDeck;
             if (_waiting is { } waiting)
-                return $"Deck {waiting.Label} is ready: press play";
+                return single ? "The next song is ready: press play" : $"Deck {waiting.Label} is ready: press play";
             if (_pending is { } pending)
             {
                 double secondsLeft = (pending.Due - TimeProvider.System.GetTimestamp()) / (double)TimeProvider.System.TimestampFrequency;
-                return $"Deck {pending.Deck.Label} in {Format.Duration(TimeSpan.FromSeconds(Math.Ceiling(Math.Max(0, secondsLeft))))}";
+                string left = Format.Duration(TimeSpan.FromSeconds(Math.Ceiling(Math.Max(0, secondsLeft))));
+                return single ? $"Next song in {left}" : $"Deck {pending.Deck.Label} in {left}";
             }
             if (NextDeck is { IsReady: true } next)
-                return $"Next: Deck {next.Label}";
+                return single ? "" : $"Next: Deck {next.Label}";
             return _queue.Items.Count == 0 ? "Queue is empty" : "";
         }
     }
@@ -349,10 +352,12 @@ public sealed partial class AutoPlayViewModel : ObservableObject
 
     /// <summary>
     /// With auto-play on, a song replaced on a deck that isn't playing goes back to the top of the
-    /// queue (#261), wherever the crossfader is (#337). Not with Repeat this song, where the deck
-    /// holds a copy of the song playing, and not a song that played to its end.
+    /// queue (#261), wherever the crossfader is (#337). With one deck, always (#468): its NEXT row
+    /// is the top of the queue, so a song dropped there goes in ahead, not over. Not with Repeat
+    /// this song, where the deck holds a copy of the song playing, and not a song that played to its end.
     /// </summary>
-    internal bool ReplacedSongGoesBack(DeckViewModel deck) => IsOn && Repeat != RepeatMode.Song && deck.IsReady;
+    internal bool ReplacedSongGoesBack(DeckViewModel deck) =>
+        (IsOn || _owner.SingleDeck) && Repeat != RepeatMode.Song && deck.IsReady;
 
     /// <summary>
     /// The deck a song double-clicked in the library loads onto (#260): with a song playing to the
@@ -441,6 +446,12 @@ public sealed partial class AutoPlayViewModel : ObservableObject
     {
         bool skip = _skipFrom == deck;   // ⏭: the next song, asked for
         _skipFrom = null;
+        if (!IsOn && !skip && _owner.SingleDeck && Crossfade.Side(deck.Deck.Index) == _mix.LiveSide && _pending is null && _waiting is null)
+        {
+            // One deck, auto-play off (#472): the next song takes the deck, ready for play.
+            _owner.LineUpNext(deck);
+            return;
+        }
         if (!(IsOn || skip) || Crossfade.Side(deck.Deck.Index) != _mix.LiveSide || _pending is not null || _waiting is not null)
             return;   // only the song the room was hearing advances the set
         _current = deck;
@@ -476,11 +487,15 @@ public sealed partial class AutoPlayViewModel : ObservableObject
             if (StopAfterThisSong)
             {
                 StopAfterThisSong = false;
-                _owner.ShowNotice($"Stopped after the song, as asked. Deck {next.Label} is ready: press play to go on.", 8);
+                _owner.ShowNotice(_owner.SingleDeck ? "Stopped after the song, as asked. The next song is ready: press play to go on."
+                    : $"Stopped after the song, as asked. Deck {next.Label} is ready: press play to go on.", 8);
             }
             _waiting = next;
             Log.Info($"Auto-play: Deck {next.Label} is ready, waiting for play");
-            _owner.Mixer!.GlideTo(Crossfade.Side(next.Deck.Index), TimeSpan.FromSeconds(1));
+            if (_owner.SingleDeck)
+                _owner.LineUpNext(deck);   // on screen in the ended song's place, so play starts it (#472)
+            else
+                _owner.Mixer!.GlideTo(Crossfade.Side(next.Deck.Index), TimeSpan.FromSeconds(1));
             Changed();
             return;
         }

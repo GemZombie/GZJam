@@ -25,6 +25,22 @@ public sealed class SearchAppTests
     /// choice showing. Filled only as they opened, they used to open empty: a thin gray sliver
     /// of border under the button.
     /// </summary>
+    /// <summary>The BPM, Label and Filter buttons' text sits in their middle, not at the top (#471).</summary>
+    [AvaloniaTheory]
+    [InlineData("BpmFilterButton")]
+    [InlineData("LabelFilterButton")]
+    [InlineData("FilterButton")]
+    public void A_filter_buttons_text_is_centered(string name)
+    {
+        using var app = new AppHarness();
+        AppHarness.Settle(200);
+        var button = app.Window.FindControl<Button>(name)!;
+        var text = button.GetVisualDescendants().OfType<TextBlock>().First();
+        double buttonMiddle = button.TranslatePoint(new Point(0, button.Bounds.Height / 2), app.Window)!.Value.Y;
+        double textMiddle = text.TranslatePoint(new Point(0, text.Bounds.Height / 2), app.Window)!.Value.Y;
+        Assert.InRange(textMiddle - buttonMiddle, -1.5, 1.5);
+    }
+
     [AvaloniaTheory]
     [InlineData("BpmFilterButton")]
     [InlineData("LabelFilterButton")]

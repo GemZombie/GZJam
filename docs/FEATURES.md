@@ -2185,7 +2185,9 @@ A DJ trying GZJam on a laptop saw 6 songs in the library and 5 in the queue (Mix
 
 - The red bar along the top of the deck on air (`Controls/AirBar.cs`) fills left to right: played
   in full red, the rest at 30%, so the whole bar still reads as "on air" at the start of a song.
-  Every deck size; hidden off air, as before.
+  Full decks; hidden off air, as before. Not on compact decks since 1.10 (#469, a tester's note):
+  the waveform right under it shows the same (`DeckView`, wrapped in a `full-only` panel, since the
+  bar's own `IsVisible` is bound).
 - `DeckViewModel.AirProgress` measures in real time from the trim start to where the time left
   ends: played / (played + `Deck.Remaining`), the played part divided by the speed. So tempo, armed
   jumps and an auto-play fade count as the readout counts them, and the bar is full at -0:00.
@@ -2641,6 +2643,21 @@ is what's playing and what's next.
   the columns line up, the time played in the grip and number's room, at 55%. 🎧, History's menu
   (`PlayedMenu`, the History handlers acting on `_playsList`, the list last pressed) and drag
   (a copy, as from History); no double-click, next to NEXT.
+- From a tester's notes on the beta (1.10.0-beta.2):
+  - Auto-play off, a song ends (#472): `AutoPlayViewModel.OnDeckFinished` calls
+    `MainWindowViewModel.LineUpNext`: the other player (loaded from the queue if empty) goes in
+    the room at once (`Mixer.SetNow`, silent), `AirLineViewModel.Show` puts it on screen, and the
+    song that ended is `Retire`d. Play on the deck then starts the next song; before, ENDED stayed
+    and play played it again, ⏭ being the only way on. *Wait after each song* does the same with
+    one deck, in place of the crossfader's glide. With nothing next, ENDED stays.
+  - NOW PLAYING in the list (#470): `AirLineViewModel.NowInQueue` (one deck, decks on screen),
+    `QueueNow` above `QueueNext` in `QueueTopRows`: as the queue's rows, with the status, time left
+    under Time and the on-air bar; no keys (the deck has them), and not a drop target.
+  - A drop on NEXT (#468): `ReplacedSongGoesBack` is true with one deck whether auto-play is on or
+    not, since NEXT is the queue's top; the song that was next goes back to the top of the queue.
+  - No deck numbers (#473): auto-play's `Status` (*Next song in 0:03*, *The next song is ready*,
+    nothing for "Next: Deck 2"), the stop-after notice, the locked-seek hint (*Pause it*), and the
+    on-air load notices (`OnAirNoLoad`) and open-with notices.
 
 ### Status: hidden decks atop the queue (#177, 0.9.4)
 

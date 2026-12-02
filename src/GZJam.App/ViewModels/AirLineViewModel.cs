@@ -44,6 +44,23 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
     public partial DeckViewModel? NextInQueue { get; private set; }
 
     /// <summary>
+    /// With one deck on screen (#470): the song on the deck, also in the list as NOW PLAYING,
+    /// between tonight's played songs and NEXT, so the night reads top to bottom as one list.
+    /// </summary>
+    [ObservableProperty]
+    public partial DeckViewModel? NowInQueue { get; private set; }
+
+    /// <summary>
+    /// One deck (#472): puts this player on screen, ready, in place of a song that ended. It
+    /// stays there (as an ended song would) till another starts.
+    /// </summary>
+    public void Show(DeckViewModel deck)
+    {
+        Now = deck;
+        Refresh();
+    }
+
+    /// <summary>
     /// With one deck (#462): tonight's played songs above the queue, so the night reads as one
     /// list. The song on the deck isn't among them till another takes its place (it's played
     /// once the room has heard 30 seconds, as History counts it). The last few, unless opened.
@@ -130,6 +147,7 @@ public sealed partial class AirLineViewModel(MainWindowViewModel owner, MixEngin
             d.ShowNextStartsIn(counts ? Waiting!.StartsIn : null, counts ? Waiting!.GapLength : 0);
         }
         NextInQueue = single && !owner.DecksHidden && Waiting is { HasTrack: true } waiting ? waiting : null;
+        NowInQueue = single && !owner.DecksHidden && Now is { HasTrack: true } now ? now : null;
         UpdateOrder(decks, Now ?? live);
         UpdatePlayed(single);
 

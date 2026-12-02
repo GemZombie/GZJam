@@ -212,7 +212,10 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 - [One deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the song
   playing with its waveform and EQ, the next song atop the queue, ⏭ to play it, no crossfader.
   Through the gap the deck counts down large, and tonight's played songs sit above the queue, so
-  the night reads as one list.
+  the night reads as one list. Since the beta, from a tester's notes: the song playing is in the
+  list too, with auto-play off the next song takes the deck when one ends, a song dropped on NEXT
+  goes in ahead, and no deck numbers (#468, #470, #472, #473); compact decks lose the on-air bar
+  (#469), and the library's filter buttons are centered (#471).
 - [A now-playing screen](https://github.com/GemZombie/GZJam/issues/464) for a second monitor: the
   song playing, large, with its album art and the last few songs, for the dancers.
 

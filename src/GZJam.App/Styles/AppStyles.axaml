@@ -108,6 +108,7 @@
     <Setter Property="Padding" Value="10,5" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="MinHeight" Value="30" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
     <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
   </Style>

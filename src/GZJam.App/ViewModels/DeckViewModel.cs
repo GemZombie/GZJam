@@ -1142,7 +1142,7 @@ public sealed partial class DeckViewModel : ObservableObject
     public void ExplainSeekLock()
     {
         if (IsOnAir)
-            ShowHint($"Move the crossfader off Deck {Label} to jump around in it");
+            ShowHint(_owner.SingleDeck ? "Pause it to jump around in it" : $"Move the crossfader off Deck {Label} to jump around in it");
     }
 
     public void SeekTo(double fraction)

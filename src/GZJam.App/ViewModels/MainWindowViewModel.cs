@@ -1170,6 +1170,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Settings.DeckCountChanged();
     }
 
+    /// <summary>Why a song can't go onto a deck the room hears. One deck names no decks (#473).</summary>
+    private string OnAirNoLoad(DeckViewModel deck) => _single
+        ? "A song is playing. Pause it to load another."
+        : $"Deck {deck.Label} is on air. Pause it, or crossfade away from it, to load a new track.";
+
     /// <summary>
     /// One deck's ⏭ (#462). With the song paused or ended, the next starts at once (the top of the
     /// queue, if nothing's loaded); while it plays, it fades out and the next starts after the gap,
@@ -1195,6 +1200,24 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         next.TogglePlayCommand.Execute(null);
         if (next.IsPlaying)
             Retire(from);
+    }
+
+    /// <summary>
+    /// One deck (#472): the song on screen ended and nothing starts the next (auto-play off, or
+    /// waiting after each song). The next song takes the deck's place, ready, so play starts it,
+    /// as in any player; the song that ended goes to PLAYED TONIGHT and the queue's next is NEXT.
+    /// With nothing next, the song that ended stays, ENDED.
+    /// </summary>
+    internal void LineUpNext(DeckViewModel from)
+    {
+        if (!_single || AutoPlay is not { } auto || ActiveDecks.FirstOrDefault(d => d != from) is not { } next || next.IsPlaying)
+            return;
+        if (!next.IsReady && !(Queue.Items.Count > 0 && auto.LoadNext(next)))
+            return;
+        Log.Info($"Deck {from.Label}: ended; Deck {next.Label} is ready to play (one deck)");
+        Mixer?.SetNow(Crossfade.Side(next.Deck.Index));
+        AirLine?.Show(next);
+        Retire(from);
     }
 
     /// <summary>
@@ -1674,7 +1697,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 // It's on its way: this deck takes it the moment it's here, unless the room hears it by then.
                 _loadWhenHere[track.Path] = deck;
                 Servers.Hurry(track);
-                ShowNotice($"{track.DisplayTitle} is still downloading: it goes onto Deck {deck.Label} as soon as it's here.", seconds: 6);
+                ShowNotice(_single ? $"{track.DisplayTitle} is still downloading: it loads as soon as it's here."
+                    : $"{track.DisplayTitle} is still downloading: it goes onto Deck {deck.Label} as soon as it's here.", seconds: 6);
                 return false;
             }
             if (await Servers.BringHereAsync(track, $"For Deck {deck.Label}") is not { } here)
@@ -1694,7 +1718,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 case PlayingDeckLoad.Block:
                     Log.Info($"Deck {deck.Label}: refused load of \"{track.DisplayTitle}\" (deck is on air)");
-                    ShowNotice($"Deck {deck.Label} is on air. Pause it, or crossfade away from it, to load a new track.");
+                    ShowNotice(OnAirNoLoad(deck));
                     return false;
                 case PlayingDeckLoad.Ask:
                     if (ConfirmAsync is null || !await ConfirmAsync(
@@ -1818,7 +1842,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         if (!CanLoad(deck))
         {
-            ShowNotice($"Deck {deck.Label} is on air. Pause it, or crossfade away from it, to load a new track.");
+            ShowNotice(OnAirNoLoad(deck));
             return null;
         }
         if (!await LoadToDeckAsync(deck, track))
