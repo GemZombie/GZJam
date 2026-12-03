@@ -6,7 +6,7 @@ without the clutter. This page is the big picture: what
 GZJam can do today, what's coming, and what's being considered. It's brought up to date after each
 release.
 
-**Up to date as of 1.9.0** (14 November 2026). [Download the latest release](https://github.com/GemZombie/GZJam/releases/latest) ·
+**Up to date as of 1.10.0** (3 December 2026). [Download the latest release](https://github.com/GemZombie/GZJam/releases/latest) ·
 [what changed in each release](CHANGELOG.md) · [ideas and questions](https://github.com/GemZombie/GZJam/discussions) ·
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/)
 
@@ -91,9 +91,9 @@ release.
   next day.
 
 **Decks**
-- One deck, two, or four in the same space. One is for playing from a list: the song playing,
-  with the next song atop the queue, ⏭ to play it, and no crossfader; two players underneath, so the next song
-  is ready and the gap works as with two.
+- One deck, two, or four in the same space. One is for playing from a list: the song playing, ⏭
+  for the next, and no crossfader. The queue reads as one list: what's played tonight, what's
+  playing, what's next. Through the gap, the deck counts down to the next song.
 - Double-click a song to put it on the deck that plays next, never the one on air.
 - Compact decks for a laptop: smaller decks, so the library and queue show more songs. Or hide
   the decks, for the most songs on screen: they sit at the top of the queue, in the order the room
@@ -101,7 +101,7 @@ release.
   the queue shows of each song, lined up with it. A switch in the top bar
   picks full, compact or hidden in one click (or a key, or the grip under the decks), as often as
   you like during a night. Beside compact decks, MAIN and PHONES lie down, the width of the mixer.
-- The deck the room hears has a red on-air bar that fills as the song plays.
+- The deck the room hears has a red on-air bar that fills as the song plays (on full-size decks).
 - Tempo with key lock, a waveform of the whole song, one-button fade-out.
 - A song with a long or repetitive outro fades out where you set it (*Song ends › Start fade-out
   here*), rather than stopping dead, with auto-play or playing by hand.
@@ -171,6 +171,8 @@ release.
   moves back by itself as soon as nothing is playing to the room.
 
 **During the night**
+- A now-playing screen for a second monitor or projector: the song the room hears, large, with its
+  album art and the last few songs, for the dancers.
 - History: every night saved as a session, with set lists to export as text or a spreadsheet.
 - When the queue ends, beside the clock: the time the music queued runs out, counting the gaps,
   song ends and fades, so you can see whether it reaches the end of the night. A *Plays at* column
@@ -207,27 +209,14 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
-**In 1.10,** to try now in [1.10.0-beta.2](https://github.com/GemZombie/GZJam/releases/tag/v1.10.0-beta.2):
-
-- [One deck](https://github.com/GemZombie/GZJam/issues/462), for DJs who play from a list: the song
-  playing with its waveform and EQ, the next song atop the queue, ⏭ to play it, no crossfader.
-  Through the gap the deck counts down large, and tonight's played songs sit above the queue, so
-  the night reads as one list. Since the beta, from a tester's notes: the song playing is in the
-  list too, with auto-play off the next song takes the deck when one ends, a song dropped on NEXT
-  goes in ahead, and no deck numbers (#468, #470, #472, #473); compact decks lose the on-air bar
-  (#469), and the library's filter buttons are centered (#471).
-- [A now-playing screen](https://github.com/GemZombie/GZJam/issues/464) for a second monitor: the
-  song playing, large, with its album art and the last few songs, for the dancers.
+Nothing yet since 1.10.0.
 
 ## Planned next
 
-**1.9 is out** (14 November 2026): the room's sound, and your own keys. A room EQ for each
-venue, EVEN suggested for uneven recordings, loudness in words, and every key yours to choose.
-Fixes come as 1.9.1, 1.9.2 and so on. Found something? Say so in
+**1.10 is out** (3 December 2026): one deck, for DJs who play from a list, and a now-playing
+screen for the dancers. Fixes come as 1.10.1, 1.10.2 and so on. Found something? Say so in
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
-
-**1.10: one deck, and a screen for the dancers,** in beta now (see above).
 
 **After that:**
 - [Keys without Ctrl](https://github.com/GemZombie/GZJam/issues/454): plain keys you choose, which

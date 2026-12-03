@@ -13,56 +13,27 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.10.0-beta.2.
+Nothing yet since 1.10.0.
 
-## 1.10.0-beta.2 (2026-12-01)
+## 1.10.0 (2026-12-03)
 
-The second beta of 1.10, with one deck smoothed out from a tester's notes on beta.1. Still a beta:
-try it on a night, and say what feels wrong.
-
-Changed:
-
-- **One deck: the song playing is in the list too** (#470), as NOW PLAYING between tonight's
-  played songs and NEXT, so the night reads top to bottom: played, playing, next, queued.
-- **Compact decks have no on-air bar** (#469): the waveform right under it already shows how far
-  into the song it is. Full-size decks keep it.
-
-Fixed:
-
-- **One deck, auto-play off: the next song takes the deck when one ends** (#472), ready, so play
-  starts it. Before, the song that ended stayed and play started it again. Auto-play's *Wait after
-  each song* works the same way with one deck.
-- **One deck: a song dropped on NEXT goes in ahead** (#468): the song that was next moves down to
-  the top of the queue, auto-play on or off. With auto-play off, it was replaced.
-- **One deck names no decks** (#473): auto-play no longer says "Next: Deck 2" (NEXT atop the
-  queue shows it), its countdown says *Next song in 0:03*, and notices about a song playing say
-  so rather than naming a deck.
-- **The BPM, Label and Filter buttons' text is centered** (#471); it sat high unless touch mode
-  was on.
-
-## 1.10.0-beta.1 (2026-11-30)
-
-The first beta of 1.10: **one deck**, for DJs who play from a list rather than mixing, and a
-**now-playing screen** for a second monitor, for the dancers. One deck is a new way of using
-GZJam (pick it in Settings › Decks, or the first time GZJam opens), so it's a beta first: try it
-on a night, and say what feels wrong.
+**One deck**, for DJs who play from a list rather than mixing, and a **now-playing screen** for a
+second monitor, for the dancers. Two and four decks work as they did.
 
 New:
 
 - **One deck, for playing from a list** (#462). Settings › Decks › *Decks* now offers one, two
-  or four, and GZJam's first run asks: one deck ("I play from a list") or two ("I mix"). With one,
-  the deck shows the song the room hears, with its waveform, time, EQ, FADE OUT, play key and a
-  new ⏭, and the mixer is beside it. There's no crossfader, CUE, deck numbers or deck meter
-  (MAIN's shows the same). The song that plays next is at the top of the queue, marked NEXT, with its own 🎧 and
-  EQ. ⏭ plays it: at once if the song is paused or over, otherwise after fading it out and the
-  gap, counting down, auto-play on or not. Underneath it's still two players, so the next song is
-  read ahead and auto-play's gap works as before. With no crossfader to watch, the gap is easy to
-  see: the song that ended stays on the deck, marked ENDED, and the deck counts down large (*NEXT
-  SONG IN 3*), its light blinking and a bar along its top draining, until the next one starts.
-  Tonight's played songs sit above it all, dimmed, in the order played, so the night reads as
-  one list, top to bottom: the last three, or all of them with *Show all*. 🎧 previews one, its
-  menu is History's, and dragging one back into the queue plays it again. Compact and hidden work
-  as with two decks, their rows saying NOW PLAYING and NEXT; hidden decks' line counts down too.
+  or four, and GZJam's first run asks: one deck ("I play from a list") or two ("I mix").
+  The deck shows the song the room hears, with its waveform, time, EQ, FADE OUT, play key and a
+  new ⏭, and the mixer is beside it. There's no crossfader, CUE or deck numbers.
+- **With one deck, the queue reads as one list**, top to bottom: tonight's played songs, dimmed (the
+  last three, or all of them with *Show all*), then NOW PLAYING, NEXT and the rest. NEXT has its own
+  🎧 and EQ. A song dropped on NEXT goes in ahead of it, and a played song dragged back into the
+  queue plays again.
+- **⏭ plays the next song**: at once if the song is paused or over, otherwise after fading it out
+  and the gap. With auto-play off, when a song ends the next one takes the deck, ready for play.
+  Through the gap, the deck says ENDED and counts down large (*NEXT SONG IN 3*), so the silence
+  never looks like GZJam stopped.
 - **A now-playing screen for a second monitor** (#464). Plug in a portable monitor or a projector
   and turn on Settings › Screen › *Now-playing screen*: the song the room hears fills it, with
   its album art, artist, album and year and a slim bar for how far in, and the last three songs
@@ -70,12 +41,19 @@ New:
   GZJam's window isn't on, never on yours; unplugged mid-night it closes, and comes back when
   plugged in again. Esc on it, or a key you choose, turns it off.
 
+Changed:
+
+- **Compact decks have no on-air bar** (#469): the waveform right under it already shows how far
+  into the song it is. Full-size decks keep it.
+
 Fixed:
 
 - **Song times line up on the right again** (#459). After browsing folders of different songs,
   some times in the song list could end a character or three short of the column's edge, left
   where a longer time had been, until GZJam was started again. Times, years, BPMs and play counts
   now always line up on the right.
+- **The BPM, Label and Filter buttons' text is centered** (#471); it sat high unless touch mode
+  was on.
 
 ## 1.9.0 (2026-11-14)
 
