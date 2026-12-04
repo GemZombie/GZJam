@@ -209,7 +209,9 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
-Nothing yet since 1.10.0.
+- Tags saved while a song is playing are written into its file once it isn't, and *Write into the
+  files*, in a song's info, writes the ones kept in GZJam's library
+  ([#461](https://github.com/GemZombie/GZJam/issues/461))
 
 ## Planned next
 
@@ -254,8 +256,6 @@ to one you'd use.
   a sequence of dances, or so many of each
 - [The night ahead in the queue](https://github.com/GemZombie/GZJam/issues/269): a tempo curve,
   and gentle marks for the same artist twice or a big tempo jump
-- [Double-click a song in the file manager](https://github.com/GemZombie/GZJam/issues/336): GZJam
-  as your default player, the song on a deck, or in the headphones if the room is hearing something
 
 **Sound**
 - [Restore old recordings](https://github.com/GemZombie/GZJam/issues/275): clicks, crackle and hiss
@@ -264,7 +264,7 @@ to one you'd use.
 
 **Elsewhere**
 - [Now playing for the room](https://github.com/GemZombie/GZJam/issues/456): a page dancers open
-  from a QR code, or a second screen, for "what was that song?"
+  from a QR code, for "what was that song?"
 - [A visiting or remote DJ](https://github.com/GemZombie/GZJam/issues/204): sign in to your own
   library on a borrowed laptop and leave nothing behind, or play a dance from somewhere else, the
   songs sent ahead to a laptop in the room

@@ -367,7 +367,7 @@
                   <StackPanel Spacing="2">
                     <TextBlock Classes="setting" Text="Write tag edits into the song files" />
                     <TextBlock Classes="setting-help"
-                               Text="Off, a tag you change in a song's info is kept in GZJam's library only: GZJam shows it and searches it, a backup keeps it, and the file isn't changed. On, it's written into the file too, so other players see it: only the tags, never the audio, and never while the song is on a deck." />
+                               Text="Off, a tag you change in a song's info is kept in GZJam's library only: GZJam shows it and searches it, a backup keeps it, and the file isn't changed. On, it's written into the file too, so other players see it: only the tags, never the audio, and never while the song is playing (its file is written afterward)." />
                   </StackPanel>
                   <ToggleButton x:Name="WriteTagsSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center"
                                 IsChecked="{Binding WriteTagsToFiles}" />

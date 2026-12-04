@@ -13,7 +13,18 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.10.0.
+New:
+
+- **Write into the files** (#461), in a song's info, for one song or many: with *Write changes into
+  the song files too* on, the tags marked with a dot (changed in GZJam's library only) are written
+  into the song files, with Undo.
+
+Fixed:
+
+- **Tags saved while a song is playing reach its file** (#461). Saved with the song on a deck or in
+  the preview, they stayed in GZJam's library for good, so other players never saw them. Now the
+  file is written once the song is off the deck and the preview. Tags saved that way before this
+  version still need *Write into the files*.
 
 ## 1.10.0 (2026-12-03)
 

@@ -743,9 +743,10 @@ come over first, only fills gaps (your GZJam marks stay), and never changes Mixx
   change later. A dot beside a tag's name marks one of these edits; *Use the files' tags* forgets
   them. Turn on **Write tag edits into the song files** (Settings › Library, or the box in the
   window) to write them into the files as well, so MediaMonkey, foobar2000, iTunes and other
-  players see them. Only the tags are written, never the audio. A song on a deck, or a file that
-  can't be written (read-only, or on a drive that can't be written to), keeps the edit in GZJam's
-  library instead, and the window says so.
+  players see them. Only the tags are written, never the audio. A song on a deck or in the preview
+  has its file written once it's off both. A file that can't be written (read-only, or on a drive
+  that can't be written to) keeps the edit in GZJam's library instead, and the window says so.
+  *Write into the files* writes the edits marked with a dot, for one song or all the ones selected.
 
 Unless you turn on writing tag edits, the files are only read, never changed.
 

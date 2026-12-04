@@ -2530,14 +2530,21 @@ A DJ trying GZJam on a laptop saw 6 songs in the library and 5 in the queue (Mix
   (`SongTags.Write`) changes wherever the file has it, every spelling, or, new, goes in the file's
   main kind of tag by its usual name there (TCOM; TXXX DANCE; COMPOSER and DANCE in Vorbis;
   ©wrt or a freeform iTunes tag in M4A; WM/Composer). Tested on MP3, FLAC, Opus, M4A and WMA.
-  Never into a song on a deck or being previewed, or a file that can't be written (read-only,
-  locked, a drive that can't be written to, one TagLib# thinks may be damaged): those are kept in
-  the library instead, and the window and notice say which and why. The file's analysis is kept
+  Never into a song on a deck or being previewed (see #461 below), or a file that can't be written
+  (read-only, locked, a drive that can't be written to, one TagLib# thinks may be damaged): those
+  are kept in the library instead, and the window and notice say which and why. The file's analysis is kept
   (`TagsWritten` moves it to the file's new size and date), not done again; the file is read
   again into the index.
 - **Undo** puts back each song's edits exactly as they were, and writes each file's old values
   back (read from it before writing); a file that can't be written back keeps its old values as
   edits in the library, so it still shows them. Rating, energy and labels go back per song.
+- **Saved while playing** (#461): the edit is kept in the library and marked `for_file` (upgrade 37;
+  only adds), and written 2 s after the song leaves the decks and the preview, or the next time
+  GZJam runs (`WriteWaitingTagsAsync`). One that can't be written yet is tried again at the next
+  song change. Edits made with writing off are never written by themselves: *Write into the files*
+  in the song's info does that. Undo puts the file back even if it was written since.
+  `SongCache.Write` keeps a deck from reading a file halfway through a write: a load of that song
+  waits, no other does, and the copy read ahead is read again.
 - **On screen:** a `Track`'s tags change in place (`CopyTagsFrom`, with change notifications), so
   the song list keeps its order and selection, and the queue, decks and History show the edit
   (the tag columns follow too).

@@ -18,6 +18,33 @@ public sealed partial class LibraryDatabase
         return edits?.Read(path) ?? new Dictionary<string, string?>();
     }
 
+    /// <summary>
+    /// Of a song's edits, the ones still to be written into its file (#461): saved while it was
+    /// playing, with writing tags into the files on.
+    /// </summary>
+    public IReadOnlyDictionary<string, string?> GetEditsForFile(string path)
+    {
+        using var c = Open();
+        using var edits = EditsReader.For(c);
+        if (edits is null)
+            return new Dictionary<string, string?>();
+        var forFile = edits.ReadForFile(path);
+        return edits.Read(path).Where(e => forFile.Contains(e.Key)).ToDictionary(StringComparer.Ordinal);
+    }
+
+    /// <summary>The songs with edits still to be written into their files (#461).</summary>
+    public IReadOnlyList<string> GetSongsWithEditsForFile()
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT DISTINCT path FROM tag_edits WHERE for_file <> 0;";
+        using var r = cmd.ExecuteReader();
+        var paths = new List<string>();
+        while (r.Read())
+            paths.Add(r.GetString(0));
+        return paths;
+    }
+
     /// <summary>Which fields of these songs are edited in the library, by path: for a song's info to mark them.</summary>
     public ILookup<string, string> GetTagEditFields(IEnumerable<string> paths)
     {
@@ -38,9 +65,10 @@ public sealed partial class LibraryDatabase
     /// <summary>
     /// Keeps edits to songs' tags in the library, over what their files say, and shows them in the
     /// index at once (searched, in the columns). Only the fields in <paramref name="changes"/>
-    /// change; the songs' other edits stay.
+    /// change; the songs' other edits stay. With <paramref name="forFile"/>, they're still to be
+    /// written into the files (#461): see <see cref="GetEditsForFile"/>.
     /// </summary>
-    public void EditTags(IEnumerable<string> paths, IReadOnlyDictionary<string, string?> changes)
+    public void EditTags(IEnumerable<string> paths, IReadOnlyDictionary<string, string?> changes, bool forFile = false)
     {
         if (changes.Count == 0)
             return;
@@ -51,13 +79,19 @@ public sealed partial class LibraryDatabase
         foreach (var (path, track) in tracks)
         {
             var kept = new Dictionary<string, string?>(edits?.Read(path) ?? new Dictionary<string, string?>(), StringComparer.Ordinal);
+            var waiting = edits?.ReadForFile(path) ?? [];
             foreach (var (field, value) in changes)
             {
                 foreach (string same in kept.Keys.Where(k => SongFields.Same(k, field)).ToList())
+                {
                     kept.Remove(same);
+                    waiting.Remove(same);
+                }
                 kept[field] = value;
+                if (forFile)
+                    waiting.Add(field);
             }
-            WriteEdits(c, path, kept);
+            WriteEdits(c, path, kept, waiting);
             if (track is not null)
             {
                 track.ApplyEdits(changes);
@@ -71,13 +105,14 @@ public sealed partial class LibraryDatabase
     /// <summary>
     /// Puts a song's edits back as they were (for Undo): exactly <paramref name="edits"/>, none if
     /// empty. The song's tags in the index are read from its file again, with them over it.
+    /// <paramref name="forFile"/>: the fields still to be written into the file (#461).
     /// </summary>
-    public void SetTagEdits(string path, IReadOnlyDictionary<string, string?> edits)
+    public void SetTagEdits(string path, IReadOnlyDictionary<string, string?> edits, IEnumerable<string>? forFile = null)
     {
         using (var c = Open())
         using (var tx = c.BeginTransaction())
         {
-            WriteEdits(c, path, edits);
+            WriteEdits(c, path, edits, forFile?.ToHashSet(StringComparer.Ordinal) ?? []);
             tx.Commit();
         }
         ReadTagsAgain([path]);
@@ -100,7 +135,7 @@ public sealed partial class LibraryDatabase
                 var kept = only is null ? new Dictionary<string, string?>() : (edits?.Read(path) ?? new Dictionary<string, string?>())
                     .Where(e => !only.Any(f => SongFields.Same(f, e.Key)))
                     .ToDictionary(StringComparer.Ordinal);
-                WriteEdits(c, path, kept);
+                WriteEdits(c, path, kept, edits?.ReadForFile(path) ?? []);
             }
             tx.Commit();
         }
@@ -182,19 +217,21 @@ public sealed partial class LibraryDatabase
         }
     }
 
-    private static void WriteEdits(SqliteConnection c, string path, IReadOnlyDictionary<string, string?> edits)
+    private static void WriteEdits(SqliteConnection c, string path, IReadOnlyDictionary<string, string?> edits, HashSet<string> forFile)
     {
         using var cmd = c.CreateCommand();
         cmd.CommandText = "DELETE FROM tag_edits WHERE path = $path;";
         cmd.Parameters.AddWithValue("$path", path);
         cmd.ExecuteNonQuery();
-        cmd.CommandText = "INSERT INTO tag_edits (path, field, value) VALUES ($path, $field, $value);";
+        cmd.CommandText = "INSERT INTO tag_edits (path, field, value, for_file) VALUES ($path, $field, $value, $for_file);";
         var field = cmd.Parameters.Add("$field", SqliteType.Text);
         var value = cmd.Parameters.Add("$value", SqliteType.Text);
+        var waiting = cmd.Parameters.Add("$for_file", SqliteType.Integer);
         foreach (var (name, text) in edits)
         {
             field.Value = name;
             value.Value = (object?)text ?? DBNull.Value;
+            waiting.Value = forFile.Contains(name) ? 1 : 0;
             cmd.ExecuteNonQuery();
         }
     }
@@ -233,7 +270,7 @@ public sealed partial class LibraryDatabase
         private EditsReader(SqliteConnection c)
         {
             _cmd = c.CreateCommand();
-            _cmd.CommandText = "SELECT field, value FROM tag_edits WHERE path = $path;";
+            _cmd.CommandText = "SELECT field, value, for_file FROM tag_edits WHERE path = $path;";
             _path = _cmd.Parameters.Add("$path", SqliteType.Text);
         }
 
@@ -249,6 +286,20 @@ public sealed partial class LibraryDatabase
             while (r.Read())
                 edits[r.GetString(0)] = r.IsDBNull(1) ? null : r.GetString(1);
             return edits;
+        }
+
+        /// <summary>The song's edited fields still to be written into its file (#461).</summary>
+        public HashSet<string> ReadForFile(string path)
+        {
+            _path.Value = path;
+            using var r = _cmd.ExecuteReader();
+            var fields = new HashSet<string>(StringComparer.Ordinal);
+            while (r.Read())
+            {
+                if (r.GetInt64(2) != 0)
+                    fields.Add(r.GetString(0));
+            }
+            return fields;
         }
 
         public void Dispose() => _cmd.Dispose();
