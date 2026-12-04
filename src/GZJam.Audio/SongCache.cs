@@ -144,6 +144,61 @@ public sealed class SongCache : IDisposable
         set => _read = value;
     }
 
+    private readonly object _files = new();   // what's being read and written now (#461)
+    private readonly List<string> _reading = [];
+    private string? _writing;
+
+    /// <summary>
+    /// Changes a song's file (its tags, #461) while nothing here is reading it: a song read halfway
+    /// through a write would play as noise. One loaded meanwhile waits for the write, and no other
+    /// song does. The copy read ahead is let go, as it's the old file.
+    /// </summary>
+    public T Write<T>(string path, Func<T> write)
+    {
+        lock (_files)
+        {
+            while (_writing is not null || _reading.Contains(path, StringComparer.Ordinal))
+                Monitor.Wait(_files);
+            _writing = path;
+        }
+        try
+        {
+            return write();
+        }
+        finally
+        {
+            Find(path)?.Release();   // drops it if the file changed
+            lock (_files)
+            {
+                _writing = null;
+                Monitor.PulseAll(_files);
+            }
+        }
+    }
+
+    /// <summary>Reads a file into memory, never while its tags are being written.</summary>
+    private SongMemory? ReadWhole(string path)
+    {
+        lock (_files)
+        {
+            while (string.Equals(_writing, path, StringComparison.Ordinal))
+                Monitor.Wait(_files);
+            _reading.Add(path);
+        }
+        try
+        {
+            return _read(path);
+        }
+        finally
+        {
+            lock (_files)
+            {
+                _reading.Remove(path);
+                Monitor.PulseAll(_files);
+            }
+        }
+    }
+
     /// <summary>Reads a file as GZJam does (tests wrap it).</summary>
     internal static SongMemory? ReadFile(string path) => SongMemory.Read(path, MaxSongBytes);
 
@@ -170,7 +225,7 @@ public sealed class SongCache : IDisposable
     {
         if (Find(path) is { } kept)
             return kept;
-        SongMemory? read = _read(path);
+        SongMemory? read = ReadWhole(path);
         if (read is null)
             return null;
         read.Hold();   // the deck's
@@ -250,7 +305,7 @@ public sealed class SongCache : IDisposable
                     path = _wanted.Dequeue();
                 if (IsKept(path))
                     continue;
-                if (_read(path) is { } memory)
+                if (ReadWhole(path) is { } memory)
                     Keep(memory);
             }
         }

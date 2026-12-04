@@ -209,4 +209,24 @@ public sealed class TagEditTests : IDisposable
         Assert.NotEqual(before, FileVersion.Of(path));
         Assert.NotNull(_lib.Database.GetAnalysis(path, FileVersion.Of(path)!.Value));
     }
+
+    [Fact]
+    public void Edits_for_the_file_are_remembered_by_field_and_follow_changes_and_clearing()
+    {
+        string path = _lib.AddMp3("Swing/Song A.mp3", new TestMp3.Tags(Title: "Song A", Artist: "Count Basie"));
+        _lib.AddRootAndScan();
+        LibraryDatabase db = _lib.Database;
+        db.EditTags([path], new Dictionary<string, string?> { [SongFields.Artist] = "Basie" });
+        db.EditTags([path], new Dictionary<string, string?> { [SongFields.Title] = "Topsy", [SongFields.Year] = "1937" }, forFile: true);
+
+        Assert.Equal([path], db.GetSongsWithEditsForFile());
+        Assert.Equal([SongFields.Title, SongFields.Year], db.GetEditsForFile(path).Keys.Order());
+
+        db.EditTags([path], new Dictionary<string, string?> { [SongFields.Year] = "1938" });   // since kept in the library only
+        Assert.Equal("Topsy", Assert.Single(db.GetEditsForFile(path)).Value);
+
+        db.ClearTagEdits([path], [SongFields.Title]);
+        Assert.Empty(db.GetSongsWithEditsForFile());
+        Assert.Equal(2, db.GetTagEdits(path).Count);
+    }
 }

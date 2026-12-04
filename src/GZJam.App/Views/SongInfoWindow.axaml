@@ -98,9 +98,13 @@
         <StackPanel Spacing="6">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="label" Text="TAGS" VerticalAlignment="Center" />
-            <Button x:Name="UseFileTagsButton" Grid.Column="1" Classes="link" Content="Use the files' tags" Padding="6,0"
-                    IsVisible="{Binding HasLibraryEdits}" Click="OnUseFileTagsClick"
-                    ToolTip.Tip="The tags marked with a dot are GZJam's own edits, kept in its library. This forgets them: the songs show what their files say again." />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasLibraryEdits}">
+              <Button x:Name="WriteEditsButton" Classes="link" Content="Write into the files" Padding="6,0"
+                      IsVisible="{Binding Settings.WriteTagsToFiles}" IsEnabled="{Binding CanWriteEdits}" Click="OnWriteEditsClick"
+                      ToolTip.Tip="The tags marked with a dot are GZJam's own edits, kept in its library. This writes them into the song files, so other players see them." />
+              <Button x:Name="UseFileTagsButton" Classes="link" Content="Use the files' tags" Padding="6,0" Click="OnUseFileTagsClick"
+                      ToolTip.Tip="The tags marked with a dot are GZJam's own edits, kept in its library. This forgets them: the songs show what their files say again." />
+            </StackPanel>
           </Grid>
           <ItemsControl x:Name="TagsList" ItemsSource="{Binding Tags}" ItemTemplate="{StaticResource TagFieldTemplate}" />
 
@@ -163,7 +167,7 @@
             <TextBlock Classes="setting-help" TextWrapping="Wrap" IsVisible="{Binding !Settings.WriteTagsToFiles}"
                        Text="Off: kept in GZJam's library only. GZJam shows and searches them; the files aren't changed." />
             <TextBlock Classes="setting-help" TextWrapping="Wrap" IsVisible="{Binding Settings.WriteTagsToFiles}"
-                       Text="On: written into the files, so other players see them. Only the tags, never the audio; a song on a deck is kept in the library instead." />
+                       Text="On: written into the files, so other players see them. Only the tags, never the audio; a song that's playing has its file written once it's off the deck or the preview." />
           </StackPanel>
 
           <StackPanel Spacing="6" IsVisible="{Binding IsSingle}">

@@ -62,6 +62,40 @@ public sealed class SongCacheTests : IDisposable
     }
 
     [Fact]
+    public async Task A_song_whose_tags_are_being_written_is_read_once_theyre_done_and_others_dont_wait()
+    {
+        string song = Song("written"), other = Song("other");
+        using var cache = Counting();
+        cache.Take(song)!.Release();
+        using var writing = new ManualResetEventSlim();
+        using var finish = new ManualResetEventSlim();
+        CancellationToken cancel = TestContext.Current.CancellationToken;
+        Task write = Task.Run(() => cache.Write(song, () =>
+        {
+            File.AppendAllText(song, "half");
+            writing.Set();
+            finish.Wait(cancel);
+            File.AppendAllText(song, "done");
+            return true;
+        }), cancel);
+        writing.Wait(cancel);
+
+        Task<long> load = Task.Run(() =>
+        {
+            SongMemory memory = cache.Take(song)!;
+            memory.Release();
+            return memory.Length;
+        }, cancel);
+        cache.Take(other)!.Release();
+        Assert.NotSame(load, await Task.WhenAny(load, Task.Delay(200, cancel)));
+
+        finish.Set();
+        await write;
+        Assert.Equal(new FileInfo(song).Length, await load);
+        Assert.Equal(["written", "other", "written"], _reads);
+    }
+
+    [Fact]
     public void Only_a_few_are_kept_but_one_still_playing_stays_until_its_let_go()
     {
         using var cache = Counting();

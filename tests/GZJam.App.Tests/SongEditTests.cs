@@ -164,7 +164,7 @@ public sealed class SongEditTests
         Assert.Equal("Great for a jam", onDeck.Comment);
         using (var file = TagLib.File.Create(onDeck.Path))
             Assert.Null(file.Tag.Comment);
-        Assert.Equal("Saved into 1 file; kept in GZJam's library only (\"Liza\": it's on a deck).", window.Vm.SavedText);
+        Assert.Equal("Saved into the song's file. \"Liza\" is on a deck: its file is written once it's off.", window.Vm.SavedText);
         Assert.Equal(onDeck.Path, app.ViewModel.Deck1!.Track!.Path);
 
         AppHarness.Await(window.Vm.UndoAsync());
@@ -173,6 +173,110 @@ public sealed class SongEditTests
             Assert.Null(file.Tag.Comment);
         Assert.Null(song.Comment);
         Assert.Null(onDeck.Comment);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void A_title_saved_while_previewing_is_written_into_the_file_once_the_preview_stops_and_can_be_undone()
+    {
+        using var app = new AppHarness();
+        app.ViewModel.Settings.WriteTagsToFiles = true;
+        Track song = Song(app, "Topsy");
+        app.ViewModel.Preview!.Toggle(song);
+        SongInfoWindow window = Open(app, song);
+        Field(window, SongFields.Title).Text = "Till Tom Special";
+        AppHarness.Await(window.Vm.SaveAsync());
+
+        Assert.Equal("Saved 1 song, in GZJam's library. \"Till Tom Special\" is playing in the preview: its file is written once that stops.",
+            window.Vm.SavedText);
+        AppHarness.Settle(2500);   // not while it's playing
+        Assert.Equal("Topsy", TitleInFile(song.Path));
+        Assert.True(Field(window, SongFields.Title).IsLibraryEdit);
+
+        app.ViewModel.Preview.Stop();
+        Field(window, SongFields.Comment).Text = "being typed";
+        AppHarness.WaitFor(() => !window.Vm.HasLibraryEdits);
+
+        Assert.Equal("Till Tom Special", TitleInFile(song.Path));
+        Assert.Empty(app.Database.GetTagEdits(song.Path));
+        Assert.False(Field(window, SongFields.Title).IsLibraryEdit);
+        Assert.Equal("being typed", Field(window, SongFields.Comment).Text);
+        Assert.Equal("Saved into the song's file.", window.Vm.SavedText);
+
+        AppHarness.Await(window.Vm.UndoAsync());
+
+        Assert.Equal("Topsy", TitleInFile(song.Path));
+        Assert.Equal("Topsy", song.Title);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void An_edit_saved_on_a_deck_is_written_the_next_time_GZJam_runs_if_it_closed_first()
+    {
+        string work = Directory.CreateTempSubdirectory("gzjam-tags-wait-").FullName;
+        try
+        {
+            string path;
+            var settings = new AppSettings { MatchLoudness = false, WriteTagsToFiles = true };
+            using (var app = new AppHarness(settings: settings, workDirectory: work))
+            {
+                Track song = Song(app, "Liza");
+                path = song.Path;
+                Assert.True(AppHarness.Await(app.ViewModel.LoadToDeckAsync(app.ViewModel.Deck1!, song)));
+                TagEditOutcome outcome = AppHarness.Await(app.ViewModel.EditTagsAsync([song],
+                    new Dictionary<string, string?> { [SongFields.Title] = "Liza (1938)" }))!;
+                Assert.True(Assert.Single(outcome.Waiting).OnDeck);
+            }
+            Assert.Equal("Liza", TitleInFile(path));
+
+            using var again = new AppHarness(settings: settings, workDirectory: work);
+            if (again.ViewModel.Deck1!.HasTrack)   // brought back with the night
+                again.ViewModel.Deck1.EjectCommand.Execute(null);
+            AppHarness.WaitFor(() => again.Database.GetTagEdits(path).Count == 0);
+            Assert.Equal("Liza (1938)", TitleInFile(path));
+        }
+        finally
+        {
+            Directory.Delete(work, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Write_into_the_files_writes_the_librarys_edits_with_Undo()
+    {
+        using var app = new AppHarness();
+        Track liza = Song(app, "Liza"), topsy = Song(app, "Topsy"), pocket = Song(app, "Corner Pocket");
+        AppHarness.Await(app.ViewModel.EditTagsAsync([liza], new Dictionary<string, string?> { [SongFields.Title] = "Liza (1938)" }));
+        AppHarness.Await(app.ViewModel.EditTagsAsync([topsy], new Dictionary<string, string?> { [SongFields.Comment] = "Jam" }));
+        SongInfoWindow window = Open(app, liza, topsy, pocket);
+        string? asked = null;
+        window.Vm.ConfirmAsync = (heading, _, _) =>
+        {
+            asked = heading;
+            return Task.FromResult(true);
+        };
+        var button = window.FindControl<Button>("WriteEditsButton")!;
+        Assert.False(button.IsEffectivelyVisible);   // writing into the files is off
+        app.ViewModel.Settings.WriteTagsToFiles = true;
+        AppHarness.Settle(100);
+        Assert.True(button.IsEffectivelyVisible);
+        Capture(window, "song-info-write-edits");
+        AppHarness.Settle(2500);
+        Assert.Equal("Liza", TitleInFile(liza.Path));   // saved with writing off: theirs only when asked
+
+        AppHarness.Await(window.Vm.WriteEditsAsync());
+
+        Assert.Equal("Write into 2 files?", asked);
+        Assert.Equal("Saved into 2 files.", window.Vm.SavedText);
+        Assert.Equal("Liza (1938)", TitleInFile(liza.Path));
+        Assert.Equal("Jam", topsy.Comment);
+        Assert.False(window.Vm.HasLibraryEdits);
+
+        AppHarness.Await(window.Vm.UndoAsync());
+
+        Assert.Equal("Liza", TitleInFile(liza.Path));
+        Assert.Equal("Liza (1938)", liza.Title);   // an edit in the library again, as it was
+        Assert.True(window.Vm.HasLibraryEdits);
         window.Close();
     }
 

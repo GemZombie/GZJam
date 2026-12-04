@@ -46,7 +46,9 @@ public sealed partial class TagField : ObservableObject
     public bool IsNew { get; }
 
     /// <summary>GZJam's library has its own value for it, over what the file says.</summary>
-    public bool IsLibraryEdit { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LibraryEditTip))]
+    public partial bool IsLibraryEdit { get; internal set; }
 
     public string? LibraryEditTip => IsLibraryEdit ? "Changed in GZJam's library; the file says otherwise" : null;
 
