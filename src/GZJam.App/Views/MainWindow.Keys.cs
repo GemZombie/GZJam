@@ -8,9 +8,9 @@ namespace GZJam.App.Views;
 /// <summary>
 /// The keys that work from anywhere (#132), each the DJ's to change in Settings › Keys (#135; see
 /// <see cref="KeyMap"/>). One handler, tunneling from the window, so it's ahead of the lists and
-/// the search box, which would take Ctrl+arrows for themselves. Every key has Ctrl (Cmd on a Mac)
-/// or is a function key, so none can fire while typing; the few that mean something in a text
-/// box (Ctrl+Alt, Ctrl+← →) are left to it there.
+/// the search box, which would take Ctrl+arrows for themselves. In a text box, keys that mean
+/// something there are left to it: plain keys (#454), Ctrl+Alt and Ctrl+← → (see
+/// <see cref="KeyChord.WorksWhileTyping"/>). The lists' own keys can't be chosen alone.
 /// </summary>
 public partial class MainWindow
 {

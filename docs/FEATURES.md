@@ -1058,17 +1058,25 @@ The reviewing DJ runs 4 decks in Mixxx. They fit in the space of two, so the lib
   otherwise; a choice keeps its key from a new default. Entries from a later version are left in the file.
 - One key per action once changed; GZJam's own may be two (Settings: Ctrl+, and Ctrl+O; full
   screen on a Mac: F11 and Ctrl+Cmd+F). Taking one of two leaves the other.
-- **What a key may be** (`KeyChord.Refusal`): Ctrl (Cmd) with it, or a function key, so nothing can
-  fire while typing; not Ctrl+A/C/V/X/Z/Y (editing text), Escape or Tab, Alt+F4, or on a Mac
-  Cmd+Q/H/M/W. The Windows (Super) key is the system's. The list keys (Enter, Space, Delete),
-  Escape and the arrows in the lists and search box stay fixed.
+- **What a key may be** (`KeyChord.Refusal`): Ctrl (Cmd) with it, a function key, or (#454) a
+  plain key, alone or with Shift (`KeyChord.IsPlain`), which acts only outside a text box. Not
+  Ctrl+A/C/V/X/Z/Y (editing text), Escape or Tab, Alt+F4, or on a Mac Cmd+Q/H/M/W; not Alt or the
+  Mac's Control without Ctrl (Cmd): menus, AltGr, Option's accented letters, Control's text
+  moves. Not the lists' keys alone or with Shift (`KeyChord.IsListKey`: Enter, Space, Delete,
+  Backspace, arrows, Home/End, Page Up/Down, the menu key), since the tunneling handler would take
+  them from the lists; nor Print Screen, the volume keys or Sleep. The Windows (Super) key is the
+  system's. No list jumps to a song by its first letter, so a plain letter takes nothing away.
+- **Plain keys** (#454): Settings › Keys adds "Works when you're not typing in a box." under one.
+  Escape in the search box clears it, and when it's already empty sends the keyboard to the song
+  list, so two presses always leave the box. Older versions ignore a plain key in the settings
+  (it's refused there), leaving that action with no key until it's chosen again.
 - **Fade out** is listed for each deck with no key at first (one press ending the song the room
   hears is too easy to hit, #132); a DJ can give it one, and it takes two presses on air like the
   button when two taps are chosen.
 - One tunneling handler (`MainWindow.Keys.cs`) replaced the deck, volume, full-screen and Ctrl+D/L/,/I/F
   handlers: the key's action from the map, and in a text box only keys that mean nothing there
-  (`KeyChord.WorksWhileTyping`: not Ctrl+Alt, AltGr there; not Ctrl with ← → Home End Backspace
-  Delete). A keypad digit does what its number-row twin does. While a row waits for its key, the
+  (`KeyChord.WorksWhileTyping`: not a plain key, which types; not Ctrl+Alt, AltGr there; not
+  Ctrl with ← → Home End Backspace Delete). A keypad digit does what its number-row twin does. While a row waits for its key, the
   handler stands aside and the Keys page takes every key (a tunneling handler on the page, and the
   key's release, so Space doesn't press the button again).
 - Every tooltip naming a key reads it from the map, and is read again when a key changes; the

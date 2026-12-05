@@ -192,16 +192,24 @@ public sealed partial class KeyRowViewModel : ObservableObject
     public string FullName => KeysViewModel.FullName(Action);
     public bool IsFirst { get; }
 
-    /// <summary>What it does, and if the DJ changed its key, GZJam's own.</summary>
+    /// <summary>
+    /// What it does; under a plain key, that it works only outside a text box (#454), so a press
+    /// that types in the search box isn't taken for a key that failed; and if the DJ changed its
+    /// key, GZJam's own.
+    /// </summary>
     public string? Help
     {
         get
         {
+            var parts = new List<string>(3);
+            if (Action.Help is { } help)
+                parts.Add(help);
+            if (_page.Map.KeysFor(Action).Any(k => k.IsPlain))
+                parts.Add("Works when you're not typing in a box.");
             // Changed: GZJam's own key too, unless it has none (fade out says so already).
-            if (!_page.Map.IsChanged(Action) || KeyMap.Defaults(Action) is not { Count: > 0 } keys)
-                return Action.Help;
-            string own = $"GZJam's own: {string.Join(" or ", keys.Select(k => k.Display))}.";
-            return Action.Help is { } help ? $"{help} {own}" : own;
+            if (_page.Map.IsChanged(Action) && KeyMap.Defaults(Action) is { Count: > 0 } keys)
+                parts.Add($"GZJam's own: {string.Join(" or ", keys.Select(k => k.Display))}.");
+            return parts.Count > 0 ? string.Join(' ', parts) : null;
         }
     }
 

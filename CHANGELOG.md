@@ -18,6 +18,10 @@ New:
 - **Write into the files** (#461), in a song's info, for one song or many: with *Write changes into
   the song files too* on, the tags marked with a dot (changed in GZJam's library only) are written
   into the song files, with Undo.
+- **Keys without Ctrl** (#454): in Settings › Keys, a key on its own (a letter, a digit, a comma),
+  or with Shift, can be any action's key. It works when you're not typing in a box: in the search
+  box it types as usual. Escape in an empty search box now sends the keyboard back to the song
+  list. The keys the lists use (Enter, Space, Delete, the arrows) stay theirs.
 
 Fixed:
 

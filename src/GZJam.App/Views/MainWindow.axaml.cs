@@ -220,8 +220,14 @@ public partial class MainWindow : Window
         }
         switch (e.Key)
         {
-            case Key.Escape:
+            case Key.Escape when !string.IsNullOrEmpty(Vm.Library.SearchText):
                 Vm.Library.SearchText = "";
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                // Already empty: the keyboard goes back to the song list, where keys on their own
+                // (#454) work again. So two presses always leave the box.
+                TrackGrid.Focus();
                 e.Handled = true;
                 break;
             case Key.Down when Vm.Library.Results.Count > 0:

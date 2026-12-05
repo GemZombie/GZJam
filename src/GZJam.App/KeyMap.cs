@@ -137,16 +137,32 @@ public readonly record struct KeyChord(Key Key, ChordModifiers Modifiers)
     public bool IsFunctionKey => Key is >= Key.F1 and <= Key.F24;
 
     /// <summary>
-    /// Whether it may act while the keyboard is in a text box. Not Ctrl+Alt, which is AltGr there
-    /// and types a character on many layouts, nor Ctrl with the keys that move or delete by word.
+    /// A key on its own, or with Shift (#454): no Ctrl (Cmd on a Mac), Alt or the Mac's Control,
+    /// and not a function key. It types in a text box, so there it's left to the box.
     /// </summary>
-    public bool WorksWhileTyping => !(Modifiers.HasFlag(ChordModifiers.Command)
+    public bool IsPlain => (Modifiers & ~ChordModifiers.Shift) == ChordModifiers.None && !IsFunctionKey;
+
+    /// <summary>
+    /// The keys the lists and buttons use, alone or with Shift (moving, choosing, selecting a
+    /// range, the menu key). A plain key bound to an action would take them from the lists, since
+    /// the shortcut handler sees keys first.
+    /// </summary>
+    public bool IsListKey => Key is Key.Enter or Key.Space or Key.Delete or Key.Back or Key.Left or Key.Right or Key.Up
+        or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown or Key.Apps;
+
+    /// <summary>
+    /// Whether it may act while the keyboard is in a text box. Not a plain key, which types there;
+    /// not Ctrl+Alt, which is AltGr there and types a character on many layouts; nor Ctrl with the
+    /// keys that move or delete by word.
+    /// </summary>
+    public bool WorksWhileTyping => !IsPlain && !(Modifiers.HasFlag(ChordModifiers.Command)
         && (Modifiers.HasFlag(ChordModifiers.Alt) || Key is Key.Left or Key.Right or Key.Home or Key.End or Key.Back or Key.Delete));
 
     /// <summary>
-    /// Why it can't be a key for an action, or null if it can. A key needs Ctrl (Cmd on a Mac) or
-    /// to be a function key, so it can never fire while typing, and it mustn't be one that edits
-    /// text or belongs to the system.
+    /// Why it can't be a key for an action, or null if it can. A plain key (alone or with Shift,
+    /// #454) is fine, as it acts only outside text boxes, unless the lists use it. Alt or the Mac's
+    /// Control alone needs Ctrl (Cmd) with it, as they type or open menus. No key may edit text
+    /// or belong to the system.
     /// </summary>
     public string? Refusal()
     {
@@ -155,7 +171,18 @@ public readonly record struct KeyChord(Key Key, ChordModifiers Modifiers)
         if (Key is Key.Escape or Key.Tab)
             return $"{Display} is GZJam's own: choose another.";
         if (!command && !IsFunctionKey)
-            return $"A key needs {Shortcuts.Command} with it, or to be a function key (F1 to F12), so it can't fire while you type.";
+        {
+            if (alt)
+                return OperatingSystem.IsMacOS()
+                    ? $"{Shortcuts.Alt} on its own types accented letters: add {Shortcuts.Command}, or choose a key without it."
+                    : $"{Shortcuts.Alt} on its own opens menus, and types letters on some keyboards: add {Shortcuts.Command}, or choose a key without it.";
+            if (Modifiers.HasFlag(ChordModifiers.MacControl))
+                return $"Ctrl on its own moves around in text: add {Shortcuts.Command}, or choose a key without it.";
+            if (IsListKey)
+                return $"{Display} is for the lists: add {Shortcuts.Command}, or choose another.";
+            if (Key is Key.Snapshot or Key.VolumeMute or Key.VolumeDown or Key.VolumeUp or Key.Sleep)
+                return $"{Display} belongs to your computer: choose another.";
+        }
         if (command && !alt && Key is Key.A or Key.C or Key.V or Key.X or Key.Z or Key.Y)
             return $"{Display} is for editing text: choose another.";
         if (OperatingSystem.IsMacOS() && command && Key is Key.Q or Key.H or Key.M or Key.W)

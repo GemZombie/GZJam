@@ -31,8 +31,9 @@ public partial class SettingsPanel : UserControl
         NavVersionText.Text = $"GZJam {About.Version}";
         foreach ((RadioButton nav, _) in Sections)
             nav.IsCheckedChanged += (_, _) => ShowCheckedSection();
-        KeysIntroText.Text = $"Click a key, then press the new one. Each needs {Shortcuts.Command} with it, or is a function key (F1 to F12), "
-            + "so none can fire while you type. Enter, Space and Delete in the lists, and Escape, stay as they are.";
+        KeysIntroText.Text = $"Click a key, then press the new one. A key with {Shortcuts.Command}, or a function key (F1 to F12), works "
+            + "everywhere; a key on its own, or with Shift, works when you're not typing in a box (Escape leaves the search box). "
+            + "Enter, Space, Delete and the arrows in the lists, and Escape, stay as they are.";
         // Ahead of the key itself, which Enter would press.
         KeysPage.AddHandler(KeyDownEvent, OnKeysPageKeyDown, RoutingStrategies.Tunnel);
         KeysPage.AddHandler(KeyUpEvent, OnKeysPageKeyUp, RoutingStrategies.Tunnel);
