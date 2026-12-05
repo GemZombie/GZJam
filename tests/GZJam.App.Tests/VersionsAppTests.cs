@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using GZJam.App.ViewModels;
 using GZJam.Library;
 using GZJam.Testing;
 
@@ -110,6 +111,42 @@ public sealed class VersionsAppTests
             AppHarness.Settle(100);
             Assert.Equal(5, app.Library.ResultRows.Count);
             Assert.Equal(2, app.Library.ResultRows.Count(t => t.IsOtherVersion));
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_song_retitled_as_a_version_folds_in_at_once_and_out_again_on_undo()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 5);
+            AppHarness.Settle(100);
+            Assert.Equal(3, app.Library.ResultRows.Count);   // Basie's three as one, Ella's, Corner Pocket
+            var grid = app.Window.FindControl<DataGrid>("TrackGrid")!;
+            Track pocket = app.Library.ResultRows.Single(t => t.DisplayTitle == "Corner Pocket");
+            grid.SelectedItem = pocket;
+
+            // Corner Pocket was Shiny Stockings all along: one more version, its row gone, the song's selected.
+            TagEditOutcome outcome = AppHarness.Await(app.ViewModel.EditTagsAsync([pocket],
+                new Dictionary<string, string?> { [SongFields.Title] = "Shiny Stockings" }))!;
+            AppHarness.WaitFor(() => app.Library.ResultRows.Count == 2);
+            AppHarness.Settle(100);
+            Track row = app.Library.ResultRows.Single(t => t.HasVersionsChip);
+            Assert.Equal("▸ 4 versions", row.VersionsChipText);
+            Assert.DoesNotContain(pocket, app.Library.ResultRows);
+            Assert.Same(row, grid.SelectedItem);
+
+            // Undo: its own song again.
+            AppHarness.Await(outcome.Undo());
+            AppHarness.WaitFor(() => app.Library.ResultRows.Count == 3);
+            Assert.Equal("▸ 3 versions", app.Library.ResultRows.Single(t => t.HasVersionsChip).VersionsChipText);
+            Assert.False(app.Library.ResultRows.Single(t => t.DisplayTitle == "Corner Pocket").HasVersionsChip);
         }
         finally
         {

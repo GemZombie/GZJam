@@ -38,6 +38,14 @@ public partial class MainWindow
                 _keepPlace = same ? PlaceNow() : null;
                 _toTop = !same;
             };
+            ListPlace? refolding = null;
+            library.RowsRefolding += () => refolding = PlaceNow();
+            library.RowsRefolded += () =>
+            {
+                if (refolding is { } place)
+                    Dispatcher.UIThread.Post(() => PutBack(place), DispatcherPriority.Loaded);
+                refolding = null;
+            };
             library.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName != nameof(ViewModels.LibraryViewModel.Results))
@@ -95,8 +103,12 @@ public partial class MainWindow
         {
             TrackGrid.SelectedItems.Clear();
             foreach (string path in place.Selected)
-                if (byPath.TryGetValue(path, out Track? track))
+            {
+                // A song folded under another version's row since (#9): that row.
+                Track? track = byPath.GetValueOrDefault(path) ?? Vm.Library.RowOf(path);
+                if (track is not null && !TrackGrid.SelectedItems.Contains(track))
                     TrackGrid.SelectedItems.Add(track);
+            }
         }
         bool atTop = place.Top is not null && byPath.TryGetValue(place.Top, out Track? first)
             && Vm.Library.ResultRows.Count > 0 && ReferenceEquals(first, Vm.Library.ResultRows[0]);   // the first row, sorted or not

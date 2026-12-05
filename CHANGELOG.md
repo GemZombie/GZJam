@@ -27,7 +27,8 @@ New:
   see the others under it, again (or ←) to fold them away. The one on the row is the one you've
   played most, or a hearted one. Versions are songs with the same title and artist, give or take
   spelling and notes like *(Live)* or *and His Orchestra*; a cover by someone else is its own
-  song. In My music only: a playlist still shows every song in it.
+  song. Fix a song's title or artist so it matches, and it joins its song's row at once. In My
+  music only: a playlist still shows every song in it.
 
 Fixed:
 

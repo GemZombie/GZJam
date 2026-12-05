@@ -2621,7 +2621,10 @@ a versions chip on the deck and queue to swap one in.
   matched or not. The chip (`HasVersionsChip`, *▸ 3 versions*), → and ← (`ShowVersions`) put them
   in or take them out with `ResultRows.Insert` / `RemoveAt`, one row at a time, so the list keeps
   its place and selection; ← on one of them selects its song's row. The list's place after a
-  search (`PutBack`) goes by the rows shown, not every result.
+  search (`PutBack`) goes by the rows shown, not every result. A tag edit (or its Undo) that
+  changes a song's key (`ShowTagsChangedAsync`, `Track.CopyTagsFrom`) counts the old and new keys
+  again (`VersionCounts`) and folds the list again in its order (`RefoldAsync`), keeping its place
+  (`RowsRefolding`/`RowsRefolded`); a selected song folded away selects its song's row (`RowOf`).
 
 ### Status: a now-playing screen (#464, 1.10)
 

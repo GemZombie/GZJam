@@ -547,9 +547,16 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Songs' tags were edited (#129): the songs change in place in the list, staying where they are
-    /// (and selected) until the next search; the suggestions are found again.
+    /// (and selected) until the next search; the suggestions are found again. Retitled as a
+    /// version of another song, or no longer one (<paramref name="versionKeys"/>, old and new),
+    /// they're folded in, or out, at once (#9).
     /// </summary>
-    public void TagsEdited() => ForgetSuggestionValues();
+    public void TagsEdited(IReadOnlyCollection<string>? versionKeys = null)
+    {
+        ForgetSuggestionValues();
+        if (versionKeys is { Count: > 0 })
+            _ = RefoldAsync([.. versionKeys]);
+    }
 
     /// <summary>Labels were added or taken off: a label filter's results may have changed.</summary>
     public void LabelsChanged()
