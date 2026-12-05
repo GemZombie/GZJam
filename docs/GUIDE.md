@@ -1302,9 +1302,15 @@ Click an action's key, then press the new one. If another action had that key, i
 page says which lost it. **Delete** leaves an action with no key; **Escape** keeps the one it had.
 **RESET TO THE DEFAULTS** puts every key back.
 
-A key needs Ctrl with it (Cmd on a Mac), or must be a function key (F1 to F12), so nothing can
-happen while you type in the search box. Ctrl+C, V, X, A, Z and Y stay for editing text. Enter,
-Space and Delete in the lists, and Escape, stay as they are. Tooltips show your keys. Your keys are
+A key with Ctrl (Cmd on a Mac), or a function key (F1 to F12), works everywhere, even while you
+type in the search box. A key **on its own**, or with Shift (*A*, *1*, *,*), works when you're not
+typing in a box: in the search box it types, as it should, and Settings › Keys says so under it.
+To get out of the search box, press **Escape** (once to clear the search, again to go back to the
+song list), or click the list. Ctrl+C, V, X, A, Z and Y stay for editing text. Enter, Space,
+Delete and the arrows in the lists, and Escape, stay as they are; so does Alt on its own.
+
+A key on its own is easier to hit by accident than one with Ctrl. For the ones that change what
+the room hears at once (CUE, the crossfader, MAIN volume, fade out), a key with Ctrl is safer. Tooltips show your keys. Your keys are
 kept with your Settings, so a backup carries them, even to a computer with another system.
 
 **By touch:** everything works by finger. In the song list, swipe sideways (toward the queue and

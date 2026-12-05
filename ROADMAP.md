@@ -146,7 +146,7 @@ release.
   beside it. Next time, just choose where you are.
 - Keys for the decks (play, CUE, load, preview, fade out), the crossfader, auto-play, MAIN and
   PHONES, search and the rest, all with Ctrl (Cmd on a Mac) or function keys, and your own keys
-  for any of them in Settings › Keys.
+  for any of them in Settings › Keys, even keys on their own, which work when you're not typing.
 - A level meter and a safety limiter for the speakers.
 - Nothing GZJam does is heard in the room: its sound processing runs as native code, so the music
   never waits while GZJam tidies its memory; songs play from memory, so a slow drive or an
@@ -212,6 +212,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 - Tags saved while a song is playing are written into its file once it isn't, and *Write into the
   files*, in a song's info, writes the ones kept in GZJam's library
   ([#461](https://github.com/GemZombie/GZJam/issues/461))
+- Keys without Ctrl: a key on its own, or with Shift, for any action in Settings › Keys, working
+  when you're not typing in a box ([#454](https://github.com/GemZombie/GZJam/issues/454))
 
 ## Planned next
 
@@ -221,8 +223,6 @@ screen for the dancers. Fixes come as 1.10.1, 1.10.2 and so on. Found something?
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
 
 **After that:**
-- [Keys without Ctrl](https://github.com/GemZombie/GZJam/issues/454): plain keys you choose, which
-  work when you're not typing in a box
 - [Group different versions of the same song](https://github.com/GemZombie/GZJam/issues/9), to
   choose between them when it's time to play one
 - [iTunes / Music as a library source](https://github.com/GemZombie/GZJam/issues/97), kept in

@@ -80,9 +80,9 @@ public sealed class KeysSettingsTests
         Press(app, Key.C, PhysicalKey.C, Command);   // for editing text
         Assert.True(keys.IsChoosing);
         Assert.Equal($"{CommandName}+C is for editing text: choose another.", keys.Notice);
-        Press(app, Key.D1, PhysicalKey.Digit1, RawInputModifiers.None);   // no Ctrl: could fire while typing
+        Press(app, Key.Space, PhysicalKey.Space, RawInputModifiers.None);   // the lists'
         Assert.True(keys.IsChoosing);
-        Assert.StartsWith("A key needs", keys.Notice);
+        Assert.Equal("Space is for the lists: add " + CommandName + ", or choose another.", keys.Notice);
         Press(app, Key.LeftShift, PhysicalKey.ShiftLeft, RawInputModifiers.Shift);   // a modifier alone waits for the rest
         Assert.True(keys.IsChoosing);
 
@@ -123,5 +123,41 @@ public sealed class KeysSettingsTests
         Assert.Equal(new KeyGesture(Key.I, OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control), info.InputGesture);
         app.ViewModel.Keys.Set(new(KeyCommand.SongInfo), new KeyChord(Key.F2, ChordModifiers.None));
         Assert.Equal(new KeyGesture(Key.F2), info.InputGesture);
+    }
+
+    [AvaloniaFact]
+    public void A_key_on_its_own_works_in_the_lists_types_in_the_search_box_and_Escape_leaves_the_box()
+    {
+        using var app = new AppHarness();
+        var vm = app.ViewModel;
+        vm.AddToQueue([app.ToneTrack("A"), app.ToneTrack("B")]);
+        var auto = vm.AutoPlay!;
+
+        KeyRowViewModel row = Choose(app, new(KeyCommand.AutoPlay));
+        Press(app, Key.A, PhysicalKey.A, RawInputModifiers.None);
+        Assert.Equal("A", row.ButtonText);
+        Assert.Contains("Works when you're not typing in a box.", row.Help);
+        Assert.Equal(["A"], app.Settings.Keys["AutoPlay"]);
+        app.Window.CloseSettings();
+
+        var grid = app.Window.FindControl<DataGrid>("TrackGrid")!;
+        grid.Focus();
+        Press(app, Key.A, PhysicalKey.A, RawInputModifiers.None);
+        Assert.True(auto.IsOn);
+
+        var search = app.Window.FindControl<TextBox>("SearchBox")!;
+        search.Focus();
+        Press(app, Key.A, PhysicalKey.A, RawInputModifiers.None);   // the box's: it types
+        app.Window.KeyTextInput("a");
+        Assert.True(auto.IsOn);
+        Assert.Equal("a", vm.Library.SearchText);
+
+        Press(app, Key.Escape, PhysicalKey.Escape, RawInputModifiers.None);   // clears the search
+        Assert.Equal("", vm.Library.SearchText);
+        Assert.True(search.IsKeyboardFocusWithin);
+        Press(app, Key.Escape, PhysicalKey.Escape, RawInputModifiers.None);   // then leaves the box
+        Assert.True(grid.IsKeyboardFocusWithin);
+        Press(app, Key.A, PhysicalKey.A, RawInputModifiers.None);
+        Assert.False(auto.IsOn);
     }
 }

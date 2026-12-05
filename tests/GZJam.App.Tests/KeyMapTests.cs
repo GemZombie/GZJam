@@ -121,10 +121,15 @@ public sealed class KeyMapTests
     }
 
     [Fact]
-    public void Keys_that_could_fire_while_typing_or_belong_to_text_or_the_system_are_refused()
+    public void Keys_that_belong_to_the_lists_text_or_the_system_are_refused()
     {
-        Assert.NotNull(new KeyChord(Key.P, ChordModifiers.None).Refusal());
-        Assert.NotNull(new KeyChord(Key.P, ChordModifiers.Shift).Refusal());
+        Assert.NotNull(new KeyChord(Key.P, ChordModifiers.Alt).Refusal());   // menus, or AltGr
+        Assert.NotNull(new KeyChord(Key.P, ChordModifiers.MacControl).Refusal());
+        Assert.NotNull(new KeyChord(Key.Space, ChordModifiers.None).Refusal());   // the lists'
+        Assert.NotNull(new KeyChord(Key.Down, ChordModifiers.Shift).Refusal());
+        Assert.NotNull(new KeyChord(Key.Enter, ChordModifiers.None).Refusal());
+        Assert.NotNull(new KeyChord(Key.Escape, ChordModifiers.None).Refusal());
+        Assert.NotNull(new KeyChord(Key.VolumeUp, ChordModifiers.None).Refusal());
         Assert.NotNull(KeyChord.Command(Key.C).Refusal());
         Assert.NotNull(KeyChord.Command(Key.Z, ChordModifiers.Shift).Refusal());
         Assert.NotNull(KeyChord.Command(Key.Escape).Refusal());
@@ -143,5 +148,26 @@ public sealed class KeyMapTests
         Assert.True(KeyChord.Command(Key.Up).WorksWhileTyping);
         Assert.True(KeyChord.Command(Key.D1, ChordModifiers.Shift).WorksWhileTyping);
         Assert.True(new KeyChord(Key.F11, ChordModifiers.None).WorksWhileTyping);
+    }
+
+    [Fact]
+    public void A_key_on_its_own_or_with_Shift_may_be_chosen_and_works_only_outside_a_text_box()
+    {
+        foreach (var chord in new[] { new KeyChord(Key.P, ChordModifiers.None), new KeyChord(Key.P, ChordModifiers.Shift),
+                     new KeyChord(Key.D1, ChordModifiers.None), new KeyChord(Key.OemComma, ChordModifiers.None) })
+        {
+            Assert.Null(chord.Refusal());
+            Assert.True(chord.IsPlain);
+            Assert.False(chord.WorksWhileTyping);
+        }
+        Assert.False(KeyChord.Command(Key.P).IsPlain);
+        Assert.False(new KeyChord(Key.F5, ChordModifiers.Shift).IsPlain);
+
+        var saved = new Dictionary<string, List<string>>();
+        var map = new KeyMap(saved);
+        map.Set(AutoPlay, new KeyChord(Key.A, ChordModifiers.None));
+        Assert.Equal(["A"], saved["AutoPlay"]);
+        Assert.Equal(AutoPlay, new KeyMap(saved).ActionFor(new KeyChord(Key.A, ChordModifiers.None)));
+        Assert.Null(map.ActionFor(KeyChord.Command(Key.A)));
     }
 }
