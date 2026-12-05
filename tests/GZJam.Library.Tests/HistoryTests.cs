@@ -144,6 +144,9 @@ public sealed class HistoryTests : IDisposable
                 DROP TABLE server_songs;
                 DROP TABLE servers;                           -- added by upgrade 25
                 ALTER TABLE analysis DROP COLUMN loudness_range; -- added by upgrade 36
+                DROP INDEX ix_tracks_version;                 -- added by upgrade 38
+                ALTER TABLE tracks DROP COLUMN version_key;
+                DROP TABLE song_versions;
                 PRAGMA user_version = 12;
                 """;
             cmd.ExecuteNonQuery();

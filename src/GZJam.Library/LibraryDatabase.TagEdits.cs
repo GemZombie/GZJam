@@ -240,11 +240,13 @@ public sealed partial class LibraryDatabase
     private static void UpdateTags(SqliteConnection c, Track t)
     {
         using var cmd = c.CreateCommand();
-        cmd.CommandText = """
+        cmd.CommandText = $"""
             UPDATE tracks SET title = $title, artist = $artist, album = $album, album_artist = $album_artist, genre = $genre,
-                comment = $comment, grouping = $grouping, year = $year, track_number = $track, bpm = $bpm, tags = $tags, tag_text = $tag_text
+                comment = $comment, grouping = $grouping, year = $year, track_number = $track, bpm = $bpm, tags = $tags, tag_text = $tag_text,
+                version_key = {VersionKeyOf("$path", "$version_key")}
             WHERE path = $path;
             """;
+        cmd.Parameters.AddWithValue("$version_key", Db(SongVersions.Key(t.Title, t.Artist, t.FileName)));
         cmd.Parameters.AddWithValue("$path", t.Path);
         cmd.Parameters.AddWithValue("$title", Db(t.Title));
         cmd.Parameters.AddWithValue("$artist", Db(t.Artist));

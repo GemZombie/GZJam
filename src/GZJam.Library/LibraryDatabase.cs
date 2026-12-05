@@ -25,6 +25,7 @@ public sealed partial class LibraryDatabase
         }.ToString();
         DatabasePath = databasePath;
         CreateSchema();
+        RefreshVersionKeys();
     }
 
     public string DatabasePath { get; }
@@ -698,6 +699,22 @@ public sealed partial class LibraryDatabase
         """
             ALTER TABLE tag_edits ADD COLUMN for_file INTEGER NOT NULL DEFAULT 0;
             """,
+
+        // 38: Versions of the same song (#9). Each song's version key (SongVersions.Key: its title
+        // and artist, loosely), kept up to date as songs are read and edited, and checked again
+        // each time the library opens (RefreshVersionKeys), which also fills it in for the songs
+        // this upgrade finds. song_versions: the DJ's own choices, by path: a song split off or
+        // joined to others (group_key), and the version to play first. Only adds: an older GZJam
+        // leaves both alone.
+        """
+            ALTER TABLE tracks ADD COLUMN version_key TEXT;
+            CREATE INDEX ix_tracks_version ON tracks(version_key);
+            CREATE TABLE song_versions (
+                path      TEXT PRIMARY KEY,
+                group_key TEXT,
+                first     INTEGER NOT NULL DEFAULT 0
+            );
+            """,
     ];
 
     /// <summary>
@@ -811,13 +828,13 @@ public sealed partial class LibraryDatabase
         using var c = Open();
         using var tx = c.BeginTransaction();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = """
+        cmd.CommandText = $"""
             INSERT INTO tracks (root_id, path, folder, file_name, file_size, modified_utc,
                                 title, artist, album, album_artist, genre, comment, grouping, year, track_number, bpm, duration_ms, tag_version,
-                                tags, tag_text)
+                                tags, tag_text, version_key)
             VALUES ($root, $path, $folder, $file, $size, $mod,
                     $title, $artist, $album, $album_artist, $genre, $comment, $grouping, $year, $track, $bpm, $duration, $tag_version,
-                    $tags, $tag_text)
+                    $tags, $tag_text, {VersionKeyOf("$path", "$version_key")})
             ON CONFLICT(path) DO UPDATE SET
                 root_id = excluded.root_id, folder = excluded.folder, file_name = excluded.file_name,
                 file_size = excluded.file_size, modified_utc = excluded.modified_utc,
@@ -825,12 +842,12 @@ public sealed partial class LibraryDatabase
                 album_artist = excluded.album_artist, genre = excluded.genre, comment = excluded.comment, grouping = excluded.grouping,
                 year = excluded.year, track_number = excluded.track_number, bpm = excluded.bpm,
                 duration_ms = excluded.duration_ms, tag_version = excluded.tag_version,
-                tags = excluded.tags, tag_text = excluded.tag_text;
+                tags = excluded.tags, tag_text = excluded.tag_text, version_key = excluded.version_key;
             """;
         var p = new Dictionary<string, SqliteParameter>();
         foreach (string name in new[] { "$root", "$path", "$folder", "$file", "$size", "$mod", "$title", "$artist",
                      "$album", "$album_artist", "$genre", "$comment", "$grouping", "$year", "$track", "$bpm", "$duration", "$tag_version",
-                     "$tags", "$tag_text" })
+                     "$tags", "$tag_text", "$version_key" })
             p[name] = cmd.Parameters.Add(new SqliteParameter { ParameterName = name });
         cmd.Prepare();
         using var edits = EditsReader.For(c);
@@ -859,6 +876,7 @@ public sealed partial class LibraryDatabase
             p["$tag_version"].Value = TagReader.Version;
             p["$tags"].Value = Db(SongTags.Encode(t.Tags));
             p["$tag_text"].Value = Db(SongTags.SearchText(t.Tags));
+            p["$version_key"].Value = Db(SongVersions.Key(t.Title, t.Artist, t.FileName));
             cmd.ExecuteNonQuery();
         }
         tx.Commit();
@@ -902,7 +920,7 @@ public sealed partial class LibraryDatabase
     /// depends on the folder, and is found again). Add a table here when it's keyed by path.
     /// </summary>
     internal static readonly string[] SongDataTables =
-        ["marks", "track_labels", "eq", "trims", "cues", "jumps", "manual_bpm", "bpm_ranges", "analysis", "tag_edits"];
+        ["marks", "track_labels", "eq", "trims", "cues", "jumps", "manual_bpm", "bpm_ranges", "analysis", "tag_edits", "song_versions"];
 
     /// <summary>
     /// Of those, the ones where a song can have any number of rows: never cleared at the new path.
@@ -986,6 +1004,7 @@ public sealed partial class LibraryDatabase
             cmd.CommandText = $"DELETE FROM {table} WHERE path = $to; INSERT INTO {table} (path{(columns.Length > 0 ? ", " + columns : "")}) SELECT $to{(columns.Length > 0 ? ", " + columns : "")} FROM {table} WHERE path = $from;";
             cmd.ExecuteNonQuery();
         }
+        KeepVersionChoice(c, to);
     }
 
     /// <summary>A table's columns other than the path and a number SQLite gives each row.</summary>
@@ -1022,6 +1041,7 @@ public sealed partial class LibraryDatabase
             cmd.CommandText = $"UPDATE {table} SET path = $to WHERE path = $from;";
             cmd.ExecuteNonQuery();
         }
+        KeepVersionChoice(c, to);
     }
 
     /// <summary>Every table a move updates.</summary>
@@ -1297,6 +1317,7 @@ public sealed partial class LibraryDatabase
         LastPlayedUtc = r.IsDBNull(o.LastPlayed) ? null : new DateTime(r.GetInt64(o.LastPlayed), DateTimeKind.Utc),
         PlayCount = GetInt(r, o.PlayCount) ?? 0,
         Labels = ReadLabels(GetString(r, o.Labels)),
+        VersionKey = GetString(r, o.VersionKey),
     };
 
     /// <summary>Where each of a track's columns is in a result, looked up once per query rather than once per row.</summary>
@@ -1310,7 +1331,8 @@ public sealed partial class LibraryDatabase
             TagBpm = r.GetOrdinal("bpm"), DetectedBpm = r.GetOrdinal("detected_bpm"), RangeMin = r.GetOrdinal("range_min"),
             RangeMax = r.GetOrdinal("range_max"), ManualBpm = r.GetOrdinal("manual_bpm"), Duration = r.GetOrdinal("length_ms"),
             Rating = r.GetOrdinal("rating"), Energy = r.GetOrdinal("energy"), LastPlayed = r.GetOrdinal("last_played"),
-            PlayCount = r.GetOrdinal("play_count"), Labels = r.GetOrdinal("labels"), Tags = r.GetOrdinal("tags");
+            PlayCount = r.GetOrdinal("play_count"), Labels = r.GetOrdinal("labels"), Tags = r.GetOrdinal("tags"),
+            VersionKey = r.GetOrdinal("version_key");
     }
 
     /// <summary>A track row plus what the app knows about it: detected BPM, any chosen BPM range, and the DJ's marks.</summary>

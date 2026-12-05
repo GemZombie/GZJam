@@ -2590,6 +2590,28 @@ A DJ trying GZJam on a laptop saw 6 songs in the library and 5 in the queue (Mix
   with a `CustomSortComparer`. A tag sharing a name with one of GZJam's columns is "Energy (tag)".
 - Not in the queue's parts, *Search only in* or exports yet.
 
+### Status: versions of the same song (#9, 1.11, in parts)
+
+A live and a studio take, or two compilations' copies of one recording, as one song to choose
+between. Design in #9's comments (2026-12-05): matched automatically, split or joined by hand; one
+row in the song list with the others folded under it; the most played (or the DJ's pick) on top;
+a versions chip on the deck and queue to swap one in.
+
+- **Part 1, matching and the library.** `SongVersions.Key`: title and artist, loosely (case,
+  accents, punctuation and spaces aside; a leading *The*; a bracketed or dashed note on the title
+  unless it's *(Part 2)*; *feat.*, *and His Orchestra* and a band word on the artist). No title
+  or no artist (after the file name's guess), no versions. The same title by another artist is a
+  cover. On the maintainer's library (12,787 songs): 1,475 songs with versions, 3,661 files.
+- Upgrade 38 adds `tracks.version_key` (indexed) and `song_versions` (path, `group_key`,
+  `first`): the DJ's split (`SongVersions.Alone`, its own key) or join (the other song's key),
+  and the version to play first. Kept by the scan's upsert and tag edits (the DJ's group over the
+  match, in SQL), moved and copied with a song's other data (`SongDataTables`), and checked again
+  as the library opens (`RefreshVersionKeys`: about 60 ms for 12,787 songs, 0.8 s the first time),
+  which also fixes keys an older GZJam left behind after reading or editing a song.
+  `VersionsOf(key)`: the first, then the most played, then a hearted one, then folder order.
+  `SplitVersion`, `JoinVersion`, `SetFirstVersion` each return the choice before, for Undo
+  (`SetVersionChoice`). Nothing on screen yet.
+
 ### Status: a now-playing screen (#464, 1.10)
 
 For a second monitor facing the dancers (a portable one, a projector): what the room hears, large.

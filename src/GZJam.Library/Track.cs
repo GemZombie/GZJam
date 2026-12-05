@@ -18,6 +18,14 @@ public sealed class Track : INotifyPropertyChanged
     public long FileSize { get; init; }
     public DateTime ModifiedUtc { get; init; }
 
+    /// <summary>
+    /// What its versions share (#9): the same song by the same artist, matched loosely
+    /// (<see cref="SongVersions.Key"/>), or as the DJ split or joined it. Null for a song with no
+    /// title or artist, or not in the library. As read from the library: a tag edit shows here
+    /// once the song is read again.
+    /// </summary>
+    public string? VersionKey { get; init; }
+
     // The tags: read from the file, and changed in place when the DJ edits them (#129), so every
     // copy of the song on screen shows the edit.
 
