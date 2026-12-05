@@ -691,6 +691,13 @@ public sealed partial class LibraryDatabase
         """
             ALTER TABLE analysis ADD COLUMN loudness_range REAL;
             """,
+
+        // 37: A tag edit meant for the song's file, kept in the library because the song was playing
+        // when it was saved (#461): written into the file once it isn't. Only adds: an older GZJam
+        // keeps the edit in the library, as it did.
+        """
+            ALTER TABLE tag_edits ADD COLUMN for_file INTEGER NOT NULL DEFAULT 0;
+            """,
     ];
 
     /// <summary>

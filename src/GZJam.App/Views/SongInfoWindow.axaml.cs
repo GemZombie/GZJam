@@ -36,6 +36,8 @@ public partial class SongInfoWindow : Window
         ConfirmDiscardAsync = () => new ConfirmDialog($"Discard your changes to {(vm.IsSingle ? $"\"{vm.Heading}\"" : vm.Heading)}?",
             "They haven't been saved.", "Discard", cancelText: "Keep editing", cancelIsDefault: true).ShowDialog<bool>(this);
         Opened += async (_, _) => await vm.LoadAsync();
+        vm.Watch(true);
+        Closed += (_, _) => vm.Watch(false);
     }
 
     internal SongInfoViewModel Vm => (SongInfoViewModel)DataContext!;
@@ -84,6 +86,8 @@ public partial class SongInfoWindow : Window
     private void OnCancelClick(object? sender, RoutedEventArgs e) => Vm.Cancel();
 
     private async void OnUseFileTagsClick(object? sender, RoutedEventArgs e) => await Vm.UseFileTagsAsync();
+
+    private async void OnWriteEditsClick(object? sender, RoutedEventArgs e) => await Vm.WriteEditsAsync();
 
     private void OnFillOpenClick(object? sender, RoutedEventArgs e)
     {

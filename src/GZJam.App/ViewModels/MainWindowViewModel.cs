@@ -129,9 +129,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 deck.PropertyChanged += (_, e) =>
                 {
                     if (e.PropertyName == nameof(DeckViewModel.Track))
+                    {
                         AutoPlay.Refresh();
+                        WriteWaitingTagsSoon();
+                    }
                 };
             }
+            Preview.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(PreviewViewModel.Track))
+                    WriteWaitingTagsSoon();
+            };
         }
         Plan = new PlannedStartViewModel(this, settings);
         Servers = new ServersViewModel(this, database, settings, passwords ?? new GZJam.Library.Servers.MemoryPasswordStore());
@@ -167,6 +175,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             if (e.PropertyName == nameof(SettingsViewModel.FadeOutSeconds))
                 foreach (DeckViewModel deck in Decks)
                     deck.ApplyEndFade();
+            if (e.PropertyName == nameof(SettingsViewModel.WriteTagsToFiles))
+                WriteWaitingTagsSoon();
         };
 
         _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => UpdateClock());
@@ -1347,6 +1357,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         await Servers.CheckReachableAsync();
         _ = Servers.SendHeartsAsync();   // set while a server couldn't be told (#286)
         await _nightBack;   // what's queued and on the decks stays
+        WriteWaitingTagsSoon();   // saved while playing, and GZJam closed before they could be written (#461)
         await Servers.TidyDownloadsAsync();
         await Servers.ReadCatalogsAsync();
         if (_settings.SyncServersAtStartup)
@@ -2036,6 +2047,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         _clock.Stop();
         _playbackTimer.Stop();
+        FinishWritingTags();
         Servers.Close();
         Files.Dispose();
         Library.Dispose();

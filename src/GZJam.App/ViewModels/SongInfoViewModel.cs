@@ -139,6 +139,9 @@ public sealed partial class SongInfoViewModel : ObservableObject
     /// <summary>Any of the tags shown is GZJam's own edit, over what a file says.</summary>
     public bool HasLibraryEdits => Tags.Concat(OtherTags).Any(t => t.IsLibraryEdit);
 
+    /// <summary>GZJam's edits can go into the files now: nothing typed is waiting to be saved first.</summary>
+    public bool CanWriteEdits => IsEditable && !HasChanges && !IsSaving;
+
     // ───────────── GZJam's own: rating, energy, labels ─────────────
 
     public static IReadOnlyList<string> RatingNames { get; } = ["—", "I'd play it", "I wouldn't play it"];
@@ -273,12 +276,12 @@ public sealed partial class SongInfoViewModel : ObservableObject
 
     /// <summary>Something's been changed and not saved.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanSave))]
+    [NotifyPropertyChangedFor(nameof(CanSave), nameof(CanWriteEdits))]
     public partial bool HasChanges { get; private set; }
 
     /// <summary>Saving now (writing files can take a moment).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanSave))]
+    [NotifyPropertyChangedFor(nameof(CanSave), nameof(CanWriteEdits))]
     public partial bool IsSaving { get; private set; }
 
     /// <summary>Something's changed, and all of it can be saved (no year that isn't one).</summary>
@@ -433,6 +436,60 @@ public sealed partial class SongInfoViewModel : ObservableObject
         SavedText = "These songs show what their files say again.";
         _main.ShowNotice(SavedText, seconds: 8, undo: () => _ = UndoAsync());
         Build();
+    }
+
+    /// <summary>
+    /// Writes GZJam's own edits to these songs' tags into their files (#461), so every player sees
+    /// them. For several songs, asks first. With Undo.
+    /// </summary>
+    public async Task WriteEditsAsync()
+    {
+        if (!CanWriteEdits)
+            return;
+        ILookup<string, string> edited = _main.Database.GetTagEditFields(Tracks.Select(t => t.Path));
+        if (edited.Count > 1 && ConfirmAsync is { } confirm)
+        {
+            string files = $"{Format.Count(edited.Count)} files";
+            if (!await confirm($"Write into {files}?",
+                    $"The tags changed in GZJam's library will be written into {files}. Undo puts them back.", $"Write into {files}"))
+                return;
+        }
+        IsSaving = true;
+        try
+        {
+            if (await _main.WriteEditsToFilesAsync(Tracks) is not { } outcome)
+                return;
+            _undo = outcome.Undo;
+            CanUndo = true;
+            SavedText = outcome.Message;
+            _main.ShowNotice(SavedText, seconds: 8, undo: () => _ = UndoAsync());
+            Build();
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    /// <summary>Follows edits written into the files later, once their song stopped playing (#461), until the window closes.</summary>
+    public void Watch(bool on)
+    {
+        _main.WaitingTagsWritten -= OnWaitingTagsWritten;
+        if (on)
+            _main.WaitingTagsWritten += OnWaitingTagsWritten;
+    }
+
+    /// <summary>The dots go, in place: what's being typed stays as it is.</summary>
+    private void OnWaitingTagsWritten(IReadOnlyCollection<string> paths)
+    {
+        if (!Tracks.Any(t => paths.Contains(t.Path)))
+            return;
+        ILookup<string, string> edited = _main.Database.GetTagEditFields(Tracks.Select(t => t.Path));
+        foreach (TagField field in Tags.Concat(OtherTags))
+            field.IsLibraryEdit = Tracks.Any(t => edited[t.Path].Any(f => SongFields.Same(f, field.Field)));
+        OnPropertyChanged(nameof(HasLibraryEdits));
+        if (CanUndo && !HasLibraryEdits)
+            SavedText = IsSingle ? "Saved into the song's file." : "Saved into the songs' files.";
     }
 
     private static string JoinNames(IReadOnlyList<string> names) => names.Count switch
