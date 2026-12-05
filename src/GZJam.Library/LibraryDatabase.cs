@@ -1318,6 +1318,8 @@ public sealed partial class LibraryDatabase
         PlayCount = GetInt(r, o.PlayCount) ?? 0,
         Labels = ReadLabels(GetString(r, o.Labels)),
         VersionKey = GetString(r, o.VersionKey),
+        VersionCount = (int)r.GetInt64(o.VersionCount),
+        IsFirstVersion = r.GetInt64(o.VersionFirst) != 0,
     };
 
     /// <summary>Where each of a track's columns is in a result, looked up once per query rather than once per row.</summary>
@@ -1332,13 +1334,15 @@ public sealed partial class LibraryDatabase
             RangeMax = r.GetOrdinal("range_max"), ManualBpm = r.GetOrdinal("manual_bpm"), Duration = r.GetOrdinal("length_ms"),
             Rating = r.GetOrdinal("rating"), Energy = r.GetOrdinal("energy"), LastPlayed = r.GetOrdinal("last_played"),
             PlayCount = r.GetOrdinal("play_count"), Labels = r.GetOrdinal("labels"), Tags = r.GetOrdinal("tags"),
-            VersionKey = r.GetOrdinal("version_key");
+            VersionKey = r.GetOrdinal("version_key"), VersionCount = r.GetOrdinal("version_count"), VersionFirst = r.GetOrdinal("version_first");
     }
 
     /// <summary>A track row plus what the app knows about it: detected BPM, any chosen BPM range, and the DJ's marks.</summary>
     private const string TrackColumns =
         "t.*, a.bpm AS detected_bpm, r.min AS range_min, r.max AS range_max, mb.bpm AS manual_bpm, m.rating AS rating, m.energy AS energy, " +
         "lp.last_played AS last_played, lp.play_count AS play_count, lb.labels AS labels, " +
+        // Its versions (#9): how many, by the index on the key, and whether it's the DJ's first.
+        "(SELECT COUNT(*) FROM tracks v WHERE v.version_key = t.version_key) AS version_count, IFNULL(sv.first, 0) AS version_first, " +
         // A file whose tags give no length (its audio behind a damaged tag, #220): as long as the analysis found.
         "CASE WHEN t.duration_ms > 0 THEN t.duration_ms ELSE COALESCE(a.length_ms, 0) END AS length_ms";
     private const string TrackJoins = JoinAnalysis + MarkJoins +
@@ -1348,7 +1352,8 @@ public sealed partial class LibraryDatabase
 
     /// <summary>The DJ's marks on a song: a BPM range or BPM of their own, its heart and energy.</summary>
     private const string MarkJoins =
-        " LEFT JOIN bpm_ranges r ON r.path = t.path LEFT JOIN manual_bpm mb ON mb.path = t.path LEFT JOIN marks m ON m.path = t.path";
+        " LEFT JOIN bpm_ranges r ON r.path = t.path LEFT JOIN manual_bpm mb ON mb.path = t.path LEFT JOIN marks m ON m.path = t.path" +
+        " LEFT JOIN song_versions sv ON sv.path = t.path";
 
     /// <summary>
     /// What <see cref="TrackColumns"/> and <see cref="TrackJoins"/> give, for a song or a few looked

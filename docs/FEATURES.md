@@ -2611,6 +2611,17 @@ a versions chip on the deck and queue to swap one in.
   `VersionsOf(key)`: the first, then the most played, then a hearted one, then folder order.
   `SplitVersion`, `JoinVersion`, `SetFirstVersion` each return the choice before, for Undo
   (`SetVersionChoice`). Nothing on screen yet.
+- **Part 2, the song list** (with what was part 3, the version on the row). Each song read for a
+  list carries `VersionCount` (a count by the key's index, about 7 ms more for the whole library)
+  and `IsFirstVersion`. `LibraryViewModel.Folded`, as rows are shown (`ShowRows`, after any
+  sort): in My music, not a playlist, a server's songs or Files, each song's matched versions are
+  one row, where that version sorts: the DJ's first, else the most played, else a hearted one,
+  else the first in the list. A song unfolded (`_openVersions`, by key, kept while browsing) has
+  all its other versions under it (`VersionsOf`, the list's own copy of each where it has one),
+  matched or not. The chip (`HasVersionsChip`, *▸ 3 versions*), → and ← (`ShowVersions`) put them
+  in or take them out with `ResultRows.Insert` / `RemoveAt`, one row at a time, so the list keeps
+  its place and selection; ← on one of them selects its song's row. The list's place after a
+  search (`PutBack`) goes by the rows shown, not every result.
 
 ### Status: a now-playing screen (#464, 1.10)
 

@@ -390,6 +390,39 @@
     <Setter Property="FontSize" Value="10" />
     <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
   </Style>
+  <!-- A song's versions (#9): the chip on its row, which unfolds them, and the rows under it -->
+  <Style Selector="Button.versions-chip">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="6,0,0,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.versions-chip:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+  </Style>
+  <Style Selector="Button.versions-chip:pointerover">
+    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+  </Style>
+  <Style Selector="Button.versions-chip.open">
+    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+  </Style>
+  <Style Selector="Border.version-indent">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Margin" Value="2,0,6,0" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1,0,0,1" />
+    <Setter Property="Height" Value="9" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
   <!-- Where a song is from, in the lists that mix sources (#318): the queue, History, a playlist -->
   <Style Selector="c|SourceIcon.row-source">
     <Setter Property="Margin" Value="0,0,6,0" />

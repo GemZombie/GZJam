@@ -77,7 +77,6 @@ public sealed partial class LibraryDatabase
         using var cmd = c.CreateCommand();
         cmd.CommandText = $"""
             SELECT {OneTrackColumns} FROM tracks t {OneTrackJoins}
-            LEFT JOIN song_versions sv ON sv.path = t.path
             WHERE t.version_key = $key
             ORDER BY IFNULL(sv.first, 0) DESC, play_count DESC, IFNULL(m.rating, 0) = {(int)Rating.Loved} DESC,
                      t.folder COLLATE NOCASE, t.file_name COLLATE NOCASE;

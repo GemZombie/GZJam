@@ -84,11 +84,12 @@ public partial class MainWindow
     /// <summary>The same songs in view again (the last, then the first, so they sit where they were), and selected again.</summary>
     private void PutBack(ListPlace place)
     {
-        var results = Vm.Library.Results;
-        if (results.Count == 0)
+        // The rows shown, not every result: a song's versions folded under its row (#9) aren't rows.
+        var rows = Vm.Library.ResultRows;
+        if (rows.Count == 0)
             return;
         var byPath = new Dictionary<string, Track>(StringComparer.Ordinal);
-        foreach (Track track in results)
+        foreach (Track track in rows)
             byPath.TryAdd(track.Path, track);
         if (place.Selected.Count > 0)
         {

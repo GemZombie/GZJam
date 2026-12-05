@@ -177,7 +177,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
             : await Task.Run(() => ListOrder.Sort(results, order));
         if (version != _sortVersion || !ReferenceEquals(results, Results))
             return;   // sorted again meanwhile, or another list came, in the order asked for now
-        ResultRows.Replace(rows);
+        ShowRows(rows);
     }
 
     /// <summary>
@@ -359,13 +359,13 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         _resultsByPath = ready.Index;
         AppSettings.ListSort? order = Order;
         if (Equals(ready.Order, order))
-            ResultRows.Replace(ready.Rows);
+            ShowRows(ready.Rows);
         else if (order is not null && value.Count <= ListOrder.SortHereUpTo)
-            ResultRows.Replace(ListOrder.Sort(value, order));
+            ShowRows(ListOrder.Sort(value, order));
         else
         {
             // Sorted again while a big list was read: a moment in the order it came in, then this one.
-            ResultRows.Replace(ready.Rows);
+            ShowRows(ready.Rows);
             _ = SortAgainAsync();
         }
         OnPropertyChanged(nameof(PlaylistSummary));
