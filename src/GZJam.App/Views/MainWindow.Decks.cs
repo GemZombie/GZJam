@@ -341,8 +341,29 @@ public partial class MainWindow
         MarksMenu.FillEnergy(TrackEnergyMenu, Vm, tracks);
         LabelsMenu.Fill(TrackLabelsMenu, Vm, tracks);
         BpmMenu.Fill(TrackBpmMenu, Vm, tracks);
+        FillVersionsMenu(tracks);
         FillPlaylistItems(tracks);
     }
+
+    /// <summary>Versions ›: play this one first (one song with versions), not a version (any that have them), versions of one song (two or more).</summary>
+    private void FillVersionsMenu(IReadOnlyList<Track> tracks)
+    {
+        TrackVersionsMenu.IsVisible = MainWindowViewModel.CanHaveVersions(tracks);
+        TrackVersionFirstItem.IsEnabled = tracks is [{ VersionCount: > 1 }];
+        TrackVersionFirstItem.IsChecked = tracks is [{ IsFirstVersion: true }];
+        TrackNotVersionItem.IsEnabled = tracks.Any(t => t.VersionCount > 1);
+        TrackJoinVersionsItem.IsEnabled = MainWindowViewModel.CanJoinVersions(tracks);
+    }
+
+    private async void OnVersionFirstClick(object? sender, RoutedEventArgs e)
+    {
+        if (SelectedTracks() is [var track])
+            await Vm.PlayVersionFirstAsync(track, first: !track.IsFirstVersion);
+    }
+
+    private async void OnNotAVersionClick(object? sender, RoutedEventArgs e) => await Vm.NotAVersionAsync(SelectedTracks());
+
+    private async void OnJoinVersionsClick(object? sender, RoutedEventArgs e) => await Vm.JoinVersionsAsync(SelectedTracks());
 
     private void OnQueueMenuOpening()
     {

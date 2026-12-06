@@ -973,6 +973,15 @@
                 <MenuItem x:Name="TrackLabelsMenu" Header="Labels" />
                 <MenuItem x:Name="TrackEnergyMenu" Header="Energy" />
                 <MenuItem x:Name="TrackBpmMenu" Header="BPM" />
+                <!-- Versions of the same song (#9): the DJ's say over what the match found -->
+                <MenuItem x:Name="TrackVersionsMenu" Header="Versions">
+                  <MenuItem x:Name="TrackVersionFirstItem" Header="Play this version first" ToggleType="CheckBox" Click="OnVersionFirstClick"
+                            ToolTip.Tip="This one on its song's row, ahead of the one you've played most" ToolTip.ShowOnDisabled="True" />
+                  <MenuItem x:Name="TrackNotVersionItem" Header="Not a version of this song" Click="OnNotAVersionClick"
+                            ToolTip.Tip="Its own song, whatever its title and artist say" ToolTip.ShowOnDisabled="True" />
+                  <MenuItem x:Name="TrackJoinVersionsItem" Header="Versions of one song" Click="OnJoinVersionsClick"
+                            ToolTip.Tip="For songs GZJam didn't match (a misspelled title, the band credited differently): select them all, then this" ToolTip.ShowOnDisabled="True" />
+                </MenuItem>
                 <Separator />
                 <MenuItem x:Name="TrackPlaylistsMenu" Header="Add to playlist" />
                 <MenuItem x:Name="RemoveFromPlaylistMenuItem" Header="Remove from playlist" InputGesture="Delete"

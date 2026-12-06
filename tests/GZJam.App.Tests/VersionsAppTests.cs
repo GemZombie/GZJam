@@ -233,6 +233,64 @@ public sealed class VersionsAppTests
     }
 
     [AvaloniaFact]
+    public void The_menu_plays_a_version_first_splits_one_off_and_joins_songs_each_undoable()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 5);
+            AppHarness.Settle(100);
+            string best = Path.Combine(music, "Basie", "Best", "Shiny Stockings.mp3");
+            app.Database.SetRating([best], Rating.Loved);
+            Refresh(app);
+            Track Row() => app.Library.ResultRows.Single(t => t.HasVersionsChip);
+            Track Shown(string album) => app.Library.Results.Single(t => t.Album == album && t.DisplayTitle.StartsWith("Shiny", StringComparison.Ordinal) && t.Artist != "Ella Fitzgerald");
+            void Settled(Func<bool> done)
+            {
+                AppHarness.WaitFor(() => !app.Library.IsSearching && done());
+                AppHarness.Settle(100);
+            }
+            Assert.Equal("The Best of", Row().Album);
+
+            // Play this version first: the Decca one on the row, over the hearted one; Undo, back.
+            AppHarness.Await(app.ViewModel.PlayVersionFirstAsync(Shown("Decca")));
+            Settled(() => Row().Album == "Decca");
+            Assert.True(Row().IsFirstVersion);
+            app.ViewModel.NoticeUndo!();
+            Settled(() => Row().Album == "The Best of");
+
+            // Not a version of this: the live one on its own, and the queued copy says so.
+            app.ViewModel.Queue.Add([Shown("Live in Paris")]);
+            QueueItem queued = app.ViewModel.Queue.Items[0];
+            Assert.True(queued.HasVersions);
+            AppHarness.Await(app.ViewModel.NotAVersionAsync([Shown("Live in Paris")]));
+            Settled(() => app.Library.ResultRows.Count == 4);
+            Assert.Equal("▸ 2 versions", Row().VersionsChipText);
+            Assert.False(queued.HasVersions);
+            app.ViewModel.NoticeUndo!();
+            Settled(() => app.Library.ResultRows.Count == 3);
+            Assert.Equal("▸ 3 versions", Row().VersionsChipText);
+            Assert.True(queued.HasVersions);
+
+            // Versions of one song: Ella's joins Basie's (the song with the most), all of it; Undo, apart again.
+            Track ella = app.Library.ResultRows.Single(t => t.Artist == "Ella Fitzgerald");
+            Assert.True(MainWindowViewModel.CanJoinVersions([ella, Row()]));
+            Assert.False(MainWindowViewModel.CanJoinVersions([Shown("Decca"), Row()]));
+            AppHarness.Await(app.ViewModel.JoinVersionsAsync([ella, Row()]));
+            Settled(() => app.Library.ResultRows.Count == 2);
+            Assert.Equal("▸ 4 versions", Row().VersionsChipText);
+            app.ViewModel.NoticeUndo!();
+            Settled(() => app.Library.ResultRows.Count == 3);
+            Assert.Equal("▸ 3 versions", Row().VersionsChipText);
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
     public void A_playlist_shows_every_version_it_has()
     {
         string music = Music();

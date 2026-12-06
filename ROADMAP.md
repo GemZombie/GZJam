@@ -214,6 +214,9 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
   ([#461](https://github.com/GemZombie/GZJam/issues/461))
 - Keys without Ctrl: a key on its own, or with Shift, for any action in Settings › Keys, working
   when you're not typing in a box ([#454](https://github.com/GemZombie/GZJam/issues/454))
+- Versions of the same song: a live and a studio take, or two compilations' copies, as one row
+  with the others folded under it, and a chip on the deck and in the queue to pick the one to
+  play ([#9](https://github.com/GemZombie/GZJam/issues/9))
 
 ## Planned next
 
@@ -223,8 +226,6 @@ screen for the dancers. Fixes come as 1.10.1, 1.10.2 and so on. Found something?
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
 
 **After that:**
-- [Group different versions of the same song](https://github.com/GemZombie/GZJam/issues/9), to
-  choose between them when it's time to play one
 - [iTunes / Music as a library source](https://github.com/GemZombie/GZJam/issues/97), kept in
   sync: its playlists, ratings, play counts and Grouping, next to your music folders
 - [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a
