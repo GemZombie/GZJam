@@ -234,7 +234,7 @@
           </Grid>
           <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                      Classes.dim="{Binding !HasTrack}" ToolTip.Tip="{Binding Title}" />
-          <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="2">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="2">
             <!-- Rate the song while it plays: tap to cycle, like the library columns -->
             <Button x:Name="RatingButton" Classes="row-icon" Padding="3,2" Click="OnRatingClick" IsVisible="{Binding HasTrack}"
                     VerticalAlignment="Center" ToolTip.Tip="Would you play this for a dance? Tap: ♥ yes, then broken heart: no, then unrated.">
@@ -257,8 +257,12 @@
                 </Flyout>
               </Button.Flyout>
             </Button>
+            <!-- Other versions of the song (#9): one swapped in before the room hears it -->
+            <Button x:Name="VersionsButton" Grid.Column="3" Classes="versions-chip deck-versions" Margin="2,0"
+                    IsVisible="{Binding CanSwapVersion}" Content="{Binding VersionsText}" Click="OnVersionsClick"
+                    ToolTip.Tip="Other versions of this song: pick one to swap it in before the room hears it" />
             <!-- The artist, then the song's labels in what room is left -->
-            <c:PriorityRow Grid.Column="3" Margin="4,0,0,0">
+            <c:PriorityRow Grid.Column="4" Margin="4,0,0,0">
               <TextBlock Classes="muted" Text="{Binding Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
               <c:LabelChips x:Name="DeckLabels" ItemsSource="{Binding Track?.Labels}" />
             </c:PriorityRow>

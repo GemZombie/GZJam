@@ -1579,11 +1579,18 @@
                           <c:ShapeIcon DockPanel.Dock="Left" Classes="played-check" IsVisible="{Binding Track.IsPlayedTonight}" ToolTip.Tip="Played tonight" />
                           <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
-                        <!-- The artist, then the song's labels in what room is left -->
-                        <c:PriorityRow Spacing="5">
-                          <TextBlock Classes="muted" Text="{Binding Artist}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                          <c:LabelChips x:Name="QueueLabels" Classes="small q-labels" ItemsSource="{Binding Track.Labels}" />
-                        </c:PriorityRow>
+                        <DockPanel>
+                          <!-- Other versions of the song (#9): one picked takes its place in the queue. Under
+                               the title, which keeps its line however narrow the queue. -->
+                          <Button DockPanel.Dock="Left" Classes="versions-chip q-versions" IsVisible="{Binding HasVersions}"
+                                  Content="{Binding VersionsText}" Click="OnQueueVersionsClick"
+                                  ToolTip.Tip="Other versions of this song: pick one to queue it instead" />
+                          <!-- The artist, then the song's labels in what room is left -->
+                          <c:PriorityRow Spacing="5">
+                            <TextBlock Classes="muted" Text="{Binding Artist}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <c:LabelChips x:Name="QueueLabels" Classes="small q-labels" ItemsSource="{Binding Track.Labels}" />
+                          </c:PriorityRow>
+                        </DockPanel>
                         <!-- A song still on a server (#290): downloading, waiting for it, or why not -->
                         <StackPanel x:Name="QueueServerState" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasServerState}">
                           <TextBlock Classes="setting-help" Classes.problem="{Binding ServerProblem}" FontSize="11"

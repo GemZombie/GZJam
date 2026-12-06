@@ -415,6 +415,16 @@
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
     <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
   </Style>
+  <!-- On a deck, beside its rating, energy and EQ: as tall as the EQ chip -->
+  <Style Selector="Button.versions-chip.deck-versions">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Padding" Value="6,2" />
+  </Style>
+  <!-- In the queue, before the artist under the title -->
+  <Style Selector="Button.versions-chip.q-versions">
+    <Setter Property="Margin" Value="0,0,5,0" />
+    <Setter Property="Padding" Value="4,0" />
+  </Style>
   <Style Selector="Border.version-indent">
     <Setter Property="Width" Value="12" />
     <Setter Property="Margin" Value="2,0,6,0" />

@@ -65,7 +65,7 @@ public sealed partial class DeckViewModel : ObservableObject
     public string Label => Deck.Name;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasTrack), nameof(Title), nameof(Subtitle), nameof(TrackBpm))]
+    [NotifyPropertyChangedFor(nameof(HasTrack), nameof(Title), nameof(Subtitle), nameof(TrackBpm), nameof(VersionsText))]
     public partial Track? Track { get; private set; }
 
     [ObservableProperty]
@@ -784,6 +784,11 @@ public sealed partial class DeckViewModel : ObservableObject
 
     /// <summary>Jumping around in what the room is dancing to is blocked; fade it out of the room first.</summary>
     public bool CanSeek => HasTrack && !IsOnAir;
+
+    /// <summary>The song has other versions and the room isn't hearing it: its chip swaps another in (#9).</summary>
+    public bool CanSwapVersion => Track is { VersionCount: > 1 } && !IsOnAir;
+
+    public string VersionsText => $"{Track?.VersionCount} versions";
 
     public double? TrackBpm => Track?.Bpm;
     public double? CurrentBpm => TrackBpm * (1 + Deck.TempoPercent / 100);
@@ -1512,6 +1517,7 @@ public sealed partial class DeckViewModel : ObservableObject
             Raise(ref _shown.StatusLight, StatusLight, nameof(StatusLight));
             Raise(ref _shown.ShowsStatus, ShowsStatus, nameof(ShowsStatus));
             Raise(ref _shown.CanSeek, CanSeek, nameof(CanSeek));
+            Raise(ref _shown.CanSwapVersion, CanSwapVersion, nameof(CanSwapVersion));
             Raise(ref _shown.Progress, Progress, nameof(Progress));
             Raise(ref _shown.AirProgress, AirProgress, nameof(AirProgress));
             Raise(ref _shown.PauseNeedsConfirm, PauseNeedsConfirm, nameof(PauseNeedsConfirm));
@@ -1550,7 +1556,7 @@ public sealed partial class DeckViewModel : ObservableObject
     private struct Shown
     {
         public bool IsPlaying, IsInRoom, IsOnAir, IsOffAir, StatusLight, ShowsStatus, CanSeek, PauseNeedsConfirm, IsCueOn, IsFinished,
-            IsReady, IsEnding, IsReadoutDimmed, CanPreview, IsPreviewed;
+            IsReady, IsEnding, IsReadoutDimmed, CanPreview, IsPreviewed, CanSwapVersion;
         public string? Status;
         public double Progress, AirProgress;
         public double? CurrentBpm;
@@ -1572,7 +1578,7 @@ public sealed partial class DeckViewModel : ObservableObject
     private static readonly HashSet<string> Refreshed =
     [
         nameof(IsPlaying), nameof(IsInRoom), nameof(IsOnAir), nameof(IsOffAir), nameof(Status), nameof(StatusLight), nameof(ShowsStatus),
-        nameof(CanSeek), nameof(Progress), nameof(AirProgress), nameof(PauseNeedsConfirm), nameof(IsCueOn), nameof(IsFinished),
+        nameof(CanSeek), nameof(CanSwapVersion), nameof(Progress), nameof(AirProgress), nameof(PauseNeedsConfirm), nameof(IsCueOn), nameof(IsFinished),
         nameof(IsReady), nameof(CurrentBpm), nameof(BpmText), nameof(BpmCaption), nameof(ReadoutText), nameof(TimeLeftText),
         nameof(LengthText), nameof(ReadoutCaption), nameof(IsEnding), nameof(IsReadoutDimmed), nameof(CanPreview), nameof(IsPreviewed),
     ];

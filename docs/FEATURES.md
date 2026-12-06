@@ -2625,6 +2625,16 @@ a versions chip on the deck and queue to swap one in.
   changes a song's key (`ShowTagsChangedAsync`, `Track.CopyTagsFrom`) counts the old and new keys
   again (`VersionCounts`) and folds the list again in its order (`RefoldAsync`), keeping its place
   (`RowsRefolding`/`RowsRefolded`); a selected song folded away selects its song's row (`RowOf`).
+- **Part 4, the deck and the queue.** A deck's song with versions has a *3 versions* chip beside
+  its EQ (`DeckViewModel.CanSwapVersion`: more than one, and not on air, raised with the deck's
+  readouts), and *3 versions ›* in its menu (four decks, one deck). A queued song has the chip under
+  its title, before the artist (`QueueItem.HasVersions`), so the title keeps its line however
+  narrow the queue. Both open `VersionsMenu`: each version (`VersionsOf`, the song list's copies)
+  as `DescribeVersion` puts it, its title and artist first when they differ, the one there ticked.
+  On a deck, `SwapVersionAsync` loads the one picked (`LoadToDeckAsync(swap: true)`: never onto a
+  deck on air, even one that goes on air while it opens, and the one it replaces never goes back
+  to the queue); in the queue, `SwapVersion` puts it in the row's place (`QueueViewModel.Replace`).
+  Both undoable from the notice.
 
 ### Status: a now-playing screen (#464, 1.10)
 
