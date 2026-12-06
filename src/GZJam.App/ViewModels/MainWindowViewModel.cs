@@ -1696,9 +1696,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Loads a track onto a deck, protecting the deck the room hears as configured in Settings.
-    /// Returns whether the track was loaded.
+    /// Returns whether the track was loaded. <paramref name="swap"/>: another version of the song
+    /// there (#9), which never goes back to the queue, and never onto a deck the room hears.
     /// </summary>
-    public async Task<bool> LoadToDeckAsync(DeckViewModel deck, Track track)
+    public async Task<bool> LoadToDeckAsync(DeckViewModel deck, Track track, bool swap = false)
     {
         if (track.IsOnServerOnly)
         {
@@ -1748,14 +1749,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Track? bumped = null;
         bool StillWanted()
         {
-            if (deck.IsOnAir && !wasOnAir && _settings.LoadOntoPlayingDeck != PlayingDeckLoad.Allow)
+            if (deck.IsOnAir && (swap || !wasOnAir && _settings.LoadOntoPlayingDeck != PlayingDeckLoad.Allow))
             {
                 Log.Info($"Deck {deck.Label}: \"{track.DisplayTitle}\" not loaded: the deck went on air while it was opening");
                 ShowNotice($"Deck {deck.Label} went on air while {track.DisplayTitle} was opening, so it wasn't loaded.");
                 return false;
             }
             // With auto-play on, a song replaced before it's played isn't lost (#261, #337).
-            bumped = AutoPlay?.ReplacedSongGoesBack(deck) == true ? deck.Track : null;
+            bumped = !swap && AutoPlay?.ReplacedSongGoesBack(deck) == true ? deck.Track : null;
             return true;
         }
         try

@@ -221,6 +221,23 @@ public partial class DeckView : UserControl
     /// <summary>The ⋯ menu on a compact deck: what the full deck has room to show.</summary>
     private void FillMoreMenu() => FillSongMenu(MoreMenu.Items);
 
+    /// <summary>The versions chip: the song's versions, one picked swapped in (#9).</summary>
+    private void OnVersionsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Vm is { Track: { } track } vm && sender is Control chip)
+            VersionsMenu.Show(chip, vm.Owner, track, version => _ = vm.Owner.SwapVersionAsync(vm, version));
+    }
+
+    /// <summary>"Versions ›" in the song's menu, for a deck with no room for the chip.</summary>
+    private static MenuItem? VersionsItem(DeckViewModel vm, GZJam.Library.Track track)
+    {
+        if (!vm.CanSwapVersion)
+            return null;
+        var versions = new MenuItem { Header = vm.VersionsText };
+        VersionsMenu.Fill(versions.Items, vm.Owner, track, version => _ = vm.Owner.SwapVersionAsync(vm, version));
+        return versions;
+    }
+
     /// <summary>The loaded song's menu: ⋯ on four decks, right-click on the song on any deck.</summary>
     private void FillSongMenu(ItemCollection items)
     {
@@ -259,6 +276,11 @@ public partial class DeckView : UserControl
                 items.Add(new MenuItem { Header = $"Go to cue {cue.Number} ({Time(cue.At)})", Command = vm.GoToCueCommand, CommandParameter = cue.Number });
             if (vm.HasCues)
                 items.Add(new Separator());
+            if (VersionsItem(vm, track) is { } versions)
+            {
+                items.Add(versions);
+                items.Add(new Separator());
+            }
             items.Add(rating);
             items.Add(energy);
             items.Add(bpm);
@@ -278,6 +300,8 @@ public partial class DeckView : UserControl
         if (vm.HasCues)
             items.Add(new Separator());
         items.Add(preview);
+        if (VersionsItem(vm, track) is { } versionsItem)
+            items.Add(versionsItem);
         items.Add(new Separator());
         items.Add(rating);
         items.Add(energy);

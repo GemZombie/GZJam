@@ -642,6 +642,14 @@ public partial class MainWindow
             Vm.CycleEnergy(track);
     }
 
+    /// <summary>A queued song's versions chip: the one picked takes its place (#9).</summary>
+    private void OnQueueVersionsClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: QueueItem item } chip)
+            VersionsMenu.Show(chip, Vm, item.Track, version => Vm.SwapVersion(item, version));
+        e.Handled = true;
+    }
+
     private void OnPreviewQueueItemClick(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is QueueItem item)

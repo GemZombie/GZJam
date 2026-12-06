@@ -29,6 +29,9 @@ New:
   spelling and notes like *(Live)* or *and His Orchestra*; a cover by someone else is its own
   song. Fix a song's title or artist so it matches, and it joins its song's row at once. In My
   music only: a playlist still shows every song in it.
+- **Pick the version at play time** (#9): a song on a deck, until the room hears it, and a song in
+  the queue have the *3 versions* chip too. It lists them with album, year, length, BPM, plays and
+  heart; pick one and it takes the song's place. Undo puts the other one back.
 
 Fixed:
 

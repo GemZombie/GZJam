@@ -32,6 +32,11 @@ public sealed partial class QueueItem : ObservableObject
     public string BpmText => Format.Bpm(Track.Bpm);
     public string DurationText => Format.Duration(Track.Duration);
 
+    /// <summary>The song has other versions: its chip picks one (#9).</summary>
+    public bool HasVersions => Track.VersionCount > 1;
+
+    public string VersionsText => $"{Track.VersionCount} versions";
+
     /// <summary>Still on a server (#290): waiting for its song, which takes its place when it arrives.</summary>
     public bool IsWaiting => Track.IsOnServerOnly;
 
@@ -136,12 +141,18 @@ public sealed partial class QueueViewModel : ObservableObject
     /// <summary>Songs still downloading that auto-play went past, to play the next song that's here.</summary>
     public event Action<IReadOnlyList<QueueItem>>? PassedOver;
 
-    /// <summary>A song still on a server arrived: it takes the waiting row's place.</summary>
-    public void Replace(QueueItem waiting, Track here)
+    /// <summary>
+    /// Another song in a row's place: a song still on a server that arrived, or another version of
+    /// it picked (#9). The new row, or null if the row isn't in the queue any more.
+    /// </summary>
+    public QueueItem? Replace(QueueItem item, Track track)
     {
-        int at = Items.IndexOf(waiting);
-        if (at >= 0)
-            Items[at] = new QueueItem(here);
+        int at = Items.IndexOf(item);
+        if (at < 0)
+            return null;
+        var now = new QueueItem(track);
+        Items[at] = now;
+        return now;
     }
 
     /// <summary>A song taken from the queue is on a deck now: with <see cref="Repeat"/>, it goes back to the end.</summary>

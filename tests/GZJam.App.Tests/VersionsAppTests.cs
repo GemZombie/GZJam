@@ -155,6 +155,84 @@ public sealed class VersionsAppTests
     }
 
     [AvaloniaFact]
+    public void A_decks_song_swaps_for_another_version_until_the_room_hears_it()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 5);
+            Track decca = app.Library.Results.Single(t => t.Album == "Decca" && t.DisplayTitle == "Shiny Stockings");
+            Track live = app.Library.Results.Single(t => t.Album == "Live in Paris");
+            Track pocket = app.Library.Results.Single(t => t.DisplayTitle == "Corner Pocket");
+            DeckViewModel deck = app.ViewModel.Deck1!;
+
+            Assert.True(AppHarness.Await(app.ViewModel.LoadToDeckAsync(deck, pocket)));
+            Assert.False(deck.CanSwapVersion);   // one version only
+            Assert.True(AppHarness.Await(app.ViewModel.LoadToDeckAsync(deck, decca)));
+            Assert.True(deck.CanSwapVersion);
+            Assert.Equal("3 versions", deck.VersionsText);
+            AppHarness.Settle(100);
+            app.Screenshot("versions-deck");
+            var versions = app.ViewModel.VersionsOf(decca);
+            Assert.Equal(3, versions.Count);
+            Assert.Contains(decca, versions);   // the song list's own copies
+            Assert.Equal("Shiny Stockings (Live) – Count Basie and His Orchestra · Live in Paris · 2:59",   // the test file's length
+                MainWindowViewModel.DescribeVersion(live, decca));
+
+            // Swapped, and back with Undo; nothing goes to the queue.
+            Assert.True(AppHarness.Await(app.ViewModel.SwapVersionAsync(deck, live)));
+            Assert.Same(live, deck.Track);
+            Assert.Equal(live.Path, deck.Deck.TrackPath);
+            Assert.Empty(app.ViewModel.Queue.Items);
+            app.ViewModel.NoticeUndo!();
+            AppHarness.WaitFor(() => deck.Track == decca);
+
+            // The room hears it: no chip, and no swap.
+            deck.TogglePlayCommand.Execute(null);
+            deck.Refresh();
+            Assert.True(deck.IsOnAir);
+            Assert.False(deck.CanSwapVersion);
+            Assert.False(AppHarness.Await(app.ViewModel.SwapVersionAsync(deck, live)));
+            Assert.Same(decca, deck.Track);
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_queued_songs_chip_puts_another_version_in_its_place()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 5);
+            Track best = app.Library.Results.Single(t => t.Album == "The Best of");
+            Track live = app.Library.Results.Single(t => t.Album == "Live in Paris");
+            Track pocket = app.Library.Results.Single(t => t.DisplayTitle == "Corner Pocket");
+            app.ViewModel.Queue.Add([pocket, best, pocket]);
+            AppHarness.Settle(100);
+            QueueItem item = app.ViewModel.Queue.Items[1];
+            Assert.True(item.HasVersions);
+            Assert.Equal("3 versions", item.VersionsText);
+            Assert.False(app.ViewModel.Queue.Items[0].HasVersions);
+            app.Screenshot("versions-queue");
+
+            app.ViewModel.SwapVersion(item, live);
+            Assert.Equal([pocket, live, pocket], app.ViewModel.Queue.Items.Select(i => i.Track));
+            app.ViewModel.NoticeUndo!();
+            Assert.Equal([pocket, best, pocket], app.ViewModel.Queue.Items.Select(i => i.Track));
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
     public void A_playlist_shows_every_version_it_has()
     {
         string music = Music();
