@@ -15,6 +15,12 @@ public sealed partial class QueueItem : ObservableObject
         {
             if (e.PropertyName == nameof(Track.Bpm))
                 OnPropertyChanged(nameof(BpmText));   // detected after it was queued
+            else if (e.PropertyName == nameof(Track.VersionsChipText))
+            {
+                // Counted again (#9): a version split off or joined.
+                OnPropertyChanged(nameof(HasVersions));
+                OnPropertyChanged(nameof(VersionsText));
+            }
         };
     }
 

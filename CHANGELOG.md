@@ -32,6 +32,8 @@ New:
 - **Pick the version at play time** (#9): a song on a deck, until the room hears it, and a song in
   the queue have the *3 versions* chip too. It lists them with album, year, length, BPM, plays and
   heart; pick one and it takes the song's place. Undo puts the other one back.
+- **Versions ›** in a song's menu (#9): *Play this version first*, *Not a version of this song*,
+  and *Versions of one song* for songs the match missed. Each can be undone.
 
 Fixed:
 

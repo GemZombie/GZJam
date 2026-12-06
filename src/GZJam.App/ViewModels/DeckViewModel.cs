@@ -790,6 +790,13 @@ public sealed partial class DeckViewModel : ObservableObject
 
     public string VersionsText => $"{Track?.VersionCount} versions";
 
+    /// <summary>The song's versions were counted again (#9).</summary>
+    internal void VersionsChanged()
+    {
+        OnPropertyChanged(nameof(CanSwapVersion));
+        OnPropertyChanged(nameof(VersionsText));
+    }
+
     public double? TrackBpm => Track?.Bpm;
     public double? CurrentBpm => TrackBpm * (1 + Deck.TempoPercent / 100);
 

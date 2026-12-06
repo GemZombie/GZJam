@@ -595,6 +595,28 @@ they're in as well. *+ New folder* makes one inside the folder selected.
 Select several songs to mark them all at once from the menu. None of this is written into your
 music files.
 
+### Versions of the same song
+
+A live and a studio take, or the same recording on two compilations, are one row in My music,
+with a **3 versions** chip by the title. Tap the chip (or press →) to see the others under it, and
+again (or ←) to fold them away. GZJam groups songs with the same title and artist, give or take
+spelling, a leading *The*, notes like *(Live)* or *[Remastered]*, and *and His Orchestra*. The
+same song by another band is a cover, and its own song. A playlist shows every song in it.
+
+The version on the row is the one you've played most, then a hearted one. It's the one that loads,
+queues and drags from the row. A song with versions on a deck, until the room hears it, or in the
+queue, has the chip too: it lists them with album, year, length, BPM, plays and heart, and the
+one you pick takes its place.
+
+Right-click a song › **Versions** for the say over it (each can be undone from the notice):
+
+- **Play this version first:** this one on the row, whatever you've played most.
+- **Not a version of this song:** its own song, whatever its title says.
+- **Versions of one song:** for songs GZJam didn't match (a misspelled title, the band credited
+  another way). Select them all, then this. Each brings its versions along.
+
+Fix a song's title or artist so it matches, and it joins its song's row at once.
+
 ### Previewing
 
 Tap the 🎧 icon on any row (or press Space) to hear the song in the headphones without loading it.
@@ -1290,6 +1312,7 @@ it's where you are, with a blue bar at its edge and its name in blue.
 | **Ctrl+,** or **Ctrl+O** (Cmd+, or Cmd+O) | Settings, and closed again |
 | **Escape** | clear the search; close Settings; cancel a drag |
 | **↓** in the search box | into the results |
+| **→ / ←** in the song list | a song's other versions shown under it, and folded away again |
 | **Right-click**, or **press and hold** | a song's, a deck's or a waveform's menu |
 | **Mouse wheel** or **pinch** on a waveform | zoom |
 | **Double-tap** the tempo or an EQ fader | back to 0 |

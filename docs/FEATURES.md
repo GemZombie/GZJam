@@ -2590,7 +2590,7 @@ A DJ trying GZJam on a laptop saw 6 songs in the library and 5 in the queue (Mix
   with a `CustomSortComparer`. A tag sharing a name with one of GZJam's columns is "Energy (tag)".
 - Not in the queue's parts, *Search only in* or exports yet.
 
-### Status: versions of the same song (#9, 1.11, in parts)
+### Status: versions of the same song (#9, 1.11)
 
 A live and a studio take, or two compilations' copies of one recording, as one song to choose
 between. Design in #9's comments (2026-12-05): matched automatically, split or joined by hand; one
@@ -2635,6 +2635,17 @@ a versions chip on the deck and queue to swap one in.
   deck on air, even one that goes on air while it opens, and the one it replaces never goes back
   to the queue); in the queue, `SwapVersion` puts it in the row's place (`QueueViewModel.Replace`).
   Both undoable from the notice.
+- **Part 5, the DJ's say.** *Versions ›* in the song list's menu (`FillVersionsMenu`; library songs
+  only, `CanHaveVersions`): *Play this version first* (one song with versions, ticked when it is:
+  `PlayVersionFirstAsync`, `SetFirstVersion`, or the choice kept without `First`), *Not a version of
+  this song* (`NotAVersionAsync`, `SplitVersion` for each selected with versions), *Versions of one
+  song* (two or more not all one song, `CanJoinVersions`: `JoinVersionsAsync` joins every version of
+  each to the selected song with the most). `ChangeVersionsAsync` keeps each touched song's and its
+  versions' `VersionChoice` first, for Undo, which puts them back not-first ones first (setting one
+  first clears the others). Then `ShowVersionsChangedAsync`: decks' and queued songs' keys and
+  counts read again (their chips follow), and the song list searched again (its place kept).
+  "Versions of…" in the design became *Versions of one song* on a selection: no dialog to find the
+  other song, and a folded row stands for its whole song.
 
 ### Status: a now-playing screen (#464, 1.10)
 

@@ -3,8 +3,9 @@ using GZJam.Library;
 namespace GZJam.App.ViewModels;
 
 /// <summary>
-/// Choosing a song's version at play time (#9): on a deck before the room hears it, and in the
-/// queue, its versions chip lists them, and the one picked takes its place.
+/// Versions of the same song (#9). Choosing one at play time: on a deck before the room hears it,
+/// and in the queue, its versions chip lists them, and the one picked takes its place. And the
+/// DJ's say over them, in a song's menu: not a version, versions of one song, play this one first.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -77,5 +78,120 @@ public sealed partial class MainWindowViewModel
             Queue.Replace(now, was);
             Log.Info($"Queue: version swap undone, {was.Path} again");
         });
+    }
+
+    /// <summary>Songs whose versions the DJ can choose: the library's, here.</summary>
+    public static bool CanHaveVersions(IReadOnlyList<Track> tracks) =>
+        tracks.Count > 0 && tracks.All(t => !t.IsOutsideLibrary && !t.IsOnServerOnly);
+
+    /// <summary>Two or more songs, not all versions of one already: "Versions of one song" can join them.</summary>
+    public static bool CanJoinVersions(IReadOnlyList<Track> tracks) =>
+        CanHaveVersions(tracks) && tracks.Select(t => t.VersionKey ?? "\u001f" + t.Path).Distinct(StringComparer.Ordinal).Count() > 1;
+
+    /// <summary>
+    /// "Play this version first" (<paramref name="first"/>), or not any more: the version on its
+    /// song's row, ahead of the one played most. Undoable.
+    /// </summary>
+    public Task PlayVersionFirstAsync(Track track, bool first = true) =>
+        ChangeVersionsAsync([track], () =>
+        {
+            if (first)
+                _database.SetFirstVersion(track.Path);
+            else
+                _database.SetVersionChoice(track.Path, (_database.VersionChoiceOf(track.Path) ?? new VersionChoice(null, false)) with { First = false });
+        }, first
+            ? $"\"{track.DisplayTitle}\" from {WhereFrom(track)} is the version on its song's row now"
+            : $"\"{track.DisplayTitle}\" from {WhereFrom(track)} isn't played first any more");
+
+    /// <summary>"Not a version of this": each song on its own, whatever its title and artist say. Undoable.</summary>
+    public Task NotAVersionAsync(IReadOnlyList<Track> tracks)
+    {
+        var split = tracks.Where(t => t.VersionCount > 1).DistinctBy(t => t.Path).ToList();
+        if (split.Count == 0)
+            return Task.CompletedTask;
+        return ChangeVersionsAsync(split, () =>
+        {
+            foreach (Track track in split)
+                _database.SplitVersion(track.Path);
+        }, split.Count == 1 ? $"\"{split[0].DisplayTitle}\" from {WhereFrom(split[0])} is a song of its own now"
+            : $"{split.Count} songs are songs of their own now");
+    }
+
+    /// <summary>
+    /// "Versions of one song": songs the match missed (a misspelled title, a different credit),
+    /// each with its versions, join the one with the most. Undoable.
+    /// </summary>
+    public Task JoinVersionsAsync(IReadOnlyList<Track> tracks)
+    {
+        if (!CanJoinVersions(tracks))
+            return Task.CompletedTask;
+        Track to = tracks.OrderByDescending(t => t.VersionCount).First();
+        return ChangeVersionsAsync(tracks, () =>
+        {
+            foreach (Track track in tracks)
+            {
+                if (track.VersionKey is { } key && key == to.VersionKey)
+                    continue;
+                // The whole song: every version of it, not just the one on its row.
+                var paths = track.VersionKey is { } k && track.VersionCount > 1
+                    ? _database.VersionsOf(k).Select(v => v.Path).ToList()
+                    : [track.Path];
+                foreach (string path in paths)
+                    _database.JoinVersion(path, to.Path);
+            }
+        }, $"{tracks.Count} songs are versions of \"{to.DisplayTitle}\" now");
+    }
+
+    /// <summary>
+    /// Makes a change to songs' versions off the window's thread, with an Undo that puts back what
+    /// each song and its versions had chosen; then the song list, decks and queue show it.
+    /// </summary>
+    private async Task ChangeVersionsAsync(IReadOnlyList<Track> tracks, Action change, string done)
+    {
+        var before = await Task.Run(() =>
+        {
+            // Every song it may touch: these, and their versions (playing one first clears the others).
+            var paths = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Track track in tracks)
+            {
+                paths.Add(track.Path);
+                if (track.VersionKey is { } key && track.VersionCount > 1)
+                    paths.UnionWith(_database.VersionsOf(key).Select(v => v.Path));
+            }
+            var choices = paths.ToDictionary(p => p, _database.VersionChoiceOf, StringComparer.Ordinal);
+            change();
+            return choices;
+        });
+        Log.Info($"Versions: {done}");
+        await ShowVersionsChangedAsync();
+        ShowNotice(done, 6, undo: async () =>
+        {
+            await Task.Run(() =>
+            {
+                // Not first ones before the first: setting one first clears the others.
+                foreach (var (path, choice) in before.OrderBy(c => c.Value?.First == true))
+                    _database.SetVersionChoice(path, choice);
+            });
+            Log.Info($"Versions: undone ({done})");
+            await ShowVersionsChangedAsync();
+        });
+    }
+
+    /// <summary>Songs' versions changed: the song list reads them again, and the songs on decks and in the queue are counted again.</summary>
+    private async Task ShowVersionsChangedAsync()
+    {
+        var shown = Decks.Select(d => d.Track).Concat(Queue.Items.Select(i => i.Track)).OfType<Track>().ToList();
+        var fresh = await Task.Run(() => _database.FindTracks(shown.Select(t => t.Path)));
+        foreach (Track track in shown)
+        {
+            if (fresh.TryGetValue(track.Path, out Track? read))
+            {
+                track.VersionKey = read.VersionKey;
+                track.VersionCount = read.VersionCount;
+            }
+        }
+        foreach (DeckViewModel deck in Decks)
+            deck.VersionsChanged();
+        Library.RefreshResults();
     }
 }
