@@ -24,8 +24,46 @@ public sealed class ResultRows : IReadOnlyList<Track>, IList, INotifyCollectionC
     public void Replace(IReadOnlyList<Track> tracks)
     {
         _tracks = tracks;
+        _owned = null;
         CollectionChanged?.Invoke(this, ResetArgs);
     }
+
+    /// <summary>
+    /// Rows put in at <paramref name="index"/>, the rest staying as they are (a song's versions
+    /// unfolded, #9): the grid keeps its place and selection, which a reset would lose. One at a
+    /// time, as the grid's collection view expects.
+    /// </summary>
+    public void Insert(int index, IReadOnlyList<Track> tracks)
+    {
+        List<Track> list = Owned();
+        for (int i = 0; i < tracks.Count; i++)
+        {
+            list.Insert(index + i, tracks[i]);
+            CollectionChanged?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, tracks[i], index + i));
+        }
+    }
+
+    /// <summary><paramref name="count"/> rows taken out from <paramref name="index"/> (a song's versions folded again).</summary>
+    public void RemoveAt(int index, int count)
+    {
+        List<Track> list = Owned();
+        for (int i = count - 1; i >= 0; i--)
+        {
+            Track track = list[index + i];
+            list.RemoveAt(index + i);
+            CollectionChanged?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, track, index + i));
+        }
+    }
+
+    /// <summary>The rows as a list of this collection's own, copied the first time they change (they may be the search's own list).</summary>
+    private List<Track> Owned()
+    {
+        if (_owned is null)
+            _tracks = _owned = [.. _tracks];
+        return _owned;
+    }
+
+    private List<Track>? _owned;
 
     public int Count => _tracks.Count;
 
@@ -35,7 +73,7 @@ public sealed class ResultRows : IReadOnlyList<Track>, IList, INotifyCollectionC
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // Read-only IList: the grid reads by index; only Replace changes the rows.
+    // Read-only IList: the grid reads by index; only Replace, Insert and RemoveAt change the rows.
     object? IList.this[int index]
     {
         get => _tracks[index];

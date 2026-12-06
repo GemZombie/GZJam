@@ -847,6 +847,8 @@
                                  IsVisible="{Binding PlaylistNumber, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <!-- A check: played tonight. A ring with "!": the file is missing (the row is grayed out). -->
                       <DockPanel Grid.Column="1">
+                        <!-- One of a song's other versions, unfolded under its row (#9) -->
+                        <Border DockPanel.Dock="Left" Classes="version-indent" IsVisible="{Binding IsOtherVersion}" />
                         <!-- In a playlist, which mixes sources (#318): where it's from -->
                         <Panel DockPanel.Dock="Left" Classes="playlist-source" IsVisible="{Binding !IsOnServerOnly}">
                           <c:SourceIcon Classes="row-source" Track="{Binding}" />
@@ -870,6 +872,10 @@
                                 ToolTip.Tip="Plays your own copy, from My music. GZJam never removes it">
                           <TextBlock Text="in My music" />
                         </Border>
+                        <!-- A song with versions (#9): unfolds them under its row -->
+                        <Button DockPanel.Dock="Right" Classes="versions-chip" Classes.open="{Binding AreVersionsOpen}"
+                                IsVisible="{Binding HasVersionsChip}" Content="{Binding VersionsChipText}" Click="OnVersionsChipClick"
+                                ToolTip.Tip="Other versions of this song: click (or →) to show them under it, again (or ←) to fold them away" />
                         <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                                    Classes.from-name="{Binding IsTitleFromName}" />
                       </DockPanel>

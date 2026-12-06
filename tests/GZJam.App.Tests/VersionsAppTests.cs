@@ -1,0 +1,181 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using GZJam.App.ViewModels;
+using GZJam.Library;
+using GZJam.Testing;
+
+namespace GZJam.App.Tests;
+
+/// <summary>Versions of the same song in the song list (#9): one row, the others folded under it.</summary>
+public sealed class VersionsAppTests
+{
+    /// <summary>Three versions of Shiny Stockings, a cover of it, and another song.</summary>
+    private static string Music()
+    {
+        string music = Directory.CreateTempSubdirectory("gzjam-versions-music-").FullName;
+        void Song(string file, string title, string artist, string album) =>
+            TestMp3.Write(Path.Combine(music, file), new TestMp3.Tags(title, artist, album, Duration: TimeSpan.FromSeconds(180)));
+        Song("Basie/Decca/Shiny Stockings.mp3", "Shiny Stockings", "Count Basie", "Decca");
+        Song("Basie/Live/Shiny Stockings (Live).mp3", "Shiny Stockings (Live)", "Count Basie and His Orchestra", "Live in Paris");
+        Song("Basie/Best/Shiny Stockings.mp3", "Shiny Stockings", "Count Basie Orchestra", "The Best of");
+        Song("Ella/Shiny Stockings.mp3", "Shiny Stockings", "Ella Fitzgerald", "Ella and Basie");
+        Song("Basie/Decca/Corner Pocket.mp3", "Corner Pocket", "Count Basie", "Decca");
+        return music;
+    }
+
+    private static List<string> Rows(AppHarness app) =>
+        [.. app.Library.ResultRows.Select(t => $"{(t.IsOtherVersion ? "  " : "")}{t.DisplayTitle} | {t.Album}{(t.HasVersionsChip ? " [" + t.VersionsChipText + "]" : "")}")];
+
+    private static void Refresh(AppHarness app)
+    {
+        app.Library.RefreshResults();
+        AppHarness.WaitFor(() => !app.Library.IsSearching);
+        AppHarness.Settle(100);
+    }
+
+    [AvaloniaFact]
+    public void A_songs_versions_are_one_row_the_hearted_on_top_and_unfold_under_it()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            string best = Path.Combine(music, "Basie", "Best", "Shiny Stockings.mp3");
+            app.Database.SetRating([best], Rating.Loved);
+            app.Library.SearchText = "shiny";
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 4);
+            Refresh(app);
+
+            Assert.Equal(2, app.Library.ResultRows.Count);   // Basie's three as one, and Ella's cover
+            Track row = app.Library.ResultRows.Single(t => t.HasVersionsChip);
+            Assert.Equal("The Best of", row.Album);   // the hearted one
+            Assert.Equal("▸ 3 versions", row.VersionsChipText);
+            Assert.DoesNotContain(app.Library.ResultRows, t => t.Artist == "Ella Fitzgerald" && t.HasVersionsChip);
+
+            // The chip: the other two under it, the rest of the list as it was.
+            var grid = app.Window.FindControl<DataGrid>("TrackGrid")!;
+            app.Library.ToggleVersions(row);
+            AppHarness.Settle(100);
+            Assert.Equal(4, app.Library.ResultRows.Count);
+            int at = app.Library.ResultRows.ToList().IndexOf(row);
+            Assert.All(app.Library.ResultRows.Skip(at + 1).Take(2), t => Assert.True(t.IsOtherVersion));
+            Assert.Equal("▾ 3 versions", row.VersionsChipText);
+            app.Screenshot("versions-unfolded");
+
+            // ← on one of them folds them, and its song's row is selected.
+            grid.Focus();
+            grid.SelectedItem = app.Library.ResultRows[at + 1];
+            app.Window.KeyPress(Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null);
+            app.Window.KeyRelease(Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null);
+            Assert.Equal(2, app.Library.ResultRows.Count);
+            Assert.Same(row, grid.SelectedItem);
+
+            // → unfolds them again; they stay unfolded through a new search for the same song.
+            app.Window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+            app.Window.KeyRelease(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+            Assert.Equal(4, app.Library.ResultRows.Count);
+            Refresh(app);
+            Assert.Equal(4, app.Library.ResultRows.Count);
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_search_that_finds_one_version_shows_it_with_the_others_unfoldable()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            app.Library.SearchText = "paris";
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 1);
+            AppHarness.Settle(100);
+
+            Track row = Assert.Single(app.Library.ResultRows);
+            Assert.Equal("Live in Paris", row.Album);
+            Assert.True(row.HasVersionsChip);
+            Assert.Equal("▸ 3 versions", row.VersionsChipText);
+
+            app.Library.ToggleVersions(row);
+            Assert.Equal(["Shiny Stockings (Live) | Live in Paris [▾ 3 versions]", "  Shiny Stockings | The Best of", "  Shiny Stockings | Decca"],   // in folder order
+                Rows(app));
+
+            // The whole library: five songs, four rows; the open song stays open.
+            app.Library.SearchText = "";
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 5);
+            AppHarness.Settle(100);
+            Assert.Equal(5, app.Library.ResultRows.Count);
+            Assert.Equal(2, app.Library.ResultRows.Count(t => t.IsOtherVersion));
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_song_retitled_as_a_version_folds_in_at_once_and_out_again_on_undo()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 5);
+            AppHarness.Settle(100);
+            Assert.Equal(3, app.Library.ResultRows.Count);   // Basie's three as one, Ella's, Corner Pocket
+            var grid = app.Window.FindControl<DataGrid>("TrackGrid")!;
+            Track pocket = app.Library.ResultRows.Single(t => t.DisplayTitle == "Corner Pocket");
+            grid.SelectedItem = pocket;
+
+            // Corner Pocket was Shiny Stockings all along: one more version, its row gone, the song's selected.
+            TagEditOutcome outcome = AppHarness.Await(app.ViewModel.EditTagsAsync([pocket],
+                new Dictionary<string, string?> { [SongFields.Title] = "Shiny Stockings" }))!;
+            AppHarness.WaitFor(() => app.Library.ResultRows.Count == 2);
+            AppHarness.Settle(100);
+            Track row = app.Library.ResultRows.Single(t => t.HasVersionsChip);
+            Assert.Equal("▸ 4 versions", row.VersionsChipText);
+            Assert.DoesNotContain(pocket, app.Library.ResultRows);
+            Assert.Same(row, grid.SelectedItem);
+
+            // Undo: its own song again.
+            AppHarness.Await(outcome.Undo());
+            AppHarness.WaitFor(() => app.Library.ResultRows.Count == 3);
+            Assert.Equal("▸ 3 versions", app.Library.ResultRows.Single(t => t.HasVersionsChip).VersionsChipText);
+            Assert.False(app.Library.ResultRows.Single(t => t.DisplayTitle == "Corner Pocket").HasVersionsChip);
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_playlist_shows_every_version_it_has()
+    {
+        string music = Music();
+        try
+        {
+            using var app = new AppHarness(musicFolder: music);
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 5);
+            var paths = app.Library.Results.Where(t => t.DisplayTitle.StartsWith("Shiny", StringComparison.Ordinal)).Select(t => t.Path).ToList();
+            long id = app.Database.CreatePlaylist("Friday").Id;
+            app.Database.AddToPlaylist(id, paths);
+            app.Library.RefreshPlaylists();
+            app.Library.SelectedPlaylist = app.Library.Playlists.Single(p => p.Id == id);
+            AppHarness.WaitFor(() => !app.Library.IsSearching && app.Library.Results.Count == 4);
+            AppHarness.Settle(100);
+
+            Assert.Equal(4, app.Library.ResultRows.Count);
+            Assert.DoesNotContain(app.Library.ResultRows, t => t.HasVersionsChip || t.IsOtherVersion);
+        }
+        finally
+        {
+            Directory.Delete(music, recursive: true);
+        }
+    }
+}

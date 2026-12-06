@@ -177,7 +177,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
             : await Task.Run(() => ListOrder.Sort(results, order));
         if (version != _sortVersion || !ReferenceEquals(results, Results))
             return;   // sorted again meanwhile, or another list came, in the order asked for now
-        ResultRows.Replace(rows);
+        ShowRows(rows);
     }
 
     /// <summary>
@@ -359,13 +359,13 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         _resultsByPath = ready.Index;
         AppSettings.ListSort? order = Order;
         if (Equals(ready.Order, order))
-            ResultRows.Replace(ready.Rows);
+            ShowRows(ready.Rows);
         else if (order is not null && value.Count <= ListOrder.SortHereUpTo)
-            ResultRows.Replace(ListOrder.Sort(value, order));
+            ShowRows(ListOrder.Sort(value, order));
         else
         {
             // Sorted again while a big list was read: a moment in the order it came in, then this one.
-            ResultRows.Replace(ready.Rows);
+            ShowRows(ready.Rows);
             _ = SortAgainAsync();
         }
         OnPropertyChanged(nameof(PlaylistSummary));
@@ -547,9 +547,16 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Songs' tags were edited (#129): the songs change in place in the list, staying where they are
-    /// (and selected) until the next search; the suggestions are found again.
+    /// (and selected) until the next search; the suggestions are found again. Retitled as a
+    /// version of another song, or no longer one (<paramref name="versionKeys"/>, old and new),
+    /// they're folded in, or out, at once (#9).
     /// </summary>
-    public void TagsEdited() => ForgetSuggestionValues();
+    public void TagsEdited(IReadOnlyCollection<string>? versionKeys = null)
+    {
+        ForgetSuggestionValues();
+        if (versionKeys is { Count: > 0 })
+            _ = RefoldAsync([.. versionKeys]);
+    }
 
     /// <summary>Labels were added or taken off: a label filter's results may have changed.</summary>
     public void LabelsChanged()

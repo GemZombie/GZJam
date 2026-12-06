@@ -331,11 +331,21 @@ public sealed partial class MainWindowViewModel
     private async Task ShowTagsChangedAsync(IReadOnlyList<Track> songs)
     {
         var fresh = await Task.Run(() => songs.Select(s => _database.FindTrack(s.Path)).ToList());
+        var versionKeys = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < songs.Count; i++)
         {
             if (fresh[i] is not { } read)
                 continue;
             string path = songs[i].Path;
+            string? was = (Library.ResultFor(path) ?? songs[i]).VersionKey;
+            if (read.VersionKey != was)
+            {
+                // A version of another song now, or no longer (#9).
+                if (was is not null)
+                    versionKeys.Add(was);
+                if (read.VersionKey is { } now)
+                    versionKeys.Add(now);
+            }
             var copies = TracksFor(path)
                 .Concat(History.Plays.Select(p => p.Track).Where(t => t.Path == path))
                 .Append(songs[i])
@@ -343,6 +353,6 @@ public sealed partial class MainWindowViewModel
             foreach (Track copy in copies)
                 copy.CopyTagsFrom(read);
         }
-        Library.TagsEdited();
+        Library.TagsEdited(versionKeys);
     }
 }

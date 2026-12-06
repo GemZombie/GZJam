@@ -38,6 +38,14 @@ public partial class MainWindow
                 _keepPlace = same ? PlaceNow() : null;
                 _toTop = !same;
             };
+            ListPlace? refolding = null;
+            library.RowsRefolding += () => refolding = PlaceNow();
+            library.RowsRefolded += () =>
+            {
+                if (refolding is { } place)
+                    Dispatcher.UIThread.Post(() => PutBack(place), DispatcherPriority.Loaded);
+                refolding = null;
+            };
             library.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName != nameof(ViewModels.LibraryViewModel.Results))
@@ -84,18 +92,23 @@ public partial class MainWindow
     /// <summary>The same songs in view again (the last, then the first, so they sit where they were), and selected again.</summary>
     private void PutBack(ListPlace place)
     {
-        var results = Vm.Library.Results;
-        if (results.Count == 0)
+        // The rows shown, not every result: a song's versions folded under its row (#9) aren't rows.
+        var rows = Vm.Library.ResultRows;
+        if (rows.Count == 0)
             return;
         var byPath = new Dictionary<string, Track>(StringComparer.Ordinal);
-        foreach (Track track in results)
+        foreach (Track track in rows)
             byPath.TryAdd(track.Path, track);
         if (place.Selected.Count > 0)
         {
             TrackGrid.SelectedItems.Clear();
             foreach (string path in place.Selected)
-                if (byPath.TryGetValue(path, out Track? track))
+            {
+                // A song folded under another version's row since (#9): that row.
+                Track? track = byPath.GetValueOrDefault(path) ?? Vm.Library.RowOf(path);
+                if (track is not null && !TrackGrid.SelectedItems.Contains(track))
                     TrackGrid.SelectedItems.Add(track);
+            }
         }
         bool atTop = place.Top is not null && byPath.TryGetValue(place.Top, out Track? first)
             && Vm.Library.ResultRows.Count > 0 && ReferenceEquals(first, Vm.Library.ResultRows[0]);   // the first row, sorted or not

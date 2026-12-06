@@ -163,9 +163,26 @@ public partial class MainWindow : Window
             case Key.Delete when Vm.Library.IsFilesShowing:
                 _ = Vm.Files.DeleteAsync(SelectedTracks());   // #385
                 break;
+            case Key.Right or Key.Left when e.KeyModifiers == KeyModifiers.None && TrackGrid.SelectedItem is Track { VersionKey: not null } song
+                                             && (song.HasVersionsChip || song.IsOtherVersion):
+                // A song's versions (#9): → unfolds them, ← folds them, from its row or one under it.
+                if (Vm.Library.ShowVersions(song, e.Key == Key.Right) is { } row && song.IsOtherVersion && e.Key == Key.Left)
+                {
+                    TrackGrid.SelectedItem = row;
+                    TrackGrid.ScrollIntoView(row, null);
+                }
+                break;
             default:
                 return;
         }
+        e.Handled = true;
+    }
+
+    /// <summary>A song's versions chip (#9): its other versions unfolded under it, or folded away.</summary>
+    private void OnVersionsChipClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: Track row })
+            Vm.Library.ToggleVersions(row);
         e.Handled = true;
     }
 

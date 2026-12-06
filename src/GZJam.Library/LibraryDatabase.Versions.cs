@@ -77,7 +77,6 @@ public sealed partial class LibraryDatabase
         using var cmd = c.CreateCommand();
         cmd.CommandText = $"""
             SELECT {OneTrackColumns} FROM tracks t {OneTrackJoins}
-            LEFT JOIN song_versions sv ON sv.path = t.path
             WHERE t.version_key = $key
             ORDER BY IFNULL(sv.first, 0) DESC, play_count DESC, IFNULL(m.rating, 0) = {(int)Rating.Loved} DESC,
                      t.folder COLLATE NOCASE, t.file_name COLLATE NOCASE;
@@ -89,6 +88,23 @@ public sealed partial class LibraryDatabase
         while (r.Read())
             versions.Add(ReadTrack(r, ordinals));
         return versions;
+    }
+
+    /// <summary>How many versions each of these songs has, by <see cref="Track.VersionKey"/>: those with none are left out.</summary>
+    public Dictionary<string, int> VersionCounts(IEnumerable<string> versionKeys)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM tracks WHERE version_key = $key;";
+        var key = cmd.Parameters.Add("$key", SqliteType.Text);
+        foreach (string k in versionKeys.Distinct(StringComparer.Ordinal))
+        {
+            key.Value = k;
+            if (Convert.ToInt32(cmd.ExecuteScalar()) is > 0 and var n)
+                counts[k] = n;
+        }
+        return counts;
     }
 
     /// <summary>What the DJ chose about a song's versions, or null if nothing (as matched, none first).</summary>

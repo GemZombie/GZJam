@@ -22,6 +22,13 @@ New:
   or with Shift, can be any action's key. It works when you're not typing in a box: in the search
   box it types as usual. Escape in an empty search box now sends the keyboard back to the song
   list. The keys the lists use (Enter, Space, Delete, the arrows) stay theirs.
+- **Versions of the same song** (#9): a live and a studio take, or the same song on two
+  compilations, are one row in the song list, with a *3 versions* chip. Click it (or press →) to
+  see the others under it, again (or ←) to fold them away. The one on the row is the one you've
+  played most, or a hearted one. Versions are songs with the same title and artist, give or take
+  spelling and notes like *(Live)* or *and His Orchestra*; a cover by someone else is its own
+  song. Fix a song's title or artist so it matches, and it joins its song's row at once. In My
+  music only: a playlist still shows every song in it.
 
 Fixed:
 

@@ -21,10 +21,26 @@ public sealed class Track : INotifyPropertyChanged
     /// <summary>
     /// What its versions share (#9): the same song by the same artist, matched loosely
     /// (<see cref="SongVersions.Key"/>), or as the DJ split or joined it. Null for a song with no
-    /// title or artist, or not in the library. As read from the library: a tag edit shows here
-    /// once the song is read again.
+    /// title or artist, or not in the library. As read from the library, and again after a tag
+    /// edit (<see cref="CopyTagsFrom"/>).
     /// </summary>
-    public string? VersionKey { get; init; }
+    public string? VersionKey { get; set; }
+
+    /// <summary>How many versions of it the library has, itself among them: under 2, none (#9).</summary>
+    public int VersionCount
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VersionsChipText)));
+        }
+    }
+
+    /// <summary>The DJ chose it as the version to play first: on its song's row in the song list (#9).</summary>
+    public bool IsFirstVersion { get; init; }
 
     // The tags: read from the file, and changed in place when the DJ edits them (#129), so every
     // copy of the song on screen shows the edit.
@@ -83,6 +99,8 @@ public sealed class Track : INotifyPropertyChanged
         TagBpm = other.TagBpm;
         if (!Tags.SequenceEqual(other.Tags))
             Tags = other.Tags;
+        VersionKey = other.VersionKey;   // retitled, it may be a version of another song now (#9)
+        VersionCount = other.VersionCount;
     }
 
     /// <summary>The DJ's edits (#129), by <see cref="SongFields"/> field, over the tags read from the file.</summary>
@@ -317,6 +335,31 @@ public sealed class Track : INotifyPropertyChanged
 
     /// <summary>Shown dimmed in the song list: a missing file, or a song still on a server.</summary>
     public bool IsDimmed => IsMissing || IsOnServerOnly;
+
+    // Versions in the song list (#9), set as the list is shown: a song's row with its versions
+    // chip, open or not, and the other versions under it.
+
+    /// <summary>On its song's row, with the versions chip.</summary>
+    public bool HasVersionsChip { get; set => SetShown(ref field, value, nameof(HasVersionsChip)); }
+
+    /// <summary>Its song's other versions are shown under it.</summary>
+    public bool AreVersionsOpen { get; set => SetShown(ref field, value, nameof(AreVersionsOpen), nameof(VersionsChipText)); }
+
+    /// <summary>Shown under its song's row, as one of its other versions.</summary>
+    public bool IsOtherVersion { get; set => SetShown(ref field, value, nameof(IsOtherVersion)); }
+
+    /// <summary>"▸ 4 versions", "▾ 4 versions".</summary>
+    public string VersionsChipText => $"{(AreVersionsOpen ? "▾" : "▸")} {VersionCount} versions";
+
+    private void SetShown(ref bool field, bool value, string name, string? also = null)
+    {
+        if (field == value)
+            return;
+        field = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        if (also is not null)
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(also));
+    }
 
     /// <summary>Played in the session going on now (tonight's gig): shown with a check so it isn't repeated (#238).</summary>
     public bool IsPlayedTonight
