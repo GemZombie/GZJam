@@ -347,6 +347,28 @@
                           Click="OnMixxxImportClick" />
                 </Grid>
                 <Border Classes="settings-rule" />
+                <!-- An iTunes or Music library as a source, kept up to date (#97) -->
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="setting" Text="iTunes or Music library" />
+                    <TextBlock Classes="setting-help"
+                               Text="Its playlists, under Playlists. A heart from its stars (4 or 5 a ♥, 1 or 2 a broken heart), its plays in the Played column, and the BPMs typed into it. Kept up to date as you change them in iTunes or Music; a heart or BPM you set in GZJam stands. iTunes and Music aren't changed." />
+                    <TextBlock x:Name="ITunesStatusText" Classes="setting-help" FontWeight="SemiBold" Text="{Binding ITunes.StatusText}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4,0,0" IsVisible="{Binding ITunes.HasOutside}">
+                      <TextBlock x:Name="ITunesOutsideText" Classes="setting-help" Text="{Binding ITunes.OutsideText}" VerticalAlignment="Center" />
+                      <Button x:Name="ITunesAddFoldersButton" Grid.Column="1" Classes="hw" Content="ADD THEM" VerticalAlignment="Center"
+                              Click="OnITunesAddFoldersClick"
+                              ToolTip.Tip="Adds the folders they're in to your music folders" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="ITunesFileButton" Classes="hw" Content="FILE…" Click="OnITunesFileClick"
+                            ToolTip.Tip="Choose the library file: iTunes Library.xml from iTunes, or the Library.xml Music shares" />
+                    <ToggleButton x:Name="ITunesSwitch" Classes="switch" IsChecked="{Binding ITunes.IsOn, Mode=OneWay}"
+                                  Click="OnITunesSwitchClick" />
+                  </StackPanel>
+                </Grid>
+                <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
                     <TextBlock Classes="setting" Text="Import playlists" />

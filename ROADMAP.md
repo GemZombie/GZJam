@@ -209,7 +209,9 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
-**In 1.11,** to try now in [1.11.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.11.0-beta.1):
+**In 1.12.** There won't be a 1.11.0: what was tried in
+[1.11.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.11.0-beta.1) comes out in
+1.12, with your iTunes library.
 
 - Tags saved while a song is playing are written into its file once it isn't, and *Write into the
   files*, in a song's info, writes the ones kept in GZJam's library
@@ -221,6 +223,9 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
   play ([#9](https://github.com/GemZombie/GZJam/issues/9))
 - The now-playing screen can step back to the GZJam logo when your music stops, for sharing the
   night with a DJ on another laptop ([#482](https://github.com/GemZombie/GZJam/issues/482))
+- Your iTunes or Music library, kept up to date: its playlists in the Playlists panel, its stars
+  as hearts, its plays in the Played column, its typed BPMs
+  ([#97](https://github.com/GemZombie/GZJam/issues/97))
 
 ## Planned next
 
@@ -229,11 +234,10 @@ screen for the dancers. Fixes come as 1.10.1, 1.10.2 and so on. Found something?
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
 
-**1.11: versions of the same song, and keys without Ctrl,** in beta now (see above).
+**1.12: versions of the same song, keys without Ctrl, and your iTunes or Music library** (see
+above), as a beta first.
 
 **After that:**
-- [iTunes / Music as a library source](https://github.com/GemZombie/GZJam/issues/97), kept in
-  sync: its playlists, ratings, play counts and Grouping, next to your music folders
 - [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a
   laptop plugged straight into a PA with no mixer
 - [Hints for new DJs](https://github.com/GemZombie/GZJam/issues/123), quiet and optional: the same

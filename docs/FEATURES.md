@@ -1316,6 +1316,41 @@ For DJs on MediaMonkey, foobar2000 and most other players (one DJ giving input p
   rated in GZJam meanwhile keeps its rating. AAC / ALAC: iTunes doesn't write ratings to files.
 - Nothing is written to the playlist or music files.
 
+### Status: iTunes / Music as a library source (#97, 1.12, 2026-12-08)
+
+Kept in step with GZJam's library, not a one-time import: Settings › Library › *iTunes or Music
+library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
+
+- **Read from the shared XML file** (`ITunesLibrary`): `iTunes Library.xml` on Windows, the
+  `Library.xml` Music writes on a Mac with *Share Library XML* on. Same code on both systems;
+  Apple's `ITLibrary` framework (no setting, but native interop and maybe a privacy prompt for
+  an unsigned app) was left for later. Streamed with `XmlReader`: a 60k-song library is 100 MB+.
+  Only `Track Type` File songs with a `file://` Location; not movies, TV or podcasts. Stars from
+  `Rating` (0-100) unless `Rating Computed` (the album's). `Protected` / `.m4p` noted. Playlists
+  without `Master`, `Distinguished Kind` (Music, Podcasts, Purchased...) or `Visible` false; a
+  `Smart Info` playlist is read as the songs it lists.
+- **Stored** by upgrade 39 (only adds): `itunes_songs` by path (stars, plays, last played, BPM,
+  protected, and `given_rating` / `given_bpm`), `itunes_playlists` (iTunes' persistent id to a
+  GZJam playlist or folder), `itunes_library` (the file's size and time when read, the *iTunes*
+  folder). Paths are matched to the library's own spelling (any case on Windows and the Mac).
+- **Hearts and BPMs are written into `marks` and `manual_bpm`,** so search, filters and every
+  list see them with no change. `given_*` is what GZJam last gave: a later change in iTunes is
+  followed only while the DJ's value still equals it, so a heart set or cleared in GZJam stands.
+  Off, they stay.
+- **Plays are added at read time** (`PlaysColumns`, `PlaysAndLabelsOf`, `played:`), never written to
+  `plays`, which would invent nights. "Played tonight" goes by History alone
+  (`Track.HistoryLastPlayedUtc`).
+- **Playlists are GZJam playlists** in an *iTunes* folder, kept by persistent id from one reading
+  to the next (renamed, moved, songs rewritten only if they changed), like a kept server playlist:
+  every list, the queue and the menus work as for the DJ's own. `PlaylistInfo.FollowsITunes`
+  for the tip and the note when one's changed here. Gone from iTunes: deleted, and a folder once
+  it's empty (one holding a playlist of the DJ's stays, as theirs).
+- **Read again** at startup if the file changed (size and time), and 5 s after it last changed
+  (a `FileSystemWatcher` on the file; iTunes writes it in bursts), on a worker thread, in one
+  transaction. Songs outside the music folders: counted, their outermost folders (iTunes' Media
+  folder for its own) offered as music folders.
+- Not done: the Music app on Windows (it may not share an XML file at all); writing anything back.
+
 ### Status: About built (2026-10-22)
 
 - **Settings › About:** the version (from the release tag; "-dev" when built locally), who made
@@ -2590,7 +2625,7 @@ A DJ trying GZJam on a laptop saw 6 songs in the library and 5 in the queue (Mix
   with a `CustomSortComparer`. A tag sharing a name with one of GZJam's columns is "Energy (tag)".
 - Not in the queue's parts, *Search only in* or exports yet.
 
-### Status: versions of the same song (#9, 1.11)
+### Status: versions of the same song (#9, 1.12; first tried in 1.11.0-beta.1)
 
 A live and a studio take, or two compilations' copies of one recording, as one song to choose
 between. Design in #9's comments (2026-12-05): matched automatically, split or joined by hand; one

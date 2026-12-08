@@ -147,6 +147,9 @@ public sealed class HistoryTests : IDisposable
                 DROP INDEX ix_tracks_version;                 -- added by upgrade 38
                 ALTER TABLE tracks DROP COLUMN version_key;
                 DROP TABLE song_versions;
+                DROP TABLE itunes_songs;                      -- added by upgrade 39
+                DROP TABLE itunes_playlists;
+                DROP TABLE itunes_library;
                 PRAGMA user_version = 12;
                 """;
             cmd.ExecuteNonQuery();

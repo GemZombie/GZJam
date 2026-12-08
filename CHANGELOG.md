@@ -13,7 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.11.0-beta.1.
+New:
+
+- **Your iTunes or Music library** (#97), in Settings › Library: keep organizing in iTunes or the
+  Mac's Music app, and play in GZJam. Its playlists are in the Playlists panel, in an *iTunes*
+  folder, with its folders and smart playlists. Its stars become hearts (4-5 a ♥, 1-2 a broken
+  heart), its plays are added to the Played column, and a BPM typed into it becomes the song's.
+  GZJam reads it again each time you change something in iTunes. A heart or BPM you set in GZJam
+  stays as you set it, and iTunes isn't changed. Its songs that aren't in your music folders are
+  counted, and *Add them* adds their folders.
 
 ## 1.11.0-beta.1 (2026-12-07)
 
