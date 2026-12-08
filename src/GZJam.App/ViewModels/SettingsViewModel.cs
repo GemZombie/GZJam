@@ -356,6 +356,21 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>The logo when the music stops, sharing the night (see <see cref="AppSettings.NowPlayingStepsBack"/>).</summary>
+    public bool NowPlayingStepsBack
+    {
+        get => _settings.NowPlayingStepsBack;
+        set
+        {
+            if (value == _settings.NowPlayingStepsBack)
+                return;
+            _settings.NowPlayingStepsBack = value;
+            Log.Info($"Now-playing screen: the logo when the music stops {(value ? "on" : "off")}");
+            OnPropertyChanged();
+            _owner.NowPlaying.Refresh();
+        }
+    }
+
     /// <summary>Smaller decks (also switched from the top bar, the key and the grip).</summary>
     public bool CompactDecks
     {

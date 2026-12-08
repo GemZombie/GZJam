@@ -217,6 +217,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 - Versions of the same song: a live and a studio take, or two compilations' copies, as one row
   with the others folded under it, and a chip on the deck and in the queue to pick the one to
   play ([#9](https://github.com/GemZombie/GZJam/issues/9))
+- The now-playing screen can step back to the GZJam logo when your music stops, for sharing the
+  night with a DJ on another laptop ([#482](https://github.com/GemZombie/GZJam/issues/482))
 
 ## Planned next
 

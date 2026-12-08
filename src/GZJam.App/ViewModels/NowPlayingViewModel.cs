@@ -22,6 +22,16 @@ public sealed partial class NowPlayingViewModel(MainWindowViewModel owner, AppSe
     /// <summary>How long after the music stops the screen still says NOW PLAYING (a gap, a pause).</summary>
     internal static readonly TimeSpan StillPlaying = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// With <see cref="AppSettings.NowPlayingStepsBack"/> on, how long past the gap between songs
+    /// the music's stopped before the screen steps back to the logo: a gap between the DJ's own
+    /// songs never blinks it.
+    /// </summary>
+    internal static readonly TimeSpan StepBackAfterGap = TimeSpan.FromSeconds(5);
+
+    /// <summary>The clock it reads (tests move one by hand).</summary>
+    internal TimeProvider Clock { get; set; } = TimeProvider.System;
+
     /// <summary>How many earlier songs it lists.</summary>
     internal const int EarlierCount = 3;
 
@@ -72,8 +82,23 @@ public sealed partial class NowPlayingViewModel(MainWindowViewModel owner, AppSe
 
     public bool HasNext => NextText.Length > 0;
 
-    /// <summary>Nothing played yet tonight: the screen shows only GZJam's name.</summary>
+    /// <summary>Nothing played yet tonight: the screen shows only GZJam's logo.</summary>
     public bool IsIdle => Song is null && EarlierShown == 0;
+
+    /// <summary>
+    /// The DJ's music has stopped, with <see cref="AppSettings.NowPlayingStepsBack"/> on (sharing
+    /// the night with another DJ, #482): the screen shows only GZJam's logo, as when idle.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLogo))]
+    public partial bool SteppedBack { get; private set; }
+
+    /// <summary>The logo, large, and nothing else: idle, or stepped back.</summary>
+    public bool ShowsLogo => IsIdle || SteppedBack;
+
+    partial void OnSongChanged(Track? value) => OnPropertyChanged(nameof(ShowsLogo));
+
+    partial void OnEarlierShownChanged(int value) => OnPropertyChanged(nameof(ShowsLogo));
 
     private long _lastRead = long.MinValue;
     private long? _stoppedAt;
@@ -84,15 +109,15 @@ public sealed partial class NowPlayingViewModel(MainWindowViewModel owner, AppSe
     {
         if (!IsShown)
             return;
-        long now = TimeProvider.System.GetTimestamp();
-        if (_lastRead != long.MinValue && TimeProvider.System.GetElapsedTime(_lastRead, now) < TimeSpan.FromSeconds(1))
+        long now = Clock.GetTimestamp();
+        if (_lastRead != long.MinValue && Clock.GetElapsedTime(_lastRead, now) < TimeSpan.FromSeconds(1))
             return;
         _lastRead = now;
         Refresh(now);
     }
 
     /// <summary>Reads it all now (opening the screen, and tests).</summary>
-    public void Refresh() => Refresh(TimeProvider.System.GetTimestamp());
+    public void Refresh() => Refresh(Clock.GetTimestamp());
 
     private void Refresh(long now)
     {
@@ -104,13 +129,18 @@ public sealed partial class NowPlayingViewModel(MainWindowViewModel owner, AppSe
             IsPlaying = true;
             Heading = "NOW PLAYING";
             _stoppedAt = null;
+            SteppedBack = false;
         }
         else if (Song is not null)
         {
-            // Through a gap or a pause it's still the song; stopped a while, it's the last one.
+            // Through a gap or a pause it's still the song; stopped a while, it's the last one,
+            // or (sharing the night) the room's hearing someone else's: only the logo.
             _stoppedAt ??= now;
             IsPlaying = false;
-            Heading = TimeProvider.System.GetElapsedTime(_stoppedAt.Value, now) < StillPlaying ? "NOW PLAYING" : "LAST PLAYED";
+            TimeSpan stopped = Clock.GetElapsedTime(_stoppedAt.Value, now);
+            Heading = stopped < StillPlaying ? "NOW PLAYING" : "LAST PLAYED";
+            SteppedBack = settings.NowPlayingStepsBack
+                          && stopped >= TimeSpan.FromSeconds(Math.Max(0, settings.GapSeconds)) + StepBackAfterGap;
         }
         RefreshEarlier();
         NextText = settings.NowPlayingShowsNext ? owner.AirLine?.NextText ?? "" : "";

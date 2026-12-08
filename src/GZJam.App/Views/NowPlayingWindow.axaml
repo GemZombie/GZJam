@@ -12,11 +12,15 @@
        projector. Dark, and still: it changes about once a second (NowPlayingViewModel). -->
   <Viewbox Stretch="Uniform">
     <Grid Width="1920" Height="1080">
-      <!-- Nothing played yet tonight: only the name, quietly -->
-      <TextBlock x:Name="IdleName" Text="GZJam" FontSize="64" FontWeight="SemiBold" Foreground="#2A303A"
-                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsIdle}" />
+      <!-- Nothing played yet tonight, or the DJ's music stopped while sharing the night (#482):
+           only the logo, large, the waveform G over the name -->
+      <StackPanel x:Name="IdleName" Spacing="64" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  IsVisible="{Binding ShowsLogo}">
+        <c:LogoMark Width="440" Height="440" HorizontalAlignment="Center" />
+        <c:Wordmark Height="72" Foreground="#C3CBD6" HorizontalAlignment="Center" />
+      </StackPanel>
 
-      <Grid Margin="110,96,110,84" RowDefinitions="*,Auto" IsVisible="{Binding !IsIdle}">
+      <Grid Margin="110,96,110,84" RowDefinitions="*,Auto" IsVisible="{Binding !ShowsLogo}">
         <!-- The song: art, then what it is -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="88" IsVisible="{Binding HasSong}">
           <Border x:Name="ArtFrame" Width="640" Height="640" CornerRadius="14" ClipToBounds="True" VerticalAlignment="Center"
