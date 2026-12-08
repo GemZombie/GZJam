@@ -209,6 +209,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
+**In 1.11,** to try now in [1.11.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.11.0-beta.1):
+
 - Tags saved while a song is playing are written into its file once it isn't, and *Write into the
   files*, in a song's info, writes the ones kept in GZJam's library
   ([#461](https://github.com/GemZombie/GZJam/issues/461))
@@ -226,6 +228,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 screen for the dancers. Fixes come as 1.10.1, 1.10.2 and so on. Found something? Say so in
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
+
+**1.11: versions of the same song, and keys without Ctrl,** in beta now (see above).
 
 **After that:**
 - [iTunes / Music as a library source](https://github.com/GemZombie/GZJam/issues/97), kept in

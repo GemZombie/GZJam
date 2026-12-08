@@ -13,6 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 1.11.0-beta.1.
+
+## 1.11.0-beta.1 (2026-12-07)
+
+The first beta of 1.11: **versions of the same song** as one row, **keys without Ctrl**, **write
+into the files**, and a now-playing screen that steps back to the logo when you share the night
+with another DJ. Versions change how the song list looks, so it's a beta first: try it on a
+night, and say what feels wrong.
+
 New:
 
 - **Write into the files** (#461), in a song's info, for one song or many: with *Write changes into
