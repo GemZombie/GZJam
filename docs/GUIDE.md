@@ -1125,7 +1125,14 @@ With a second monitor plugged into the laptop (a portable one, or the venue's pr
 Settings › Screen › **Now-playing screen**. The song the room hears fills it: its album art,
 title and artist, album and year, and a slim bar for how far in it is; under it, the last three
 songs with when they played. **Show what's next** adds the song after it (off to start with, so
-nothing's given away). It never shows your hearts, energy or labels.
+nothing's given away). It never shows your hearts, energy or labels. Before the first song it
+shows the GZJam logo.
+
+**Sharing the night with another DJ** on their own laptop? Turn on **The logo when my music
+stops**. A few seconds after GZJam stops (past the gap between songs, so your own gaps never blink
+it), the screen shows only the GZJam logo, not your last song, while the room hears theirs. When
+GZJam plays to the room again, your song is back. Off, a stopped song stays up, as LAST PLAYED
+after 30 seconds.
 
 It goes full screen on the monitor GZJam's window isn't on, never on yours: with one screen it
 waits, and it shows as soon as a second is plugged in. Unplugged mid-night, it closes quietly and

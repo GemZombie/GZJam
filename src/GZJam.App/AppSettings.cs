@@ -127,6 +127,13 @@ public sealed class AppSettings
     public bool NowPlayingShowsNext { get; set; }
 
     /// <summary>
+    /// Sharing the night with another DJ on their own laptop (#482): a few seconds after GZJam's
+    /// music stops, the now-playing screen shows only GZJam's logo, not the last song, till
+    /// GZJam plays to the room again. Off by default: alone, it says LAST PLAYED.
+    /// </summary>
+    public bool NowPlayingStepsBack { get; set; }
+
+    /// <summary>
     /// Smaller decks, so the library and queue show more songs (a laptop's screen). Switched from
     /// the top bar, with Ctrl/Cmd+D, or the grip under the decks; DJs flip it back and forth.
     /// </summary>

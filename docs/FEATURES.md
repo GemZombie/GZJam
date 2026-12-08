@@ -2666,6 +2666,11 @@ For a second monitor facing the dancers (a portable one, a projector): what the 
   dragged onto its screen.
 - A `Run` bound to a record's property binds two ways and wrote its `StringFormat` back without end
   (a stack overflow): the earlier songs' runs are `Mode=OneWay`.
+- Sharing the night (#482): `AppSettings.NowPlayingStepsBack` sets `SteppedBack` once the music's
+  been stopped `GapSeconds` + `StepBackAfterGap` (5 s), so a gap between the DJ's own songs never
+  blinks it. `ShowsLogo` (idle, or stepped back) shows only the logo, `LogoMark` at 440 over the
+  `Wordmark` at 72 (of 1080), and hides the song, EARLIER and UP NEXT, which would only be the
+  DJ's. Playing to the room again clears it at the next read. `Clock` is a `TimeProvider`, for tests.
 
 ### Status: one deck (#462, 1.10)
 

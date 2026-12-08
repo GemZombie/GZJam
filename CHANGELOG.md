@@ -34,6 +34,14 @@ New:
   heart; pick one and it takes the song's place. Undo puts the other one back.
 - **Versions ›** in a song's menu (#9): *Play this version first*, *Not a version of this song*,
   and *Versions of one song* for songs the match missed. Each can be undone.
+- **The logo when my music stops** (#482), in Settings › Screen, for sharing the night with a DJ on
+  another laptop: a few seconds after GZJam stops (past the gap between songs), the now-playing
+  screen shows only the GZJam logo, not your last song, until GZJam plays to the room again.
+
+Changed:
+
+- The now-playing screen, before the first song, shows the GZJam logo large (the waveform G over
+  the name), not the small gray name.
 
 Fixed:
 

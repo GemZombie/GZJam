@@ -6,6 +6,7 @@ using Avalonia.Media.Imaging;
 using GZJam.App.ViewModels;
 using GZJam.App.Views;
 using GZJam.Library;
+using GZJam.Testing;
 
 namespace GZJam.App.Tests;
 
@@ -92,6 +93,81 @@ public sealed class NowPlayingTests
     }
 
     [AvaloniaFact]
+    public void Sharing_the_night_it_steps_back_to_the_logo_once_the_music_has_stopped_past_the_gap()
+    {
+        using var app = new AppHarness();
+        var vm = app.ViewModel;
+        var clock = new ManualTime();
+        NowPlayingViewModel screen = vm.NowPlaying;
+        screen.Clock = clock;
+        screen.IsShown = true;
+        screen.Refresh();
+        Assert.True(screen.ShowsLogo);   // nothing played yet: the logo
+
+        AppHarness.Await(vm.LoadToDeckAsync(vm.Deck1!, Song(app, "Jumpin' at the Woodside")));
+        vm.Deck1!.TogglePlayCommand.Execute(null);
+        app.Play(1);
+        screen.Refresh();
+        Assert.False(screen.ShowsLogo);
+
+        // Stopped: alone (the setting off), still the song, then LAST PLAYED; never the logo.
+        vm.Deck1.TogglePlayCommand.Execute(null);
+        app.Play(0.1);
+        screen.Refresh();
+        clock.Advance(TimeSpan.FromMinutes(2));
+        screen.Refresh();
+        Assert.Equal("LAST PLAYED", screen.Heading);
+        Assert.False(screen.SteppedBack);
+        Assert.False(screen.ShowsLogo);
+
+        // Sharing the night: the logo, at once now it's been stopped that long.
+        vm.Settings.NowPlayingStepsBack = true;
+        Assert.True(app.Settings.NowPlayingStepsBack);
+        Assert.True(screen.ShowsLogo);
+
+        // GZJam plays again: the song, straight back.
+        vm.Deck1.TogglePlayCommand.Execute(null);
+        app.Play(0.5);
+        screen.Refresh();
+        Assert.False(screen.ShowsLogo);
+        Assert.Equal("NOW PLAYING", screen.Heading);
+
+        // A gap between songs, and a few seconds more, never blinks it; past that, the logo.
+        vm.Deck1.TogglePlayCommand.Execute(null);
+        app.Play(0.1);
+        screen.Refresh();
+        clock.Advance(TimeSpan.FromSeconds(app.Settings.GapSeconds) + NowPlayingViewModel.StepBackAfterGap - TimeSpan.FromSeconds(1));
+        screen.Refresh();
+        Assert.False(screen.ShowsLogo);
+        Assert.Equal("Jumpin' at the Woodside", screen.Title);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        screen.Refresh();
+        Assert.True(screen.ShowsLogo);
+    }
+
+    [AvaloniaFact]
+    public void Screenshot_now_playing_logo()
+    {
+        using var app = new AppHarness();
+        var vm = app.ViewModel;
+        var window = new NowPlayingWindow { DataContext = vm.NowPlaying, Width = 1920 / 2.0, Height = 1080 / 2.0 };
+        vm.NowPlaying.IsShown = true;
+        vm.NowPlaying.Refresh();
+        window.Show();
+        try
+        {
+            AppHarness.Settle(200);
+            Assert.True(window.FindControl<Control>("IdleName")!.IsEffectivelyVisible);
+            using var frame = window.CaptureRenderedFrame();
+            frame?.Save(Path.Combine(AppHarness.ScreenshotDirectory, "now-playing-logo.png"), new PngBitmapEncoderOptions());
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void Turned_on_with_one_screen_it_waits_for_a_second_and_says_so()
     {
         using var app = new AppHarness();
@@ -127,7 +203,7 @@ public sealed class NowPlayingTests
         {
             AppHarness.Settle(200);
             Assert.True(window.FindControl<TextBlock>("TitleText")!.IsEffectivelyVisible);
-            Assert.False(window.FindControl<TextBlock>("IdleName")!.IsEffectivelyVisible);
+            Assert.False(window.FindControl<Control>("IdleName")!.IsEffectivelyVisible);
             Assert.Equal(3, window.FindControl<ItemsControl>("EarlierList")!.ItemCount);
             Assert.True(window.FindControl<TextBlock>("NextLine")!.IsEffectivelyVisible);
             using var frame = window.CaptureRenderedFrame();

@@ -259,6 +259,14 @@
                   </StackPanel>
                   <ToggleButton x:Name="NowPlayingNextSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding NowPlayingShowsNext}" />
                 </Grid>
+                <Border Classes="settings-rule" />
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NowPlayingScreen}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="setting" Text="The logo when my music stops" />
+                    <TextBlock Classes="setting-help" Text="For sharing the night with a DJ on another laptop: a few seconds after GZJam stops (past the gap between songs), the screen shows only the GZJam logo, not your last song, until GZJam plays again. Off, it says LAST PLAYED." />
+                  </StackPanel>
+                  <ToggleButton x:Name="NowPlayingStepsBackSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding NowPlayingStepsBack}" />
+                </Grid>
               </StackPanel>
             </Border>
           </StackPanel>
