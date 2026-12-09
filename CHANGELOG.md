@@ -4,28 +4,13 @@ What changed in each release, newest first. Downloads are on the
 [Releases page](https://github.com/GemZombie/GZJam/releases).
 
 <!--
-Each pull request adds what a DJ would notice to "## Unreleased", under "New", "Changed" and
-"Fixed" as needed. Releasing renames it "## <version> (<date>)" and starts a new, empty one. The
-release workflow refuses a version that has no section, and uses the section as the release's
-notes (tools/release-notes.sh). Bring ROADMAP.md up to date at the same time: it's the big
-picture, this is what changed. The whole routine: docs/RELEASING.md.
--->
+Each pull request adds what a DJ would notice to "## Unreleased
 
-## Unreleased
+Nothing yet since 1.12.0-beta.2.
 
-Changed:
+## 1.12.0-beta.2 (2026-12-09)
 
-- **Your iTunes or Music library is a source of its own** (#97), beside My music in the library:
-  *iTunes*, on a Mac too. Choose it for all its songs, wherever they are; under it are
-  its playlists, in their folders, and its own Media folder, which comes in by itself and isn't
-  in My music any more. *Add them* in Settings is only for its songs kept somewhere else.
-- **iTunes' names for songs with no tags** (#97): a WAV, or any file with no title, artist, album,
-  genre or year of its own, shows and is found by the ones iTunes or Music keeps, not the file
-  name's guess in italics. A file's own tags win.
-
-## 1.12.0-beta.1 (2026-12-09)
-
-The first beta of 1.12: **your iTunes or Music library**, on Windows and the Mac. There won't be
+The first beta of 1.12 (1.12.0-beta.1 was made but never put out): **your iTunes or Music library**, on Windows and the Mac. There won't be
 a 1.11.0, so this beta also has everything from
 [1.11.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.11.0-beta.1): versions of the
 same song as one row, keys without Ctrl, write into the files, and the now-playing logo. It adds
@@ -37,12 +22,14 @@ New:
 
 - **Your iTunes or Music library** (#97), in Settings › Library: keep organizing in iTunes or the
   Mac's Music app, and play in GZJam. On a Mac it's read from the Music app itself; on Windows,
-  from the file iTunes shares. Its playlists are in the Playlists panel, in an *iTunes*
-  folder, with its folders and smart playlists. Its stars become hearts (4-5 a ♥, 1-2 a broken
-  heart), its plays are added to the Played column, and a BPM typed into it becomes the song's.
-  GZJam reads it again each time you change something in iTunes. A heart or BPM you set in GZJam
-  stays as you set it, and iTunes isn't changed. Its songs that aren't in your music folders are
-  counted, and *Add them* adds their folders.
+  from the file iTunes shares. It's a source of its own, *iTunes*, beside My music: all its
+  songs, wherever they are, and under it its playlists, in their folders, and its own Media
+  folder, which comes in by itself. Its playlists are in the Playlists panel too. Its stars
+  become hearts (4-5 a ♥, 1-2 a broken heart), its plays are added to the Played column, a BPM
+  typed into it becomes the song's, and a song whose file has no tags (a WAV) takes its title,
+  artist, album, genre and year. GZJam reads it again each time you change something in iTunes.
+  A heart, BPM or tag of your own stays as it is, and iTunes isn't changed. Its songs kept
+  anywhere else are counted, and *Add them* adds their folders to My music.
 
 ## 1.11.0-beta.1 (2026-12-07)
 

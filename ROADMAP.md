@@ -210,7 +210,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 ## Finished, coming in the next release
 
 **In 1.12,** to try now in
-[1.12.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.12.0-beta.1). There won't be
+[1.12.0-beta.2](https://github.com/GemZombie/GZJam/releases/tag/v1.12.0-beta.2). There won't be
 a 1.11.0: what was tried in 1.11.0-beta.1 comes out in 1.12, with your iTunes library.
 
 - Tags saved while a song is playing are written into its file once it isn't, and *Write into the
