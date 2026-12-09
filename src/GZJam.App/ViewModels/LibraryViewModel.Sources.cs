@@ -13,6 +13,12 @@ public enum LibrarySource
     /// <summary>The music servers, each a node of the tree, with their songs on this computer.</summary>
     Servers,
 
+    /// <summary>
+    /// The iTunes or Music library (#97), while it's on: all its songs, its playlists, and its own
+    /// Media folder (not in My music).
+    /// </summary>
+    ITunes,
+
     /// <summary>The computer's files and any USB stick, as folders: never searched, a folder filtered by name.</summary>
     Files,
 
@@ -30,6 +36,7 @@ public sealed partial class SourceViewModel(LibrarySource kind, string name) : O
     public string Name { get; } = name;
     public bool IsMyMusic => Kind == LibrarySource.MyMusic;
     public bool IsServers => Kind == LibrarySource.Servers;
+    public bool IsITunes => Kind == LibrarySource.ITunes;
     public bool IsFiles => Kind == LibrarySource.Files;
     public bool IsPlaylists => Kind == LibrarySource.Playlists;
 
@@ -142,7 +149,8 @@ public sealed partial class LibraryViewModel
         Source = SourceOf(folder);
 
     private static LibrarySource SourceOf(FolderNodeViewModel folder) =>
-        folder.IsServer ? LibrarySource.Servers : folder.IsFiles ? LibrarySource.Files : LibrarySource.MyMusic;
+        folder.IsServer ? LibrarySource.Servers : folder.IsFiles ? LibrarySource.Files
+        : folder.IsITunes ? LibrarySource.ITunes : LibrarySource.MyMusic;
 
     private void OnSourceShown()
     {
@@ -168,6 +176,7 @@ public sealed partial class LibraryViewModel
     public string SearchPlaceholder => SelectedPlaylist is not null ? "Search, or filter: bpm:130-150  artist:basie  rating:yes"
         : Source == LibrarySource.Servers ? "Search your servers"
         : Source == LibrarySource.Files ? "Filter this folder's songs by name"
+        : Source == LibrarySource.ITunes ? $"Search {ITunesName}, or filter: bpm:130-150  rating:yes"
         : "Search, or filter: bpm:130-150  artist:basie  rating:yes";
 
     /// <summary>The search's filters (BPM, Label, Filter, the search help): for every source but Files, whose box filters by name only.</summary>
@@ -177,6 +186,7 @@ public sealed partial class LibraryViewModel
     {
         LibrarySource.Servers => "Search every server",
         LibrarySource.Files => "Back to the computer and its USB sticks",
+        LibrarySource.ITunes => $"Search all of {ITunesName}",
         _ => "Search all of My music",
     };
 
@@ -184,13 +194,14 @@ public sealed partial class LibraryViewModel
     private void RefreshSources()
     {
         var servers = Roots.Where(r => r.IsServerItself).ToList();
-        int mine = Roots.Where(r => r.IsFolder).Sum(r => r.Node.TrackCount);
+        int mine = Roots.Where(r => r.IsMyMusicFolder).Sum(r => r.Node.TrackCount);
         Sources[0].CountText = Format.Count(mine);
+        RefreshITunesSource();
         SourceViewModel? listed = Sources.FirstOrDefault(s => s.IsServers);
         if (servers.Count > 0)
         {
             if (listed is null)
-                Sources.Insert(1, listed = new SourceViewModel(LibrarySource.Servers, "Servers") { IsCurrent = Source == LibrarySource.Servers });
+                Sources.Insert(Sources.Any(s => s.IsITunes) ? 2 : 1, listed = new SourceViewModel(LibrarySource.Servers, "Servers") { IsCurrent = Source == LibrarySource.Servers });
             listed.CountText = servers.Sum(s => s.Node.TrackCount) is var n and > 0 ? Format.Count(n) : "";
         }
         else if (listed is not null)
@@ -243,7 +254,7 @@ public sealed partial class LibraryViewModel
     /// <summary>Under a search of the servers: how many songs of My music it finds, a tap away (#318).</summary>
     private async Task FindAlsoInMyMusicAsync(string text, int version, CancellationToken cancel)
     {
-        var notIn = _serversRoots;
+        var notIn = NotMyMusic;
         double near = NearBpm;
         int count;
         try

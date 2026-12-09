@@ -112,6 +112,7 @@ public sealed partial class LibraryViewModel
     public void ITunesRead()
     {
         RefreshPlaylists();
+        RefreshTree();   // its source: its playlists, its songs' count, its own folder (#97)
         RunSearch("iTunes read");
     }
 

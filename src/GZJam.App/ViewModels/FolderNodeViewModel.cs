@@ -58,6 +58,7 @@ public sealed partial class FolderNodeViewModel : ObservableObject
                 && (Node.Files != FilesKind.Computer || Children.Select(c => c.Node.FullPath).SequenceEqual(node.Children.Select(c => c.FullPath)));
         if (Node.Name != node.Name || Node.RelativePath != node.RelativePath || Node.FullPath != node.FullPath || Node.RootId != node.RootId
             || Node.IsServer != node.IsServer || Node.ServerId != node.ServerId || Node.ServerPlaylistId != node.ServerPlaylistId
+            || Node.IsITunes != node.IsITunes || Node.PlaylistId != node.PlaylistId
             || Children.Count != node.Children.Count)
             return false;
         for (int i = 0; i < Children.Count; i++)
@@ -90,11 +91,26 @@ public sealed partial class FolderNodeViewModel : ObservableObject
     /// <summary>A place in Files (#318), or a folder in one: the computer's files, not the library's.</summary>
     public bool IsFiles => Node.IsFiles;
 
-    /// <summary>One of My music's folders: scanned, its tags read again.</summary>
-    public bool IsFolder => !IsServer && !IsFiles;
+    /// <summary>A music folder, My music's or iTunes' own (#97): scanned, its tags read again.</summary>
+    public bool IsFolder => !IsServer && !IsFiles && !IsITunesList;
+
+    /// <summary>One of My music's folders, not iTunes' own (#97).</summary>
+    public bool IsMyMusicFolder => IsFolder && !IsITunes;
+
+    /// <summary>In the iTunes or Music source (#97): its own folder, or its playlists.</summary>
+    public bool IsITunes => Node.IsITunes;
+
+    /// <summary>iTunes' or Music's "Playlists", a folder of them, or one (#97): not a folder on disk.</summary>
+    public bool IsITunesList => Node.IsITunesList;
+
+    /// <summary>One of iTunes' or Music's playlists (#97).</summary>
+    public bool IsITunesPlaylist => Node.PlaylistId is not null;
+
+    /// <summary>A playlist's icon: a server's or iTunes'.</summary>
+    public bool HasPlaylistIcon => IsServerPlaylist || IsITunesPlaylist;
 
     /// <summary>A folder on disk, opened in the file manager: a music folder, or one in Files.</summary>
-    public bool CanOpenFolder => !IsServer && Node.Files != FilesKind.Computer;
+    public bool CanOpenFolder => !IsServer && !IsITunesList && Node.Files != FilesKind.Computer;
 
     /// <summary>"This computer", in Files.</summary>
     public bool IsComputer => Node.Files == FilesKind.Computer;
@@ -106,7 +122,7 @@ public sealed partial class FolderNodeViewModel : ObservableObject
     public bool CanAddFilesFolder => Node.Files is FilesKind.Folder or FilesKind.Stick;
 
     /// <summary>A music folder, which can be removed from the library (a server is removed in Settings).</summary>
-    public bool IsRemovableRoot => IsRoot && IsFolder;
+    public bool IsRemovableRoot => IsRoot && IsMyMusicFolder;
 
     /// <summary>The server itself, not one of its folders: its own menu.</summary>
     public bool IsServerItself => IsServer && IsRoot;
@@ -121,7 +137,7 @@ public sealed partial class FolderNodeViewModel : ObservableObject
     public bool IsServerPlaylist => Node.ServerPlaylistId is not null;
 
     /// <summary>A folder's icon: everything but a server and its playlists, the computer and a stick.</summary>
-    public bool HasFolderIcon => !IsServerItself && !IsServerPlaylist && !IsComputer && !IsStick;
+    public bool HasFolderIcon => !IsServerItself && !HasPlaylistIcon && !IsComputer && !IsStick;
 
     /// <summary>A server playlist that isn't kept on the computer yet: "Keep on this computer".</summary>
     public bool CanKeep => IsServerPlaylist && !_owner.ServerPlaylistKept(Node.ServerId!.Value, Node.ServerPlaylistId!);

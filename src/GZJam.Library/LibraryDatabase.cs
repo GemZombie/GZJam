@@ -1117,10 +1117,11 @@ public sealed partial class LibraryDatabase
     /// each in folder order. A playlist keeps its own order.
     /// <paramref name="nearBpm"/> is how far <c>~bpm:</c> reaches either side (a fraction), unless
     /// the search says (<c>~bpm:140/5</c>). <paramref name="notInRoots"/>: music folders left out
-    /// (the servers' downloads folder, searching My music, #318).
+    /// (the servers' downloads folder, searching My music, #318). <paramref name="onlyITunes"/>: only
+    /// the songs iTunes or Music has (#97).
     /// </summary>
     public IReadOnlyList<Track> Search(string? text, FolderScope? scope = null, CancellationToken cancellationToken = default,
-        double nearBpm = DefaultNearBpm, long? playlist = null, IReadOnlyCollection<long>? notInRoots = null)
+        double nearBpm = DefaultNearBpm, long? playlist = null, IReadOnlyCollection<long>? notInRoots = null, bool onlyITunes = false)
     {
         var query = SearchQuery.Parse(text, nearBpm: nearBpm, tagKeys: TagKeys(text));
 
@@ -1139,6 +1140,8 @@ public sealed partial class LibraryDatabase
         }
         if (notInRoots is { Count: > 0 })
             sql.Append($" AND t.root_id NOT IN ({string.Join(", ", notInRoots)})");
+        if (onlyITunes)
+            sql.Append(" AND its.path IS NOT NULL");   // iTunes' or Music's songs (#97), wherever they are
         sql.Append(playlist is null
             ? $" ORDER BY {(query.Ranking is { } ranking ? ranking + ", " : "")}t.root_id, t.folder COLLATE NOCASE, t.track_number, t.file_name COLLATE NOCASE;"
             : " ORDER BY e.position;");

@@ -218,6 +218,15 @@ public sealed partial class LibraryDatabase
     /// <summary>The name of the folder iTunes' playlists go in.</summary>
     public const string ITunesFolderName = "iTunes";
 
+    /// <summary>How many of the songs iTunes or Music has are in the library (#97).</summary>
+    public int CountITunesSongs()
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM tracks t JOIN itunes_songs its ON its.path = t.path;";
+        return Convert.ToInt32(cmd.ExecuteScalar());
+    }
+
     /// <summary>The folder iTunes' playlists are in, while it's on and has been read.</summary>
     public long? GetITunesFolder()
     {

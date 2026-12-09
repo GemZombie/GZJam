@@ -1361,9 +1361,17 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
   it's empty (one holding a playlist of the DJ's stays, as theirs).
 - **Read again** at startup if the file changed (size and time), and 5 s after it last changed
   (a `FileSystemWatcher` on the file; iTunes writes it in bursts), on a worker thread, in one
-  transaction. Songs outside the music folders: counted, their outermost folders (iTunes' Media
-  folder for its own) offered as music folders. Paths match in either Unicode form (an accent as
+  transaction. Songs outside the music folders: counted, their outermost folders offered as
+  music folders, except those in its own Media folder, which are added with no asking. Paths match in either Unicode form (an accent as
   one character or a letter and a mark: the Mac keeps names either way).
+- **A source of its own** (`LibrarySource.ITunes`, `LibraryViewModel.ITunes.cs`), named *iTunes*,
+  or *Music app* on a Mac, after My music while it's on. All of it is `Search(onlyITunes: true)`
+  (`itunes_songs` joined by path), wherever the songs are. Its tree: "Playlists"
+  (`FolderTree.BuildITunesLists`, nodes with `PlaylistId` under `ITunesListsRootId`, opened in
+  place as a playlist search), then the music folders inside its Media folder
+  (`ITunesViewModel.IsOwnFolder`), marked `IsITunes` and left out of My music like the servers'
+  downloads (`NotMyMusic`). Off, the source goes and those folders are My music's again. Its
+  playlists stay in the Playlists panel too, as kept server playlists do.
 - Not done: the Music app on Windows (it may not share an XML file at all); writing anything back.
 
 ### Status: About built (2026-10-22)

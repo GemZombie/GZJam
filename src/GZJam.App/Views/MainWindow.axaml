@@ -398,7 +398,7 @@
               </Button>
             </Grid>
           </Border>
-          <!-- The sources (#318): My music and Servers, each apart, each with its own folders in the
+          <!-- The sources (#318): My music, iTunes or Music (#97) and Servers, each apart, each with its own folders in the
                tree below and its own search. Chosen, one shows all of it; its name stays bold while
                a folder of it is showing. -->
           <ListBox x:Name="SourceList" Classes="playlists sources" Margin="4,4,4,2"
@@ -412,6 +412,8 @@
                     <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
                           Width="15" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsServers}" />
                     <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="#8F9BB0" IsVisible="{Binding IsFiles}" />
+                    <c:ShapeIcon Data="{StaticResource IconNote}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round" StrokeLineCap="Round"
+                          Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding IsITunes}" />
                     <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="#8F9BB0" StrokeThickness="2" StrokeLineCap="Round"
                           Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsPlaylists}" />
                   </Panel>
@@ -490,7 +492,7 @@
                     <c:ShapeIcon x:Name="StickMark" Data="{StaticResource IconStick}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
                                  Width="10" Height="14" VerticalAlignment="Center" IsVisible="{Binding IsStick}" />
                     <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="#8F9BB0" StrokeThickness="2" StrokeLineCap="Round"
-                                 Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsServerPlaylist}" />
+                                 Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding HasPlaylistIcon}" />
                     <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
                                  Width="15" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsOnline}" />
                     <c:ShapeIcon x:Name="ServerOfflineMark" Data="{StaticResource IconServerOffline}" Stroke="{StaticResource Deck2Brush}" StrokeThickness="2"

@@ -40,7 +40,7 @@ public sealed class ITunesAppTests
         Assert.NotNull(shown.LastPlayedUtc);
         Assert.False(shown.IsPlayedTonight);
         Assert.Equal($"2 songs, 1 playlist, from {file}.", app.ViewModel.Settings.ITunes.StatusText);
-        Assert.StartsWith("iTunes: 2 songs and 1 playlist read.", app.ViewModel.Notice);
+        Assert.StartsWith($"{app.ViewModel.ITunes.SourceName}: 2 songs and 1 playlist read.", app.ViewModel.Notice);
 
         // Its playlist, in the panel under an iTunes folder, opens as any playlist does.
         PlaylistFolderRow folder = Assert.Single(app.Library.PlaylistRows.OfType<PlaylistFolderRow>(), r => r.Folder.Name == "iTunes");
@@ -120,21 +120,32 @@ public sealed class ITunesAppTests
     }
 
     [AvaloniaFact]
-    public void Its_songs_outside_the_music_folders_can_be_added()
+    public void Its_own_Media_folder_comes_in_by_itself_and_songs_elsewhere_can_be_added()
     {
         using var app = new AppHarness();
         string media = Path.Combine(app.WorkDirectory, "iTunes Media");
-        string outside = Path.Combine(media, "Music", "Basie", "Live", "outside.mp3");
-        Directory.CreateDirectory(Path.GetDirectoryName(outside)!);
-        File.Copy(app.Library.Results[0].Path, outside);
+        string own = Path.Combine(media, "Music", "Basie", "Live", "own.mp3");
+        string elsewhere = Path.Combine(app.WorkDirectory, "Elsewhere", "Webb", "elsewhere.mp3");
+        foreach (string path in new[] { own, elsewhere })
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.Copy(app.Library.Results[0].Path, path);
+        }
         var itunes = new FakeITunes { MusicFolder = media };
         itunes.Song(app.Library.Results[0].Path);
-        itunes.Song(outside, rating: 100);
+        itunes.Song(own, rating: 100);
+        itunes.Song(elsewhere, rating: 20);
         string file = SaveLibrary(app, itunes);
         AppHarness.Await(app.ViewModel.ITunes.TurnOnAsync(file));
+        AppHarness.Settle();
 
+        // Its Media folder's songs: in, with no asking, as its own (not its podcasts).
+        Assert.Contains(app.Database.GetRoots(), r => r.Path == Path.Combine(media, "Music"));
+        Assert.Equal(Rating.Loved, app.Database.FindTrack(own)!.Rating);
+
+        // A song somewhere else: Settings offers to add its folder.
         Assert.True(app.ViewModel.ITunes.HasOutside);
-        Assert.Equal("1 song isn't in your music folders: iTunes' Media folder. Add them to play them.", app.ViewModel.ITunes.OutsideText);
+        Assert.Equal($"1 song isn't in your music folders: {Path.Combine(app.WorkDirectory, "Elsewhere")}. Add them to play them.", app.ViewModel.ITunes.OutsideText);
         app.Window.OpenSettings(SettingsSection.Library);
         AppHarness.Settle();
         Assert.True(app.Window.FindControl<SettingsPanel>("SettingsPanel")!.FindControl<Button>("ITunesAddFoldersButton")!.IsEffectivelyVisible);
@@ -145,7 +156,103 @@ public sealed class ITunesAppTests
         AppHarness.Settle();
 
         Assert.False(app.ViewModel.ITunes.HasOutside);
-        Assert.Contains(app.Database.GetRoots(), r => r.Path == Path.Combine(media, "Music"));   // its songs, not its podcasts
-        Assert.Equal(Rating.Loved, app.Database.FindTrack(outside)!.Rating);
+        Assert.Equal(Rating.Rejected, app.Database.FindTrack(elsewhere)!.Rating);
+    }
+
+    [AvaloniaFact]
+    public void At_startup_its_Media_folder_comes_in_even_if_the_library_is_unchanged()
+    {
+        using var app = new AppHarness();
+        string media = Path.Combine(app.WorkDirectory, "iTunes Media");
+        string own = Path.Combine(media, "Music", "Basie", "own.mp3");
+        Directory.CreateDirectory(Path.GetDirectoryName(own)!);
+        File.Copy(app.Library.Results[0].Path, own);
+        var itunes = new FakeITunes { MusicFolder = media };
+        itunes.Song(own);
+        string file = SaveLibrary(app, itunes);
+        AppHarness.Await(app.ViewModel.ITunes.TurnOnAsync(file));
+        // As 1.12.0-beta.1 left it: read, but its Media folder not a music folder.
+        app.Database.RemoveRoot(app.Database.GetRoots().Single(r => r.Path == Path.Combine(media, "Music")).Id);
+
+        AppHarness.Await(app.ViewModel.ITunes.StartAsync());
+        AppHarness.Settle();
+
+        Assert.Contains(app.Database.GetRoots(), r => r.Path == Path.Combine(media, "Music"));
+        Assert.NotNull(app.Database.FindTrack(own));
+    }
+
+    [AvaloniaFact]
+    public void It_is_a_source_of_its_own_with_its_songs_its_playlists_and_its_Media_folder_apart_from_My_music()
+    {
+        using var app = new AppHarness();
+        LibraryViewModel library = app.Library;
+        int mine = library.Results.Count;
+        Track inMine = library.Results[0], alsoMine = library.Results[1];
+        string media = Path.Combine(app.WorkDirectory, "iTunes Media");
+        string own = Path.Combine(media, "Music", "Basie", "Live", "own.mp3");
+        Directory.CreateDirectory(Path.GetDirectoryName(own)!);
+        File.Copy(inMine.Path, own);
+        var itunes = new FakeITunes { MusicFolder = media };
+        int a = itunes.Song(inMine.Path);
+        int b = itunes.Song(own);
+        itunes.Playlist("F", "Swing Sets", folder: true);
+        itunes.Playlist("P", "Friday", songs: [b, a], parent: "F");
+        string file = SaveLibrary(app, itunes);
+        Assert.DoesNotContain(library.Sources, s => s.Kind == LibrarySource.ITunes);
+
+        AppHarness.Await(app.ViewModel.ITunes.TurnOnAsync(file));
+        AppHarness.Settle();
+        string name = app.ViewModel.ITunes.SourceName;
+
+        // Beside My music, with its count: its songs here, wherever they are.
+        SourceViewModel source = Assert.Single(library.Sources, s => s.Kind == LibrarySource.ITunes);
+        Assert.Equal(name, source.Name);
+        Assert.Equal(1, library.Sources.IndexOf(source));
+        Assert.Equal("2", source.CountText);
+
+        // My music: as it was, its Media folder not in it.
+        library.ChooseSource(LibrarySource.MyMusic);
+        AppHarness.Settle();
+        Assert.Equal(mine, library.Results.Count);
+        Assert.DoesNotContain(library.Results, t => t.Path == own);
+        Assert.DoesNotContain(library.FolderRows, r => r.IsITunes);
+
+        // Chosen: all its songs, and in the tree its playlists, then its Media folder.
+        library.ChooseSource(LibrarySource.ITunes);
+        AppHarness.Settle();
+        Assert.Equal(new[] { inMine.Path, own }.Order(), library.Results.Select(t => t.Path).Order());
+        Assert.DoesNotContain(library.Results, t => t.Path == alsoMine.Path);
+        Assert.Equal($"All of {name}", library.ScopeText);
+        Assert.Equal(["Playlists", "Swing Sets", "Music"], library.FolderRows.Select(r => r.Name));   // its playlists open the first time
+        Assert.True(library.FolderRows[0].IsITunesList);
+        FolderNodeViewModel folder = library.FolderRows.Single(r => r.Name == "Swing Sets");
+        folder.IsExpanded = true;
+        AppHarness.Settle();
+
+        // One of its playlists: its songs in its order, still under its source.
+        FolderNodeViewModel friday = library.FolderRows.Single(r => r.Name == "Friday");
+        Assert.True(friday.IsITunesPlaylist);
+        Assert.True(friday.HasPlaylistIcon);
+        Assert.False(friday.HasFolderIcon);
+        library.SelectedFolder = friday;
+        AppHarness.Settle();
+        Assert.Equal(LibrarySource.ITunes, library.Source);
+        Assert.Equal([own, inMine.Path], library.Results.Select(t => t.Path));
+
+        // Its Media folder: a folder as any other, not one to remove (it would come back).
+        FolderNodeViewModel music = library.FolderRows.Single(r => r.IsRoot && r.IsFolder);
+        Assert.Equal("Music", music.Name);
+        Assert.False(music.IsRemovableRoot);
+        library.SelectedFolder = music;
+        AppHarness.Settle();
+        Assert.Equal([own], library.Results.Select(t => t.Path));
+        app.Screenshot("itunes-source");
+
+        // Turned off: the source goes, and its folder is My music's again.
+        AppHarness.Await(app.ViewModel.ITunes.TurnOffAsync());
+        AppHarness.Settle();
+        Assert.DoesNotContain(library.Sources, s => s.Kind == LibrarySource.ITunes);
+        Assert.Equal(LibrarySource.MyMusic, library.Source);
+        Assert.Contains(library.FolderRows, r => r.IsRoot && r.Node.FullPath == Path.Combine(media, "Music"));
     }
 }

@@ -13,7 +13,12 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.12.0-beta.1.
+Changed:
+
+- **Your iTunes or Music library is a source of its own** (#97), beside My music in the library:
+  *iTunes*, or *Music app* on a Mac. Choose it for all its songs, wherever they are; under it are
+  its playlists, in their folders, and its own Media folder, which comes in by itself and isn't
+  in My music any more. *Add them* in Settings is only for its songs kept somewhere else.
 
 ## 1.12.0-beta.1 (2026-12-09)
 
