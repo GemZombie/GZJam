@@ -15,7 +15,7 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 Changed:
 
-- **Settings, in plain words.** Each setting has a short, usual name (*Main output*, *Cue output*,
+- **Settings, in plain words** (#487). Each setting has a short, usual name (*Main output*, *Cue output*,
   *Exclusive mode*, *Buffer size*, *Auto gain*, *Target level*, *BPM range*…) and one line under
   it; the longer explanation is in the **?** beside it. The Library tab is grouped (Folders,
   iTunes, Tags and search, Backup), with *Reset library* set apart at the bottom.
