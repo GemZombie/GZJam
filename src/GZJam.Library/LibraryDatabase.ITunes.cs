@@ -429,9 +429,12 @@ public sealed partial class LibraryDatabase
             || path.StartsWith(Path.TrimEndingDirectorySeparator(folder) + '/', comparison)
             || path.StartsWith(Path.TrimEndingDirectorySeparator(folder) + '\\', comparison);
         var counts = new Dictionary<string, int>(comparer);
+        // iTunes and Music keep songs in their Media folder's Music folder, beside podcasts and the like.
+        string? songsFolder = musicFolder is null ? null : Path.Combine(musicFolder, "Music");
         foreach (string song in songs)
         {
-            string? folder = musicFolder is not null && Under(song, musicFolder) ? musicFolder
+            string? folder = songsFolder is not null && Under(song, songsFolder) ? songsFolder
+                : musicFolder is not null && Under(song, musicFolder) ? musicFolder
                 : Path.GetDirectoryName(Path.GetDirectoryName(song)) ?? Path.GetDirectoryName(song);
             if (string.IsNullOrEmpty(folder))
                 continue;

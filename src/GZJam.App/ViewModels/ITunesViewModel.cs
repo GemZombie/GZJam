@@ -95,7 +95,10 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
             if (LastSync is not { OutsideFolders: { Count: > 0 } folders } sync)
                 return "";
             int outside = sync.Songs - sync.InLibrary - sync.Protected;
-            string where = folders.Count == 1 ? folders[0] : $"{folders[0]} and {folders.Count - 1} more";
+            string first = Stamp?.MusicFolder is { } media && folders[0].StartsWith(media, StringComparison.OrdinalIgnoreCase)
+                ? FromMusicApp ? "the Music app's Media folder" : "iTunes' Media folder"
+                : folders[0];
+            string where = folders.Count == 1 ? first : $"{first} and {folders.Count - 1} more";
             return $"{Songs(outside)} {(outside == 1 ? "isn't" : "aren't")} in your music folders: {where}. Add them to play them.";
         }
     }

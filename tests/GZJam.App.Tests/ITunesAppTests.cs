@@ -134,7 +134,7 @@ public sealed class ITunesAppTests
         AppHarness.Await(app.ViewModel.ITunes.TurnOnAsync(file));
 
         Assert.True(app.ViewModel.ITunes.HasOutside);
-        Assert.Equal($"1 song isn't in your music folders: {media}. Add them to play them.", app.ViewModel.ITunes.OutsideText);
+        Assert.Equal("1 song isn't in your music folders: iTunes' Media folder. Add them to play them.", app.ViewModel.ITunes.OutsideText);
         app.Window.OpenSettings(SettingsSection.Library);
         AppHarness.Settle();
         Assert.True(app.Window.FindControl<SettingsPanel>("SettingsPanel")!.FindControl<Button>("ITunesAddFoldersButton")!.IsEffectivelyVisible);
@@ -145,7 +145,7 @@ public sealed class ITunesAppTests
         AppHarness.Settle();
 
         Assert.False(app.ViewModel.ITunes.HasOutside);
-        Assert.Contains(app.Database.GetRoots(), r => r.Path == media);
+        Assert.Contains(app.Database.GetRoots(), r => r.Path == Path.Combine(media, "Music"));   // its songs, not its podcasts
         Assert.Equal(Rating.Loved, app.Database.FindTrack(outside)!.Rating);
     }
 }

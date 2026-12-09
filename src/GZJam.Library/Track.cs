@@ -429,7 +429,7 @@ public sealed class Track : INotifyPropertyChanged
 public sealed record LibraryRoot(long Id, string Path)
 {
     public string Name => System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)) is { Length: > 0 } name
-        ? name
+        ? FolderTree.Shown(name)
         : Path;
 }
 

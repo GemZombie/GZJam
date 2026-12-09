@@ -278,7 +278,7 @@ public sealed class ITunesLibraryTests : IDisposable
         ITunesSync sync = Sync(itunes);
 
         Assert.Equal((6, 1, 1), (sync.Songs, sync.InLibrary, sync.Protected));
-        Assert.Equal([media, Path.Combine(elsewhere, "Some Band")], sync.OutsideFolders);
+        Assert.Equal([Path.Combine(media, "Music"), Path.Combine(elsewhere, "Some Band")], sync.OutsideFolders);
         Assert.True(_lib.Database.IsITunesProtected(Path.Combine(media, "Music", "old.m4p")));
     }
 
@@ -394,6 +394,20 @@ public sealed class ITunesLibraryTests : IDisposable
         Assert.False(MusicApp.IsAvailable);
         using var music = new MusicApp();
         Assert.Throws<InvalidOperationException>(music.Read);
+    }
+
+    [Fact]
+    public void Songs_in_the_Media_folders_Music_folder_offer_that_folder_and_its_name_drops_localized()
+    {
+        string media = Path.Combine("x", "Music", "Media.localized");
+        string song = Path.Combine(media, "Music", "Unknown Artist", "Unknown Album", "a.wav");
+        string podcast = Path.Combine(media, "Podcasts", "Show", "b.mp3");
+
+        Assert.Equal([Path.Combine(media, "Music")], LibraryDatabase.OutermostFolders([song, song], media, StringComparer.Ordinal));
+        Assert.Equal([media], LibraryDatabase.OutermostFolders([song, podcast], media, StringComparer.Ordinal));   // a podcast too: all of it
+        Assert.Equal("Media", FolderTree.Shown("Media.localized"));
+        Assert.Equal("Media", new LibraryRoot(1, media).Name);
+        Assert.Equal(".localized", FolderTree.Shown(".localized"));
     }
 
     [Fact]
