@@ -83,6 +83,13 @@ public sealed class FolderNode
 public static class FolderTree
 {
     /// <summary>
+    /// A folder's name as the Mac's Finder shows it: without ".localized", which marks a folder whose
+    /// name Finder translates (Music's "Media.localized" is "Media").
+    /// </summary>
+    public static string Shown(string name) =>
+        name.Length > ".localized".Length && name.EndsWith(".localized", StringComparison.OrdinalIgnoreCase) ? name[..^".localized".Length] : name;
+
+    /// <summary>
     /// A server's tree (#290): the server, and under it its folders, from its catalog's per-folder
     /// song counts ('/'-separated, as the server lays them out).
     /// </summary>
@@ -167,7 +174,7 @@ public static class FolderTree
                 if (!nodes.TryGetValue((rootId, relative), out FolderNode? node))
                 {
                     string name = slash < 0 ? folder[start..] : folder[start..slash];
-                    node = new FolderNode(rootId, name, relative, Path.Combine(rootNode.FullPath, relative.Replace('/', Path.DirectorySeparatorChar)));
+                    node = new FolderNode(rootId, Shown(name), relative, Path.Combine(rootNode.FullPath, relative.Replace('/', Path.DirectorySeparatorChar)));
                     nodes[(rootId, relative)] = node;
                     parent.AddChild(node);
                 }

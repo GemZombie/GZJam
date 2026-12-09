@@ -368,19 +368,23 @@ internal sealed class SearchQuery
         return $"t.path IN (SELECT tl.path FROM track_labels tl JOIN labels l ON l.id = tl.label_id WHERE l.name LIKE {Parameter(pattern)} ESCAPE '\\')";
     }
 
+    /// <summary>Songs iTunes or Music played (#97): played counts them too, as the Played column does.</summary>
+    private const string ITunesPlayed = "SELECT path FROM itunes_songs WHERE play_count > 0 OR last_played IS NOT NULL";
+
     /// <summary>"never", "yes", or a number of days: played within that many days.</summary>
     private string? PlayedCondition(string value)
     {
         switch (value.ToLowerInvariant())
         {
             case "never" or "no" or "none":
-                return "t.path NOT IN (SELECT path FROM plays)";
+                return $"t.path NOT IN (SELECT path FROM plays) AND t.path NOT IN ({ITunesPlayed})";
             case "yes" or "ever" or "y":
-                return "t.path IN (SELECT path FROM plays)";
+                return $"(t.path IN (SELECT path FROM plays) OR t.path IN ({ITunesPlayed}))";
         }
         if (!TryNumber(value, out double days) || days <= 0)
             return null;
-        return $"t.path IN (SELECT path FROM plays WHERE played_utc >= {Parameter((_nowUtc - TimeSpan.FromDays(days)).Ticks)})";
+        string since = Parameter((_nowUtc - TimeSpan.FromDays(days)).Ticks);
+        return $"(t.path IN (SELECT path FROM plays WHERE played_utc >= {since}) OR t.path IN (SELECT path FROM itunes_songs WHERE last_played >= {since}))";
     }
 
     private string Parameter(object value)

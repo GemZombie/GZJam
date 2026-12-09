@@ -143,6 +143,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         Plan = new PlannedStartViewModel(this, settings);
         Servers = new ServersViewModel(this, database, settings, passwords ?? new GZJam.Library.Servers.MemoryPasswordStore());
+        ITunes = new ITunesViewModel(this, database, settings);
         Library.ServerNodes = () => Servers.TreeNodes;
         Servers.Arrived += async (waitingPath, item) =>
         {
@@ -188,6 +189,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     /// <summary>Music servers the DJ signed in to (Settings › Servers, #282).</summary>
     public ServersViewModel Servers { get; }
+
+    /// <summary>An iTunes or Music library as a source (Settings › Library, #97).</summary>
+    public ITunesViewModel ITunes { get; }
 
     /// <summary>The library's Files: the computer's places and drives, and USB sticks (#318).</summary>
     public FilesViewModel Files { get; }
@@ -315,6 +319,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         foreach (Track track in TracksFor(path))
         {
             track.LastPlayedUtc = playedUtc;
+            track.HistoryLastPlayedUtc = playedUtc;
             track.PlayCount++;
             track.IsPlayedTonight = true;
         }
@@ -745,16 +750,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly HashSet<long> _toldFollowsServer = [];
 
     /// <summary>
-    /// A playlist kept from a server was changed here (#290): the next sync makes it the server's
-    /// again, so say so, once, and how to keep the change.
+    /// A playlist kept from a server (#290) or from iTunes (#97) was changed here: the next sync or
+    /// reading makes it theirs again, so say so, once, and how to keep the change.
     /// </summary>
     /// <returns>Whether it said so.</returns>
     private bool NoteFollowsServer(PlaylistInfo playlist)
     {
-        if (_database.GetPlaylist(playlist.Id)?.FollowsServer is not { } server || !_toldFollowsServer.Add(playlist.Id))
+        if (_database.GetPlaylist(playlist.Id) is not { Follows: { } follows } now || !_toldFollowsServer.Add(playlist.Id))
             return false;
-        ShowNotice($"{playlist.Name} follows {server}: the next sync makes it the server's again. "
-            + $"To keep your change, right-click it › Stop following {server}.", seconds: 12);
+        ShowNotice(now.FollowsITunes
+            ? $"{playlist.Name} follows iTunes: the next change in iTunes makes it iTunes' again. To keep your change, copy it into a playlist of your own."
+            : $"{playlist.Name} follows {follows}: the next sync makes it the server's again. "
+              + $"To keep your change, right-click it › Stop following {follows}.", seconds: 12);
         return true;
     }
 
@@ -799,7 +806,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         if (TonightSince() is { } since)
         {
             foreach (Track track in shown)
-                track.IsPlayedTonight = track.LastPlayedUtc >= since;
+                track.IsPlayedTonight = track.HistoryLastPlayedUtc >= since;
         }
         if (shuffled)
             Random.Shared.Shuffle(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(shown));
@@ -1353,6 +1360,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         await Library.StartAsync(_settings.SelectedRootPath, _settings.SelectedFolder, _settings.OpenPlaylist,
             Enum.TryParse(_settings.LibrarySource, out LibrarySource source) ? source : null);
         Analysis?.QueueLibrary();   // after the scan, so new files are included
+        await ITunes.StartAsync();   // after the scan too: its songs are matched to the library's (#97)
         await KeepAutomaticBackupAsync();
         await Servers.CheckReachableAsync();
         _ = Servers.SendHeartsAsync();   // set while a server couldn't be told (#286)
@@ -2051,6 +2059,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         FinishWritingTags();
         Servers.Close();
         Files.Dispose();
+        ITunes.Dispose();
         Library.Dispose();
         Art.Dispose();
         Analysis?.Dispose();   // stops decoding before BASS goes away

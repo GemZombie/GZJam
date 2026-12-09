@@ -715,6 +715,43 @@ public sealed partial class LibraryDatabase
                 first     INTEGER NOT NULL DEFAULT 0
             );
             """,
+
+        // 39: An iTunes or Music library as a source (#97), as last read from its XML file.
+        // itunes_songs: what iTunes knows of each file, by path: stars, plays (added to History's
+        // in the Played column), a typed BPM; given_rating and given_bpm are the heart and BPM GZJam
+        // last gave the song from them, so a later change in iTunes follows only while the DJ
+        // hasn't changed it in GZJam. Its playlists and folders are GZJam's own (playlists,
+        // playlist_folders), in a folder of their own, made again from iTunes' each time it's read:
+        // itunes_playlists says which is which (gz_id: a playlist, or for kind 1 a folder).
+        // itunes_library: which file, its size and time when read, and the folder its playlists are
+        // in. Only adds: an older GZJam leaves these alone, and shows the playlists as the DJ's own.
+        """
+            CREATE TABLE itunes_songs (
+                path         TEXT PRIMARY KEY,
+                song_id      INTEGER NOT NULL,
+                stars        INTEGER,
+                play_count   INTEGER NOT NULL DEFAULT 0,
+                last_played  INTEGER,
+                bpm          INTEGER,
+                protected    INTEGER NOT NULL DEFAULT 0,
+                given_rating INTEGER NOT NULL DEFAULT 0,
+                given_bpm    REAL
+            );
+            CREATE TABLE itunes_playlists (
+                id    TEXT PRIMARY KEY,
+                gz_id INTEGER NOT NULL,
+                kind  INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE itunes_library (
+                id           INTEGER PRIMARY KEY CHECK (id = 1),
+                file         TEXT NOT NULL,
+                file_size    INTEGER NOT NULL,
+                modified_utc INTEGER NOT NULL,
+                music_folder TEXT,
+                read_utc     INTEGER NOT NULL,
+                folder_id    INTEGER
+            );
+            """,
     ];
 
     /// <summary>
@@ -1194,7 +1231,7 @@ public sealed partial class LibraryDatabase
             "SELECT e.id AS entry_id, e.position AS entry_position, e.path AS entry_path, " +
             "a.bpm AS detected_bpm, a.length_ms AS analyzed_ms, a.file_size AS analyzed_size, a.modified_utc AS analyzed_modified, " +
             "r.min AS range_min, r.max AS range_max, mb.bpm AS manual_bpm, m.rating AS rating, m.energy AS energy, " +
-            "lp.last_played AS last_played, lp.play_count AS play_count, lb.labels AS labels " +
+            PlaysColumns + ", lb.labels AS labels " +
             "FROM playlist_entries e LEFT JOIN tracks t ON t.path = e.path " +
             "LEFT JOIN analysis a ON a.path = e.path " + TrackJoins[(TrackJoins.IndexOf(" LEFT JOIN bpm_ranges", StringComparison.Ordinal) + 1)..].Replace("t.path", "e.path") +
             " WHERE e.playlist_id = $playlist AND t.id IS NULL;";
@@ -1229,6 +1266,7 @@ public sealed partial class LibraryDatabase
             track.Energy = (Energy)(GetInt(r, "energy") ?? 0);
             track.LastPlayedUtc = r.IsDBNull(r.GetOrdinal("last_played")) ? null : new DateTime(r.GetInt64(r.GetOrdinal("last_played")), DateTimeKind.Utc);
             track.PlayCount = GetInt(r, "play_count") ?? 0;
+            track.HistoryLastPlayedUtc = r.IsDBNull(r.GetOrdinal("history_played")) ? null : new DateTime(r.GetInt64(r.GetOrdinal("history_played")), DateTimeKind.Utc);
             track.Labels = ReadLabels(GetString(r, "labels"));
             return track;
         }
@@ -1316,6 +1354,7 @@ public sealed partial class LibraryDatabase
         Energy = (Energy)(GetInt(r, o.Energy) ?? 0),
         LastPlayedUtc = r.IsDBNull(o.LastPlayed) ? null : new DateTime(r.GetInt64(o.LastPlayed), DateTimeKind.Utc),
         PlayCount = GetInt(r, o.PlayCount) ?? 0,
+        HistoryLastPlayedUtc = r.IsDBNull(o.HistoryPlayed) ? null : new DateTime(r.GetInt64(o.HistoryPlayed), DateTimeKind.Utc),
         Labels = ReadLabels(GetString(r, o.Labels)),
         VersionKey = GetString(r, o.VersionKey),
         VersionCount = (int)r.GetInt64(o.VersionCount),
@@ -1333,20 +1372,21 @@ public sealed partial class LibraryDatabase
             TagBpm = r.GetOrdinal("bpm"), DetectedBpm = r.GetOrdinal("detected_bpm"), RangeMin = r.GetOrdinal("range_min"),
             RangeMax = r.GetOrdinal("range_max"), ManualBpm = r.GetOrdinal("manual_bpm"), Duration = r.GetOrdinal("length_ms"),
             Rating = r.GetOrdinal("rating"), Energy = r.GetOrdinal("energy"), LastPlayed = r.GetOrdinal("last_played"),
-            PlayCount = r.GetOrdinal("play_count"), Labels = r.GetOrdinal("labels"), Tags = r.GetOrdinal("tags"),
+            PlayCount = r.GetOrdinal("play_count"), HistoryPlayed = r.GetOrdinal("history_played"), Labels = r.GetOrdinal("labels"), Tags = r.GetOrdinal("tags"),
             VersionKey = r.GetOrdinal("version_key"), VersionCount = r.GetOrdinal("version_count"), VersionFirst = r.GetOrdinal("version_first");
     }
 
     /// <summary>A track row plus what the app knows about it: detected BPM, any chosen BPM range, and the DJ's marks.</summary>
     private const string TrackColumns =
         "t.*, a.bpm AS detected_bpm, r.min AS range_min, r.max AS range_max, mb.bpm AS manual_bpm, m.rating AS rating, m.energy AS energy, " +
-        "lp.last_played AS last_played, lp.play_count AS play_count, lb.labels AS labels, " +
+        PlaysColumns + ", lb.labels AS labels, " +
         // Its versions (#9): how many, by the index on the key, and whether it's the DJ's first.
         "(SELECT COUNT(*) FROM tracks v WHERE v.version_key = t.version_key) AS version_count, IFNULL(sv.first, 0) AS version_first, " +
         // A file whose tags give no length (its audio behind a damaged tag, #220): as long as the analysis found.
         "CASE WHEN t.duration_ms > 0 THEN t.duration_ms ELSE COALESCE(a.length_ms, 0) END AS length_ms";
     private const string TrackJoins = JoinAnalysis + MarkJoins +
         " LEFT JOIN (SELECT path, MAX(played_utc) AS last_played, COUNT(*) AS play_count FROM plays GROUP BY path) lp ON lp.path = t.path " +
+        "LEFT JOIN itunes_songs its ON its.path = t.path " +
         "LEFT JOIN (SELECT tl.path, group_concat(l.name, char(31)) AS labels FROM track_labels tl JOIN labels l ON l.id = tl.label_id " +
         "GROUP BY tl.path) lb ON lb.path = t.path";
 
@@ -1363,14 +1403,25 @@ public sealed partial class LibraryDatabase
     /// Here each song's plays and labels are looked up by its path.
     /// </summary>
     private static readonly string OneTrackColumns = TrackColumns.Replace(
-        "lp.last_played AS last_played, lp.play_count AS play_count, lb.labels AS labels", PlaysAndLabelsOf("t.path"), StringComparison.Ordinal);
+        PlaysColumns + ", lb.labels AS labels", PlaysAndLabelsOf("t.path"), StringComparison.Ordinal);
+
+    /// <summary>
+    /// A song's last play and play count: GZJam's History (lp) with what iTunes or Music counted
+    /// (its, #97), added together. iTunes' plays never go into History: they'd be nights that
+    /// never happened.
+    /// </summary>
+    private const string PlaysColumns =
+        "NULLIF(MAX(IFNULL(lp.last_played, 0), IFNULL(its.last_played, 0)), 0) AS last_played, " +
+        "IFNULL(lp.play_count, 0) + IFNULL(its.play_count, 0) AS play_count, lp.last_played AS history_played";
 
     private const string OneTrackJoins = JoinAnalysis + MarkJoins;
 
     /// <summary>A song's last play, play count and labels, by its path (an index lookup each).</summary>
     private static string PlaysAndLabelsOf(string path) =>
-        $"(SELECT MAX(played_utc) FROM plays WHERE path = {path}) AS last_played, " +
-        $"(SELECT COUNT(*) FROM plays WHERE path = {path}) AS play_count, " +
+        $"NULLIF(MAX(IFNULL((SELECT MAX(played_utc) FROM plays WHERE path = {path}), 0), " +
+        $"IFNULL((SELECT last_played FROM itunes_songs WHERE path = {path}), 0)), 0) AS last_played, " +
+        $"(SELECT COUNT(*) FROM plays WHERE path = {path}) + IFNULL((SELECT play_count FROM itunes_songs WHERE path = {path}), 0) AS play_count, " +
+        $"(SELECT MAX(played_utc) FROM plays WHERE path = {path}) AS history_played, " +
         $"(SELECT group_concat(l.name, char(31)) FROM track_labels tl JOIN labels l ON l.id = tl.label_id WHERE tl.path = {path}) AS labels";
 
     /// <summary>Joins a track's analysis, if there is one for the file as it is now.</summary>

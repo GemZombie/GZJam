@@ -352,7 +352,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         if (TonightSince() is { } since)
         {
             foreach (Track track in value)
-                track.IsPlayedTonight = track.LastPlayedUtc >= since;
+                track.IsPlayedTonight = track.HistoryLastPlayedUtc >= since;
         }
         ReadyList ready = _ready is { } r && ReferenceEquals(r.Results, value) ? r : Ready(value, null);
         _ready = null;

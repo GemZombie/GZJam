@@ -145,7 +145,7 @@ public sealed partial class LibraryViewModel
                 continue;
             Track shown = ResultFor(version.Path) ?? version;
             if (TonightSince() is { } since)
-                shown.IsPlayedTonight = shown.LastPlayedUtc >= since;
+                shown.IsPlayedTonight = shown.HistoryLastPlayedUtc >= since;
             shown.HasVersionsChip = false;
             shown.AreVersionsOpen = false;
             shown.IsOtherVersion = true;

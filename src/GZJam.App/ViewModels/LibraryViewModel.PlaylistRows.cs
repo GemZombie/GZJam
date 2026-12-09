@@ -108,6 +108,13 @@ public sealed partial class LibraryViewModel
     /// <summary>The servers' playlists may have changed (read again, kept, a server added or gone): the panel follows.</summary>
     public void RefreshServerPlaylists() => SyncPlaylistRows();
 
+    /// <summary>The iTunes or Music library was read again, or turned off (#97): hearts, BPMs, plays and its playlists may have changed.</summary>
+    public void ITunesRead()
+    {
+        RefreshPlaylists();
+        RunSearch("iTunes read");
+    }
+
     /// <summary>Opens the folders a playlist is in, so its row shows (opened from elsewhere).</summary>
     private void ShowPlaylistRow(PlaylistInfo playlist)
     {

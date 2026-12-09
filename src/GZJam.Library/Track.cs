@@ -286,7 +286,13 @@ public sealed class Track : INotifyPropertyChanged
         }
     }
 
-    /// <summary>How many times the room has heard it, across all sessions.</summary>
+    /// <summary>
+    /// When the room last heard it by GZJam's History alone, not counting iTunes' plays (#97): what
+    /// "played tonight" goes by. <see cref="LastPlayedUtc"/> is the later of the two.
+    /// </summary>
+    public DateTime? HistoryLastPlayedUtc { get; set; }
+
+    /// <summary>How many times it's been played: across all sessions, and in iTunes or Music if that's on (#97).</summary>
     public int PlayCount
     {
         get;
@@ -423,7 +429,7 @@ public sealed class Track : INotifyPropertyChanged
 public sealed record LibraryRoot(long Id, string Path)
 {
     public string Name => System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)) is { Length: > 0 } name
-        ? name
+        ? FolderTree.Shown(name)
         : Path;
 }
 

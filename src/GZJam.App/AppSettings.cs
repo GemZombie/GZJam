@@ -290,6 +290,12 @@ public sealed class AppSettings
     public bool WriteTagsToFiles { get; set; }
 
     /// <summary>
+    /// The iTunes or Music library file read as a source (#97): <c>iTunes Library.xml</c>, or the
+    /// Music app's shared <c>Library.xml</c>. Null: off.
+    /// </summary>
+    public string? ITunesLibraryFile { get; set; }
+
+    /// <summary>
     /// Where songs from music servers are downloaded to (#283); null: a folder in the computer's
     /// Music folder (<see cref="ViewModels.ServersViewModel.DefaultDownloadsFolder"/>).
     /// </summary>

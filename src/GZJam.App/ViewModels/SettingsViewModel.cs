@@ -40,6 +40,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Settings › Servers.</summary>
     public ServersViewModel Servers => _owner.Servers;
 
+    /// <summary>Settings › Library › iTunes or Music (#97).</summary>
+    public ITunesViewModel ITunes => _owner.ITunes;
+
     /// <summary>Sync each server when GZJam starts (#283).</summary>
     public bool SyncServersAtStartup
     {

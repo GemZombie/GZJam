@@ -294,8 +294,8 @@ public sealed class RenameTests : IDisposable
 
         // The index itself is rebuilt from the file, album art depends on the folder, and roots
         // are the music folders, not songs. A server's catalog keeps where a song is on the server,
-        // not a file here.
-        string[] notMoved = ["tracks", "art", "roots", "server_catalog"];
+        // not a file here. iTunes' songs (#97) are where iTunes says they are: read again from it.
+        string[] notMoved = ["tracks", "art", "roots", "server_catalog", "itunes_songs"];
         Assert.Equal(tables.Except(notMoved).Order(), LibraryDatabase.MovedTables.Order());
     }
 }

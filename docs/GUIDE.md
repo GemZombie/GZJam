@@ -704,6 +704,48 @@ Settings › Library › **Import from Mixxx** brings over ratings (4-5 stars as
 heart), crates as labels, playlists, History, locked BPMs and hot cues 1 to 4. It shows what would
 come over first, only fills gaps (your GZJam marks stay), and never changes Mixxx.
 
+### Your iTunes or Music library
+
+If you keep your music in iTunes (Windows) or the Music app (Mac), keep organizing it there and
+play it in GZJam: turn on Settings › Library › **iTunes or Music library**. It isn't a one-time
+import. GZJam reads it again each time it starts and each time you change something in iTunes,
+and never changes iTunes or Music.
+
+- **Its playlists** are in the Playlists panel, in a folder called *iTunes*, with its playlist
+  folders as folders and smart playlists as the songs they hold now. Open, queue and play them
+  like any other. They follow iTunes: rename one there, or add a song, and it changes here too.
+  A change you make to one in GZJam lasts only until the next change in iTunes, so make it there,
+  or copy the playlist into one of your own.
+- **Stars become hearts:** 4 or 5 stars a ♥, 1 or 2 a broken heart, 3 nothing (stars iTunes
+  worked out from the album's rating don't count). Change the stars in iTunes and the heart
+  follows. A heart you set or take off in GZJam stays as you set it. On a Mac, that's Music's
+  *Rating* (View › Show View Options › Rating), not the star of *Favorite*: Apple doesn't share
+  Favorites with other programs.
+- **Plays:** iTunes' play count and last played date are added to GZJam's own in the *Played*
+  column and in `played:` searches. They aren't added to History, and a song you played in iTunes
+  today isn't marked as played tonight.
+- **A BPM typed into iTunes** becomes the song's BPM, unless you've set one in GZJam.
+- **Grouping and Comments** are in the song files already, and GZJam reads them anyway (see below).
+
+Where GZJam reads it from:
+
+- **Music on a Mac:** the Music app's library itself, as other DJ programs do. The first time,
+  the Mac asks whether GZJam may see your media library: say OK. If you said no, allow it in
+  System Settings › Privacy & Security › *Media & Apple Music*, then turn the setting off and on.
+- **iTunes on Windows:** the file iTunes shares, `iTunes Library.xml` in Music › iTunes. iTunes
+  only writes it with Edit › Preferences › Advanced › *Share iTunes Library XML with other
+  applications* turned on. If GZJam doesn't find it, it asks for the file.
+
+Its songs must be in your music folders to play. If some aren't (iTunes keeps its own in an
+*iTunes Media* folder), Settings says how many, and **ADD THEM** adds their folders to your music
+folders. Apple Music streams and songs only in iCloud can't be played: download them in iTunes
+first. Copy-protected purchases from before 2009 (`.m4p`) can't be played outside iTunes.
+
+Turn it off and its playlists and plays go. The hearts and BPMs it gave stay, as your own.
+**FILE…** picks a library file instead: another `iTunes Library.xml`, or one exported from Music
+(File › Library › *Export Library…*), which is read again each time you export it over the same
+file.
+
 ### Importing from other players
 
 - **Playlists:** Settings › Library › **Import playlists**. Save your playlists as `.m3u`
@@ -723,12 +765,14 @@ come over first, only fills gaps (your GZJam marks stay), and never changes Mixx
   others can keep a star rating inside each song file. GZJam reads them for your unrated songs
   and shows what it found: 4-5 stars become ♥, 1-2 stars a broken heart, 3 stay unrated. Songs
   you've rated in GZJam keep their rating. In a big library reading takes a few minutes. iTunes /
-  Music keeps its ratings in its own library rather than the files, so there's nothing to read there.
+  Music keeps its ratings in its own library rather than the files: see
+  [Your iTunes or Music library](#your-itunes-or-music-library).
   WMA files' ratings are read too.
 - **Grouping and Comments,** as iTunes, Music and many other players keep them, are in the song
   files themselves, so GZJam reads them without any import: show the *Grouping* and *Comment*
   columns, and search them (`grouping:balboa`). Handy if you sort your music by dance, feel or era
-  in those fields. (iTunes ratings and play counts aren't in the files.)
+  in those fields. (iTunes ratings and play counts aren't in the files: see
+  [Your iTunes or Music library](#your-itunes-or-music-library).)
 - **Any other tag** in your song files is read the same way: the composer, the conductor, a mood,
   the key, the dance or band leader in a tag of your own (foobar2000's and Mp3tag's custom fields,
   MediaMonkey's, iTunes'), whichever kind of file it's in. Show it as a column and search it

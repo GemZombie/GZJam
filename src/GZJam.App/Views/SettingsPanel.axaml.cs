@@ -1,7 +1,9 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using GZJam.Library;
 
 namespace GZJam.App.Views;
 
@@ -148,6 +150,50 @@ public partial class SettingsPanel : UserControl
     private void OnPlaylistFolderImportClick(object? sender, RoutedEventArgs e) => PlaylistFolderImportRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnFileRatingsClick(object? sender, RoutedEventArgs e) => FileRatingsRequested?.Invoke(this, EventArgs.Empty);
+
+    // ───────────── iTunes or Music (#97) ─────────────
+
+    private static readonly FilePickerFileType ITunesFiles = new("iTunes or Music library") { Patterns = ["*.xml"] };
+
+    /// <summary>On: the library file found where iTunes and Music keep it, or asked for. Off: its playlists and plays go.</summary>
+    private async void OnITunesSwitchClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ViewModels.SettingsViewModel vm)
+            return;
+        if (vm.ITunes.IsOn)
+            await vm.ITunes.TurnOffAsync();
+        else if (MusicApp.IsAvailable)
+            await vm.ITunes.TurnOnAsync(ViewModels.ITunesViewModel.MusicAppSource);   // the Mac: Music's library itself
+        else if (ITunesLibrary.FindFiles() is [var found, ..])
+            await vm.ITunes.TurnOnAsync(found);
+        else if (await PickITunesFileAsync() is { } picked)
+            await vm.ITunes.TurnOnAsync(picked);
+        ITunesSwitch.SetCurrentValue(ToggleButton.IsCheckedProperty, vm.ITunes.IsOn);
+    }
+
+    /// <summary>Another library file: turns it on with that one.</summary>
+    private async void OnITunesFileClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ViewModels.SettingsViewModel vm && await PickITunesFileAsync() is { } picked)
+            await vm.ITunes.TurnOnAsync(picked);
+    }
+
+    private async void OnITunesAddFoldersClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ViewModels.SettingsViewModel vm)
+            await vm.ITunes.AddOutsideFoldersAsync();
+    }
+
+    private async Task<string?> PickITunesFileAsync()
+    {
+        var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Your iTunes Library.xml, or a library exported from Music",
+            AllowMultiple = false,
+            FileTypeFilter = [ITunesFiles],
+        });
+        return files is [var file] ? file.TryGetLocalPath() : null;
+    }
 
     // ───────────── Servers ─────────────
 

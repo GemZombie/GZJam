@@ -444,6 +444,7 @@ public sealed class OrganizeAppTests
         Drag(s.App.Window, RowAt(s, view, "RightPane", "Voice memo"), MiddleOf(s, view, "LeftPane"));
 
         AppHarness.WaitFor(() => File.Exists(Path.Combine(s.Lindy, "Voice memo.mp3")));
+        AppHarness.WaitFor(() => s.Vm.LastDrop.IsCompleted);   // its last steps touch the library: done before it goes
         Assert.False(File.Exists(Path.Combine(s.Desktop, "Voice memo.mp3")));
     }
 
@@ -458,6 +459,7 @@ public sealed class OrganizeAppTests
         Drag(s.App.Window, RowAt(s, view, "RightPane", "Voice memo"), MiddleOf(s, view, "LeftPane"), RawInputModifiers.Control);
 
         AppHarness.WaitFor(() => File.Exists(Path.Combine(s.Lindy, "Voice memo.mp3")));
+        AppHarness.WaitFor(() => s.Vm.LastDrop.IsCompleted);   // its last steps touch the library: done before it goes
         Assert.True(File.Exists(Path.Combine(s.Desktop, "Voice memo.mp3")));
     }
 
@@ -471,6 +473,7 @@ public sealed class OrganizeAppTests
         Drag(s.App.Window, RowAt(s, view, "RightPane", "Voice memo"), RowAt(s, view, "RightPane", "Edits"));
 
         AppHarness.WaitFor(() => File.Exists(Path.Combine(s.Edits, "Voice memo.mp3")));
+        AppHarness.WaitFor(() => s.Vm.LastDrop.IsCompleted);   // its last steps touch the library: done before it goes
         Assert.False(File.Exists(Path.Combine(s.Desktop, "Voice memo.mp3")));
     }
 

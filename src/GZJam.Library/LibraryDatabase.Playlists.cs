@@ -6,14 +6,20 @@ namespace GZJam.Library;
 /// <param name="FollowsServer">The server whose playlist this is a kept copy of (#290): each sync makes it the server's again. Null for the DJ's own.</param>
 /// <param name="FolderId">The folder it's in (#354); null at the top.</param>
 /// <param name="Depth">How many folders deep: 0 at the top.</param>
+/// <param name="FollowsITunes">An iTunes or Music playlist (#97): each reading of iTunes makes it iTunes' again.</param>
 public sealed record PlaylistInfo(long Id, string Name, int Count, TimeSpan Length, string? FollowsServer = null,
-    long? FolderId = null, int Depth = 0)
+    long? FolderId = null, int Depth = 0, bool FollowsITunes = false)
 {
     public bool IsFromServer => FollowsServer is not null;
 
-    /// <summary>Its name, and for a server's, that it follows the server.</summary>
+    /// <summary>What it follows, a server or iTunes, by name; null for the DJ's own.</summary>
+    public string? Follows => FollowsServer ?? (FollowsITunes ? "iTunes" : null);
+
+    /// <summary>Its name, and for a server's or iTunes', that it follows it.</summary>
     public string Tip => FollowsServer is { } server
         ? $"{Name}{Environment.NewLine}Kept from {server}: each sync makes it the server's again, so change it there (or copy it into a playlist of your own)."
+        : FollowsITunes
+        ? $"{Name}{Environment.NewLine}From iTunes: it changes as you change it there, so change it there (or copy it into a playlist of your own)."
         : Name;
 }
 
@@ -39,7 +45,8 @@ public sealed partial class LibraryDatabase
             SELECT p.id, p.name, COUNT(e.id), COALESCE(SUM(t.duration_ms), 0),
                    (SELECT s.name FROM server_choices sc JOIN servers s ON s.id = sc.server_id
                     WHERE sc.playlist_id = p.id AND sc.kind = 'playlist' LIMIT 1),
-                   p.folder_id
+                   p.folder_id,
+                   EXISTS (SELECT 1 FROM itunes_playlists ip WHERE ip.gz_id = p.id AND ip.kind <> 1)
             FROM playlists p LEFT JOIN playlist_entries e ON e.playlist_id = p.id LEFT JOIN tracks t ON t.path = e.path
             GROUP BY p.id ORDER BY p.name COLLATE NOCASE;
             """;
@@ -49,7 +56,8 @@ public sealed partial class LibraryDatabase
         {
             long? folder = r.IsDBNull(5) ? null : r.GetInt64(5);
             playlists.Add(new PlaylistInfo(r.GetInt64(0), r.GetString(1), r.GetInt32(2), TimeSpan.FromMilliseconds(r.GetInt64(3)),
-                r.IsDBNull(4) ? null : r.GetString(4), folder, folder is { } f && depths.TryGetValue(f, out int d) ? d + 1 : 0));
+                r.IsDBNull(4) ? null : r.GetString(4), folder, folder is { } f && depths.TryGetValue(f, out int d) ? d + 1 : 0,
+                r.GetInt64(6) != 0));
         }
         return playlists;
     }
