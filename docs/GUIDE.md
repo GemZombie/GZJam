@@ -1135,10 +1135,14 @@ The gear in the top bar. Music keeps playing while it's open; DONE, Escape or a 
 **QUIT GZJAM**, at the bottom of the side column, closes GZJam itself: for Linux desktops that draw
 no title bar (and so no close button), or a touch screen. It asks first while the room hears music.
 
-- **Sound:** *Main output*, *Cue output*, *Split output*, *Booth output* and *Booth volume*, *Exclusive mode* (Windows), **Mono** (on: the room and headphones play mono, so the whole floor hears
-  instruments recorded on one side), **Auto gain** (on: songs are turned toward the same
-  loudness, so a quiet 1938 transfer and a loud remaster play at about the same level), **Target level** (how loud songs come out once matched: *Usual*, or 2, 4 or 7 dB lower for more headroom
-  on a mixer or PA that clips easily, so turn its channel up to make up for it), and **Buffer size** (Normal: higher if the sound crackles or drops out, see below).
+- **Sound:** under *Outputs*, *Main output*, *Cue output*, *Split output*, *Booth output* and *Booth
+  volume* (*Refresh device list* for one plugged in since GZJam opened). Under *Playback*, **Auto
+  gain** (on: songs are turned toward the same loudness, so a quiet 1938 transfer and a loud
+  remaster play at about the same level), **Target level** (how loud songs come out with it:
+  *Usual*, or 2, 4 or 7 dB lower for more headroom on a mixer or PA that clips easily, so turn its
+  channel up to make up for it) and **Mono** (on: the room and headphones play mono, so the whole
+  floor hears instruments recorded on one side). Under *Advanced*, **Buffer size** (Normal: higher
+  if the sound crackles or drops out, see below) and *Exclusive mode* (Windows).
 - **Decks:** *Decks* (one, two or four), *Deck size*, *Fade-out length*, *Load into playing deck* (Block it, Ask first, Allow
   it), *Pause live deck* (Tap, or Tap twice).
 - **Screen:** **Touch mode**: bigger keys, rows, menus and crossfader for fingers. Touch works

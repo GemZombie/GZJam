@@ -41,7 +41,11 @@
         <!-- Each setting: its usual name, a few words at most under it, and a "?" for the longer story -->
         <ScrollViewer x:Name="SoundPage" HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="20,16">
-            <TextBlock Classes="settings-group" Text="OUTPUTS" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="settings-group" Text="OUTPUTS" VerticalAlignment="Bottom" />
+              <Button Grid.Column="1" Classes="link" Content="Refresh device list" Command="{Binding RefreshDevicesCommand}"
+                      VerticalAlignment="Bottom" Margin="0,0,0,2" ToolTip.Tip="For a sound card or headphones plugged in since GZJam opened" />
+            </Grid>
             <Border Classes="settings-card">
               <StackPanel>
                 <Grid x:Name="MainOutputRow" Classes="settings-row" ColumnDefinitions="*,Auto">
@@ -56,24 +60,6 @@
                   </StackPanel>
                   <ComboBox x:Name="MainDeviceBox" Grid.Column="1" ItemsSource="{Binding MainDevices}" SelectedItem="{Binding MainDevice}" />
                 </Grid>
-                <StackPanel IsVisible="{Binding ShowsExclusiveSpeakers}">
-                  <Border Classes="settings-rule" />
-                  <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                    <StackPanel Spacing="2">
-                      <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Classes="setting" Text="Exclusive mode" />
-                        <Border Classes="help-dot" ToolTip.Tip="While GZJam is open, other programs' sounds (a notification, a browser) can't reach the room, and other music programs can't use the main output. For a laptop kept for gigs, with its output chosen by name, not Default.">
-                          <TextBlock Text="?" />
-                        </Border>
-                      </StackPanel>
-                      <TextBlock Classes="setting-help" Text="Only GZJam plays through the main output." />
-                      <TextBlock x:Name="WindowsDefaultHint" Classes="setting-help problem" Margin="0,4,0,0"
-                                 IsVisible="{Binding SpeakersAreWindowsDefault}"
-                                 Text="This is also Windows' default output, so other programs may not play. Choose another default in Windows' Sound settings." />
-                    </StackPanel>
-                    <ToggleButton x:Name="ExclusiveSpeakersSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding ExclusiveSpeakers}" />
-                  </Grid>
-                </StackPanel>
                 <Border Classes="settings-rule" />
                 <Grid x:Name="CueOutputRow" Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2" VerticalAlignment="Center">
@@ -124,21 +110,6 @@
                     <Button x:Name="BoothLouderButton" Classes="hw step" Content="+" Command="{Binding BoothLouderCommand}" />
                   </StackPanel>
                 </Grid>
-                <Button Classes="link" Content="Refresh device list" Command="{Binding RefreshDevicesCommand}"
-                        HorizontalAlignment="Left" Margin="8,-6,0,6" ToolTip.Tip="For a sound card or headphones plugged in since GZJam opened" />
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Classes="setting" Text="Buffer size" />
-                      <Border Classes="help-dot" ToolTip.Tip="A bigger buffer protects against crackles and drop-outs on a busy computer, but play, pause and the crossfader are heard a little later.">
-                        <TextBlock Text="?" />
-                      </Border>
-                    </StackPanel>
-                    <TextBlock Classes="setting-help" Text="Raise it if the sound crackles." />
-                  </StackPanel>
-                  <ComboBox x:Name="SoundBufferBox" Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding BufferChoices}" SelectedItem="{Binding BufferChoice}" />
-                </Grid>
               </StackPanel>
             </Border>
 
@@ -148,19 +119,6 @@
                        Text="{Binding VenueNote}" IsVisible="{Binding VenueNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Border Classes="settings-card">
               <StackPanel>
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Classes="setting" Text="Mono" />
-                      <Border Classes="help-dot" ToolTip.Tip="Both sides play the same in every output: the whole floor hears instruments recorded on one side, and you hear the room's sound with either ear. A venue can have its own, in its room EQ panel.">
-                        <TextBlock Text="?" />
-                      </Border>
-                    </StackPanel>
-                    <TextBlock Classes="setting-help" Text="The same sound on both sides." />
-                  </StackPanel>
-                  <ToggleButton x:Name="MonoSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding Mono}" />
-                </Grid>
-                <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -186,6 +144,55 @@
                   </StackPanel>
                   <ComboBox x:Name="LoudnessTargetBox" Grid.Column="1" ItemsSource="{Binding LoudnessTargetChoices}" SelectedItem="{Binding LoudnessTargetChoice}" />
                 </Grid>
+                <Border Classes="settings-rule" />
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Mono" />
+                      <Border Classes="help-dot" ToolTip.Tip="Both sides play the same in every output: the whole floor hears instruments recorded on one side, and you hear the room's sound with either ear. A venue can have its own, in its room EQ panel.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="The same sound on both sides." />
+                  </StackPanel>
+                  <ToggleButton x:Name="MonoSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding Mono}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="settings-group" Text="ADVANCED" />
+            <Border Classes="settings-card">
+              <StackPanel>
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Buffer size" />
+                      <Border Classes="help-dot" ToolTip.Tip="A bigger buffer protects against crackles and drop-outs on a busy computer, but play, pause and the crossfader are heard a little later.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Raise it if the sound crackles." />
+                  </StackPanel>
+                  <ComboBox x:Name="SoundBufferBox" Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding BufferChoices}" SelectedItem="{Binding BufferChoice}" />
+                </Grid>
+                <StackPanel IsVisible="{Binding ShowsExclusiveSpeakers}">
+                  <Border Classes="settings-rule" />
+                  <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="setting" Text="Exclusive mode" />
+                        <Border Classes="help-dot" ToolTip.Tip="While GZJam is open, other programs' sounds (a notification, a browser) can't reach the room, and other music programs can't use the main output. For a laptop kept for gigs, with its output chosen by name, not Default.">
+                          <TextBlock Text="?" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Classes="setting-help" Text="Only GZJam plays through the main output." />
+                      <TextBlock x:Name="WindowsDefaultHint" Classes="setting-help problem" Margin="0,4,0,0"
+                                 IsVisible="{Binding SpeakersAreWindowsDefault}"
+                                 Text="This is also Windows' default output, so other programs may not play. Choose another default in Windows' Sound settings." />
+                    </StackPanel>
+                    <ToggleButton x:Name="ExclusiveSpeakersSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding ExclusiveSpeakers}" />
+                  </Grid>
+                </StackPanel>
               </StackPanel>
             </Border>
           </StackPanel>
