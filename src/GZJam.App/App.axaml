@@ -131,6 +131,8 @@
       <StreamGeometry x:Key="IconSpeaker">M11 5L6 9H2v6h4l5 4z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14</StreamGeometry>
       <!-- Three lines, the last shorter: a list in order -->
       <StreamGeometry x:Key="IconPlaylist">M2 3h14M2 9h14M2 15h9</StreamGeometry>
+      <!-- A music note: iTunes' or Music's library (#97) -->
+      <StreamGeometry x:Key="IconNote">M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0z M20 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0z</StreamGeometry>
       <!-- A record: My music (#318) -->
       <StreamGeometry x:Key="IconMyMusic">M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M12 10a2 2 0 1 1 0 4a2 2 0 1 1 0-4z</StreamGeometry>
       <!-- A screen on its stand: This computer, in Files (#318) -->

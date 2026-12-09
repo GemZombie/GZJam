@@ -711,9 +711,15 @@ play it in GZJam: turn on Settings › Library › **iTunes or Music library**. 
 import. GZJam reads it again each time it starts and each time you change something in iTunes,
 and never changes iTunes or Music.
 
-- **Its playlists** are in the Playlists panel, in a folder called *iTunes*, with its playlist
-  folders as folders and smart playlists as the songs they hold now. Open, queue and play them
-  like any other. They follow iTunes: rename one there, or add a song, and it changes here too.
+- **It's a source of its own** in the library, under My music: **iTunes** (on a Mac too, for
+  the Music app's library). Choose it for all its songs, wherever they are, and search them as
+  you would My music. Under it in the tree are its playlists, in their folders as in iTunes, and
+  its own *Media* folder.
+  That folder isn't in My music, as the servers' downloads aren't; songs of yours that iTunes also
+  has stay in My music and show under iTunes too.
+- **Its playlists** are also in the Playlists panel, in a folder called *iTunes*, with smart
+  playlists as the songs they hold now. Open, queue and play them like any other. They follow
+  iTunes: rename one there, or add a song, and it changes here too.
   A change you make to one in GZJam lasts only until the next change in iTunes, so make it there,
   or copy the playlist into one of your own.
 - **Stars become hearts:** 4 or 5 stars a ♥, 1 or 2 a broken heart, 3 nothing (stars iTunes
@@ -725,6 +731,9 @@ and never changes iTunes or Music.
   column and in `played:` searches. They aren't added to History, and a song you played in iTunes
   today isn't marked as played tonight.
 - **A BPM typed into iTunes** becomes the song's BPM, unless you've set one in GZJam.
+- **Its names for songs with no tags:** a file with no title, artist, album, genre or year of
+  its own (WAV files usually have none) shows the ones iTunes keeps, and is found by them, rather
+  than a guess from its file name in italics. A file's own tags always win.
 - **Grouping and Comments** are in the song files already, and GZJam reads them anyway (see below).
 
 Where GZJam reads it from:
@@ -736,12 +745,13 @@ Where GZJam reads it from:
   only writes it with Edit › Preferences › Advanced › *Share iTunes Library XML with other
   applications* turned on. If GZJam doesn't find it, it asks for the file.
 
-Its songs must be in your music folders to play. If some aren't (iTunes keeps its own in an
-*iTunes Media* folder), Settings says how many, and **ADD THEM** adds their folders to your music
-folders. Apple Music streams and songs only in iCloud can't be played: download them in iTunes
+Its own *Media* folder (*iTunes Media* on Windows, *Music › Media* on a Mac) comes in by itself.
+Songs it has anywhere else must be in your music folders to play: Settings says how many aren't,
+and **ADD THEM** adds their folders to My music. Apple Music streams and songs only in iCloud can't be played: download them in iTunes
 first. Copy-protected purchases from before 2009 (`.m4p`) can't be played outside iTunes.
 
-Turn it off and its playlists and plays go. The hearts and BPMs it gave stay, as your own.
+Turn it off and its source, playlists and plays go, and its Media folder joins My music. The
+hearts and BPMs it gave stay, as your own.
 **FILE…** picks a library file instead: another `iTunes Library.xml`, or one exported from Music
 (File › Library › *Export Library…*), which is read again each time you export it over the same
 file.

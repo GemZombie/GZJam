@@ -352,7 +352,7 @@
                   <StackPanel Spacing="2">
                     <TextBlock Classes="setting" Text="iTunes or Music library" />
                     <TextBlock Classes="setting-help"
-                               Text="Its playlists, under Playlists. A heart from its stars (4 or 5 a ♥, 1 or 2 a broken heart), its plays in the Played column, and the BPMs typed into it. Kept up to date as you change them in iTunes or Music (on a Mac, GZJam asks first to see your Music library); a heart or BPM you set in GZJam stands. iTunes and Music aren't changed." />
+                               Text="A source of its own in the library: its songs, its playlists and its Media folder. A heart from its stars (4 or 5 a ♥, 1 or 2 a broken heart), its plays in the Played column, and the BPMs typed into it. Kept up to date as you change them in iTunes or Music (on a Mac, GZJam asks first to see your Music library); a heart or BPM you set in GZJam stands. iTunes and Music aren't changed." />
                     <TextBlock x:Name="ITunesStatusText" Classes="setting-help" FontWeight="SemiBold" Text="{Binding ITunes.StatusText}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4,0,0" IsVisible="{Binding ITunes.HasOutside}">
                       <TextBlock x:Name="ITunesOutsideText" Classes="setting-help" Text="{Binding ITunes.OutsideText}" VerticalAlignment="Center" />

@@ -752,6 +752,19 @@ public sealed partial class LibraryDatabase
                 folder_id    INTEGER
             );
             """,
+
+        // 40: iTunes' names for its songs (#97): title, artist, album, genre and year, as iTunes or
+        // Music keeps them. GZJam puts them in a song's own row where its file has none (a WAV has
+        // no tags); `named` says which (bits: 1 title, 2 artist, 4 album, 8 genre, 16 year), so
+        // they follow iTunes and go when it's turned off. Only adds.
+        """
+            ALTER TABLE itunes_songs ADD COLUMN title TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN artist TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN album TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN genre TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN year INTEGER;
+            ALTER TABLE itunes_songs ADD COLUMN named INTEGER NOT NULL DEFAULT 0;
+            """,
     ];
 
     /// <summary>
@@ -1117,10 +1130,11 @@ public sealed partial class LibraryDatabase
     /// each in folder order. A playlist keeps its own order.
     /// <paramref name="nearBpm"/> is how far <c>~bpm:</c> reaches either side (a fraction), unless
     /// the search says (<c>~bpm:140/5</c>). <paramref name="notInRoots"/>: music folders left out
-    /// (the servers' downloads folder, searching My music, #318).
+    /// (the servers' downloads folder, searching My music, #318). <paramref name="onlyITunes"/>: only
+    /// the songs iTunes or Music has (#97).
     /// </summary>
     public IReadOnlyList<Track> Search(string? text, FolderScope? scope = null, CancellationToken cancellationToken = default,
-        double nearBpm = DefaultNearBpm, long? playlist = null, IReadOnlyCollection<long>? notInRoots = null)
+        double nearBpm = DefaultNearBpm, long? playlist = null, IReadOnlyCollection<long>? notInRoots = null, bool onlyITunes = false)
     {
         var query = SearchQuery.Parse(text, nearBpm: nearBpm, tagKeys: TagKeys(text));
 
@@ -1139,6 +1153,8 @@ public sealed partial class LibraryDatabase
         }
         if (notInRoots is { Count: > 0 })
             sql.Append($" AND t.root_id NOT IN ({string.Join(", ", notInRoots)})");
+        if (onlyITunes)
+            sql.Append(" AND its.path IS NOT NULL");   // iTunes' or Music's songs (#97), wherever they are
         sql.Append(playlist is null
             ? $" ORDER BY {(query.Ranking is { } ranking ? ranking + ", " : "")}t.root_id, t.folder COLLATE NOCASE, t.track_number, t.file_name COLLATE NOCASE;"
             : " ORDER BY e.position;");

@@ -27,7 +27,7 @@ public partial class MainWindow
     private (Control Row, string? Path, string Name)? MusicFolderAt(Point at)
     {
         if (IsOver(FolderTree, at)
-            && FolderTree.GetVisualDescendants().OfType<FolderRow>().FirstOrDefault(r => IsOver(r, at)) is { DataContext: FolderNodeViewModel { IsFolder: true } node } row
+            && FolderTree.GetVisualDescendants().OfType<FolderRow>().FirstOrDefault(r => IsOver(r, at)) is { DataContext: FolderNodeViewModel { IsMyMusicFolder: true } node } row
             && !FileSources.IsIn(node.Node.FullPath, Vm.Servers.DownloadsFolder))
             return (row, node.Node.FullPath, node.Name);
         if (IsOver(SourceList, at)

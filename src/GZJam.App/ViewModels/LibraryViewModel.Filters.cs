@@ -81,7 +81,7 @@ public sealed partial class LibraryViewModel
     /// misspelled, or the corrected search finds nothing either.
     /// </summary>
     private (string Text, int Count)? DidYouMeanFor(string text, FolderScope? scope, CancellationToken cancel, double near, long? playlist,
-        IReadOnlyCollection<long>? notInRoots)
+        IReadOnlyCollection<long>? notInRoots, bool onlyITunes = false)
     {
         if (!HasWords(text))
             return null;
@@ -89,7 +89,7 @@ public sealed partial class LibraryViewModel
         cancel.ThrowIfCancellationRequested();
         if (SearchSpelling.Suggest(text, words) is not { } better)
             return null;
-        int count = _database.Search(better, scope, cancel, near, playlist, notInRoots).Count;
+        int count = _database.Search(better, scope, cancel, near, playlist, notInRoots, onlyITunes).Count;
         return count > 0 ? (better, count) : null;
     }
 

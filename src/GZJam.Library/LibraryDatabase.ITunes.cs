@@ -86,13 +86,16 @@ public sealed partial class LibraryDatabase
                 bpms[r.GetString(0)] = r.GetDouble(1);
         }
 
+        var givenNames = ReadGivenNames(c);
         Execute(c, "DELETE FROM itunes_songs;");
         using var insert = c.CreateCommand();
         insert.CommandText = """
-            INSERT OR IGNORE INTO itunes_songs (path, song_id, stars, play_count, last_played, bpm, protected, given_rating, given_bpm)
-            VALUES ($path, $id, $stars, $plays, $last, $bpm, $protected, $givenRating, $givenBpm);
+            INSERT OR IGNORE INTO itunes_songs (path, song_id, stars, play_count, last_played, bpm, protected, given_rating, given_bpm,
+                title, artist, album, genre, year)
+            VALUES ($path, $id, $stars, $plays, $last, $bpm, $protected, $givenRating, $givenBpm, $title, $artist, $album, $genre, $year);
             """;
-        string[] names = ["$path", "$id", "$stars", "$plays", "$last", "$bpm", "$protected", "$givenRating", "$givenBpm"];
+        string[] names = ["$path", "$id", "$stars", "$plays", "$last", "$bpm", "$protected", "$givenRating", "$givenBpm",
+            "$title", "$artist", "$album", "$genre", "$year"];
         foreach (string name in names)
             insert.Parameters.Add(new SqliteParameter(name, null));
         using var rate = c.CreateCommand();
@@ -161,8 +164,9 @@ public sealed partial class LibraryDatabase
                 givenBpm = fromITunes;
             }
 
+            ITunesNames? n = song.Names;
             object?[] values = [path, song.Id, song.Stars, song.PlayCount, song.LastPlayedUtc?.Ticks, song.Bpm,
-                song.Protected ? 1 : 0, givenRating, givenBpm];
+                song.Protected ? 1 : 0, givenRating, givenBpm, Named(n?.Title), Named(n?.Artist), Named(n?.Album), Named(n?.Genre), n?.Year];
             for (int i = 0; i < names.Length; i++)
                 insert.Parameters[names[i]].Value = values[i] ?? DBNull.Value;
             insert.ExecuteNonQuery();
@@ -174,6 +178,7 @@ public sealed partial class LibraryDatabase
             cmd.CommandText = "SELECT folder_id FROM itunes_library WHERE id = 1;";
             root = cmd.ExecuteScalar() as long?;
         }
+        GiveITunesNames(c, givenNames);   // its names for files with none of their own
         root = SyncITunesPlaylists(c, library.Playlists, paths, root);
         int playlists = library.Playlists.Count(p => p.Kind != ITunesPlaylistKind.Folder);
 
@@ -195,8 +200,10 @@ public sealed partial class LibraryDatabase
         return new ITunesSync(seen.Count, inLibrary, OutermostFolders(outside, library.MusicFolder, comparer), locked, playlists, hearts, typed);
     }
 
+    private static string? Named(string? name) => string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+
     /// <summary>
-    /// Turns the iTunes or Music library off: its plays and playlists go (a folder of them stays if
+    /// Turns the iTunes or Music library off: its plays, playlists and names go (a folder of them stays if
     /// the DJ put a playlist of their own in it). Hearts and BPMs it gave stay, as the DJ's own now:
     /// they may have played by them.
     /// </summary>
@@ -211,12 +218,22 @@ public sealed partial class LibraryDatabase
             root = cmd.ExecuteScalar() as long?;
         }
         SyncITunesPlaylists(c, [], new Dictionary<int, string>(), root, keepRoot: false);
+        GiveITunesNames(c, null, forget: true);   // its names go: the files' own, or none, again
         Execute(c, "DELETE FROM itunes_songs; DELETE FROM itunes_playlists; DELETE FROM itunes_library;");
         tx.Commit();
     }
 
     /// <summary>The name of the folder iTunes' playlists go in.</summary>
     public const string ITunesFolderName = "iTunes";
+
+    /// <summary>How many of the songs iTunes or Music has are in the library (#97).</summary>
+    public int CountITunesSongs()
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM tracks t JOIN itunes_songs its ON its.path = t.path;";
+        return Convert.ToInt32(cmd.ExecuteScalar());
+    }
 
     /// <summary>The folder iTunes' playlists are in, while it's on and has been read.</summary>
     public long? GetITunesFolder()

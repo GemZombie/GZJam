@@ -49,6 +49,46 @@ public sealed class ITunesLibraryTests : IDisposable
     }
 
     [Fact]
+    public void A_file_with_no_tags_takes_iTunes_names_which_follow_iTunes_and_go_when_its_off()
+    {
+        string bare = _lib.AddMp3("Swing/4 - Electronic Design.mp3");
+        string titled = _lib.AddMp3("Swing/titled.mp3", new TestMp3.Tags(Title: "My Own Title"));
+        _lib.AddRootAndScan();
+        var itunes = new FakeITunes();
+        itunes.Song(bare, name: "Electronic Design", artist: "Basie", album: "Live", genre: "Swing", year: 1957);
+        itunes.Song(titled, name: "iTunes' Title", artist: "Webb");
+        Sync(itunes);
+
+        Track song = Find(bare);
+        Assert.Equal(("Electronic Design", "Basie", "Live", "Swing", 1957), (song.Title, song.Artist, song.Album, song.Genre, song.Year!.Value));
+        Assert.False(song.IsTitleFromName);   // not the file name's guess, in italics
+        Assert.Equal(("My Own Title", "Webb"), (Find(titled).Title, Find(titled).Artist));   // the file's own tag wins, field by field
+        Assert.Single(_lib.Database.Search("basie electronic"), t => t.Path == bare);
+        Assert.Single(_lib.Database.Search("artist:basie"), t => t.Path == bare);
+
+        // Changed in iTunes: it follows.
+        itunes = new FakeITunes();
+        itunes.Song(bare, name: "Electronic Design", artist: "Count Basie");
+        itunes.Song(titled, name: "iTunes' Title", artist: "Webb");
+        Sync(itunes);
+        Assert.Equal(("Count Basie", null), (Find(bare).Artist, Find(bare).Album));
+
+        // The file given a tag of its own, and read again: its own stands.
+        TestMp3.Write(bare, new TestMp3.Tags(Title: "Tagged Now"));
+        File.SetLastWriteTimeUtc(bare, DateTime.UtcNow.AddMinutes(1));
+        _lib.Scanner.Scan(_lib.Database.GetRoots().Single());
+        _lib.Database.GiveITunesNames();
+        Assert.Equal(("Tagged Now", "Count Basie"), (Find(bare).Title, Find(bare).Artist));
+        Sync(itunes);
+        Assert.Equal("Tagged Now", Find(bare).Title);
+
+        // Off: its names go, the files' own stay.
+        _lib.Database.ForgetITunes();
+        Assert.Equal(("Tagged Now", null), (Find(bare).Title, Find(bare).Artist));
+        Assert.Equal(("My Own Title", null), (Find(titled).Title, Find(titled).Artist));
+    }
+
+    [Fact]
     public void A_file_that_isnt_an_iTunes_library_says_so()
     {
         Assert.Throws<FormatException>(() => ITunesLibrary.Read(new MemoryStream("<html><body/></html>"u8.ToArray())));
@@ -310,8 +350,8 @@ public sealed class ITunesLibraryTests : IDisposable
     }
 
     private static MusicAppItem Item(ulong id, string? path, long kind = 2, long location = 1, long rating = 0, bool computed = false,
-        long plays = 0, DateTime? last = null, long bpm = 0, bool drm = false) =>
-        new(id, location, kind, path, rating, computed, plays, last, bpm, drm);
+        long plays = 0, DateTime? last = null, long bpm = 0, bool drm = false, string? title = null, string? artist = null, long year = 0) =>
+        new(id, location, kind, path, rating, computed, plays, last, bpm, drm, title, artist, Year: year);
 
     private static MusicAppPlaylist List(ulong id, string name, ulong? parent = null, long kind = 0, long distinguished = 0,
         bool visible = true, bool master = false, params ulong[] items) =>
@@ -323,7 +363,7 @@ public sealed class ITunesLibraryTests : IDisposable
         var played = new DateTime(2026, 11, 20, 21, 30, 0, DateTimeKind.Utc);
         ITunesLibrary library = ITunesLibrary.FromMusicApp("/Users/dj/Music/Music/Media.localized/",
         [
-            Item(0xA1, "/Users/dj/Swing/a.mp3", rating: 80, plays: 3, last: played, bpm: 128),
+            Item(0xA1, "/Users/dj/Swing/a.mp3", rating: 80, plays: 3, last: played, bpm: 128, title: "Spherical", artist: "Basie", year: 1957),
             Item(0xA2, "/Users/dj/Swing/b.m4a", rating: 40, computed: true),
             Item(0xA3, null, location: 3),                          // Apple Music, not downloaded
             Item(0xA4, "/Users/dj/Movies/film.m4v", kind: 3),       // a movie
@@ -342,9 +382,9 @@ public sealed class ITunesLibraryTests : IDisposable
         Assert.Equal("/Users/dj/Music/Music/Media.localized", library.MusicFolder);
         Assert.Equal(
         [
-            new ITunesSong(1, "/Users/dj/Swing/a.mp3", 4, 3, played, 128, false),
-            new ITunesSong(2, "/Users/dj/Swing/b.m4a", null, 0, null, null, false),
-            new ITunesSong(3, "/Users/dj/Old/c.m4p", 1, 0, null, null, true),
+            new ITunesSong(1, "/Users/dj/Swing/a.mp3", 4, 3, played, 128, false, new ITunesNames("Spherical", "Basie", null, null, 1957)),
+            new ITunesSong(2, "/Users/dj/Swing/b.m4a", null, 0, null, null, false, new ITunesNames(null, null, null, null, null)),
+            new ITunesSong(3, "/Users/dj/Old/c.m4p", 1, 0, null, null, true, new ITunesNames(null, null, null, null, null)),
         ], library.Songs);
         Assert.Equal(["0000000000000003", "0000000000000004", "0000000000000005", "0000000000000007"], library.Playlists.Select(p => p.Id));
         ITunesPlaylist friday = library.Playlists[1];

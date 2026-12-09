@@ -44,6 +44,16 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     /// <summary>Reading the Mac's Music app library, not a file.</summary>
     public bool FromMusicApp => File == MusicAppSource;
 
+    /// <summary>
+    /// Its name as a source of the library (#97), beside My music: "iTunes", on a Mac too, as DJ
+    /// programs call the Music app's library ("Music app" beside "My music" read as two of the same).
+    /// </summary>
+    public string SourceName => "iTunes";
+
+    /// <summary>A music folder that's its own (#97): in its Media folder. It shows under its source, not in My music.</summary>
+    public bool IsOwnFolder(string path) =>
+        IsOn && Stamp?.MusicFolder is { Length: > 0 } media && FileSources.IsIn(path, media);
+
     /// <summary>What's read, for saying so: the file, or the Music app.</summary>
     private static string NameOf(string source) => source == MusicAppSource ? "the Music app" : source;
 
@@ -113,8 +123,10 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         if (!IsOn)
             return;
         Log.Info($"iTunes or Music library on: {NameOf(File!)}");
+        _owner.Library.SetITunes(SourceName);
         await Task.Run(Watch);
-        await ReadAsync(force: false);
+        // Unchanged, but read by 1.12.0-beta.1: its Media folder not taken in yet, or its names not kept.
+        await ReadAsync(force: await Task.Run(() => !HasOwnFolder() || _database.ITunesNamesMissing()));
     }
 
     /// <summary>Turns it on with the library file at <paramref name="file"/> (or <see cref="MusicAppSource"/>), and reads it.</summary>
@@ -135,10 +147,11 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(File));
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(StatusText));
+        _owner.Library.SetITunes(SourceName);
         await Task.Run(Watch);
         ITunesSync? sync = await ReadAsync(force: true);
         if (sync is not null)
-            _owner.ShowNotice($"iTunes: {Songs(sync.Songs)} and {Playlists(sync.Playlists)} read. Its playlists are under Playlists.", 6);
+            _owner.ShowNotice($"{SourceName}: {Songs(sync.Songs)} and {Playlists(sync.Playlists)} read. They're under {SourceName}, in the library.", 6);
         return sync;
     }
 
@@ -166,6 +179,7 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(FromMusicApp));
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(HasOutside));
+        _owner.Library.SetITunes(null);
         _owner.Library.ITunesRead();
     }
 
@@ -182,8 +196,49 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Reads the file and takes it in, unless (not <paramref name="force"/>) it's as it was when
     /// last read. Null if it wasn't read: off, unchanged, or it couldn't be (<see cref="Problem"/> says why).
+    /// Its songs in its own Media folder that GZJam hasn't got are taken in with no asking (#97):
+    /// the folder is added, under its source, and it's read again to match them.
     /// </summary>
     public async Task<ITunesSync?> ReadAsync(bool force)
+    {
+        ITunesSync? sync = await ReadOnceAsync(force);
+        if (sync is null || OwnFoldersMissing(sync) is not { Count: > 0 } own)
+            return sync;
+        Log.Info($"Adding {NameOf(File!)}'s own folders: {string.Join("; ", own)}");
+        foreach (string folder in own)
+            await _owner.Library.AddRootAsync(folder);
+        return await ReadOnceAsync(force: true) ?? sync;
+    }
+
+    /// <summary>
+    /// Its Media folder is in a music folder, or holds one, or has no songs (iTunes kept them
+    /// elsewhere): nothing to take in. A startup with none of those reads it even unchanged.
+    /// </summary>
+    private bool HasOwnFolder()
+    {
+        if (Stamp?.MusicFolder is not { Length: > 0 } media || !Directory.Exists(media)
+            || _database.GetRoots().Any(r => FileSources.IsIn(r.Path, media) || FileSources.IsIn(media, r.Path)))
+            return true;
+        try
+        {
+            return !Directory.EnumerateFiles(media, "*", SearchOption.AllDirectories).Any(LibraryScanner.IsAudioFile);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Folders of its songs, outside GZJam's music folders, that are its own (in its Media folder) and aren't music folders yet.</summary>
+    private List<string> OwnFoldersMissing(ITunesSync sync)
+    {
+        var roots = _database.GetRoots();
+        return sync.OutsideFolders
+            .Where(f => IsOwnFolder(f) && Directory.Exists(f) && !roots.Any(r => FileSources.IsIn(f, r.Path)))
+            .ToList();
+    }
+
+    private async Task<ITunesSync?> ReadOnceAsync(bool force)
     {
         if (File is not { } path)
             return null;

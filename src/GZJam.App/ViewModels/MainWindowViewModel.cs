@@ -165,6 +165,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Library.AlsoOnServers = Servers.AlsoOnAsync;
         Library.IsServersRoot = Servers.IsDownloadsRoot;   // the servers' songs, apart from My music (#318)
         Library.ServerFolderOf = Servers.ServerFolderOf;
+        Library.IsITunesRoot = root => ITunes.IsOwnFolder(root.Path);   // its own Media folder, apart from My music (#97)
+        if (ITunes.IsOn)
+            Library.SetITunes(ITunes.SourceName);   // its source from the start, as it was left
         Files = new FilesViewModel(this, database);   // the computer's files and USB sticks (#318)
         Library.FileNodes = Files.TreeNodes;
         Library.ListFiles = Files.ListAsync;
@@ -212,6 +215,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             return (Controls.SongSource.Stick, "From a USB stick, read into GZJam");
         if (Library.MusicFolders.Any(folder => FileSources.IsIn(track.Path, folder)))
             return (Controls.SongSource.MyMusic, "From My music");
+        if (Library.ITunesFolders.Any(folder => FileSources.IsIn(track.Path, folder)))
+            return (Controls.SongSource.MyMusic, $"From {Library.ITunesName}");
         return (Controls.SongSource.Files, $"From the computer's files: {Path.GetDirectoryName(track.Path)}");
     }
     public QueueViewModel Queue { get; }

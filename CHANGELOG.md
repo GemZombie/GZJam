@@ -13,7 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.12.0-beta.1.
+Changed:
+
+- **Your iTunes or Music library is a source of its own** (#97), beside My music in the library:
+  *iTunes*, on a Mac too. Choose it for all its songs, wherever they are; under it are
+  its playlists, in their folders, and its own Media folder, which comes in by itself and isn't
+  in My music any more. *Add them* in Settings is only for its songs kept somewhere else.
+- **iTunes' names for songs with no tags** (#97): a WAV, or any file with no title, artist, album,
+  genre or year of its own, shows and is found by the ones iTunes or Music keeps, not the file
+  name's guess in italics. A file's own tags win.
 
 ## 1.12.0-beta.1 (2026-12-09)
 

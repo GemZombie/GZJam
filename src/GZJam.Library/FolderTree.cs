@@ -45,6 +45,21 @@ public sealed class FolderNode
 
     public static string ServerPlaylistPath(string playlistId) => $"{ServerPlaylistsPath}/{playlistId}";
 
+    /// <summary>
+    /// In the iTunes or Music source (#97): one of its own folders (its Media folder, kept apart from
+    /// My music), or its playlists and their folders.
+    /// </summary>
+    public bool IsITunes { get; internal set; }
+
+    /// <summary>The playlists of iTunes or Music in the tree (#97): "Playlists", a folder of them, or one.</summary>
+    public bool IsITunesList { get; internal init; }
+
+    /// <summary>One of iTunes' or Music's playlists (#97), as GZJam keeps it (its ID among the playlists); null for anything else.</summary>
+    public long? PlaylistId { get; internal init; }
+
+    /// <summary>The root ID of iTunes' or Music's playlists in the tree: none of the music folders', servers' or Files'.</summary>
+    public const long ITunesListsRootId = long.MinValue;
+
     /// <summary>A place in Files (#318), or a folder in one; <see cref="FilesKind.None"/> for anything else.</summary>
     public FilesKind Files { get; internal init; }
 
@@ -69,6 +84,13 @@ public sealed class FolderNode
     public FolderScope Scope => new(RootId, RelativePath);
 
     internal void AddChild(FolderNode child) => _children.Add(child);
+
+    internal void MarkITunes()
+    {
+        IsITunes = true;
+        foreach (FolderNode child in _children)
+            child.MarkITunes();
+    }
     internal void InsertChild(int index, FolderNode child) => _children.Insert(index, child);
     internal void SortChildren()
     {
@@ -145,10 +167,52 @@ public static class FolderTree
     }
 
     /// <summary>
+    /// The playlists of iTunes or Music (#97), as GZJam keeps them in its folder of them
+    /// (<paramref name="folderId"/>): "Playlists", and under it their folders and lists, as in iTunes.
+    /// Null when it has none.
+    /// </summary>
+    public static FolderNode? BuildITunesLists(long? folderId, IEnumerable<PlaylistFolder> folders, IEnumerable<PlaylistInfo> playlists)
+    {
+        if (folderId is not { } top)
+            return null;
+        const string root = "\u0001itunes";
+        var group = new FolderNode(FolderNode.ITunesListsRootId, "Playlists", root, root) { IsITunes = true, IsITunesList = true };
+        var byParent = folders.ToLookup(f => f.ParentId);
+        var lists = playlists.Where(p => p.FollowsITunes).ToLookup(p => p.FolderId);
+        int Fill(FolderNode node, long parent, int depth)
+        {
+            int count = 0;
+            if (depth > 64)
+                return 0;   // a folder in itself: never from iTunes, but not forever
+            foreach (PlaylistFolder folder in byParent[parent].OrderBy(f => f.Name, NaturalComparer.Instance))
+            {
+                string path = $"{root}/f{folder.Id}";
+                var child = new FolderNode(FolderNode.ITunesListsRootId, folder.Name, path, path) { IsITunes = true, IsITunesList = true };
+                int inside = Fill(child, folder.Id, depth + 1);
+                child.TrackCount = inside;
+                node.AddChild(child);
+                count += inside;
+            }
+            foreach (PlaylistInfo list in lists[parent].OrderBy(p => p.Name, NaturalComparer.Instance))
+            {
+                string path = $"{root}/p{list.Id}";
+                node.AddChild(new FolderNode(FolderNode.ITunesListsRootId, list.Name, path, path)
+                    { IsITunes = true, IsITunesList = true, PlaylistId = list.Id, TrackCount = list.Count });
+                count++;
+            }
+            return count;
+        }
+        group.TrackCount = Fill(group, top, 0);
+        return group.Children.Count == 0 ? null : group;
+    }
+
+    /// <summary>
     /// Builds one tree per root from per-folder track counts. Only folders that contain audio
     /// (directly or below) appear, so cover-art and download folders stay out of the way.
     /// </summary>
-    public static IReadOnlyList<FolderNode> Build(IReadOnlyList<LibraryRoot> roots, IEnumerable<(long RootId, string Folder, int Count)> folderCounts)
+    /// <param name="itunesRoots">Music folders that are iTunes' or Music's own (#97): their folders are marked <see cref="FolderNode.IsITunes"/>.</param>
+    public static IReadOnlyList<FolderNode> Build(IReadOnlyList<LibraryRoot> roots, IEnumerable<(long RootId, string Folder, int Count)> folderCounts,
+        IReadOnlySet<long>? itunesRoots = null)
     {
         var rootNodes = roots.ToDictionary(r => r.Id, r => new FolderNode(r.Id, r.Name, "", r.Path));
         var nodes = new Dictionary<(long, string), FolderNode>();
@@ -188,7 +252,11 @@ public static class FolderTree
 
         var result = roots.Select(r => rootNodes[r.Id]).ToList();
         foreach (FolderNode root in result)
+        {
             root.SortChildren();
+            if (itunesRoots?.Contains(root.RootId) == true)
+                root.MarkITunes();
+        }
         return result;
     }
 }

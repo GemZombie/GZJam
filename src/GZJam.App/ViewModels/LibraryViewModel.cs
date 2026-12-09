@@ -300,7 +300,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     public partial double ScanPercent { get; private set; }
 
     /// <summary>My music has no music folder yet: what to do first, in place of the song list.</summary>
-    public bool HasNoRoots => HasLoaded && SelectedPlaylist is null && Source == LibrarySource.MyMusic && !Roots.Any(r => r.IsFolder);
+    public bool HasNoRoots => HasLoaded && SelectedPlaylist is null && Source == LibrarySource.MyMusic && !Roots.Any(r => r.IsMyMusicFolder);
     public bool HasNoResults => HasLoaded && !HasNoRoots && Results.Count == 0;
     public bool HasScope => SelectedFolder is not null || SelectedPlaylist is not null || SelectedServerPlaylist is not null;
     public string ScopeText => SelectedPlaylist is { } p ? $"in playlist {p.Name}"
@@ -308,7 +308,8 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         : SelectedFolder is { IsServer: true } s ? $"on {s.DisplayPath}: songs not on this computer are marked"
         : SelectedFolder is { IsFiles: true } files ? $"in {files.DisplayPath}"
         : SelectedFolder is { } f ? $"in {f.DisplayPath} · all subfolders"
-        : Source == LibrarySource.Servers ? "Every server" : "All of My music";
+        : Source == LibrarySource.Servers ? "Every server"
+        : Source == LibrarySource.ITunes ? $"All of {ITunesName}" : "All of My music";
     public string ResultSummary => Results.Count == 1 ? "1 track" : $"{Format.Count(Results.Count)} tracks";
 
     public string EmptyMessage
@@ -588,7 +589,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         RefreshTree();
         RefreshPlaylists();
         _suppressSearch = true;
-        Source = source ?? (Roots.Any(r => r.IsFolder) || !Roots.Any(r => r.IsServer) ? LibrarySource.MyMusic : LibrarySource.Servers);
+        Source = source ?? (Roots.Any(r => r.IsMyMusicFolder) || !Roots.Any(r => r.IsServer) ? LibrarySource.MyMusic : LibrarySource.Servers);
         if (!Sources.Any(s => s.Kind == Source))
             Source = LibrarySource.MyMusic;
         _suppressSearch = false;
@@ -737,6 +738,9 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
                      $"{Format.Count(result.Unchanged)} unchanged");
             if (result.ChangedAnything)
             {
+                // Songs read again have only their files' own tags: iTunes' names where those have none (#97).
+                if (ITunesName is not null && result.Added + result.Updated > 0)
+                    await Task.Run(_database.GiveITunesNames);
                 RefreshTree();
                 // A remembered folder may only exist once its root has been scanned (e.g. a fresh database).
                 RestorePendingSelection();
@@ -784,8 +788,11 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
 
         var roots = _database.GetRoots();
         _serversRoots = roots.Where(IsServersRoot).Select(r => r.Id).ToHashSet();
-        MusicFolders = roots.Where(r => !_serversRoots.Contains(r.Id)).Select(r => r.Path).ToList();
-        var tree = FolderTree.Build(roots.Where(r => !_serversRoots.Contains(r.Id)).ToList(), _database.GetFolderCounts());
+        _itunesRoots = ITunesName is null ? [] : roots.Where(r => !_serversRoots.Contains(r.Id) && IsITunesRoot(r)).Select(r => r.Id).ToHashSet();
+        MusicFolders = roots.Where(r => !_serversRoots.Contains(r.Id) && !_itunesRoots.Contains(r.Id)).Select(r => r.Path).ToList();
+        ITunesFolders = roots.Where(r => _itunesRoots.Contains(r.Id)).Select(r => r.Path).ToList();
+        _itunesCount = ITunesName is null ? 0 : _database.CountITunesSongs();
+        var tree = FolderTree.Build(roots.Where(r => !_serversRoots.Contains(r.Id)).ToList(), _database.GetFolderCounts(), _itunesRoots);
         Log.Info($"Library tree: {string.Join("; ", tree.Select(r => $"{r.FullPath}, {Format.Count(r.TrackCount)} songs in {r.Children.Count} folders"))}");
         var servers = _serverNodes ??= ServerNodes();
         var files = _fileNodes ??= FileNodes();
@@ -795,7 +802,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         // album's first song arrived) is made again. Made again, a tree stayed in memory with the
         // rows it had shown (Avalonia keeps them), so a sync, scanning with every song, filled
         // memory with copies of the server's thousands of folders (#286).
-        var all = tree.Concat(servers).Concat(files).ToList();
+        var all = (ITunesListsNode() is { } lists ? tree.Prepend(lists) : tree).Concat(servers).Concat(files).ToList();
         _suppressSearch = true;
         HoldRows();
         if (!firstBuild && !remake && Roots.Count == all.Count && Roots.Zip(all).All(p => SameRoot(p.First.Node, p.Second)))
@@ -830,7 +837,8 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     }
 
     private static bool SameRoot(FolderNode a, FolderNode b) =>
-        a.RootId == b.RootId && a.FullPath == b.FullPath && a.IsServer == b.IsServer && a.ServerId == b.ServerId && a.Files == b.Files;
+        a.RootId == b.RootId && a.FullPath == b.FullPath && a.IsServer == b.IsServer && a.ServerId == b.ServerId && a.Files == b.Files
+        && a.IsITunes == b.IsITunes;
 
     /// <summary>A music folder's or a server's place in the tree, opened as it was.</summary>
     private FolderNodeViewModel NewRoot(FolderNode node, HashSet<(long RootId, string Folder)> expanded, bool firstBuild)
@@ -844,8 +852,10 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         }
         foreach (var n in vm.SelfAndDescendants())
             n.IsExpanded = expanded.Contains(n.Key) || (firstBuild && n.IsRoot && n.IsFolder)
-                || (n.IsComputer && !_computerShown);   // open the first time it shows, as the DJ left it after
+                || (n.IsComputer && !_computerShown)   // open the first time it shows, as the DJ left it after
+                || (n.IsITunesList && n.Depth == 0 && !_itunesListsShown);
         _computerShown |= vm.IsComputer;
+        _itunesListsShown |= vm.IsITunesList;
         return vm;
     }
 
@@ -964,17 +974,25 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         }
         FolderScope? scope = SelectedPlaylist is null ? SelectedFolder?.Node.Scope : null;
         long? playlist = SelectedPlaylist?.Id;
+        bool onlyITunes = false;
+        if (SelectedPlaylist is null && Source == LibrarySource.ITunes && SelectedFolder is not { IsFolder: true })
+        {
+            // iTunes or Music (#97): one of its playlists, or all its songs, wherever they are.
+            scope = null;
+            playlist = SelectedFolder?.Node.PlaylistId;
+            onlyITunes = playlist is null;
+        }
         double near = NearBpm;
-        // All of My music: not the servers' downloads, which are theirs (#318).
-        IReadOnlyCollection<long>? notIn = playlist is null && scope is null ? _serversRoots : null;
+        // All of My music: not the servers' downloads, which are theirs (#318), nor iTunes' own folder (#97).
+        IReadOnlyCollection<long>? notIn = playlist is null && scope is null && !onlyITunes ? NotMyMusic : null;
 
         var started = System.Diagnostics.Stopwatch.StartNew();
         (string Text, int Count)? didYouMean = null;
         Task.Run(() =>
         {
-            var found = _database.Search(text, scope, cancel.Token, near, playlist, notIn);
+            var found = _database.Search(text, scope, cancel.Token, near, playlist, notIn, onlyITunes);
             if (found.Count == 0)
-                didYouMean = DidYouMeanFor(text, scope, cancel.Token, near, playlist, notIn);
+                didYouMean = DidYouMeanFor(text, scope, cancel.Token, near, playlist, notIn, onlyITunes);
             return Ready(found, Order, cancel.Token);   // the order now: the DJ may have sorted meanwhile
         }, cancel.Token).ContinueWith(t =>
         {
