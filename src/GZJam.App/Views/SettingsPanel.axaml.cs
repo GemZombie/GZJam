@@ -15,8 +15,17 @@ public enum SettingsSection
     Screen,
     Keys,
     Library,
+    Import,
     Servers,
     About,
+}
+
+/// <summary>One of the outputs on Settings › Sound, as the chips in the top bar name them.</summary>
+public enum SettingsOutput
+{
+    Main,
+    Cue,
+    Booth,
 }
 
 /// <summary>
@@ -33,9 +42,11 @@ public partial class SettingsPanel : UserControl
         NavVersionText.Text = $"GZJam {About.Version}";
         foreach ((RadioButton nav, _) in Sections)
             nav.IsCheckedChanged += (_, _) => ShowCheckedSection();
-        KeysIntroText.Text = $"Click a key, then press the new one. A key with {Shortcuts.Command}, or a function key (F1 to F12), works "
-            + "everywhere; a key on its own, or with Shift, works when you're not typing in a box (Escape leaves the search box). "
-            + "Enter, Space, Delete and the arrows in the lists, and Escape, stay as they are.";
+        KeysIntroText.Text = "Click a key, then press the new one.";
+        KeysHint.Child = new TextBlock { Text = "?" };
+        ToolTip.SetTip(KeysHint, $"A key with {Shortcuts.Command}, or a function key (F1 to F12), works everywhere; a key on its own, "
+            + "or with Shift, works when you're not typing in a box (Escape leaves the search box). Enter, Space, Delete and the arrows "
+            + "in the lists, and Escape, stay as they are.");
         // Ahead of the key itself, which Enter would press.
         KeysPage.AddHandler(KeyDownEvent, OnKeysPageKeyDown, RoutingStrategies.Tunnel);
         KeysPage.AddHandler(KeyUpEvent, OnKeysPageKeyUp, RoutingStrategies.Tunnel);
@@ -99,7 +110,7 @@ public partial class SettingsPanel : UserControl
     public event EventHandler? FileRatingsRequested;
 
     private (RadioButton Nav, Control Page)[] Sections =>
-        [(NavSound, SoundPage), (NavDecks, DecksPage), (NavScreen, ScreenPage), (NavKeys, KeysPage), (NavLibrary, LibraryPage), (NavServers, ServersPage),
+        [(NavSound, SoundPage), (NavDecks, DecksPage), (NavScreen, ScreenPage), (NavKeys, KeysPage), (NavLibrary, LibraryPage), (NavImport, ImportPage), (NavServers, ServersPage),
          (NavAbout, AboutPage)];
 
     /// <summary>The section showing.</summary>
@@ -107,6 +118,28 @@ public partial class SettingsPanel : UserControl
     {
         get => (SettingsSection)Math.Max(0, Array.FindIndex(Sections, s => s.Nav.IsChecked == true));
         set => Sections[(int)value].Nav.IsChecked = true;
+    }
+
+    /// <summary>
+    /// An output, as clicked in the top bar: scrolled to, lit for a moment, and its list of devices
+    /// open (a split output's cue has none). The first one on the page was the one changed by mistake.
+    /// </summary>
+    public void ShowOutput(SettingsOutput output)
+    {
+        (Grid row, ComboBox box) = output switch
+        {
+            SettingsOutput.Cue => (CueOutputRow, CueDeviceBox),
+            SettingsOutput.Booth => (BoothOutputRow, BoothDeviceBox),
+            _ => (MainOutputRow, MainDeviceBox),
+        };
+        row.BringIntoView();
+        row.Classes.Add("found");
+        Avalonia.Threading.DispatcherTimer.RunOnce(() => row.Classes.Remove("found"), TimeSpan.FromSeconds(2));
+        if (box.IsEffectivelyVisible && box.IsEffectivelyEnabled)
+        {
+            box.Focus();
+            box.IsDropDownOpen = true;
+        }
     }
 
     /// <summary>Puts the keyboard on DONE, so keys don't reach the decks or the library behind.</summary>

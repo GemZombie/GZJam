@@ -95,8 +95,8 @@
                   ToolTip.Tip="Stop the downloads after the song coming down: what's come so far stays, and SYNC (or Resume, for a whole server) goes on from there" />
         </StackPanel>
 
-        <!-- Outputs; click either to change them -->
-        <Button Grid.Column="4" Classes="output-chip" Click="OnOutputChipClick" ToolTip.Tip="Speaker output (click to change)">
+        <!-- Outputs; click one to change it: Settings opens on that output -->
+        <Button Grid.Column="4" Classes="output-chip" Click="OnOutputChipClick" Tag="{x:Static v:SettingsOutput.Main}" ToolTip.Tip="Main output (click to change)">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Border Classes="led green on" IsVisible="{Binding HasMainOutput}" />
             <Border Classes="led red on" IsVisible="{Binding !HasMainOutput}" />
@@ -111,7 +111,7 @@
             </StackPanel>
           </StackPanel>
         </Button>
-        <Button Grid.Column="5" Classes="output-chip" Click="OnOutputChipClick" ToolTip.Tip="Headphone output (click to change)">
+        <Button Grid.Column="5" Classes="output-chip" Click="OnOutputChipClick" Tag="{x:Static v:SettingsOutput.Cue}" ToolTip.Tip="Cue output (click to change)">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Border Classes="led green on" IsVisible="{Binding HasCueOutput}" />
             <Border Classes="led amber on" IsVisible="{Binding !HasCueOutput}" />
@@ -121,7 +121,7 @@
         </Button>
 
         <!-- The booth, only once one is chosen -->
-        <Button x:Name="BoothChip" Grid.Column="6" Classes="output-chip" Click="OnOutputChipClick" ToolTip.Tip="Booth output (click to change)"
+        <Button x:Name="BoothChip" Grid.Column="6" Classes="output-chip" Click="OnOutputChipClick" Tag="{x:Static v:SettingsOutput.Booth}" ToolTip.Tip="Booth output (click to change)"
                 IsVisible="{Binding ShowsBoothOutput}">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Border Classes="led green on" IsVisible="{Binding HasBoothOutput}" />

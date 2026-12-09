@@ -83,12 +83,12 @@ For a release you'd use at a dance, test your real library.
 - [ ] **Mono** (on by default): a song with an instrument on one side plays it on both.
 - [ ] Two loud songs blended light the **LIMIT** light, and the sound doesn't distort.
 - [ ] Moving the crossfader, the tempo and the volumes makes **no crackles**. If it does, set
-      *Protection against crackles* higher and try again.
-- [ ] **Splitter cable:** turn on *One output for both (splitter cable)*, with the speakers and
+      *Buffer size* higher and try again.
+- [ ] **Splitter cable:** turn on *Split output*, with the speakers and
       headphones on the splitter. The room plays only from the left plug, the preview only from
       the right. The top bar says "Left · …" and "Right · …". If they're swapped, note which way
       round the cable was.
-- [ ] **Booth** (Settings › Sound › Booth): it plays what the room hears, follows the crossfader,
+- [ ] **Booth** (Settings › Sound › Booth output): it plays what the room hears, follows the crossfader,
       never plays the preview, and *Booth volume* works. Choosing the speakers' own output for it
       is refused with a notice.
 
@@ -97,7 +97,7 @@ Do each while a song is playing to the room.
 - [ ] **The speakers' sound card:** within a couple of seconds GZJam says so and falls back to
       another output (never the headphones' own). Plug it back in: with a song on air, a notice
       says it switches when nothing is playing, and it does at the next gap; with nothing on air,
-      within a couple of seconds ("Speakers are back on …"). Once shared (*Speakers for GZJam alone* off, the default), and once
+      within a couple of seconds ("Speakers are back on …"). Once shared (*Exclusive mode* off, the default), and once
       GZJam's alone (Windows). The log says "Speaker output stopped", with how long there was no
       sound.
 - [ ] **The headphones,** while previewing a song: a notice says they're unplugged, CUE in the
@@ -141,7 +141,7 @@ Do each while a song is playing to the room.
 - [ ] **The installer** (`…-windows-x64-setup.exe`): "Windows protected your PC" › *More info* ›
       *Run anyway*. It installs without asking for an administrator.
 - [ ] **The portable `.zip`:** unpacked anywhere, `GZJam.exe` runs.
-- [ ] **Speakers for GZJam alone** (Settings › Sound, on by default) with a USB sound card chosen
+- [ ] **Exclusive mode** (Settings › Sound, on by default) with a USB sound card chosen
       by name: a notification or a browser video makes **no sound** in the speakers while GZJam is
       open; after closing GZJam they play there again.
 - [ ] The same with the **splitter cable**: still GZJam's alone.

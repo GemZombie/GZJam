@@ -38,8 +38,7 @@ before, run `./install.sh --uninstall` from that folder first, so the menu has o
 
 At startup GZJam asks GitHub whether there's a newer release, and says so in the top bar before
 the music starts. That one request sends nothing about you or your music, and GZJam never
-downloads or installs anything by itself. To turn it off: Settings › About › *Tell me when a new
-version is out*. To look yourself at any time: Settings › About › *Check now*.
+downloads or installs anything by itself. To turn it off: Settings › About › *Check for updates*. To look yourself at any time: Settings › About › *Check now*.
 
 Your hearts, labels, cues, playlists and History live in GZJam's library, not in your music
 files: back them up now and then with Settings › Library › *Back up…* (GZJam also keeps a copy of
@@ -56,7 +55,7 @@ GZJam is free and isn't signed with a paid certificate, so the first time you op
 
 ## If the sound crackles or drops out
 
-- Set **Settings › Sound › Protection against crackles** higher: High, then Highest. Play and the
+- Set **Settings › Sound › Buffer size** higher: High, then Highest. Play and the
   crossfader are heard a little later, which hardly matters for most DJing.
 - Use a wired output: Bluetooth speakers and headphones add delay and drop out.
 - Plug the sound card straight into the computer rather than through a hub or dock.

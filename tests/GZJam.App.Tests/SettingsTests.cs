@@ -94,7 +94,34 @@ public sealed class SettingsTests
     }
 
     [AvaloniaFact]
-    public void Speakers_for_gzjam_alone_is_off_by_default_shown_on_windows_and_remembered()
+    public void CUE_opens_the_cue_output_not_the_main_one()
+    {
+        using var app = new AppHarness();
+        var cue = app.Window.GetVisualDescendants().OfType<Button>()
+            .First(b => b.Classes.Contains("output-chip") && b.Tag is SettingsOutput.Cue);
+        Click(cue);
+        AppHarness.Settle(100);
+
+        Assert.Equal(SettingsSection.Sound, Panel(app).Section);
+        Assert.Contains("found", Panel(app).FindControl<Grid>("CueOutputRow")!.Classes);
+        Assert.DoesNotContain("found", Panel(app).FindControl<Grid>("MainOutputRow")!.Classes);
+        var cueBox = Panel(app).FindControl<ComboBox>("CueDeviceBox")!;
+        Assert.True(cueBox.IsDropDownOpen);
+        Assert.False(Panel(app).FindControl<ComboBox>("MainDeviceBox")!.IsDropDownOpen);
+        cueBox.IsDropDownOpen = false;
+    }
+
+    [AvaloniaFact]
+    public void Import_is_a_tab_of_its_own()
+    {
+        using var app = new AppHarness();
+        app.Window.OpenSettings(SettingsSection.Import);
+        Assert.True(Panel(app).FindControl<Control>("ImportPage")!.IsVisible);
+        Assert.False(Panel(app).FindControl<Control>("LibraryPage")!.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Exclusive_mode_is_off_by_default_shown_on_windows_and_remembered()
     {
         using var app = new AppHarness();
         app.Window.OpenSettings(SettingsSection.Sound);
@@ -132,7 +159,7 @@ public sealed class SettingsTests
     }
 
     [AvaloniaFact]
-    public void Protection_against_crackles_is_normal_by_default_has_four_levels_and_is_remembered()
+    public void Buffer_size_is_normal_by_default_has_four_levels_and_is_remembered()
     {
         using var app = new AppHarness();
         app.Window.OpenSettings(SettingsSection.Sound);
@@ -150,7 +177,7 @@ public sealed class SettingsTests
     [Theory]
     [InlineData("true", SoundBuffer.High)]     // extra protection was on: still as much
     [InlineData("false", SoundBuffer.Normal)]  // it was off: the new default
-    public void Settings_from_before_17_keep_their_protection_against_crackles(string extraBuffering, SoundBuffer expected)
+    public void Settings_from_before_17_keep_their_buffer_size(string extraBuffering, SoundBuffer expected)
     {
         string file = Path.Combine(Directory.CreateTempSubdirectory("gzjam-settings-").FullName, "settings.json");
         File.WriteAllText(file, $$"""{ "Mono": true, "ExtraBuffering": {{extraBuffering}} }""");
@@ -209,7 +236,7 @@ public sealed class SettingsTests
     }
 
     [AvaloniaFact]
-    public void One_output_for_both_is_its_own_switch_off_by_default()
+    public void Split_output_is_its_own_switch_off_by_default()
     {
         using var app = new AppHarness();
         app.Window.OpenSettings(SettingsSection.Sound);
@@ -229,7 +256,7 @@ public sealed class SettingsTests
     }
 
     [AvaloniaFact]
-    public void One_output_for_both_says_left_and_right_in_settings_and_the_top_bar()
+    public void Split_output_says_left_and_right_in_settings_and_the_top_bar()
     {
         // Shared, not GZJam's alone: another program (a GZJam being tried, say) may be using one.
         using var app = new AppHarness(settings: new AppSettings { MatchLoudness = false, ExclusiveSpeakers = false }, realOutputs: true);

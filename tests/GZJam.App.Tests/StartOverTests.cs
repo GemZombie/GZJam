@@ -50,7 +50,7 @@ public sealed class StartOverTests
         string? asked = null;
         vm.ConfirmAsync = (heading, _, _) => { asked = heading; return Task.FromResult(false); };
         await vm.Settings.StartOverCommand.ExecuteAsync(null);
-        Assert.Equal("Start over with an empty library?", asked);
+        Assert.Equal("Reset the library?", asked);
         Assert.False(requested);   // said no
 
         vm.ConfirmAsync = (_, _, _) => Task.FromResult(true);
@@ -59,7 +59,7 @@ public sealed class StartOverTests
         app.Play(0.2);
         await vm.Settings.StartOverCommand.ExecuteAsync(null);
         Assert.False(requested);
-        Assert.Equal("Pause the music first: starting over closes GZJam.", vm.Notice);
+        Assert.Equal("Pause the music first: resetting the library closes GZJam.", vm.Notice);
 
         vm.Deck1.TogglePlayCommand.Execute(null);
         await vm.Settings.StartOverCommand.ExecuteAsync(null);

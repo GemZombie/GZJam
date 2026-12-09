@@ -171,13 +171,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool SpeakersAreWindowsDefault =>
         ShowsExclusiveSpeakers && ExclusiveSpeakers && MainDevice is { IsDefault: true, FollowsSystemDefault: false };
 
-    /// <summary>Protection against crackles (see <see cref="AppSettings.SoundBuffer"/>).</summary>
+    /// <summary>Buffer size (see <see cref="AppSettings.SoundBuffer"/>): how much is buffered ahead, and so how late play is heard.</summary>
     public IReadOnlyList<Choice<SoundBuffer>> BufferChoices { get; } =
     [
-        new(SoundBuffer.Low, "Low: responds quickest"),
-        new(SoundBuffer.Normal, "Normal (recommended)"),
-        new(SoundBuffer.High, "High"),
-        new(SoundBuffer.Highest, "Highest"),
+        new(SoundBuffer.Low, "Low · 200 ms"),
+        new(SoundBuffer.Normal, "Normal · 350 ms (recommended)"),
+        new(SoundBuffer.High, "High · 600 ms"),
+        new(SoundBuffer.Highest, "Highest · 1 s"),
     ];
 
     public Choice<SoundBuffer> BufferChoice
@@ -640,15 +640,15 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         if (_owner.WhatTheRoomIsHearing() is not null)
         {
-            _owner.ShowNotice("Pause the music first: starting over closes GZJam.");
+            _owner.ShowNotice("Pause the music first: resetting the library closes GZJam.");
             return;
         }
         if (_owner.ConfirmAsync is null || !await _owner.ConfirmAsync(
-                "Start over with an empty library?",
+                "Reset the library?",
                 "GZJam closes and opens again with no music folders, as on its first day. Your music files aren't touched, " +
                 "and your Settings stay.\n\nThe old library (marks, labels, cues, playlists and History) isn't deleted: it's kept " +
                 $"in the \"{LibraryReset.PreviousLibraries}\" folder beside it.",
-                "Start over"))
+                "Reset"))
             return;
         Log.Info("Starting over with an empty library");
         _owner.RequestStartOver();

@@ -4,9 +4,24 @@ What changed in each release, newest first. Downloads are on the
 [Releases page](https://github.com/GemZombie/GZJam/releases).
 
 <!--
-Each pull request adds what a DJ would notice to "## Unreleased
+Each pull request adds what a DJ would notice to "## Unreleased", under "New", "Changed" and
+"Fixed" as needed. Releasing renames it "## <version> (<date>)" and starts a new, empty one. The
+release workflow refuses a version that has no section, and uses the section as the release's
+notes (tools/release-notes.sh). Bring ROADMAP.md up to date at the same time: it's the big
+picture, this is what changed. The whole routine: docs/RELEASING.md.
+-->
 
-Nothing yet since 1.12.0-beta.2.
+## Unreleased
+
+Changed:
+
+- **Settings, in plain words.** Each setting has a short, usual name (*Main output*, *Cue output*,
+  *Exclusive mode*, *Buffer size*, *Auto gain*, *Target level*, *BPM range*…) and one line under
+  it; the longer explanation is in the **?** beside it. The Library tab is grouped (Folders,
+  iTunes, Tags and search, Backup), with *Reset library* set apart at the bottom.
+- **Importing has a tab of its own:** Settings › Import, for Mixxx, playlists and ratings from files.
+- **Clicking CUE (or MAIN or BOOTH) in the top bar opens that output** in Settings › Sound, its
+  list already open, so you don't change the speakers by mistake.
 
 ## 1.12.0-beta.2 (2026-12-09)
 
