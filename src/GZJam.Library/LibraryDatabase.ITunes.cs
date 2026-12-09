@@ -48,11 +48,15 @@ public sealed partial class LibraryDatabase
         using var tx = c.BeginTransaction();
 
         // Each song by the path GZJam knows it by: on Windows and the Mac, iTunes may spell a
-        // folder's case differently.
+        // folder's case differently, and an accent may be one character or a letter and a mark
+        // (the Mac keeps names either way).
         var comparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
         var known = new Dictionary<string, string>(comparer);
         foreach (string path in Strings(c, "SELECT path FROM tracks;"))
+        {
             known.TryAdd(path, path);
+            known.TryAdd(Composed(path), path);
+        }
         var given = new Dictionary<string, (int Rating, double? Bpm)>(StringComparer.Ordinal);
         using (var cmd = c.CreateCommand())
         {
@@ -108,7 +112,7 @@ public sealed partial class LibraryDatabase
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (ITunesSong song in library.Songs)
         {
-            string path = known.TryGetValue(song.Path, out string? mine) ? mine : song.Path;
+            string path = known.TryGetValue(song.Path, out string? mine) || known.TryGetValue(Composed(song.Path), out mine) ? mine : song.Path;
             paths[song.Id] = path;
             if (!seen.Add(path))
                 continue;   // the same file twice in iTunes: the first stands
@@ -410,6 +414,9 @@ public sealed partial class LibraryDatabase
     /// song's folder's parent (an artist's, above the album), then only the outermost of them, most
     /// songs first.
     /// </summary>
+    private static string Composed(string path) =>
+        path.IsNormalized(System.Text.NormalizationForm.FormC) ? path : path.Normalize(System.Text.NormalizationForm.FormC);
+
     internal static IReadOnlyList<string> OutermostFolders(IEnumerable<string> songs, string? musicFolder, StringComparer comparer)
     {
         StringComparison comparison = comparer == StringComparer.Ordinal ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;

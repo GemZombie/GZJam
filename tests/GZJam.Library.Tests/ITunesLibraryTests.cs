@@ -297,6 +297,19 @@ public sealed class ITunesLibraryTests : IDisposable
     }
 
     [Fact]
+    public void An_accent_spelled_as_a_letter_and_a_mark_is_the_same_song()
+    {
+        // The Mac may keep "Café" as "Cafe" and a combining accent, while iTunes writes "é".
+        string a = _lib.AddMp3("Swing/Café.mp3");
+        _lib.AddRootAndScan();
+        var itunes = new FakeITunes();
+        itunes.Song(a.Normalize(System.Text.NormalizationForm.FormC), rating: 100, plays: 2);
+
+        Assert.Equal(1, Sync(itunes).InLibrary);
+        Assert.Equal((Rating.Loved, 2), (Find(a).Rating, Find(a).PlayCount));
+    }
+
+    [Fact]
     public void Turning_it_off_keeps_the_hearts_and_BPMs_it_gave()
     {
         string a = _lib.AddMp3("Swing/a.mp3");
