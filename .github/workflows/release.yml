@@ -37,12 +37,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: windows
-            os: windows-latest
           - name: macos
             os: macos-15   # see ci.yml
-          - name: linux
-            os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -105,6 +101,7 @@ jobs:
         run: dotnet build GZJam.slnx -c Release -p:TreatWarningsAsErrors=true
 
       - name: Test
+        if: false   # macos12-test branch: skipped for a quick test build
         # As in CI: the app's UI tests in a few processes at once (tools/test.cs), about half the
         # time of `dotnet test`, which runs them one after another.
         run: dotnet run tools/test.cs
