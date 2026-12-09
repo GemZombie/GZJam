@@ -718,7 +718,9 @@ and never changes iTunes or Music.
   or copy the playlist into one of your own.
 - **Stars become hearts:** 4 or 5 stars a ♥, 1 or 2 a broken heart, 3 nothing (stars iTunes
   worked out from the album's rating don't count). Change the stars in iTunes and the heart
-  follows. A heart you set or take off in GZJam stays as you set it.
+  follows. A heart you set or take off in GZJam stays as you set it. On a Mac, that's Music's
+  *Rating* (View › Show View Options › Rating), not the star of *Favorite*: Apple doesn't share
+  Favorites with other programs.
 - **Plays:** iTunes' play count and last played date are added to GZJam's own in the *Played*
   column and in `played:` searches. They aren't added to History, and a song you played in iTunes
   today isn't marked as played tonight.

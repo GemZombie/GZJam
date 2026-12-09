@@ -109,7 +109,8 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     {
         if (!IsOn)
             return;
-        Watch();
+        Log.Info($"iTunes or Music library on: {NameOf(File!)}");
+        await Task.Run(Watch);
         await ReadAsync(force: false);
     }
 
@@ -131,7 +132,7 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(File));
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(StatusText));
-        Watch();
+        await Task.Run(Watch);
         ITunesSync? sync = await ReadAsync(force: true);
         if (sync is not null)
             _owner.ShowNotice($"iTunes: {Songs(sync.Songs)} and {Playlists(sync.Playlists)} read. Its playlists are under Playlists.", 6);
@@ -241,12 +242,15 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     /// </summary>
     private async Task<ITunesSync?> ReadMusicAppAsync(bool force)
     {
-        if (!MusicApp.IsAvailable)
+        // Off the window's thread: the first look into Music's folder, and loading the framework, can
+        // wait on the Mac's permission prompts for as long as the DJ takes to answer them.
+        if (!await Task.Run(() => MusicApp.IsAvailable))
         {
+            Log.Info($"The Music app's library can't be read here: {MusicApp.LoadError ?? "not a Mac"}");
             Problem = "The Music app's library can only be read on a Mac. Choose a library file with FILE… instead.";
             return null;
         }
-        (long size, DateTime modified) = MusicApp.Stamp();
+        (long size, DateTime modified) = await Task.Run(MusicApp.Stamp);
         if (!force && modified != DateTime.MinValue && _database.GetITunesStamp() is { } stamp && stamp.File == MusicAppSource
             && stamp.FileSize == size && stamp.ModifiedUtc == modified)
         {

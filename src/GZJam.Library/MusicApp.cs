@@ -17,6 +17,9 @@ public sealed class MusicApp : IDisposable
     private static readonly Lazy<bool> Loaded = new(Load);
     private IntPtr _library;   // retained ITLibrary, kept so a later read only reloads it
 
+    /// <summary>Why the framework couldn't be loaded, on a Mac, for the log.</summary>
+    public static string? LoadError { get; private set; }
+
     /// <summary>On a Mac with the framework (macOS 10.13 and later have it).</summary>
     public static bool IsAvailable => OperatingSystem.IsMacOS() && Loaded.Value;
 
@@ -52,7 +55,18 @@ public sealed class MusicApp : IDisposable
         if (!OperatingSystem.IsMacOS() || !Directory.Exists(Framework))
             return false;
         // Since macOS 11 the framework's code is in the system's shared cache, not a file: load it by name.
-        return NativeLibrary.TryLoad(Path.Combine(Framework, "iTunesLibrary"), out _) && objc_getClass("ITLibrary") != IntPtr.Zero;
+        try
+        {
+            NativeLibrary.Load(Path.Combine(Framework, "iTunesLibrary"));
+            if (objc_getClass("ITLibrary") != IntPtr.Zero)
+                return true;
+            LoadError = "the framework has no ITLibrary class";
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException)
+        {
+            LoadError = ex.Message;
+        }
+        return false;
     }
 
     /// <summary>
@@ -71,7 +85,9 @@ public sealed class MusicApp : IDisposable
             else if (Responds(_library, "reloadData"))
                 SendBool(_library, Sel("reloadData"));
 
-            string? musicFolder = UrlPath(Send(_library, Sel("musicFolderLocation")));
+            // Music's Media folder: mediaFolderLocation on macOS 27, where musicFolderLocation gives nothing.
+            string? musicFolder = (Responds(_library, "mediaFolderLocation") ? UrlPath(Send(_library, Sel("mediaFolderLocation"))) : null)
+                                  ?? UrlPath(Send(_library, Sel("musicFolderLocation"))) ?? MediaFolder();
             var items = new List<MusicAppItem>();
             foreach (IntPtr item in Each(Send(_library, Sel("allMediaItems"))))
                 items.Add(Item(item));
@@ -84,6 +100,17 @@ public sealed class MusicApp : IDisposable
         {
             objc_autoreleasePoolPop(pool);
         }
+    }
+
+    /// <summary>
+    /// Music's Media folder where it usually is, beside its library (macOS 27's Music doesn't say
+    /// where it is, seen 2026-12-08): "Media.localized" on disk, shown as Media in Finder.
+    /// </summary>
+    private static string? MediaFolder()
+    {
+        string? music = Path.GetDirectoryName(LibraryBundle);
+        return music is null ? null
+            : new[] { "Media.localized", "Media" }.Select(name => Path.Combine(music, name)).FirstOrDefault(Directory.Exists);
     }
 
     private static IntPtr Open()
@@ -196,7 +223,12 @@ public sealed class MusicApp : IDisposable
 
     private static ulong? Number(IntPtr number) => number == IntPtr.Zero ? null : SendULong(number, Sel("unsignedLongLongValue"));
 
-    private static string? UrlPath(IntPtr url) => url == IntPtr.Zero ? null : String(Send(url, Sel("path")));
+    /// <summary>A file URL's path; a string as it is (a framework method may give either); else null, never an unknown message.</summary>
+    private static string? UrlPath(IntPtr url) =>
+        url == IntPtr.Zero ? null
+        : Responds(url, "isFileURL") ? String(Send(url, Sel("path")))
+        : Responds(url, "UTF8String") ? String(url)
+        : null;
 
     private static string? String(IntPtr nsString)
     {

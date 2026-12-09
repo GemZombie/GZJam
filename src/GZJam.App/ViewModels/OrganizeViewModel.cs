@@ -447,7 +447,11 @@ public sealed partial class OrganizeViewModel : ObservableObject
     public Task MoveAsync() => From is { } from && To is { Folder: { } to } ? ConfirmedMoveAsync(from, to) : Task.CompletedTask;
 
     /// <summary>Songs dropped: into a folder on either side, or the folder the other side is in.</summary>
-    public Task DropAsync(OrganizePane from, string to, bool copy) => copy ? SendAsync(from, to, move: false) : ConfirmedMoveAsync(from, to);
+    public Task DropAsync(OrganizePane from, string to, bool copy) =>
+        LastDrop = copy ? SendAsync(from, to, move: false) : ConfirmedMoveAsync(from, to);
+
+    /// <summary>The last drop, to its end (the library and both sides shown again): tests wait for it before cleaning up.</summary>
+    internal Task LastDrop { get; private set; } = Task.CompletedTask;
 
     private async Task ConfirmedMoveAsync(OrganizePane from, string to)
     {

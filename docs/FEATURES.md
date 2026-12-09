@@ -1331,7 +1331,12 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
   macOS stops the app, so `dotnet run` on a Mac can't use it). Watched through the
   `Music Library.musiclibrary` folder's files, which Music writes on each change; `reloadData`
   on the kept `ITLibrary` for a later read. CI's Mac checks the selectors exist
-  (`MissingSelectors`); a real library was first read by testers of 1.12.0-beta.1.
+  (`MissingSelectors`). Tried on macOS 27.2 (2026-12-08): read in 0.1 s, changes picked up within
+  seconds. Music's *Favorite* (a star icon since macOS 14) isn't in the framework at all (no
+  property or key; checked with the runtime's method list), only the 1-5 Rating, which Music now
+  hides by default. `musicFolderLocation` is nil there: `mediaFolderLocation`, else Media.localized
+  beside the library. The first look into ~/Music can wait on a permission prompt, so it's off the
+  window's thread.
 - **Elsewhere, the shared XML file** (`ITunesLibrary`): `iTunes Library.xml` on Windows, or a
   file exported from Music. Streamed with `XmlReader`: a 60k-song library is 100 MB+.
   Only `Track Type` File songs with a `file://` Location; not movies, TV or podcasts. Stars from
