@@ -29,6 +29,7 @@
             <RadioButton x:Name="NavScreen" Classes="settings-nav" GroupName="SettingsSections" Content="Screen" />
             <RadioButton x:Name="NavKeys" Classes="settings-nav" GroupName="SettingsSections" Content="Keys" />
             <RadioButton x:Name="NavLibrary" Classes="settings-nav" GroupName="SettingsSections" Content="Library" />
+            <RadioButton x:Name="NavImport" Classes="settings-nav" GroupName="SettingsSections" Content="Import" />
             <RadioButton x:Name="NavServers" Classes="settings-nav" GroupName="SettingsSections" Content="Servers" />
             <RadioButton x:Name="NavAbout" Classes="settings-nav" GroupName="SettingsSections" Content="About" />
           </StackPanel>
@@ -37,72 +38,67 @@
 
       <Panel>
         <!-- ───────────── Sound ───────────── -->
+        <!-- Each setting: its usual name, a few words at most under it, and a "?" for the longer story -->
         <ScrollViewer x:Name="SoundPage" HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="20,16">
-            <TextBlock Classes="settings-group" Text="OUTPUTS" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="settings-group" Text="OUTPUTS" VerticalAlignment="Bottom" />
+              <Button Grid.Column="1" Classes="link" Content="Refresh device list" Command="{Binding RefreshDevicesCommand}"
+                      VerticalAlignment="Bottom" Margin="0,0,0,2" ToolTip.Tip="For a sound card or headphones plugged in since GZJam opened" />
+            </Grid>
             <Border Classes="settings-card">
               <StackPanel>
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                <Grid x:Name="MainOutputRow" Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Border Classes="led on red" VerticalAlignment="Center" />
-                      <TextBlock Classes="setting" Text="Speakers" />
+                      <TextBlock Classes="setting" Text="Main output" />
                     </StackPanel>
                     <TextBlock Classes="setting-help" Text="What the room hears." IsVisible="{Binding !SplitOutput}" />
                     <TextBlock x:Name="SpeakersSplitHelp" Classes="setting-help" IsVisible="{Binding SplitOutput}"
-                               Text="What the room hears: the left side of this output." />
+                               Text="The left side of the split output." />
                   </StackPanel>
                   <ComboBox x:Name="MainDeviceBox" Grid.Column="1" ItemsSource="{Binding MainDevices}" SelectedItem="{Binding MainDevice}" />
                 </Grid>
-                <StackPanel IsVisible="{Binding ShowsExclusiveSpeakers}">
-                  <Border Classes="settings-rule" />
-                  <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                    <StackPanel Spacing="2">
-                      <TextBlock Classes="setting" Text="Speakers for GZJam alone" />
-                      <TextBlock Classes="setting-help"
-                                 Text="While GZJam is open, other programs' sounds (a notification, a browser) can't reach the room, and other music programs can't use these speakers. For a laptop kept for gigs. For an output chosen by name, not Default." />
-                      <TextBlock x:Name="WindowsDefaultHint" Classes="setting-help" FontWeight="SemiBold" Margin="0,4,0,0"
-                                 IsVisible="{Binding SpeakersAreWindowsDefault}"
-                                 Text="These speakers are also Windows' default output, so other programs may refuse to play while GZJam is open. To keep them playing, choose another output in Windows' Sound settings." />
+                <Border Classes="settings-rule" />
+                <Grid x:Name="CueOutputRow" Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Border Classes="led on amber" VerticalAlignment="Center" />
+                      <TextBlock Classes="setting" Text="Cue output" />
                     </StackPanel>
-                    <ToggleButton x:Name="ExclusiveSpeakersSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding ExclusiveSpeakers}" />
-                  </Grid>
-                </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Your headphones. Never goes to the room." />
+                    <TextBlock x:Name="HeadphonesDefaultHint" Classes="setting-help problem" Margin="0,4,0,0"
+                               IsVisible="{Binding HeadphonesFollowDefault}" TextWrapping="Wrap"
+                               Text="Default can move to the room's output when the headphones are unplugged. Choose them by name." />
+                  </StackPanel>
+                  <ComboBox x:Name="CueDeviceBox" Grid.Column="1" ItemsSource="{Binding CueDevices}" SelectedItem="{Binding CueDevice}"
+                            IsVisible="{Binding !SplitOutput}" />
+                  <TextBlock x:Name="CueSplitText" Grid.Column="1" Classes="setting-help" VerticalAlignment="Center" MaxWidth="260"
+                             TextAlignment="Right" IsVisible="{Binding SplitOutput}" Text="The right side of the split output" />
+                </Grid>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="One output for both (splitter cable)" />
-                    <TextBlock Classes="setting-help"
-                               Text="For a laptop with one output. Plug a splitter cable into it: the room plays from the left plug, your headphones from the right. Hearing it the wrong way round? Swap the two plugs." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Split output" />
+                      <Border Classes="help-dot" ToolTip.Tip="For a laptop with one output. Plug a splitter cable into it: the room plays from the left plug, your headphones from the right. Hearing it the wrong way round? Swap the two plugs.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Main on the left, cue on the right, from one output." />
                   </StackPanel>
                   <ToggleButton x:Name="SplitOutputSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center"
                                 IsChecked="{Binding SplitOutput}" IsEnabled="{Binding CanSplitOutput}" />
                 </Grid>
                 <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <Border Classes="led on amber" VerticalAlignment="Center" />
-                      <TextBlock Classes="setting" Text="Headphones" />
-                    </StackPanel>
-                    <TextBlock Classes="setting-help" Text="Only you hear this. It never goes to the room. Unplugged, they go quiet, and come back when plugged in." />
-                    <TextBlock x:Name="HeadphonesDefaultHint" Classes="setting-help" FontWeight="SemiBold" Margin="0,4,0,0"
-                               IsVisible="{Binding HeadphonesFollowDefault}" TextWrapping="Wrap"
-                               Text="Default follows the computer's own choice: unplug the headphones and it may move the preview to another output, even the room's. Choose them by name." />
-                  </StackPanel>
-                  <ComboBox x:Name="CueDeviceBox" Grid.Column="1" ItemsSource="{Binding CueDevices}" SelectedItem="{Binding CueDevice}"
-                            IsVisible="{Binding !SplitOutput}" />
-                  <TextBlock x:Name="CueSplitText" Grid.Column="1" Classes="setting-help" VerticalAlignment="Center" MaxWidth="260"
-                             TextAlignment="Right" IsVisible="{Binding SplitOutput}" Text="The right side of the speakers' output" />
-                </Grid>
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                <Grid x:Name="BoothOutputRow" Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Border Classes="led on accent" VerticalAlignment="Center" />
-                      <TextBlock Classes="setting" Text="Booth" />
+                      <TextBlock Classes="setting" Text="Booth output" />
                     </StackPanel>
-                    <TextBlock Classes="setting-help" Text="A speaker for you at the DJ table: what the room hears, at its own volume." />
+                    <TextBlock Classes="setting-help" Text="The room's sound, at its own volume." />
                   </StackPanel>
                   <ComboBox x:Name="BoothDeviceBox" Grid.Column="1" ItemsSource="{Binding BoothDevices}" SelectedItem="{Binding BoothDevice}" />
                 </Grid>
@@ -113,17 +109,6 @@
                     <TextBlock x:Name="BoothVolumeText" Classes="mono" Text="{Binding BoothVolumeText}" MinWidth="58" TextAlignment="Center" VerticalAlignment="Center" />
                     <Button x:Name="BoothLouderButton" Classes="hw step" Content="+" Command="{Binding BoothLouderCommand}" />
                   </StackPanel>
-                </Grid>
-                <Button Classes="link" Content="Plugged something in? Refresh the list" Command="{Binding RefreshDevicesCommand}"
-                        HorizontalAlignment="Left" Margin="8,-6,0,6" />
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Classes="setting" Text="Protection against crackles" />
-                    <TextBlock Classes="setting-help"
-                               Text="If the sound crackles or drops out on this computer, choose a higher one. The higher it is, the later play and the crossfader are heard: Low 0.2 s, Normal 0.35 s, High 0.6 s, Highest 1 s." />
-                  </StackPanel>
-                  <ComboBox x:Name="SoundBufferBox" Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding BufferChoices}" SelectedItem="{Binding BufferChoice}" />
                 </Grid>
               </StackPanel>
             </Border>
@@ -136,30 +121,78 @@
               <StackPanel>
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Mono" />
-                    <TextBlock Classes="setting-help"
-                               Text="Both sides play the same, in the speakers, booth and headphones: the whole floor hears instruments recorded on one side, and you hear what the room hears, with either ear. A venue can have its own, in its room EQ panel." />
-                  </StackPanel>
-                  <ToggleButton x:Name="MonoSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding Mono}" />
-                </Grid>
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Match loudness" />
-                    <TextBlock Classes="setting-help"
-                               Text="Quiet old transfers and loud remasters play at about the same level. Adjust a song in its EQ panel (GAIN)." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Auto gain" />
+                      <Border Classes="help-dot" ToolTip.Tip="Quiet old transfers and loud remasters play at about the same loudness. Adjust a single song with GAIN in its EQ panel.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Every song at about the same loudness." />
                   </StackPanel>
                   <ToggleButton x:Name="MatchLoudnessSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding MatchLoudness}" />
                 </Grid>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto" IsEnabled="{Binding MatchLoudness}">
                   <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Classes="setting" Text="Matched level" />
-                    <TextBlock Classes="setting-help"
-                               Text="How loud songs come out once matched. Lower leaves more headroom, for a mixer or PA that clips easily: turn the mixer's channel up to make up for it. A venue can have its own, in its room EQ panel." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Target level" />
+                      <Border Classes="help-dot" ToolTip.Tip="How loud songs come out with auto gain. Lower leaves more headroom, for a mixer or PA that clips easily: turn the mixer's channel up to make up for it. A venue can have its own, in its room EQ panel.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Lower leaves more headroom." />
                   </StackPanel>
                   <ComboBox x:Name="LoudnessTargetBox" Grid.Column="1" ItemsSource="{Binding LoudnessTargetChoices}" SelectedItem="{Binding LoudnessTargetChoice}" />
                 </Grid>
+                <Border Classes="settings-rule" />
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Mono" />
+                      <Border Classes="help-dot" ToolTip.Tip="Both sides play the same in every output: the whole floor hears instruments recorded on one side, and you hear the room's sound with either ear. A venue can have its own, in its room EQ panel.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="The same sound on both sides." />
+                  </StackPanel>
+                  <ToggleButton x:Name="MonoSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding Mono}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="settings-group" Text="ADVANCED" />
+            <Border Classes="settings-card">
+              <StackPanel>
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Buffer size" />
+                      <Border Classes="help-dot" ToolTip.Tip="A bigger buffer protects against crackles and drop-outs on a busy computer, but play, pause and the crossfader are heard a little later.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Raise it if the sound crackles." />
+                  </StackPanel>
+                  <ComboBox x:Name="SoundBufferBox" Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding BufferChoices}" SelectedItem="{Binding BufferChoice}" />
+                </Grid>
+                <StackPanel IsVisible="{Binding ShowsExclusiveSpeakers}">
+                  <Border Classes="settings-rule" />
+                  <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="setting" Text="Exclusive mode" />
+                        <Border Classes="help-dot" ToolTip.Tip="While GZJam is open, other programs' sounds (a notification, a browser) can't reach the room, and other music programs can't use the main output. For a laptop kept for gigs, with its output chosen by name, not Default.">
+                          <TextBlock Text="?" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Classes="setting-help" Text="Only GZJam plays through the main output." />
+                      <TextBlock x:Name="WindowsDefaultHint" Classes="setting-help problem" Margin="0,4,0,0"
+                                 IsVisible="{Binding SpeakersAreWindowsDefault}"
+                                 Text="This is also Windows' default output, so other programs may not play. Choose another default in Windows' Sound settings." />
+                    </StackPanel>
+                    <ToggleButton x:Name="ExclusiveSpeakersSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding ExclusiveSpeakers}" />
+                  </Grid>
+                </StackPanel>
               </StackPanel>
             </Border>
           </StackPanel>
@@ -172,17 +205,21 @@
             <Border Classes="settings-card">
               <StackPanel>
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <TextBlock Classes="setting" Text="Decks" />
-                    <TextBlock Classes="setting-help" Text="One: the song playing, with the next song atop the queue and no crossfader, for playing from a list. Two: the usual. Four: 3 and 4 under 1 and 2, each half height; the crossfader fades 1 and 3 against 2 and 4." />
+                    <Border Classes="help-dot" ToolTip.Tip="One: the song playing, with the next song atop the queue and no crossfader, for playing from a list. Two: the usual. Four: 3 and 4 under 1 and 2, each half height; the crossfader fades 1 and 3 against 2 and 4.">
+                      <TextBlock Text="?" />
+                    </Border>
                   </StackPanel>
                   <ComboBox x:Name="DeckCountBox" Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding DeckCountChoices}" SelectedItem="{Binding DeckCountChoice}" />
                 </Grid>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <TextBlock Classes="setting" Text="Deck size" />
-                    <TextBlock Classes="setting-help" Text="Compact decks leave the library and queue more songs; hidden ones leave the most, with one line at the top for what's playing and what's next. Also from the switch in the top bar, its keys (see Keys), or the grip under the decks." />
+                    <Border Classes="help-dot" ToolTip.Tip="Compact decks leave the library and queue more room; hidden ones leave the most, with one line at the top for what's playing and what's next. Also from the switch in the top bar, its keys, or the grip under the decks.">
+                      <TextBlock Text="?" />
+                    </Border>
                   </StackPanel>
                   <ComboBox x:Name="DeckSizeBox" Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding DeckSizeChoices}" SelectedItem="{Binding DeckSizeChoice}" />
                 </Grid>
@@ -190,7 +227,7 @@
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
                     <TextBlock Classes="setting" Text="Fade-out length" />
-                    <TextBlock Classes="setting-help" Text="How long a deck's FADE OUT key takes to bring it down to silence." />
+                    <TextBlock Classes="setting-help" Text="How long FADE OUT takes." />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                     <Button Classes="hw step" Content="−" Command="{Binding FadeOutShorterCommand}" />
@@ -209,16 +246,21 @@
               <StackPanel>
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Classes="setting" Text="Loading a playing deck" />
-                    <TextBlock Classes="setting-help" Text="When a song is dropped on the deck the room hears (ON AIR). One playing OFF AIR always takes it." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Load into playing deck" />
+                      <Border Classes="help-dot" ToolTip.Tip="When a song is dropped on the deck the room hears (ON AIR). A deck playing OFF AIR always takes it.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="A song dropped on the ON AIR deck." />
                   </StackPanel>
                   <ComboBox Grid.Column="1" ItemsSource="{Binding LoadChoices}" SelectedItem="{Binding LoadChoice}" />
                 </Grid>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Classes="setting" Text="Pausing or fading out the live deck" />
-                    <TextBlock Classes="setting-help" Text="The deck the room is hearing. Tap twice: PAUSE and FADE OUT each need a second tap." />
+                    <TextBlock Classes="setting" Text="Pause live deck" />
+                    <TextBlock Classes="setting-help" Text="PAUSE and FADE OUT on the ON AIR deck." />
                   </StackPanel>
                   <ComboBox Grid.Column="1" ItemsSource="{Binding PauseChoices}" SelectedItem="{Binding PauseChoice}" />
                 </Grid>
@@ -235,35 +277,42 @@
               <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
                   <TextBlock Classes="setting" Text="Touch mode" />
-                  <TextBlock Classes="setting-help" Text="Bigger keys, rows, menus and crossfader for fingers. Dragging works by touch either way." />
+                  <TextBlock Classes="setting-help" Text="Bigger controls for a touch screen." />
                 </StackPanel>
                 <ToggleButton x:Name="TouchModeSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding TouchMode}" />
               </Grid>
             </Border>
             <!-- #464 -->
-            <TextBlock Classes="settings-group" Text="NOW-PLAYING SCREEN" />
+            <TextBlock Classes="settings-group" Text="NOW-PLAYING DISPLAY" />
             <Border Classes="settings-card">
               <StackPanel>
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="On a second monitor" />
-                    <TextBlock Classes="setting-help" Text="What's playing, large, with its album art and the last few songs: full screen on the other monitor (a portable one, say), for the dancers. It shows whenever one's plugged in, never on yours. Esc on it, or its key (see Keys), turns it off." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Now-playing display" />
+                      <Border Classes="help-dot" ToolTip.Tip="What's playing, large, with its album art and the last few songs, full screen on another monitor (a portable one, say) for the dancers. It shows whenever one's plugged in, never on yours. Esc on it, or its key (see Keys), turns it off.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Full screen on a second monitor, for the dancers." />
                   </StackPanel>
                   <ToggleButton x:Name="NowPlayingSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding NowPlayingScreen}" />
                 </Grid>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NowPlayingScreen}">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Show what's next" />
-                    <TextBlock Classes="setting-help" Text="The song after this one, too. Off, nothing's given away." />
-                  </StackPanel>
+                  <TextBlock Classes="setting" Text="Show next song" VerticalAlignment="Center" />
                   <ToggleButton x:Name="NowPlayingNextSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding NowPlayingShowsNext}" />
                 </Grid>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NowPlayingScreen}">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="The logo when my music stops" />
-                    <TextBlock Classes="setting-help" Text="For sharing the night with a DJ on another laptop: a few seconds after GZJam stops (past the gap between songs), the screen shows only the GZJam logo, not your last song, until GZJam plays again. Off, it says LAST PLAYED." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Show logo when stopped" />
+                      <Border Classes="help-dot" ToolTip.Tip="For sharing the night with a DJ on another laptop: a few seconds after GZJam stops (past the gap between songs), the display shows only the GZJam logo, not your last song, until GZJam plays again. Off, it says LAST PLAYED.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="For handing over to another DJ." />
                   </StackPanel>
                   <ToggleButton x:Name="NowPlayingStepsBackSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding NowPlayingStepsBack}" />
                 </Grid>
@@ -277,8 +326,11 @@
         <ScrollViewer x:Name="KeysPage" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
           <StackPanel Margin="20,16" DataContext="{Binding Keys}" x:DataType="vm:KeysViewModel">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="2,0,0,12">
-              <TextBlock x:Name="KeysIntroText" Classes="setting-help" VerticalAlignment="Center" />
-              <Button x:Name="ResetKeysButton" Grid.Column="1" Classes="hw small" Content="RESET TO THE DEFAULTS"
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock x:Name="KeysIntroText" Classes="setting-help" VerticalAlignment="Center" />
+                <Border x:Name="KeysHint" Classes="help-dot" />
+              </StackPanel>
+              <Button x:Name="ResetKeysButton" Grid.Column="1" Classes="hw small" Content="RESET TO DEFAULTS"
                       Command="{Binding ResetCommand}" IsEnabled="{Binding CanReset}" VerticalAlignment="Center" />
             </Grid>
             <Border Classes="settings-card" IsVisible="{Binding HasNotice}" Padding="14,9">
@@ -320,46 +372,43 @@
         </ScrollViewer>
 
         <!-- ───────────── Library ───────────── -->
+        <!-- Settings that stay: folders, iTunes, tags, backups. What's done once (importing) is on Import. -->
         <ScrollViewer x:Name="LibraryPage" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
           <StackPanel Margin="20,16">
-            <TextBlock Classes="settings-group" Text="LIBRARY" />
+            <TextBlock Classes="settings-group" Text="FOLDERS" />
             <Border Classes="settings-card">
               <StackPanel>
                 <!-- Where Add to my music copies songs, from any source (#318) -->
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Songs you add go to" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Import folder" />
+                      <Border Classes="help-dot" ToolTip.Tip="Where Add to my music copies songs from a server, Files or a USB stick, laid out as they were: your own songs from then on, never removed by GZJam.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
                     <TextBlock x:Name="KeepFolderText" Classes="setting-help" Text="{Binding Servers.KeepFolderText}" />
-                    <TextBlock Classes="setting-help"
-                               Text="Add to my music, on a server's songs, folders or playlists, copies them here, laid out as on the server: your own songs from then on, never removed by GZJam." />
                   </StackPanel>
                   <Button x:Name="KeepFolderButton" Grid.Column="1" Classes="hw" Content="CHANGE…" VerticalAlignment="Center"
                           Click="OnKeepFolderClick"
                           ToolTip.Tip="Another of your music folders for the songs you add from here on: those added already stay where they are" />
                 </Grid>
-                <Border Classes="settings-rule" />
+              </StackPanel>
+            </Border>
+
+            <!-- An iTunes or Music library as a source, kept up to date (#97) -->
+            <TextBlock Classes="settings-group" Text="ITUNES" />
+            <Border Classes="settings-card">
+              <StackPanel>
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Import from Mixxx" />
-                    <TextBlock Classes="setting-help" Text="Ratings, crates (as labels), History and the BPMs you locked. Mixxx itself isn't changed." />
-                  </StackPanel>
-                  <Button x:Name="MixxxImportButton" Grid.Column="1" Classes="hw" Content="IMPORT…" VerticalAlignment="Center"
-                          Click="OnMixxxImportClick" />
-                </Grid>
-                <Border Classes="settings-rule" />
-                <!-- An iTunes or Music library as a source, kept up to date (#97) -->
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="iTunes or Music library" />
-                    <TextBlock Classes="setting-help"
-                               Text="A source of its own in the library: its songs, its playlists and its Media folder. A heart from its stars (4 or 5 a ♥, 1 or 2 a broken heart), its plays in the Played column, and the BPMs typed into it. Kept up to date as you change them in iTunes or Music (on a Mac, GZJam asks first to see your Music library); a heart or BPM you set in GZJam stands. iTunes and Music aren't changed." />
-                    <TextBlock x:Name="ITunesStatusText" Classes="setting-help" FontWeight="SemiBold" Text="{Binding ITunes.StatusText}" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4,0,0" IsVisible="{Binding ITunes.HasOutside}">
-                      <TextBlock x:Name="ITunesOutsideText" Classes="setting-help" Text="{Binding ITunes.OutsideText}" VerticalAlignment="Center" />
-                      <Button x:Name="ITunesAddFoldersButton" Grid.Column="1" Classes="hw" Content="ADD THEM" VerticalAlignment="Center"
-                              Click="OnITunesAddFoldersClick"
-                              ToolTip.Tip="Adds the folders they're in to your music folders" />
-                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="iTunes library" />
+                      <Border Classes="help-dot" ToolTip.Tip="iTunes on Windows, or the Music app on a Mac (which asks first whether GZJam may see your Music library). Its songs, playlists and Media folder are a source of their own in the library; its stars become hearts (4 or 5 a ♥, 1 or 2 a broken heart), its plays count in the Played column, and a BPM or names typed into it are used. Kept up to date as you change them there. A heart, BPM or tag you set in GZJam stands, and iTunes isn't changed.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="ITunesStatusText" Classes="setting-help" Text="{Binding ITunes.StatusText}" />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button x:Name="ITunesFileButton" Classes="hw" Content="FILE…" Click="OnITunesFileClick"
@@ -368,36 +417,30 @@
                                   Click="OnITunesSwitchClick" />
                   </StackPanel>
                 </Grid>
-                <Border Classes="settings-rule" />
+                <StackPanel IsVisible="{Binding ITunes.HasOutside}">
+                  <Border Classes="settings-rule" />
+                  <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="ITunesOutsideText" Classes="setting-help" Text="{Binding ITunes.OutsideText}" VerticalAlignment="Center" />
+                    <Button x:Name="ITunesAddFoldersButton" Grid.Column="1" Classes="hw" Content="ADD THEM" VerticalAlignment="Center"
+                            Click="OnITunesAddFoldersClick"
+                            ToolTip.Tip="Adds the folders they're in to My music" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="settings-group" Text="TAGS AND SEARCH" />
+            <Border Classes="settings-card">
+              <StackPanel>
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Import playlists" />
-                    <TextBlock Classes="setting-help"
-                               Text="Playlists saved from MediaMonkey, foobar2000, iTunes, VirtualDJ and most other players, as .m3u or .m3u8 files, or as text from iTunes. Each becomes a playlist of the same name, in order. A folder of them keeps its folders, as folders of playlists." />
-                  </StackPanel>
-                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button x:Name="PlaylistImportButton" Classes="hw" Content="FILES…" Click="OnPlaylistImportClick"
-                            ToolTip.Tip="Pick playlist files: each becomes a playlist" />
-                    <Button x:Name="PlaylistFolderImportButton" Classes="hw" Content="FOLDER…" Click="OnPlaylistFolderImportClick"
-                            ToolTip.Tip="Pick a folder: every .m3u and .m3u8 in it and the folders in it, each folder a folder of playlists" />
-                  </StackPanel>
-                </Grid>
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Ratings in the song files" />
-                    <TextBlock Classes="setting-help"
-                               Text="Star ratings that MediaMonkey, foobar2000 and other players save in the files, for songs that are unrated in GZJam. The files aren't changed." />
-                  </StackPanel>
-                  <Button x:Name="FileRatingsButton" Grid.Column="1" Classes="hw" Content="IMPORT…" VerticalAlignment="Center"
-                          Click="OnFileRatingsClick" />
-                </Grid>
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Write tag edits into the song files" />
-                    <TextBlock Classes="setting-help"
-                               Text="Off, a tag you change in a song's info is kept in GZJam's library only: GZJam shows it and searches it, a backup keeps it, and the file isn't changed. On, it's written into the file too, so other players see it: only the tags, never the audio, and never while the song is playing (its file is written afterward)." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Write tags to files" />
+                      <Border Classes="help-dot" ToolTip.Tip="Off, a tag you change in a song's info is kept in GZJam's library only: GZJam shows it and searches it, a backup keeps it, and the file isn't changed. On, it's written into the file too, so other players see it: only the tags, never the audio, and never while the song is playing (its file is written afterward).">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Tag edits also go into the song files." />
                   </StackPanel>
                   <ToggleButton x:Name="WriteTagsSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center"
                                 IsChecked="{Binding WriteTagsToFiles}" />
@@ -405,40 +448,13 @@
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Back up my library" />
-                    <TextBlock Classes="setting-help"
-                               Text="Hearts, labels, cues, playlists, History and your Settings, in one file: keep it on a USB stick or in a cloud folder. Your music files aren't in it. GZJam also keeps a copy of the last few days it was opened, beside the library." />
-                    <TextBlock x:Name="LastBackupText" Classes="setting-help" FontWeight="SemiBold" Text="{Binding LastBackupText}" />
-                  </StackPanel>
-                  <Button x:Name="BackUpButton" Grid.Column="1" Classes="hw" Content="BACK UP…" VerticalAlignment="Center"
-                          Click="OnBackUpClick" />
-                </Grid>
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Restore a backup" />
-                    <TextBlock Classes="setting-help"
-                               Text="Puts a backup's library and Settings back. GZJam asks first, then opens again with it; the library it replaces is kept, not deleted." />
-                  </StackPanel>
-                  <Button x:Name="RestoreButton" Grid.Column="1" Classes="hw" Content="RESTORE…" VerticalAlignment="Center"
-                          Click="OnRestoreClick" />
-                </Grid>
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Start over with an empty library" />
-                    <TextBlock Classes="setting-help"
-                               Text="For a fresh start, or to add your music again from scratch. GZJam reopens with no music folders; the old library is kept, not deleted." />
-                  </StackPanel>
-                  <Button x:Name="StartOverButton" Grid.Column="1" Classes="hw" Content="START OVER…" VerticalAlignment="Center"
-                          Command="{Binding StartOverCommand}" />
-                </Grid>
-                <Border Classes="settings-rule" />
-                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Near a BPM" />
-                    <TextBlock Classes="setting-help"
-                               Text="How far ~bpm:140 searches reach either side, and the BPM button's Near Deck choices. ±8% is as far as the tempo slider goes. For one search, type ~bpm:140/5." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="BPM range" />
+                      <Border Classes="help-dot" ToolTip.Tip="How far ~bpm:140 searches reach either side, and the BPM button's Near Deck choices. ±8% is as far as the tempo slider goes. For one search, type ~bpm:140/5.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="How far a search near a BPM reaches." />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                     <Button x:Name="NearBpmCloserButton" Classes="hw step" Content="−" Command="{Binding NearBpmCloserCommand}" />
@@ -451,6 +467,102 @@
                 </Grid>
               </StackPanel>
             </Border>
+
+            <TextBlock Classes="settings-group" Text="BACKUP" />
+            <Border Classes="settings-card">
+              <StackPanel>
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Back up" />
+                      <Border Classes="help-dot" ToolTip.Tip="Hearts, labels, cues, playlists, History and your Settings, in one file: keep it on a USB stick or in a cloud folder. Your music files aren't in it. GZJam also keeps a copy of the last few days it was opened, beside the library.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="LastBackupText" Classes="setting-help" Text="{Binding LastBackupText}" />
+                  </StackPanel>
+                  <Button x:Name="BackUpButton" Grid.Column="1" Classes="hw" Content="BACK UP…" VerticalAlignment="Center"
+                          Click="OnBackUpClick" />
+                </Grid>
+                <Border Classes="settings-rule" />
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Restore" />
+                      <Border Classes="help-dot" ToolTip.Tip="Puts a backup's library and Settings back. GZJam asks first, then opens again with it; the library it replaces is kept, not deleted.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Your current library is kept." />
+                  </StackPanel>
+                  <Button x:Name="RestoreButton" Grid.Column="1" Classes="hw" Content="RESTORE…" VerticalAlignment="Center"
+                          Click="OnRestoreClick" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="settings-card">
+              <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="setting" Text="Reset library" />
+                  <TextBlock Classes="setting-help" Text="Start again with no music folders. The old library is kept." />
+                </StackPanel>
+                <Button x:Name="StartOverButton" Grid.Column="1" Classes="hw" Content="RESET…" VerticalAlignment="Center"
+                        Command="{Binding StartOverCommand}" />
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ───────────── Import ───────────── -->
+        <!-- Brought over once from another program: not settings, so a page of their own -->
+        <ScrollViewer x:Name="ImportPage" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
+          <StackPanel Margin="20,16">
+            <TextBlock Classes="settings-group" Text="IMPORT" />
+            <Border Classes="settings-card">
+              <StackPanel>
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="setting" Text="Mixxx" />
+                    <TextBlock Classes="setting-help" Text="Ratings, crates, History and locked BPMs." />
+                  </StackPanel>
+                  <Button x:Name="MixxxImportButton" Grid.Column="1" Classes="hw" Content="IMPORT…" VerticalAlignment="Center"
+                          Click="OnMixxxImportClick" ToolTip.Tip="Shows what would come over first. Crates become labels; Mixxx isn't changed" />
+                </Grid>
+                <Border Classes="settings-rule" />
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Playlists" />
+                      <Border Classes="help-dot" ToolTip.Tip="Playlists saved from MediaMonkey, foobar2000, iTunes, VirtualDJ and most other players, as .m3u or .m3u8 files, or as text from iTunes. Each becomes a playlist of the same name, in order. A folder of them keeps its folders, as folders of playlists.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text=".m3u and .m3u8 files from other players." />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="PlaylistImportButton" Classes="hw" Content="FILES…" Click="OnPlaylistImportClick"
+                            ToolTip.Tip="Pick playlist files: each becomes a playlist" />
+                    <Button x:Name="PlaylistFolderImportButton" Classes="hw" Content="FOLDER…" Click="OnPlaylistFolderImportClick"
+                            ToolTip.Tip="Pick a folder: every .m3u and .m3u8 in it and the folders in it, each folder a folder of playlists" />
+                  </StackPanel>
+                </Grid>
+                <Border Classes="settings-rule" />
+                <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Ratings from files" />
+                      <Border Classes="help-dot" ToolTip.Tip="Star ratings that MediaMonkey, foobar2000 and other players save in the song files, for songs that are unrated in GZJam. The files aren't changed.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Star ratings other players saved in the songs." />
+                  </StackPanel>
+                  <Button x:Name="FileRatingsButton" Grid.Column="1" Classes="hw" Content="IMPORT…" VerticalAlignment="Center"
+                          Click="OnFileRatingsClick" />
+                </Grid>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </ScrollViewer>
 
@@ -458,9 +570,12 @@
         <!-- Music servers the DJ signed in to (#184, #282): a card each, then ADD A SERVER -->
         <ScrollViewer x:Name="ServersPage" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
           <StackPanel Margin="20,16">
-            <TextBlock Classes="settings-group" Text="SERVERS" />
-            <TextBlock Classes="setting-help" Margin="2,0,0,14" FontSize="12"
-                       Text="Music from your own server: Navidrome, or another that speaks the Subsonic API, at home or reached over Tailscale. GZJam signs in with your account there; your server and its music aren't changed. Its songs are in the library, after your music folders: right-click it there to keep songs on this computer and sync them." />
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,7">
+              <TextBlock Classes="settings-group" Text="SERVERS" Margin="2,0,0,0" VerticalAlignment="Center" />
+              <Border Classes="help-dot" ToolTip.Tip="Music from your own server: Navidrome, or another that speaks the Subsonic API, at home or reached over Tailscale. GZJam signs in with your account there; the server and its music aren't changed. Its songs are in the library under Servers: right-click it there to keep songs on this computer and sync them.">
+                <TextBlock Text="?" />
+              </Border>
+            </StackPanel>
             <ItemsControl x:Name="ServerList" ItemsSource="{Binding Servers.Items}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ServerItemViewModel">
@@ -472,14 +587,14 @@
                         <TextBlock x:Name="ServerStatus" Classes="setting-help" Classes.problem="{Binding IsProblem}" FontWeight="SemiBold"
                                    Text="{Binding Status}" />
                         <TextBlock Classes="setting-help problem" IsVisible="{Binding IsPreviewOnly}"
-                                   Text="Preview only: this account can't download songs, so they can be heard in the headphones but never played to the room. Whoever runs the server can allow downloads." />
+                                   Text="Preview only: this account can't download, so its songs can't play to the room." />
                         <TextBlock x:Name="ServerKept" Classes="setting-help" Text="{Binding KeptText}" Margin="0,4,0,0"
                                    IsVisible="{Binding KeptText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <TextBlock x:Name="ServerSync" Classes="setting-help" Classes.problem="{Binding SyncProblem}" FontWeight="SemiBold"
                                    Text="{Binding SyncText}" IsVisible="{Binding HasSyncText}" />
                         <CheckBox x:Name="SendHeartsBox" IsChecked="{Binding SendHearts}" Margin="0,4,0,0"
-                                  ToolTip.Tip="Stars are saved under your account on the server, so a friend's own aren't changed">
-                          <TextBlock Classes="setting-help" Text="Send my hearts: a ♥ on one of its songs stars it there, so its own app shows the same favorites" TextWrapping="Wrap" />
+                                  ToolTip.Tip="A ♥ on one of its songs stars it under your account there, so its own app shows the same favorites">
+                          <TextBlock Classes="setting-help" Text="Send my hearts to the server" TextWrapping="Wrap" />
                         </CheckBox>
                       </StackPanel>
                       <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
@@ -504,16 +619,19 @@
                     Click="OnAddServerClick" />
             <TextBlock x:Name="PasswordsText" Classes="setting-help" Margin="2,0,2,20" Text="{Binding Servers.PasswordsText}" />
 
-            <TextBlock Classes="settings-group" Text="DOWNLOADED SONGS" />
+            <TextBlock Classes="settings-group" Text="DOWNLOADS" />
             <Border Classes="settings-card">
               <StackPanel>
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Downloaded to" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Download folder" />
+                      <Border Classes="help-dot" ToolTip.Tip="A music folder like your others, laid out as the server has it: songs from a server are on this computer before the night, so the room never depends on the Wi-Fi.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
                     <TextBlock x:Name="DownloadsFolderText" Classes="setting-help" Text="{Binding Servers.DownloadsFolder}" />
-                    <TextBlock x:Name="DownloadsText" Classes="setting-help" FontWeight="SemiBold" Text="{Binding Servers.DownloadsText}" />
-                    <TextBlock Classes="setting-help"
-                               Text="A music folder like your others, laid out as the server has it: songs from a server are on this computer before the night, so the room never depends on the Wi-Fi." />
+                    <TextBlock x:Name="DownloadsText" Classes="setting-help" Text="{Binding Servers.DownloadsText}" />
                   </StackPanel>
                   <Button x:Name="DownloadsFolderButton" Grid.Column="1" Classes="hw" Content="CHANGE…" VerticalAlignment="Center"
                           IsEnabled="{Binding Servers.CanChangeDownloadsFolder}" Click="OnDownloadsFolderClick"
@@ -523,10 +641,11 @@
                 <StackPanel x:Name="KeepWholeSettings" IsVisible="{Binding Servers.KeepsAnyWhole}">
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Speed for copying a whole server" />
-                    <TextBlock Classes="setting-help"
-                               Text="For Add the whole server to my music (right-click a server), which copies every song on it into your music folder in the background. Slower leaves room on the home connection and the NAS for everyone else." />
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Classes="setting" Text="Whole-server copy speed" />
+                    <Border Classes="help-dot" ToolTip.Tip="For Add the whole server to my music (right-click a server), which copies every song on it into your music folder in the background. Slower leaves room on the home connection and the NAS for everyone else.">
+                      <TextBlock Text="?" />
+                    </Border>
                   </StackPanel>
                   <ComboBox x:Name="KeepSpeedBox" Grid.Column="1" Width="200" ItemsSource="{Binding Servers.KeepSpeedChoices}"
                             SelectedItem="{Binding Servers.KeepSpeed}" />
@@ -534,9 +653,13 @@
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Allow copying a whole server while music plays" />
-                    <TextBlock Classes="setting-help"
-                               Text="For Add the whole server to my music (right-click a server). Off: it copies only while no music is playing, and picks up where it left off. On: it copies at any time." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Copy while playing" />
+                      <Border Classes="help-dot" ToolTip.Tip="For Add the whole server to my music (right-click a server). Off: it copies only while no music is playing, and picks up where it left off. On: it copies at any time.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Keep copying a whole server while music plays." />
                   </StackPanel>
                   <ToggleButton x:Name="KeepWhilePlayingSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center"
                                 IsChecked="{Binding Servers.KeepWhilePlaying}" />
@@ -544,18 +667,22 @@
                 </StackPanel>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Keep downloaded songs" />
-                    <TextBlock x:Name="KeepDownloadsHelp" Classes="setting-help" Text="{Binding Servers.KeepDownloadsHelp}" />
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Classes="setting" Text="Keep downloads" />
+                    <Border x:Name="KeepDownloadsHelp" Classes="help-dot" ToolTip.Tip="{Binding Servers.KeepDownloadsHelp}">
+                      <TextBlock Text="?" />
+                    </Border>
                   </StackPanel>
                   <ComboBox x:Name="KeepDownloadsBox" Grid.Column="1" Width="200" ItemsSource="{Binding Servers.KeepDownloadsChoices}"
                             SelectedItem="{Binding Servers.KeepDownloadsChoice}" />
                 </Grid>
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Room for downloaded songs" />
-                    <TextBlock Classes="setting-help" Text="When a sync would pass it, the downloads played least recently make room, never those of lists kept on this computer, the queue or a deck; a sync that still can't fit stops and says so. GZJam always leaves 1 GB free on the disk." />
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Classes="setting" Text="Cache size" />
+                    <Border Classes="help-dot" ToolTip.Tip="When a sync would pass it, the downloads played least recently make room, never those of lists kept on this computer, the queue or a deck; a sync that still can't fit stops and says so. GZJam always leaves 1 GB free on the disk.">
+                      <TextBlock Text="?" />
+                    </Border>
                   </StackPanel>
                   <ComboBox x:Name="DownloadsLimitBox" Grid.Column="1" Width="200" ItemsSource="{Binding Servers.LimitChoices}"
                             SelectedItem="{Binding Servers.Limit}" />
@@ -563,9 +690,13 @@
                 <Border Classes="settings-rule" />
                 <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="setting" Text="Sync when GZJam starts" />
-                    <TextBlock Classes="setting-help"
-                               Text="Each server that answers brings what you chose up to date, in the background. It pauses once the room hears music; SYNC finishes it." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="setting" Text="Sync on startup" />
+                      <Border Classes="help-dot" ToolTip.Tip="Each server that answers brings what you chose up to date, in the background. It pauses once the room hears music; SYNC finishes it.">
+                        <TextBlock Text="?" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="setting-help" Text="Pauses once the room hears music." />
                   </StackPanel>
                   <ToggleButton x:Name="SyncAtStartupSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center"
                                 IsChecked="{Binding SyncServersAtStartup}" />
@@ -599,9 +730,13 @@
             <StackPanel>
               <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                  <TextBlock Classes="setting" Text="Tell me when a new version is out" />
-                  <TextBlock Classes="setting-help"
-                             Text="At startup, GZJam asks GitHub for the newest release, and says so in the top bar before the music starts. Nothing about you or your music is sent, and nothing is downloaded. Off, GZJam never goes online by itself." />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="setting" Text="Check for updates" />
+                    <Border Classes="help-dot" ToolTip.Tip="At startup, GZJam asks GitHub for the newest release, and says so in the top bar before the music starts. Nothing about you or your music is sent, and nothing is downloaded. Off, GZJam never goes online by itself.">
+                      <TextBlock Text="?" />
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Classes="setting-help" Text="At startup. Nothing about you is sent." />
                 </StackPanel>
                 <ToggleButton x:Name="CheckForNewVersionSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center"
                               IsChecked="{Binding CheckForNewVersion}" />
@@ -609,7 +744,7 @@
               <Border Classes="settings-rule" />
               <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                  <TextBlock Classes="setting" Text="Check for a new version now" />
+                  <TextBlock Classes="setting" Text="Check now" />
                   <StackPanel Orientation="Horizontal" Spacing="2">
                     <TextBlock x:Name="CheckResultText" Classes="setting-help" Text="{Binding CheckResult}" VerticalAlignment="Center"
                                TextWrapping="Wrap" />

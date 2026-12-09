@@ -1304,6 +1304,34 @@
   <Style Selector="Grid.settings-row:disabled">
     <Setter Property="Opacity" Value="0.45" />
   </Style>
+  <!-- An output opened from its chip in the top bar: shown for a moment, so the eye finds it -->
+  <Style Selector="Grid.settings-row.found">
+    <Setter Property="Background" Value="#1F8FB8FF" />
+  </Style>
+  <!-- A setting's "?": hover for the longer story; the row itself says it in a few words at most -->
+  <Style Selector="Border.help-dot">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderBrush" Value="{StaticResource MutedBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Help" />
+    <Setter Property="ToolTip.ShowDelay" Value="150" />
+  </Style>
+  <Style Selector="Border.help-dot > TextBlock">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <!-- A line no taller than the circle: a taller one isn't drawn at all -->
+    <Setter Property="LineHeight" Value="12" />
+  </Style>
+  <Style Selector="Border.help-dot:pointerover">
+    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
+  </Style>
   <Style Selector="Border.settings-rule">
     <Setter Property="Height" Value="1" />
     <Setter Property="Background" Value="{StaticResource SettingsLineBrush}" />

@@ -193,7 +193,7 @@ is out of scope until it earns a place.
 - Blocked loads are visible, not silent: the right-click item is grayed out ("on air"), and
   dragging over the deck shows a "not allowed" outline and cursor. The notice says to pause the
   deck or crossfade away from it.
-- **Setting: "Loading a playing deck"**: *Block* (default), *Ask to confirm*, or *Allow*. *Ask*
+- **Setting: "Load into playing deck"**: *Block* (default), *Ask to confirm*, or *Allow*. *Ask*
   asks only for a deck on air.
 
 ### Deck display
@@ -930,7 +930,7 @@ lock, and automatic history.
 - Typed filters, close to Mixxx's so its users feel at home (`SearchQuery`):
   `bpm:140` (anything that rounds to it), `bpm:130-150`, `bpm:>200`; `~bpm:140` = within 8%,
   the tempo slider's reach, so everything listed could be pitched to 140 (Settings › Library ›
-  *Near a BPM* changes that, 1-20%; `~bpm:140/5` for one search); `year:1938`,
+  *BPM range* changes that, 1-20%; `~bpm:140/5` for one search); `year:1938`,
   `year:1935-1940`, `year:<1950`; `artist:basie`, `title:`, `album:`, `genre:`, `comment:`,
   `folder:` (quote several words: `artist:"count basie"`); `rating:yes|no|none`;
   `energy:high|medium|low|none` or `energy:2-3`. A leading `-` leaves things out
@@ -1189,8 +1189,8 @@ stand for, color only where it means something, tighter corners. Pass 1 (decks a
 - Heard in the room and the headphones alike (deck gain on both splits). If a song's measurement
   arrives while the room is hearing it, or matching is switched on or off mid-song, the level eases
   over at 3 dB a second rather than jumping; off air it changes at once.
-- **Settings › Match loudness**, on by default.
-- **Settings › Loudness target** (#122, 0.9.1): -16 LUFS (the default), -18, -20 or -23, for more
+- **Settings › Auto gain**, on by default.
+- **Settings › Target level** (#122, 0.9.1): -16 LUFS (the default), -18, -20 or -23, for more
   headroom on a venue's mixer or PA that clips easily. Matching aims at it (`AppSettings.LoudnessTarget`,
   snapped to one of `LoudnessMatch.Targets` on load); with a lower target the peak limit on boosts
   holds back fewer quiet songs. Changing it eases an on-air deck over at 3 dB a second like the
@@ -1267,7 +1267,7 @@ not here. This file records what was decided and built, and why.
 
 ### Status: import from Mixxx built (2026-10-22)
 
-- **Settings › Library › Import from Mixxx.** Finds Mixxx's library where Mixxx keeps it
+- **Settings › Import › Mixxx.** Finds Mixxx's library where Mixxx keeps it
   (`%LOCALAPPDATA%\Mixxx` on Windows, `~/.mixxx` or the Flatpak's on Linux, Application Support on
   a Mac), or the DJ chooses `mixxxdb.sqlite`. The window shows what would come over, by kind, and
   how many Mixxx songs aren't in GZJam's music folders (and where). Mixxx's database is copied and
@@ -1292,7 +1292,7 @@ not here. This file records what was decided and built, and why.
 For DJs on MediaMonkey, foobar2000 and most other players (one DJ giving input plays with both,
 50-60k songs): a cheap bridge before a full iTunes / Apple Music import (#97).
 
-- **Settings › Library › Import playlists.** Pick one or more `.m3u` / `.m3u8` files; each
+- **Settings › Import › Playlists.** Pick one or more `.m3u` / `.m3u8` files; each
   becomes a playlist named after its file, in order (`PlaylistFile`, `PlaylistImport`). Absolute
   paths, paths relative to the playlist, and `file://` addresses; `#` lines and web addresses are
   skipped. UTF-8 (with or without a BOM), else the computer's code page (Windows players often
@@ -1306,7 +1306,7 @@ For DJs on MediaMonkey, foobar2000 and most other players (one DJ giving input p
   `CD1\01.mp3` isn't taken from another album. GZJam says where it found them. The rest are
   counted, with the folders most of them are in. A name GZJam has already is skipped, so
   importing again adds nothing twice. GZJam asks first, saying what comes over and what doesn't.
-- **Settings › Library › Ratings in the song files.** A one-time import, not part of every scan:
+- **Settings › Import › Ratings from files.** A one-time import, not part of every scan:
   a dialog reads the files of the unrated songs (four at a time, with progress), shows what they'd
   become, then gives the hearts (`FileRatings`). ID3 `POPM` (0-255: Windows Media Player and
   MediaMonkey write 1 / 64 / 128 / 196 / 255; read in bands, so evenly spread steps work too),
@@ -1318,8 +1318,7 @@ For DJs on MediaMonkey, foobar2000 and most other players (one DJ giving input p
 
 ### Status: iTunes / Music as a library source (#97, 1.12, 2026-12-08)
 
-Kept in step with GZJam's library, not a one-time import: Settings › Library › *iTunes or Music
-library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
+Kept in step with GZJam's library, not a one-time import: Settings › Library › *iTunes library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
 
 - **On a Mac, Apple's iTunesLibrary framework** (`MusicApp`, setting value `music-app:`): the
   Music app has no *Share Library XML* setting any more (checked 2026-12-08: Settings › Files and
@@ -1410,7 +1409,7 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
 
 ### Status: speakers for GZJam alone on Windows (2026-10-22, issue #10)
 
-- **Settings › Sound › Speakers for GZJam alone** (Windows only; off by default since 0.9.8, #209: on a DJ's everyday computer it stopped their other music software, with nothing there to say why): the speakers' sound
+- **Settings › Sound › Exclusive mode** (Windows only; off by default since 0.9.8, #209: on a DJ's everyday computer it stopped their other music software, with nothing there to say why): the speakers' sound
   card is opened in WASAPI exclusive mode (un4seen's BASSWASAPI, `ExclusiveOutput`), so no
   notification or browser can reach the room while GZJam is open. Linux already gets this by
   opening a chosen card directly.
@@ -1463,7 +1462,7 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
   library; only putting it on the deck (`Deck.Load(OpenedSong)`) runs on the window's thread. A song
   on a sleeping drive no longer freezes the screen while it's read. Once it's ready the deck is
   looked at again: a newer load or an eject wins, and a deck that went on air meanwhile isn't
-  replaced unless Settings › Loading a playing deck is *Allow* (`DeckLoadTests`). The log says
+  replaced unless Settings › Load into playing deck is *Allow* (`DeckLoadTests`). The log says
   how long each song took to open. Auto-play still loads on its tick, since it needs the deck ready
   at once; its songs are the top of the queue, read ahead already, so only the opening is left
   there. The MP4 check (#224) reads a song from memory when it's been read, not the disk again.
@@ -1480,7 +1479,7 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
 
 ### Status: four levels of protection against crackles (2026-11-10, issue #347)
 
-- **Settings › Sound › Protection against crackles** is a choice of four, not a switch, and the
+- **Settings › Sound › Buffer size** is a choice of four, not a switch, and the
   default is the new one in between. Still levels rather than numbers, for the reason above.
 
   | Level | BASS playback buffer | Device buffer (Linux, Windows shared) | Exclusive speakers |
@@ -1697,7 +1696,7 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
   waveform is 24 px at its shortest, too short for them, so four decks have *Go to cue N* in the
   deck's ⋯ menu instead (the maintainer expects touch to be used mostly with two decks). The JUMP
   key, 32 px in touch mode, made a four-deck waveform (and its deck) taller; it's now 16 px there.
-- **From Mixxx** (issue #36): Settings › Import from Mixxx › *Hot cues*. Mixxx's hot cues 1 to 4
+- **From Mixxx** (issue #36): Settings › Import › Mixxx › *Hot cues*. Mixxx's hot cues 1 to 4
   (it numbers them from 0, and has up to 36) become cues 1 to 4, numbers kept, for songs with no
   cues in GZJam; higher ones are counted in the dialog and left behind. Not saved loops, the main
   cue point, or the intro and outro markers. Mixxx stores where a cue is in samples of both
@@ -1808,7 +1807,7 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
 
 ### Status: how near `~bpm:` reaches (2026-10-23, issue #7)
 
-- **A setting:** Settings › Library › *Near a BPM*, ±1% to ±20% (8% to start with, as far as the
+- **A setting:** Settings › Library › *BPM range*, ±1% to ±20% (8% to start with, as far as the
   tempo slider goes), remembered (`NearBpmPercent`). It's how far `~bpm:` reaches either side,
   so the BPM button's *Near Deck N* choices follow it too. Changing it redoes a `~bpm:` search.
 - **Typed, for one search:** `~bpm:140/5` (or `/5%`), up to 50%. `~bpm:140/` while still typing
@@ -1980,7 +1979,7 @@ rest of it.
 - **What it plays:** what the room hears, after the crossfader, at its own volume: never the
   headphones' preview or a cued deck. Mono with the speakers and headphones (one switch). Its own
   limiter, like every output; no meter.
-- **Where:** Settings › Sound › Booth (None by default), with *Booth volume* (−/+ in steps of 5,
+- **Where:** Settings › Sound › Booth output (None by default), with *Booth volume* (−/+ in steps of 5,
   shown in dB like the faders) once one is chosen. Not a fader on the mixer: it's set for the room
   at the start of the night, and the mixer strip has no room for a third fader. A BOOTH chip joins
   MAIN and CUE in the top bar only once a booth is chosen (amber while it isn't connected).
@@ -2001,7 +2000,7 @@ rest of it.
 - **The ask:** a laptop (or later a tablet) with one output, and no USB interface: the speakers
   in mono on its left channel and the headphones on its right, through a splitter cable (a "DJ
   splitter": one stereo plug to two mono sockets), as djay does.
-- **Where:** a switch of its own in Settings › Sound, *One output for both (splitter cable)*,
+- **Where:** a switch of its own in Settings › Sound, *Split output*,
   between Speakers and Headphones, saying what to plug in. On, the Speakers row says the room is
   the left side, and the Headphones row shows "The right side of the speakers' output" in place
   of its list; a notice says the same. (0.7.0 had it as an entry in the Headphones list, which a
@@ -2074,7 +2073,7 @@ rest of it.
   says nothing; it isn't a dismissal, so the next start says it again.
 - **Closing it** remembers the version (`DismissedVersion` in the settings); only a later one is
   mentioned.
-- **Settings › About › Tell me when a new version is out,** on by default. Off, GitHub isn't
+- **Settings › About › Check for updates,** on by default. Off, GitHub isn't
   asked, and a line on screen goes. GZJam never downloads or installs anything itself.
 - **Check now** (Settings › About, under the switch): asks GitHub straight away, even with the
   switch off (the DJ asked), and says what it found beside the button: "GZJam 0.9.0 is out." with
@@ -2850,7 +2849,7 @@ is what's playing and what's next.
 - **Hearts** (#286): a ♥ stars the server song (`star`/`unstar`) for each path that's one
   (`GetServerSongsAt`, own copies too); `server_hearts_out` holds them until the server answers. Per
   server, `ServerHeartsNotSent`. No `setRating`: GZJam has hearts only.
-- **Room** (#286): *Keep downloaded songs* (`KeepDownloads`: until removed, 4 weeks after last
+- **Room** (#286): *Keep downloads* (`KeepDownloads`: until removed, 4 weeks after last
   played, the night only) at startup, after the night is restored; a sync past the limit asks
   `MakeRoom` for the least recently played. Never what a kept list needs (`server_choices.song_ids`,
   what each choice brought at its last sync, so this works offline), songs downloaded on purpose, or

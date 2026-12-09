@@ -75,7 +75,7 @@ public sealed partial class ServersViewModel
                 return;
             Log.Info($"Servers: removed {Describe(gone)} of downloads whose time was up (kept {KeepDownloadsChoice.Label.ToLowerInvariant()})");
             _owner.ShowNotice($"Removed {Songs(gone)} {(rule == KeepDownloads.NightOnly ? "downloaded for the last night" : "not played for 4 weeks")}: "
-                + "they're still on the server. (Settings › Servers › Keep downloaded songs)", seconds: 8);
+                + "they're still on the server. (Settings › Servers › Keep downloads)", seconds: 8);
             Removed();
         }
         catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException)

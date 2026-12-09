@@ -729,8 +729,13 @@ public partial class MainWindow
 
     private void OnNoticeUndoClick(object? sender, RoutedEventArgs e) => Vm.UndoNotice();
 
-    /// <summary>MAIN and CUE at the top open Settings on the outputs.</summary>
-    private void OnOutputChipClick(object? sender, RoutedEventArgs e) => OpenSettings(SettingsSection.Sound);
+    /// <summary>MAIN, CUE and BOOTH at the top open Settings on that output, its list of devices open.</summary>
+    private void OnOutputChipClick(object? sender, RoutedEventArgs e)
+    {
+        OpenSettings(SettingsSection.Sound);
+        if (sender is Control { Tag: SettingsOutput output })
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => SettingsPanel.ShowOutput(output), Avalonia.Threading.DispatcherPriority.Loaded);
+    }
 
     private void OnSettingsDimmerPressed(object? sender, PointerPressedEventArgs e)
     {

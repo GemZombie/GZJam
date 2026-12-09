@@ -37,7 +37,7 @@ guide covers everything GZJam does, from your first song to what to do if the so
    or by dragging one from the queue to a folder and saying yes. Hearts, labels, cues and everything
    else you give your songs live in GZJam's own library.
 3. **Choose your outputs.** Click **MAIN** in the top bar (or the gear, then *Sound*). Pick the
-   **Speakers** (what the room hears) and the **Headphones** (only you hear them). Choose them by
+   **Main output** (what the room hears) and the **Cue output** (your headphones). Choose them by
    name rather than *Default*. Only one output? See [one output for both](#one-output-for-both-a-splitter-cable).
 4. **Load a song.** Drag it from the list onto Deck 1, or right-click it › *Load to Deck 1*.
 5. **Play it to the room.** The crossfader decides which side the room hears. Tap **1** under the
@@ -64,8 +64,8 @@ top bar then says *Updating analysis…*.
 
 - **Top bar:** the clock, what's happening in the background (scanning, analyzing), short notices,
   and your outputs: **MAIN** (the speakers), **CUE** (the headphones) and **BOOTH** once you've
-  chosen one. A green light means it's playing; red or amber means it isn't connected. Click any of
-  them to open Settings › Sound. The gear opens Settings.
+  chosen one. A green light means it's playing; red or amber means it isn't connected. Click one to
+  open Settings › Sound with its output picked out and its list open. The gear opens Settings.
 - **Decks** along the top, with the **mixer** between them.
 - **The library** below: the folder tree and playlists on the left, the song list in the middle.
 - **The queue and History** on the right, with **AUTO-PLAY** and the **GAP** above them.
@@ -103,13 +103,12 @@ A USB sound card for the speakers and the laptop's own jack for the headphones i
 
 ### One output for both (a splitter cable)
 
-A laptop with one headphone jack and no sound card can still cue: turn on **One output for both
-(splitter cable)** in Settings › Sound, and plug a DJ splitter cable into the jack (one stereo
+A laptop with one headphone jack and no sound card can still cue: turn on **Split output** in Settings › Sound, and plug a DJ splitter cable into the jack (one stereo
 plug to two mono sockets). The room plays from the left plug, your headphones from the right, both
 in mono. Hearing it the wrong way round? Swap the two plugs. The top bar shows *Left ·* and
 *Right ·* before the output's name.
 
-### Speakers for GZJam alone (Windows)
+### Exclusive mode (Windows)
 
 Off by default. On, while GZJam is open, other programs' sounds (a notification, a browser) can't
 reach the room. Other music programs can't use those speakers either: a player or an editor
@@ -209,7 +208,7 @@ the decks back.
     in the headphones, say), the song goes first in the queue instead.
 - **The deck on air is protected:** by default GZJam won't load a song over the one the room hears.
   The deck shows a "not allowed" outline as you drag over it, and the menu says *(on air)*. Change it
-  in Settings › Decks › *Loading a playing deck*. Once you've crossfaded over, the other deck (OFF
+  in Settings › Decks › *Load into playing deck*. Once you've crossfaded over, the other deck (OFF
   AIR, still playing quietly) takes the next song straight away, with no need to pause it. In a
   blend, both decks are on air, so both are protected.
 - **Play/pause:** the round key. **ON AIR** (red) means the room hears this deck; **OFF AIR** means
@@ -338,8 +337,7 @@ So a stray touch or click can't stop the dance, the deck the room hears takes **
 or fade out: the first tap on the play key says *Tap again to pause*, and the first on FADE OUT
 says *Tap again to fade out*; the key turns red for a few seconds, waiting for the second. Pressing
 and holding the play key pauses too. A deck the room can't hear pauses and fades on one tap. To
-pause and fade the live deck on one tap as well, choose **Tap** in Settings › Decks › *Pausing or
-fading out the live deck*.
+pause and fade the live deck on one tap as well, choose **Tap** in Settings › Decks › *Pause live deck*.
 
 ### From the taskbar or the Dock
 
@@ -700,14 +698,14 @@ that keeps the file's date.
 
 ### Importing from Mixxx
 
-Settings › Library › **Import from Mixxx** brings over ratings (4-5 stars as ♥, 1-2 as a broken
+Settings › Import › **Mixxx** brings over ratings (4-5 stars as ♥, 1-2 as a broken
 heart), crates as labels, playlists, History, locked BPMs and hot cues 1 to 4. It shows what would
 come over first, only fills gaps (your GZJam marks stay), and never changes Mixxx.
 
-### Your iTunes or Music library
+### Your iTunes library
 
 If you keep your music in iTunes (Windows) or the Music app (Mac), keep organizing it there and
-play it in GZJam: turn on Settings › Library › **iTunes or Music library**. It isn't a one-time
+play it in GZJam: turn on Settings › Library › **iTunes library**. It isn't a one-time
 import. GZJam reads it again each time it starts and each time you change something in iTunes,
 and never changes iTunes or Music.
 
@@ -758,7 +756,7 @@ file.
 
 ### Importing from other players
 
-- **Playlists:** Settings › Library › **Import playlists**. Save your playlists as `.m3u`
+- **Playlists:** Settings › Import › **Playlists**. Save your playlists as `.m3u`
   or `.m3u8` files from MediaMonkey, foobar2000, iTunes / Music (*File › Library › Export
   Playlist*, as M3U or as text), VirtualDJ or most other players, then pick them (several at
   once is fine). Each becomes a playlist of the same name, in order. GZJam says first how many
@@ -770,19 +768,19 @@ file.
   drive (`D:\Music\Swing` then, `C:\Music\Swing` now): GZJam finds each song by its file name
   and the folder it's in, and says where it found them before importing. There's nothing to edit
   in the playlist files.
-- **Ratings saved in the song files:** Settings › Library › **Ratings in the song files**.
+- **Ratings saved in the song files:** Settings › Import › **Ratings from files**.
   MediaMonkey, foobar2000 (when it's set to write ratings to the files), Windows Media Player and
   others can keep a star rating inside each song file. GZJam reads them for your unrated songs
   and shows what it found: 4-5 stars become ♥, 1-2 stars a broken heart, 3 stay unrated. Songs
   you've rated in GZJam keep their rating. In a big library reading takes a few minutes. iTunes /
   Music keeps its ratings in its own library rather than the files: see
-  [Your iTunes or Music library](#your-itunes-or-music-library).
+  [Your iTunes library](#your-itunes-library).
   WMA files' ratings are read too.
 - **Grouping and Comments,** as iTunes, Music and many other players keep them, are in the song
   files themselves, so GZJam reads them without any import: show the *Grouping* and *Comment*
   columns, and search them (`grouping:balboa`). Handy if you sort your music by dance, feel or era
   in those fields. (iTunes ratings and play counts aren't in the files: see
-  [Your iTunes or Music library](#your-itunes-or-music-library).)
+  [Your iTunes library](#your-itunes-library).)
 - **Any other tag** in your song files is read the same way: the composer, the conductor, a mood,
   the key, the dance or band leader in a tag of your own (foobar2000's and Mp3tag's custom fields,
   MediaMonkey's, iTunes'), whichever kind of file it's in. Show it as a column and search it
@@ -817,7 +815,7 @@ file.
 - **Kept in GZJam, or written into the files:** at first, your edits are kept in GZJam's library
   only. GZJam shows and searches them, a backup keeps them, and they last even if the file's tags
   change later. A dot beside a tag's name marks one of these edits; *Use the files' tags* forgets
-  them. Turn on **Write tag edits into the song files** (Settings › Library, or the box in the
+  them. Turn on **Write tags to files** (Settings › Library, or the box in the
   window) to write them into the files as well, so MediaMonkey, foobar2000, iTunes and other
   players see them. Only the tags are written, never the audio. A song on a deck or in the preview
   has its file written once it's off both. A file that can't be written (read-only, or on a drive
@@ -915,14 +913,14 @@ to, and copies it, ready to paste into your post. Navidrome only makes links wit
   the server's songs for playing offline, not one of your music folders: its songs show under the
   server, not in My music. A song you already have (the same title, artist, and size or length)
   isn't downloaded again.
-- **Sync when GZJam starts** (Settings › Servers) brings what you chose up to date in the
+- **Sync on startup** (Settings › Servers) brings what you chose up to date in the
   background, pausing once the room hears music.
 
 ### Adding songs to My music
 
 Downloaded songs are copies for the nights, in GZJam's downloads folder, removed only as you say
 (see *Room on a small drive*). **Add to my music** (right-click songs, a server's folder or playlist) copies them
-into a music folder of your own, which you choose once (Settings › Library › *Songs you add go to*), laid out as on the server: your own songs from
+into a music folder of your own, which you choose once (Settings › Library › *Import folder*), laid out as on the server: your own songs from
 then on, in My music, never removed by GZJam, played with or without the server, and tags can be written into
 them. A downloaded song moves there with its hearts, cues, labels, playlists and plays; nothing in
 the folder is ever replaced, and GZJam shows where they'll go before anything happens.
@@ -954,10 +952,10 @@ them.
   the server › *Free up space…*: what was downloaded for the last night, what hasn't been played in
   4 weeks, or everything, with what each frees. They stay on the server, and a sync doesn't bring
   them back until you ask for one.
-- **Keep downloaded songs** (Settings › Servers): *Until I remove them* (the default), *For 4
+- **Keep downloads** (Settings › Servers): *Until I remove them* (the default), *For 4
   weeks after they were last played*, or *For the night only* (songs downloaded for the queue or a
   deck go the next time GZJam starts).
-- **Room for downloaded songs:** a limit. A sync that would pass it makes room with the downloads
+- **Cache size:** a limit. A sync that would pass it makes room with the downloads
   played least recently.
 
 Neither ever removes a kept list's songs, songs you downloaded on purpose, your own songs, or
@@ -1137,34 +1135,35 @@ The gear in the top bar. Music keeps playing while it's open; DONE, Escape or a 
 **QUIT GZJAM**, at the bottom of the side column, closes GZJam itself: for Linux desktops that draw
 no title bar (and so no close button), or a touch screen. It asks first while the room hears music.
 
-- **Sound:** Speakers, Headphones, *One output for both*, Booth and *Booth volume*, *Speakers for
-  GZJam alone* (Windows), **Mono** (on: the room and headphones play mono, so the whole floor hears
-  instruments recorded on one side), **Match loudness** (on: songs are turned toward the same
-  loudness, so a quiet 1938 transfer and a loud remaster play at about the same level), **Matched
-  level** (how loud songs come out once matched: *Usual*, or 2, 4 or 7 dB lower for more headroom
-  on a mixer or PA that clips easily, so turn its channel up to make up for it), and **Protection
-  against crackles** (Normal: higher if the sound crackles or drops out, see below).
-- **Decks:** *Decks* (one, two or four), *Compact decks*, *Fade-out length*, *Loading a playing deck* (Block it, Ask first, Allow
-  it), *Pausing or fading out the live deck* (Tap, or Tap twice).
+- **Sound:** under *Outputs*, *Main output*, *Cue output*, *Split output*, *Booth output* and *Booth
+  volume* (*Refresh device list* for one plugged in since GZJam opened). Under *Playback*, **Auto
+  gain** (on: songs are turned toward the same loudness, so a quiet 1938 transfer and a loud
+  remaster play at about the same level), **Target level** (how loud songs come out with it:
+  *Usual*, or 2, 4 or 7 dB lower for more headroom on a mixer or PA that clips easily, so turn its
+  channel up to make up for it) and **Mono** (on: the room and headphones play mono, so the whole
+  floor hears instruments recorded on one side). Under *Advanced*, **Buffer size** (Normal: higher
+  if the sound crackles or drops out, see below) and *Exclusive mode* (Windows).
+- **Decks:** *Decks* (one, two or four), *Deck size*, *Fade-out length*, *Load into playing deck* (Block it, Ask first, Allow
+  it), *Pause live deck* (Tap, or Tap twice).
 - **Screen:** **Touch mode**: bigger keys, rows, menus and crossfader for fingers. Touch works
-  either way. **Now-playing screen**: see [A screen for the dancers](#a-screen-for-the-dancers).
+  either way. **Now-playing display**: see [A screen for the dancers](#a-screen-for-the-dancers).
 - **Keys:** your own keyboard shortcuts. See [Choosing your own keys](#choosing-your-own-keys).
-- **Library:** *Songs you add go to* (where *Add to my music* copies songs, from a server or Files), *Import from Mixxx*, *Import playlists*, *Ratings in the song files*, **Back up my library**, **Restore a backup**, *Start over with
-  an empty library*, and *Near a BPM* (how far `~bpm:` reaches).
+- **Library:** *Import folder* (where *Add to my music* copies songs, from a server or Files), *iTunes library*, *Write tags to files*, *BPM range* (how far `~bpm:` reaches), **Back up**, **Restore** and *Reset library*.
+- **Import:** *Mixxx*, *Playlists* and *Ratings from files*.
 - **Servers:** your music servers (ADD A SERVER…, TEST, EDIT…, REMOVE…, *Send my hearts*), and
   for the songs downloaded from them: where they go, adding a whole server to My music (its
-  speed, and whether it goes on while music plays, shown once a server is being added whole), *Keep downloaded songs*,
-  *Room for downloaded songs*, and *Sync when GZJam starts*. See
+  speed, and whether it goes on while music plays, shown once a server is being added whole), *Keep downloads*,
+  *Cache size*, and *Sync on startup*. See
   [Your own music server](#your-own-music-server).
-- **About:** the version, *Tell me when a new version is out* (at startup GZJam asks GitHub, and
+- **About:** the version, *Check for updates* (at startup GZJam asks GitHub, and
   says so quietly in the top bar before the music starts; nothing about you or your music is sent),
   *Check now*, and the software GZJam is built with.
 
 ### Backing up your library
 
 Your hearts, labels, cues, playlists and History are in GZJam's library, not your music files.
-**Back up my library** saves them, with your Settings, in one `.gzjam` file: keep it on a USB stick
-or in a cloud folder. **Restore a backup** puts one back: it says what's in it and asks first, then
+**Back up** saves them, with your Settings, in one `.gzjam` file: keep it on a USB stick
+or in a cloud folder. **Restore** puts one back: it says what's in it and asks first, then
 GZJam opens again with it. The library it replaces is kept in the *previous libraries* folder, never
 deleted. GZJam also keeps a copy of its own each day it's opened, the last five, in its data folder
 under `backups`.
@@ -1176,14 +1175,13 @@ under `backups`.
 ### A screen for the dancers
 
 With a second monitor plugged into the laptop (a portable one, or the venue's projector), turn on
-Settings › Screen › **Now-playing screen**. The song the room hears fills it: its album art,
+Settings › Screen › **Now-playing display**. The song the room hears fills it: its album art,
 title and artist, album and year, and a slim bar for how far in it is; under it, the last three
-songs with when they played. **Show what's next** adds the song after it (off to start with, so
+songs with when they played. **Show next song** adds the song after it (off to start with, so
 nothing's given away). It never shows your hearts, energy or labels. Before the first song it
 shows the GZJam logo.
 
-**Sharing the night with another DJ** on their own laptop? Turn on **The logo when my music
-stops**. A few seconds after GZJam stops (past the gap between songs, so your own gaps never blink
+**Sharing the night with another DJ** on their own laptop? Turn on **Show logo when stopped**. A few seconds after GZJam stops (past the gap between songs, so your own gaps never blink
 it), the screen shows only the GZJam logo, not your last song, while the room hears theirs. When
 GZJam plays to the room again, your song is back. Off, a stopped song stays up, as LAST PLAYED
 after 30 seconds.
@@ -1206,8 +1204,7 @@ hisses. If a mic input is all there is, put a **DI box** in between.
 outputs, cables to match them. Keep it short: across a hall, use a DI box at the DJ table and a
 microphone cable to the mixer, which doesn't pick up hum on the way.
 
-**Nothing else in the room (Windows).** On a laptop kept for gigs, turn on *Speakers for GZJam
-alone* (Settings › Sound), so no notification or browser sound reaches the room mid-set.
+**Nothing else in the room (Windows).** On a laptop kept for gigs, turn on *Exclusive mode* (Settings › Sound), so no notification or browser sound reaches the room mid-set.
 
 **Mono.** At most dances the speakers stand on both sides of the floor, and dancers near one hear
 mostly that side. In stereo, they'd lose whatever was recorded on the other (on many old
@@ -1219,7 +1216,7 @@ either side carries everything.
 
 1. On the mixer: the channel's fader and the master fader down, the channel's **gain** (or
    **trim**) at its lowest, its EQ in the middle.
-2. In GZJam: **MAIN** near the top. Play the loudest song you'll play. With *Match loudness* on,
+2. In GZJam: **MAIN** near the top. Play the loudest song you'll play. With *Auto gain* on,
    most songs play at about the same level, so any typical song will do.
 3. Turn the channel's gain up until its meter peaks just under 0 (or the peak light only just
    flickers on the loudest moments). Lower is safer than higher.
@@ -1233,7 +1230,7 @@ mixer's gain high adds hiss; MAIN high with the mixer's gain high distorts in th
 GZJam's limiter can't help.
 
 **The mixer's channel distorts even with its gain at the lowest** (a mic input, an older mixer,
-or a channel set up for something quieter): choose a lower **Matched level** in Settings › Sound
+or a channel set up for something quieter): choose a lower **Target level** in Settings › Sound
 (*4 dB lower* or *7 dB lower*), so everything leaves GZJam a few dB quieter, or turn MAIN down.
 
 **No mixer: straight into a powered speaker or PA.** Then MAIN is the room's volume. Start with
@@ -1291,7 +1288,7 @@ Never remove the ground pin from a power plug.
 
 **The sound crackles or drops out**
 
-- Set **Settings › Sound › Protection against crackles** higher: High, then Highest. Play and the
+- Set **Settings › Sound › Buffer size** higher: High, then Highest. Play and the
   crossfader are heard a little later (High 0.6 s, Highest 1 s), which hardly matters for social
   dancing. The waveforms, times and meters wait for the sound, so they still go with what you hear.
 - Use a wired output: Bluetooth speakers and headphones add delay and drop out.
@@ -1310,7 +1307,7 @@ Never remove the ground pin from a power plug.
 
 **Other programs can't play while GZJam is open (Windows)**
 
-*Speakers for GZJam alone* is on (Settings › Sound), so the speakers are GZJam's only. A music
+*Exclusive mode* is on (Settings › Sound), so the speakers are GZJam's only. A music
 player or editor using the same speakers refuses to play, or says the sound card can't be used.
 Turn it off to share them. If every program has gone quiet, those speakers are also Windows'
 default output: choose another output as the default in Windows' Sound settings, or turn the
