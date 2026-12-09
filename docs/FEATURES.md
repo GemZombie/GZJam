@@ -1365,13 +1365,19 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
   music folders, except those in its own Media folder, which are added with no asking. Paths match in either Unicode form (an accent as
   one character or a letter and a mark: the Mac keeps names either way).
 - **A source of its own** (`LibrarySource.ITunes`, `LibraryViewModel.ITunes.cs`), named *iTunes*,
-  or *Music app* on a Mac, after My music while it's on. All of it is `Search(onlyITunes: true)`
+  on a Mac too (as DJ programs call Music's library), after My music while it's on. All of it is `Search(onlyITunes: true)`
   (`itunes_songs` joined by path), wherever the songs are. Its tree: "Playlists"
   (`FolderTree.BuildITunesLists`, nodes with `PlaylistId` under `ITunesListsRootId`, opened in
   place as a playlist search), then the music folders inside its Media folder
   (`ITunesViewModel.IsOwnFolder`), marked `IsITunes` and left out of My music like the servers'
   downloads (`NotMyMusic`). Off, the source goes and those folders are My music's again. Its
   playlists stay in the Playlists panel too, as kept server playlists do.
+- **Its names** (upgrade 40, only adds: `itunes_songs.title` ... `year`, `named`): XML `Name`,
+  `Artist`, `Album`, `Genre`, `Year`; the framework's `title`, `artist.name`, `album.title`,
+  `genre`, `year`. `GiveITunesNames` writes them into `tracks` (so search, filters, sort and
+  versions see them) only where the file's field is empty, or still what iTunes gave last time
+  (`named`'s bits: then it follows iTunes). Run in each sync, after a scan that read songs again,
+  and with `forget` when it's turned off, which empties what it gave.
 - Not done: the Music app on Windows (it may not share an XML file at all); writing anything back.
 
 ### Status: About built (2026-10-22)

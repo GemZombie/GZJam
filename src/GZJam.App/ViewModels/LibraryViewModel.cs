@@ -738,6 +738,9 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
                      $"{Format.Count(result.Unchanged)} unchanged");
             if (result.ChangedAnything)
             {
+                // Songs read again have only their files' own tags: iTunes' names where those have none (#97).
+                if (ITunesName is not null && result.Added + result.Updated > 0)
+                    await Task.Run(_database.GiveITunesNames);
                 RefreshTree();
                 // A remembered folder may only exist once its root has been scanned (e.g. a fresh database).
                 RestorePendingSelection();

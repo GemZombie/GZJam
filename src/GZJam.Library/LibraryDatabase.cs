@@ -752,6 +752,19 @@ public sealed partial class LibraryDatabase
                 folder_id    INTEGER
             );
             """,
+
+        // 40: iTunes' names for its songs (#97): title, artist, album, genre and year, as iTunes or
+        // Music keeps them. GZJam puts them in a song's own row where its file has none (a WAV has
+        // no tags); `named` says which (bits: 1 title, 2 artist, 4 album, 8 genre, 16 year), so
+        // they follow iTunes and go when it's turned off. Only adds.
+        """
+            ALTER TABLE itunes_songs ADD COLUMN title TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN artist TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN album TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN genre TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN year INTEGER;
+            ALTER TABLE itunes_songs ADD COLUMN named INTEGER NOT NULL DEFAULT 0;
+            """,
     ];
 
     /// <summary>

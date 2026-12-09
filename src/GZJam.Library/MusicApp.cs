@@ -143,7 +143,13 @@ public sealed class MusicApp : IDisposable
             PlayCount: SendLong(item, Sel("playCount")),
             LastPlayedUtc: last == IntPtr.Zero ? null : DateTime.UnixEpoch.AddSeconds(SendDouble(last, Sel("timeIntervalSince1970"))),
             Bpm: SendLong(item, Sel("beatsPerMinute")),
-            DrmProtected: Responds(item, "isDRMProtected") && SendBool(item, Sel("isDRMProtected")) != 0);
+            DrmProtected: Responds(item, "isDRMProtected") && SendBool(item, Sel("isDRMProtected")) != 0,
+            // Its names, for a file with no tags of its own (a WAV): the artist and album are objects of their own.
+            Title: Responds(item, "title") ? String(Send(item, Sel("title"))) : null,
+            Artist: Responds(item, "artist") && Send(item, Sel("artist")) is var artist && artist != IntPtr.Zero ? String(Send(artist, Sel("name"))) : null,
+            Album: Responds(item, "album") && Send(item, Sel("album")) is var album && album != IntPtr.Zero ? String(Send(album, Sel("title"))) : null,
+            Genre: Responds(item, "genre") ? String(Send(item, Sel("genre"))) : null,
+            Year: Responds(item, "year") ? SendLong(item, Sel("year")) : 0);
     }
 
     private static MusicAppPlaylist Playlist(IntPtr playlist)
@@ -184,7 +190,9 @@ public sealed class MusicApp : IDisposable
         [
             ("ITLibrary", ["reloadData", "musicFolderLocation", "allMediaItems", "allPlaylists"]),
             ("ITLibMediaItem", ["persistentID", "location", "locationType", "mediaKind", "rating", "isRatingComputed", "playCount",
-                "lastPlayedDate", "beatsPerMinute", "isDRMProtected"]),
+                "lastPlayedDate", "beatsPerMinute", "isDRMProtected", "title", "artist", "album", "genre", "year"]),
+            ("ITLibArtist", ["name"]),
+            ("ITLibAlbum", ["title"]),
             ("ITLibPlaylist", ["persistentID", "parentID", "name", "kind", "distinguishedKind", "isVisible", "items"]),
         ];
         foreach ((string name, string[] selectors) in wanted)

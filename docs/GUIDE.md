@@ -711,9 +711,10 @@ play it in GZJam: turn on Settings › Library › **iTunes or Music library**. 
 import. GZJam reads it again each time it starts and each time you change something in iTunes,
 and never changes iTunes or Music.
 
-- **It's a source of its own** in the library, under My music: **iTunes**, or **Music app** on a
-  Mac. Choose it for all its songs, wherever they are, and search them as you would My music. Under
-  it in the tree are its playlists, in their folders as in iTunes, and its own *Media* folder.
+- **It's a source of its own** in the library, under My music: **iTunes** (on a Mac too, for
+  the Music app's library). Choose it for all its songs, wherever they are, and search them as
+  you would My music. Under it in the tree are its playlists, in their folders as in iTunes, and
+  its own *Media* folder.
   That folder isn't in My music, as the servers' downloads aren't; songs of yours that iTunes also
   has stay in My music and show under iTunes too.
 - **Its playlists** are also in the Playlists panel, in a folder called *iTunes*, with smart
@@ -730,6 +731,9 @@ and never changes iTunes or Music.
   column and in `played:` searches. They aren't added to History, and a song you played in iTunes
   today isn't marked as played tonight.
 - **A BPM typed into iTunes** becomes the song's BPM, unless you've set one in GZJam.
+- **Its names for songs with no tags:** a file with no title, artist, album, genre or year of
+  its own (WAV files usually have none) shows the ones iTunes keeps, and is found by them, rather
+  than a guess from its file name in italics. A file's own tags always win.
 - **Grouping and Comments** are in the song files already, and GZJam reads them anyway (see below).
 
 Where GZJam reads it from:

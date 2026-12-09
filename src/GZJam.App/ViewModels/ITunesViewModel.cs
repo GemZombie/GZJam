@@ -45,10 +45,10 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     public bool FromMusicApp => File == MusicAppSource;
 
     /// <summary>
-    /// Its name as a source of the library (#97), beside My music: "Music app" on a Mac (where the
-    /// Music app keeps it, even read from a file it exported), "iTunes" elsewhere.
+    /// Its name as a source of the library (#97), beside My music: "iTunes", on a Mac too, as DJ
+    /// programs call the Music app's library ("Music app" beside "My music" read as two of the same).
     /// </summary>
-    public string SourceName => FromMusicApp || OperatingSystem.IsMacOS() ? "Music app" : "iTunes";
+    public string SourceName => "iTunes";
 
     /// <summary>A music folder that's its own (#97): in its Media folder. It shows under its source, not in My music.</summary>
     public bool IsOwnFolder(string path) =>
@@ -125,7 +125,8 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         Log.Info($"iTunes or Music library on: {NameOf(File!)}");
         _owner.Library.SetITunes(SourceName);
         await Task.Run(Watch);
-        await ReadAsync(force: !await Task.Run(HasOwnFolder));   // unchanged, but its Media folder not taken in yet (from 1.12.0-beta.1)
+        // Unchanged, but read by 1.12.0-beta.1: its Media folder not taken in yet, or its names not kept.
+        await ReadAsync(force: await Task.Run(() => !HasOwnFolder() || _database.ITunesNamesMissing()));
     }
 
     /// <summary>Turns it on with the library file at <paramref name="file"/> (or <see cref="MusicAppSource"/>), and reads it.</summary>

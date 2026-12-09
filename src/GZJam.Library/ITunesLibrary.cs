@@ -11,7 +11,11 @@ namespace GZJam.Library;
 /// <param name="LastPlayedUtc">When they last played it, if ever.</param>
 /// <param name="Bpm">The BPM typed into iTunes, if any.</param>
 /// <param name="Protected">Bought with copy protection (.m4p, before 2009): can't be played outside iTunes.</param>
-public sealed record ITunesSong(int Id, string Path, int? Stars, int PlayCount, DateTime? LastPlayedUtc, int? Bpm, bool Protected);
+public sealed record ITunesSong(int Id, string Path, int? Stars, int PlayCount, DateTime? LastPlayedUtc, int? Bpm, bool Protected,
+    ITunesNames? Names = null);
+
+/// <summary>A song's names as iTunes or Music keeps them (#97): for a file with no tags of its own (a WAV).</summary>
+public sealed record ITunesNames(string? Title, string? Artist, string? Album, string? Genre, int? Year);
 
 /// <summary>What an iTunes or Music playlist is.</summary>
 public enum ITunesPlaylistKind
@@ -219,7 +223,10 @@ public sealed partial class ITunesLibrary
         DateTime? last = f.GetValueOrDefault("Play Date UTC") is DateTime when ? when : null;
         int? bpm = f.GetValueOrDefault("BPM") is long b && b > 0 ? (int)b : null;
         bool locked = f.GetValueOrDefault("Protected") is true || path.EndsWith(".m4p", StringComparison.OrdinalIgnoreCase);
-        return new ITunesSong((int)id, path, stars, plays, last, bpm, locked);
+        var names = new ITunesNames(f.GetValueOrDefault("Name") as string, f.GetValueOrDefault("Artist") as string,
+            f.GetValueOrDefault("Album") as string, f.GetValueOrDefault("Genre") as string,
+            f.GetValueOrDefault("Year") is long year && year is > 0 and < 10000 ? (int)year : null);
+        return new ITunesSong((int)id, path, stars, plays, last, bpm, locked, names);
     }
 
     private static List<ITunesPlaylist> ReadPlaylists(XmlReader x)

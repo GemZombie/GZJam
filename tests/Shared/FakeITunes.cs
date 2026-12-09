@@ -20,10 +20,20 @@ public sealed class FakeITunes
     public string? MusicFolder { get; set; }
 
     public int Song(string path, int? rating = null, bool computed = false, int plays = 0, DateTime? last = null, int? bpm = null,
-        bool isProtected = false, string? type = "File")
+        bool isProtected = false, string? type = "File", string? name = null, string? artist = null, string? album = null,
+        string? genre = null, int? year = null)
     {
         int id = _next++;
-        _tracks.Append($"<key>{id}</key><dict><key>Track ID</key><integer>{id}</integer><key>Name</key><string>Song {id}</string>");
+        string Text(string value) => System.Security.SecurityElement.Escape(value);
+        _tracks.Append($"<key>{id}</key><dict><key>Track ID</key><integer>{id}</integer><key>Name</key><string>{Text(name ?? $"Song {id}")}</string>");
+        if (artist is not null)
+            _tracks.Append($"<key>Artist</key><string>{Text(artist)}</string>");
+        if (album is not null)
+            _tracks.Append($"<key>Album</key><string>{Text(album)}</string>");
+        if (genre is not null)
+            _tracks.Append($"<key>Genre</key><string>{Text(genre)}</string>");
+        if (year is { } y)
+            _tracks.Append($"<key>Year</key><integer>{y}</integer>");
         if (type is not null)
             _tracks.Append($"<key>Track Type</key><string>{type}</string>");
         if (rating is { } r)

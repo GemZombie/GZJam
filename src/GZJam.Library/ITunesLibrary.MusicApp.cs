@@ -7,7 +7,8 @@ namespace GZJam.Library;
 /// <param name="Path">Its file, if it has one.</param>
 /// <param name="Rating">0 to 100, 20 a star.</param>
 public sealed record MusicAppItem(ulong Id, long LocationType, long MediaKind, string? Path, long Rating, bool RatingComputed,
-    long PlayCount, DateTime? LastPlayedUtc, long Bpm, bool DrmProtected);
+    long PlayCount, DateTime? LastPlayedUtc, long Bpm, bool DrmProtected,
+    string? Title = null, string? Artist = null, string? Album = null, string? Genre = null, long Year = 0);
 
 /// <summary>A playlist as Apple's iTunesLibrary framework gives it (#97), before it's an <see cref="ITunesPlaylist"/>.</summary>
 /// <param name="Kind">ITLibPlaylistKind: 0 a playlist, 1 smart, 2 Genius, 3 a folder, 4 a Genius Mix.</param>
@@ -44,7 +45,8 @@ public sealed partial class ITunesLibrary
             string path = item.Path.Length > 1 ? item.Path.TrimEnd('/') : item.Path;
             songs.Add(new ITunesSong(number, path, StarsOf(item.Rating, item.RatingComputed), (int)Math.Clamp(item.PlayCount, 0, int.MaxValue),
                 item.LastPlayedUtc, item.Bpm > 0 ? (int)Math.Min(item.Bpm, int.MaxValue) : null,
-                item.DrmProtected || path.EndsWith(".m4p", StringComparison.OrdinalIgnoreCase)));
+                item.DrmProtected || path.EndsWith(".m4p", StringComparison.OrdinalIgnoreCase),
+                new ITunesNames(item.Title, item.Artist, item.Album, item.Genre, item.Year is > 0 and < 10000 ? (int)item.Year : null)));
         }
 
         var kept = new List<ITunesPlaylist>();
