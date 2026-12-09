@@ -6,7 +6,8 @@ namespace GZJam.App.ViewModels;
 
 /// <summary>
 /// An iTunes or Music library as a source (#97), in Settings › Library: on, GZJam reads the XML file
-/// iTunes or Music shares, at startup and again each time it changes, and keeps its playlists, a heart
+/// iTunes shares (or one exported from Music), or on the Mac the Music app's library itself through
+/// Apple's framework (<see cref="MusicApp"/>), at startup and again each time it changes, and keeps its playlists, a heart
 /// from its stars, its plays and typed BPMs in step. Only read: nothing is written to iTunes.
 /// The reading is on a worker thread, never the window's or the sound's.
 /// </summary>
@@ -19,7 +20,11 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     private readonly LibraryDatabase _database;
     private readonly AppSettings _settings;
     private readonly SemaphoreSlim _reading = new(1, 1);
+    /// <summary>The setting's value for the Mac's Music app library, read through the framework rather than a file.</summary>
+    public const string MusicAppSource = "music-app:";
+
     private FileSystemWatcher? _watcher;
+    private MusicApp? _musicApp;
     private Timer? _quiet;
     private bool _disposed;
 
@@ -35,6 +40,12 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     public string? File => _settings.ITunesLibraryFile is { Length: > 0 } file ? file : null;
 
     public bool IsOn => File is not null;
+
+    /// <summary>Reading the Mac's Music app library, not a file.</summary>
+    public bool FromMusicApp => File == MusicAppSource;
+
+    /// <summary>What's read, for saying so: the file, or the Music app.</summary>
+    private static string NameOf(string source) => source == MusicAppSource ? "the Music app" : source;
 
     /// <summary>Reading the file now.</summary>
     [ObservableProperty]
@@ -63,14 +74,14 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
             if (!IsOn)
                 return "Off.";
             if (IsReading)
-                return $"Reading {File}…";
+                return $"Reading {NameOf(File!)}…";
             if (Problem is not null)
                 return Problem;
             if (LastSync is { } sync)
-                return $"{Songs(sync.Songs)}, {Playlists(sync.Playlists)}, from {File}.";
+                return $"{Songs(sync.Songs)}, {Playlists(sync.Playlists)}, from {NameOf(File!)}.";
             if (Stamp is { } stamp)
-                return $"From {stamp.File}, read {Format.Ago(stamp.ReadUtc).ToLowerInvariant()}.";
-            return $"From {File}.";
+                return $"From {NameOf(stamp.File)}, read {Format.Ago(stamp.ReadUtc).ToLowerInvariant()}.";
+            return $"From {NameOf(File!)}.";
         }
     }
 
@@ -102,10 +113,21 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         await ReadAsync(force: false);
     }
 
-    /// <summary>Turns it on with the library file at <paramref name="file"/>, and reads it.</summary>
+    /// <summary>Turns it on with the library file at <paramref name="file"/> (or <see cref="MusicAppSource"/>), and reads it.</summary>
     public async Task<ITunesSync?> TurnOnAsync(string file)
     {
-        _settings.ITunesLibraryFile = Path.GetFullPath(file);
+        await _reading.WaitAsync();
+        try
+        {
+            _musicApp?.Dispose();
+            _musicApp = null;
+        }
+        finally
+        {
+            _reading.Release();
+        }
+        _settings.ITunesLibraryFile = file == MusicAppSource ? file : Path.GetFullPath(file);
+        OnPropertyChanged(nameof(FromMusicApp));
         OnPropertyChanged(nameof(File));
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(StatusText));
@@ -125,6 +147,8 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         try
         {
             await Task.Run(_database.ForgetITunes);
+            _musicApp?.Dispose();
+            _musicApp = null;
         }
         finally
         {
@@ -135,6 +159,7 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         Problem = null;
         OnPropertyChanged(nameof(File));
         OnPropertyChanged(nameof(IsOn));
+        OnPropertyChanged(nameof(FromMusicApp));
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(HasOutside));
         _owner.Library.ITunesRead();
@@ -163,11 +188,14 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         {
             if (_disposed || File != path)
                 return null;
+            if (path == MusicAppSource)
+                return await ReadMusicAppAsync(force);
             var file = new FileInfo(path);
             if (!file.Exists)
             {
-                Problem = $"{path} isn't there. In iTunes, turn on Preferences › Advanced › Share iTunes Library XML with other applications; " +
-                          "in Music on a Mac, Settings › Files › Share Library XML with other applications.";
+                Problem = OperatingSystem.IsMacOS()
+                    ? $"{path} isn't there. To read the Music app's library itself, turn this off and on again."
+                    : $"{path} isn't there. In iTunes, turn on Edit › Preferences › Advanced › Share iTunes Library XML with other applications.";
                 return null;
             }
             if (!force && _database.GetITunesStamp() is { } stamp && string.Equals(stamp.File, file.FullName, StringComparison.OrdinalIgnoreCase)
@@ -189,12 +217,15 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
             _owner.Library.ITunesRead();
             return sync;
         }
-        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Log.Info($"The iTunes library {path} couldn't be read: {ex.Message}");
-            Problem = ex is FormatException
-                ? $"{path} isn't an iTunes or Music library file."
-                : $"{path} couldn't be read: {ex.Message}";
+            Problem = ex switch
+            {
+                InvalidOperationException => ex.Message,
+                FormatException => $"{path} isn't an iTunes or Music library file.",
+                _ => $"{NameOf(path)} couldn't be read: {ex.Message}",
+            };
             return null;
         }
         finally
@@ -204,21 +235,66 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Watches the file: iTunes writes a new one beside it and puts it in its place, or writes it over.</summary>
+    /// <summary>
+    /// The Music app's library, through the framework, unless (not <paramref name="force"/>) its files
+    /// are as they were when last read. Called inside <see cref="ReadAsync"/>, holding the read.
+    /// </summary>
+    private async Task<ITunesSync?> ReadMusicAppAsync(bool force)
+    {
+        if (!MusicApp.IsAvailable)
+        {
+            Problem = "The Music app's library can only be read on a Mac. Choose a library file with FILE… instead.";
+            return null;
+        }
+        (long size, DateTime modified) = MusicApp.Stamp();
+        if (!force && modified != DateTime.MinValue && _database.GetITunesStamp() is { } stamp && stamp.File == MusicAppSource
+            && stamp.FileSize == size && stamp.ModifiedUtc == modified)
+        {
+            Problem = null;
+            return null;
+        }
+
+        IsReading = true;
+        Log.Info("Reading the Music app's library");
+        var started = DateTime.UtcNow;
+        _musicApp ??= new MusicApp();
+        MusicApp reader = _musicApp;
+        ITunesSync sync = await Task.Run(() => _database.SyncITunes(reader.Read(), MusicAppSource, size, modified, DateTime.UtcNow));
+        Log.Info($"Read the Music app's library in {(DateTime.UtcNow - started).TotalSeconds:0.0} s: {sync.Songs} songs ({sync.InLibrary} in the library), " +
+                 $"{sync.Playlists} playlists, {sync.Hearts} hearts and {sync.Bpms} BPMs given");
+        Problem = null;
+        LastSync = sync;
+        Stamp = _database.GetITunesStamp();
+        _owner.Library.ITunesRead();
+        return sync;
+    }
+
+    /// <summary>
+    /// Watches the file: iTunes writes a new one beside it and puts it in its place, or writes it over.
+    /// For the Music app, its library's folder, which it writes each change into.
+    /// </summary>
     private void Watch()
     {
         Unwatch();
-        if (File is not { } path || Path.GetDirectoryName(path) is not { } folder || !Directory.Exists(folder))
+        string? folder, filter;
+        if (FromMusicApp)
+            (folder, filter) = (MusicApp.LibraryBundle, "*");
+        else if (File is { } file)
+            (folder, filter) = (Path.GetDirectoryName(file), Path.GetFileName(file));
+        else
             return;
+        if (folder is null || !Directory.Exists(folder))
+            return;
+        string path = Path.Combine(folder, filter);
         try
         {
-            _watcher = new FileSystemWatcher(folder, Path.GetFileName(path))
+            _watcher = new FileSystemWatcher(folder, filter)
             {
                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
                 EnableRaisingEvents = true,
             };
         }
-        catch (Exception ex) when (ex is IOException or ArgumentException or PlatformNotSupportedException)
+        catch (Exception ex) when (ex is IOException or ArgumentException or PlatformNotSupportedException or UnauthorizedAccessException)
         {
             Log.Info($"Can't watch the iTunes library {path}: {ex.Message}");
             return;
@@ -244,5 +320,6 @@ public sealed partial class ITunesViewModel : ObservableObject, IDisposable
     {
         _disposed = true;
         Unwatch();
+        _musicApp?.Dispose();
     }
 }

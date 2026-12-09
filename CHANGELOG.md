@@ -13,10 +13,23 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 1.12.0-beta.1.
+
+## 1.12.0-beta.1 (2026-12-08)
+
+The first beta of 1.12: **your iTunes or Music library**, on Windows and the Mac. There won't be
+a 1.11.0, so this beta also has everything from
+[1.11.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.11.0-beta.1): versions of the
+same song as one row, keys without Ctrl, write into the files, and the now-playing logo. It adds
+to your library's format (older GZJams still open it), so it's a beta first: try it, and say
+what feels wrong. On a Mac, GZJam reads the Music app's library itself, and the Mac asks first
+whether it may: say OK.
+
 New:
 
 - **Your iTunes or Music library** (#97), in Settings › Library: keep organizing in iTunes or the
-  Mac's Music app, and play in GZJam. Its playlists are in the Playlists panel, in an *iTunes*
+  Mac's Music app, and play in GZJam. On a Mac it's read from the Music app itself; on Windows,
+  from the file iTunes shares. Its playlists are in the Playlists panel, in an *iTunes*
   folder, with its folders and smart playlists. Its stars become hearts (4-5 a ♥, 1-2 a broken
   heart), its plays are added to the Played column, and a BPM typed into it becomes the song's.
   GZJam reads it again each time you change something in iTunes. A heart or BPM you set in GZJam

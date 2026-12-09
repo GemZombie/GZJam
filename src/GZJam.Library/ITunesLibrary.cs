@@ -31,11 +31,12 @@ public sealed record ITunesPlaylist(string Id, string? ParentId, string Name, IT
 /// <summary>
 /// An iTunes or Music library, read from the XML file they share with other programs (#97):
 /// <c>iTunes Library.xml</c> on Windows (Preferences › Advanced › <i>Share iTunes Library XML with
-/// other applications</i>), or the file the Mac's Music app writes (Settings › Files › <i>Share
-/// Library XML with other applications</i>). Only songs that are files on this computer are kept:
+/// other applications</i>), or one exported from the Mac's Music app (File › Library › <i>Export
+/// Library</i>); on the Mac, the Music app's library is read directly instead (<see cref="MusicApp"/>).
+/// Only songs that are files on this computer are kept:
 /// Apple Music streams and iCloud-only songs have no file to play.
 /// </summary>
-public sealed class ITunesLibrary
+public sealed partial class ITunesLibrary
 {
     /// <summary>Where iTunes keeps its own copies of songs (its Media folder), if it says.</summary>
     public string? MusicFolder { get; private init; }
@@ -194,6 +195,13 @@ public sealed class ITunesLibrary
         return songs;
     }
 
+    /// <summary>
+    /// Stars, 1 to 5, from iTunes' rating of 0 to 100 (20 a star); null for none, or for stars iTunes
+    /// worked out from the album's rating (<paramref name="computed"/>), which aren't the DJ's own for the song.
+    /// </summary>
+    internal static int? StarsOf(long rating, bool computed) =>
+        computed || rating <= 0 ? null : (int)Math.Clamp((rating + 10) / 20, 1, 5);
+
     /// <summary>A song from its fields; null for one that isn't a file on this computer (a stream, iCloud only).</summary>
     private static ITunesSong? Song(Dictionary<string, object?> f)
     {
@@ -206,8 +214,7 @@ public sealed class ITunesLibrary
         if (f.GetValueOrDefault("Movie") is true || f.GetValueOrDefault("TV Show") is true || f.GetValueOrDefault("Podcast") is true)
             return null;
         // Stars iTunes worked out from the album's rating aren't the DJ's own for the song.
-        int? stars = f.GetValueOrDefault("Rating Computed") is true ? null
-            : f.GetValueOrDefault("Rating") is long rating && rating > 0 ? (int)Math.Clamp((rating + 10) / 20, 1, 5) : null;
+        int? stars = StarsOf(f.GetValueOrDefault("Rating") is long rating ? rating : 0, f.GetValueOrDefault("Rating Computed") is true);
         int plays = f.GetValueOrDefault("Play Count") is long count ? (int)Math.Max(0, count) : 0;
         DateTime? last = f.GetValueOrDefault("Play Date UTC") is DateTime when ? when : null;
         int? bpm = f.GetValueOrDefault("BPM") is long b && b > 0 ? (int)b : null;

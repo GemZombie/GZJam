@@ -309,6 +309,93 @@ public sealed class ITunesLibraryTests : IDisposable
         Assert.Equal((Rating.Loved, 2), (Find(a).Rating, Find(a).PlayCount));
     }
 
+    private static MusicAppItem Item(ulong id, string? path, long kind = 2, long location = 1, long rating = 0, bool computed = false,
+        long plays = 0, DateTime? last = null, long bpm = 0, bool drm = false) =>
+        new(id, location, kind, path, rating, computed, plays, last, bpm, drm);
+
+    private static MusicAppPlaylist List(ulong id, string name, ulong? parent = null, long kind = 0, long distinguished = 0,
+        bool visible = true, bool master = false, params ulong[] items) =>
+        new(id, parent, name, kind, distinguished, visible, master, items);
+
+    [Fact]
+    public void The_Music_apps_library_reads_as_its_file_would()
+    {
+        var played = new DateTime(2026, 11, 20, 21, 30, 0, DateTimeKind.Utc);
+        ITunesLibrary library = ITunesLibrary.FromMusicApp("/Users/dj/Music/Music/Media.localized/",
+        [
+            Item(0xA1, "/Users/dj/Swing/a.mp3", rating: 80, plays: 3, last: played, bpm: 128),
+            Item(0xA2, "/Users/dj/Swing/b.m4a", rating: 40, computed: true),
+            Item(0xA3, null, location: 3),                          // Apple Music, not downloaded
+            Item(0xA4, "/Users/dj/Movies/film.m4v", kind: 3),       // a movie
+            Item(0xA5, "/Users/dj/Old/c.m4p", rating: 20),
+        ],
+        [
+            List(0x1, "Library", master: true, items: [0xA1, 0xA2]),
+            List(0x2, "Music", distinguished: 4, items: [0xA1]),
+            List(0x3, "Lindy", kind: 3),
+            List(0x4, " Friday ", parent: 0x3, items: [0xA2, 0xA3, 0xA1]),
+            List(0x5, "Top rated", kind: 1, items: [0xA1]),
+            List(0x6, "Hidden", kind: 3, visible: false),
+            List(0x7, "Under hidden", parent: 0x6, items: [0xA5]),
+        ]);
+
+        Assert.Equal("/Users/dj/Music/Music/Media.localized", library.MusicFolder);
+        Assert.Equal(
+        [
+            new ITunesSong(1, "/Users/dj/Swing/a.mp3", 4, 3, played, 128, false),
+            new ITunesSong(2, "/Users/dj/Swing/b.m4a", null, 0, null, null, false),
+            new ITunesSong(3, "/Users/dj/Old/c.m4p", 1, 0, null, null, true),
+        ], library.Songs);
+        Assert.Equal(["0000000000000003", "0000000000000004", "0000000000000005", "0000000000000007"], library.Playlists.Select(p => p.Id));
+        ITunesPlaylist friday = library.Playlists[1];
+        Assert.Equal(("Friday", "0000000000000003", ITunesPlaylistKind.Playlist), (friday.Name, friday.ParentId, friday.Kind));
+        Assert.Equal([2, 1], friday.SongIds);   // the stream has no file
+        Assert.Equal(ITunesPlaylistKind.Folder, library.Playlists[0].Kind);
+        Assert.Equal(ITunesPlaylistKind.Smart, library.Playlists[2].Kind);
+        Assert.Null(library.Playlists[3].ParentId);   // its folder is hidden: at the top
+    }
+
+    [Fact]
+    public void A_playlist_read_from_the_file_and_then_from_the_Music_app_stays_the_same_playlist()
+    {
+        string a = _lib.AddMp3("Swing/a.mp3");
+        string b = _lib.AddMp3("Swing/b.mp3");
+        _lib.AddRootAndScan();
+        var db = _lib.Database;
+        var itunes = new FakeITunes();
+        int sa = itunes.Song(a), sb = itunes.Song(b);
+        itunes.Playlist("00000000000000AB", "Friday", songs: [sa]);
+        Sync(itunes);
+        PlaylistInfo friday = Assert.Single(db.GetPlaylists());
+
+        ITunesLibrary music = ITunesLibrary.FromMusicApp(null, [Item(1, a), Item(2, b, rating: 100)], [List(0xAB, "Friday", items: [1, 2])]);
+        db.SyncITunes(music, "music-app:", 10, DateTime.UtcNow, DateTime.UtcNow);
+
+        PlaylistInfo after = Assert.Single(db.GetPlaylists());
+        Assert.Equal(friday.Id, after.Id);
+        Assert.Equal([a, b], db.GetPlaylistEntries(after.Id).Select(e => e.Path));
+        Assert.Equal(Rating.Loved, Find(b).Rating);
+        Assert.Equal("music-app:", db.GetITunesStamp()!.File);
+    }
+
+    [Fact]
+    public void On_a_Mac_the_framework_has_all_that_GZJam_reads()
+    {
+        if (!OperatingSystem.IsMacOS())
+            return;
+        Assert.Empty(MusicApp.MissingSelectors());
+    }
+
+    [Fact]
+    public void The_Music_app_isnt_there_off_a_Mac()
+    {
+        if (OperatingSystem.IsMacOS())
+            return;
+        Assert.False(MusicApp.IsAvailable);
+        using var music = new MusicApp();
+        Assert.Throws<InvalidOperationException>(music.Read);
+    }
+
     [Fact]
     public void Turning_it_off_keeps_the_hearts_and_BPMs_it_gave()
     {

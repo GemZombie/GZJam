@@ -101,7 +101,22 @@ public sealed class ITunesAppTests
 
         File.Delete(file);
         Assert.Null(AppHarness.Await(app.ViewModel.ITunes.ReadAsync(force: true)));
-        Assert.Contains("isn't there. In iTunes, turn on Preferences › Advanced › Share iTunes Library XML", app.ViewModel.ITunes.StatusText);
+        Assert.Contains(OperatingSystem.IsMacOS() ? "isn't there. To read the Music app's library itself"
+            : "isn't there. In iTunes, turn on Edit › Preferences › Advanced › Share iTunes Library XML", app.ViewModel.ITunes.StatusText);
+    }
+
+    [AvaloniaFact]
+    public void The_Music_apps_library_off_a_Mac_says_to_choose_a_file()
+    {
+        if (OperatingSystem.IsMacOS())
+            return;
+        using var app = new AppHarness();
+        Assert.Null(AppHarness.Await(app.ViewModel.ITunes.TurnOnAsync(ViewModels.ITunesViewModel.MusicAppSource)));
+
+        Assert.True(app.ViewModel.ITunes.FromMusicApp);
+        Assert.Equal("The Music app's library can only be read on a Mac. Choose a library file with FILE… instead.", app.ViewModel.ITunes.StatusText);
+        AppHarness.Await(app.ViewModel.ITunes.TurnOffAsync());
+        Assert.False(app.ViewModel.ITunes.IsOn);
     }
 
     [AvaloniaFact]

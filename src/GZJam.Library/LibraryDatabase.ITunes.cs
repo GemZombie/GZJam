@@ -42,7 +42,11 @@ public sealed partial class LibraryDatabase
     /// the DJ set in GZJam always stands: iTunes' only fills in, and follows changes in iTunes only
     /// while the DJ leaves what it gave alone. Nothing is written to iTunes.
     /// </summary>
-    public ITunesSync SyncITunes(ITunesLibrary library, FileInfo file, DateTime nowUtc)
+    public ITunesSync SyncITunes(ITunesLibrary library, FileInfo file, DateTime nowUtc) =>
+        SyncITunes(library, file.FullName, file.Length, file.LastWriteTimeUtc, nowUtc);
+
+    /// <summary>As above, for a library read from <paramref name="source"/>, as it was at that size and time.</summary>
+    public ITunesSync SyncITunes(ITunesLibrary library, string source, long size, DateTime modifiedUtc, DateTime nowUtc)
     {
         using var c = Open();
         using var tx = c.BeginTransaction();
@@ -179,9 +183,9 @@ public sealed partial class LibraryDatabase
                 INSERT OR REPLACE INTO itunes_library (id, file, file_size, modified_utc, music_folder, read_utc, folder_id)
                 VALUES (1, $file, $size, $modified, $folder, $now, $root);
                 """;
-            stamp.Parameters.AddWithValue("$file", file.FullName);
-            stamp.Parameters.AddWithValue("$size", file.Length);
-            stamp.Parameters.AddWithValue("$modified", file.LastWriteTimeUtc.Ticks);
+            stamp.Parameters.AddWithValue("$file", source);
+            stamp.Parameters.AddWithValue("$size", size);
+            stamp.Parameters.AddWithValue("$modified", modifiedUtc.Ticks);
             stamp.Parameters.AddWithValue("$folder", (object?)library.MusicFolder ?? DBNull.Value);
             stamp.Parameters.AddWithValue("$now", nowUtc.Ticks);
             stamp.Parameters.AddWithValue("$root", (object?)root ?? DBNull.Value);

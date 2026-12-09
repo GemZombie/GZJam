@@ -162,6 +162,8 @@ public partial class SettingsPanel : UserControl
             return;
         if (vm.ITunes.IsOn)
             await vm.ITunes.TurnOffAsync();
+        else if (MusicApp.IsAvailable)
+            await vm.ITunes.TurnOnAsync(ViewModels.ITunesViewModel.MusicAppSource);   // the Mac: Music's library itself
         else if (ITunesLibrary.FindFiles() is [var found, ..])
             await vm.ITunes.TurnOnAsync(found);
         else if (await PickITunesFileAsync() is { } picked)
@@ -186,7 +188,7 @@ public partial class SettingsPanel : UserControl
     {
         var files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Your iTunes Library.xml, or the Library.xml Music shares",
+            Title = "Your iTunes Library.xml, or a library exported from Music",
             AllowMultiple = false,
             FileTypeFilter = [ITunesFiles],
         });

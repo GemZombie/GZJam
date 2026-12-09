@@ -1321,10 +1321,19 @@ For DJs on MediaMonkey, foobar2000 and most other players (one DJ giving input p
 Kept in step with GZJam's library, not a one-time import: Settings › Library › *iTunes or Music
 library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
 
-- **Read from the shared XML file** (`ITunesLibrary`): `iTunes Library.xml` on Windows, the
-  `Library.xml` Music writes on a Mac with *Share Library XML* on. Same code on both systems;
-  Apple's `ITLibrary` framework (no setting, but native interop and maybe a privacy prompt for
-  an unsigned app) was left for later. Streamed with `XmlReader`: a 60k-song library is 100 MB+.
+- **On a Mac, Apple's iTunesLibrary framework** (`MusicApp`, setting value `music-app:`): the
+  Music app has no *Share Library XML* setting any more (checked 2026-12-08: Settings › Files and
+  Advanced list none), only a one-off *Export Library*. Read through libobjc (`objc_msgSend`
+  P/Invokes, no native code to build), into `MusicAppItem` / `MusicAppPlaylist`, then
+  `ITunesLibrary.FromMusicApp`, the same rules as the file, persistent ids spelled as the file
+  spells them (16 hex digits) so a library read either way keeps its playlists. The first read
+  asks for Media & Apple Music access (`NSAppleMusicUsageDescription` in Info.plist: without it
+  macOS stops the app, so `dotnet run` on a Mac can't use it). Watched through the
+  `Music Library.musiclibrary` folder's files, which Music writes on each change; `reloadData`
+  on the kept `ITLibrary` for a later read. CI's Mac checks the selectors exist
+  (`MissingSelectors`); a real library was first read by testers of 1.12.0-beta.1.
+- **Elsewhere, the shared XML file** (`ITunesLibrary`): `iTunes Library.xml` on Windows, or a
+  file exported from Music. Streamed with `XmlReader`: a 60k-song library is 100 MB+.
   Only `Track Type` File songs with a `file://` Location; not movies, TV or podcasts. Stars from
   `Rating` (0-100) unless `Rating Computed` (the album's). `Protected` / `.m4p` noted. Playlists
   without `Master`, `Distinguished Kind` (Music, Podcasts, Purchased...) or `Visible` false; a
@@ -1348,7 +1357,8 @@ library* (`ITunesViewModel`), the file in `AppSettings.ITunesLibraryFile`.
 - **Read again** at startup if the file changed (size and time), and 5 s after it last changed
   (a `FileSystemWatcher` on the file; iTunes writes it in bursts), on a worker thread, in one
   transaction. Songs outside the music folders: counted, their outermost folders (iTunes' Media
-  folder for its own) offered as music folders.
+  folder for its own) offered as music folders. Paths match in either Unicode form (an accent as
+  one character or a letter and a mark: the Mac keeps names either way).
 - Not done: the Music app on Windows (it may not share an XML file at all); writing anything back.
 
 ### Status: About built (2026-10-22)

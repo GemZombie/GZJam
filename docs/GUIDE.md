@@ -725,13 +725,14 @@ and never changes iTunes or Music.
 - **A BPM typed into iTunes** becomes the song's BPM, unless you've set one in GZJam.
 - **Grouping and Comments** are in the song files already, and GZJam reads them anyway (see below).
 
-GZJam looks for the library where iTunes and Music keep it. If it isn't there, it asks for the
-file. iTunes and Music only write it with sharing turned on:
+Where GZJam reads it from:
 
-- **iTunes on Windows:** Edit › Preferences › Advanced › *Share iTunes Library XML with other
-  applications*. The file is `iTunes Library.xml`, in Music › iTunes.
-- **Music on a Mac:** Music › Settings › Files › *Share Library XML with other applications*.
-  The file is `Library.xml`, beside your Music library (usually in Music › Music).
+- **Music on a Mac:** the Music app's library itself, as other DJ programs do. The first time,
+  the Mac asks whether GZJam may see your media library: say OK. If you said no, allow it in
+  System Settings › Privacy & Security › *Media & Apple Music*, then turn the setting off and on.
+- **iTunes on Windows:** the file iTunes shares, `iTunes Library.xml` in Music › iTunes. iTunes
+  only writes it with Edit › Preferences › Advanced › *Share iTunes Library XML with other
+  applications* turned on. If GZJam doesn't find it, it asks for the file.
 
 Its songs must be in your music folders to play. If some aren't (iTunes keeps its own in an
 *iTunes Media* folder), Settings says how many, and **ADD THEM** adds their folders to your music
@@ -739,7 +740,9 @@ folders. Apple Music streams and songs only in iCloud can't be played: download 
 first. Copy-protected purchases from before 2009 (`.m4p`) can't be played outside iTunes.
 
 Turn it off and its playlists and plays go. The hearts and BPMs it gave stay, as your own.
-**FILE…** picks another library file.
+**FILE…** picks a library file instead: another `iTunes Library.xml`, or one exported from Music
+(File › Library › *Export Library…*), which is read again each time you export it over the same
+file.
 
 ### Importing from other players
 

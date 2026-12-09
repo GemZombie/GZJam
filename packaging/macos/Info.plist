@@ -28,6 +28,9 @@
   <string>NSApplication</string>
   <key>NSHighResolutionCapable</key>
   <true/>
+  <!-- Asked when the DJ turns on Settings › Library › iTunes or Music library (#97): without it, macOS stops the app -->
+  <key>NSAppleMusicUsageDescription</key>
+  <string>GZJam reads your Music library for its playlists, stars, plays and BPMs. Nothing in it is changed.</string>
   <!-- Song files open with GZJam (#336), in Finder's Open With; Alternate: never the default unasked -->
   <key>CFBundleDocumentTypes</key>
   <array>
