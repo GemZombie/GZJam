@@ -210,7 +210,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 ## Finished, coming in the next release
 
 **In 1.12,** to try now in
-[1.12.0-beta.2](https://github.com/GemZombie/GZJam/releases/tag/v1.12.0-beta.2). There won't be
+[1.12.0-beta.3](https://github.com/GemZombie/GZJam/releases/tag/v1.12.0-beta.3). There won't be
 a 1.11.0: what was tried in 1.11.0-beta.1 comes out in 1.12, with your iTunes library.
 
 - Tags saved while a song is playing are written into its file once it isn't, and *Write into the
@@ -226,6 +226,9 @@ a 1.11.0: what was tried in 1.11.0-beta.1 comes out in 1.12, with your iTunes li
 - Your iTunes or Music library, kept up to date: its playlists in the Playlists panel, its stars
   as hearts, its plays in the Played column, its typed BPMs
   ([#97](https://github.com/GemZombie/GZJam/issues/97))
+- Settings in plain words: usual names, one line each with a **?** for more, the importers on a
+  tab of their own, and CUE in the top bar opening the cue output
+  ([#487](https://github.com/GemZombie/GZJam/issues/487))
 
 ## Planned next
 

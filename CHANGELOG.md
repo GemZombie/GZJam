@@ -13,6 +13,14 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 1.12.0-beta.3.
+
+## 1.12.0-beta.3 (2026-12-09)
+
+The third beta of 1.12: **Settings in plain words**, and the importers on a tab of their own.
+Everything from [1.12.0-beta.2](https://github.com/GemZombie/GZJam/releases/tag/v1.12.0-beta.2)
+is in it too. Try it, and say what feels wrong.
+
 Changed:
 
 - **Settings, in plain words** (#487). Each setting has a short, usual name (*Main output*, *Cue output*,
