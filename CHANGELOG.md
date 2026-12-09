@@ -15,7 +15,7 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 Nothing yet since 1.12.0-beta.1.
 
-## 1.12.0-beta.1 (2026-12-08)
+## 1.12.0-beta.1 (2026-12-09)
 
 The first beta of 1.12: **your iTunes or Music library**, on Windows and the Mac. There won't be
 a 1.11.0, so this beta also has everything from
