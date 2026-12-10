@@ -80,4 +80,21 @@ public sealed class NewerLibraryTests : IDisposable
         Assert.Null(LibraryDatabase.CheckCanOpen(Path.Combine(_lib.Directory, "none.db")));
         Assert.Null(LibraryDatabase.CheckCanOpen(_lib.Database.DatabasePath));
     }
+
+    [Fact]
+    public void GZCrate_works_only_on_a_library_at_exactly_this_version()
+    {
+        // #76: a newer library is never GZCrate's, even one GZJam itself could still read, and an
+        // older one is GZJam's to upgrade first.
+        Assert.Equal(LibraryVersionMatch.Missing, LibraryDatabase.CompareVersion(Path.Combine(_lib.Directory, "none.db")));
+        Assert.Equal(LibraryVersionMatch.Same, LibraryDatabase.CompareVersion(_lib.Database.DatabasePath));
+        Assert.Equal(LibraryVersionMatch.Newer, LibraryDatabase.CompareVersion(NewerLibrary(version: 1000, oldestReader: 19)));
+
+        string older = Path.Combine(_lib.Directory, "older.db");
+        LibraryDatabase.CreateAsOf(older, 30);
+        SqliteConnection.ClearAllPools();
+        Assert.Equal(LibraryVersionMatch.Older, LibraryDatabase.CompareVersion(older));
+        SqliteConnection.ClearAllPools();
+        Assert.Equal(30, UserVersion(older));   // looked at, not upgraded
+    }
 }

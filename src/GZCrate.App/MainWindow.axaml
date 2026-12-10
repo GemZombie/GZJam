@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="GZCrate.App.MainWindow"
+        Title="GZCrate"
+        Width="720" Height="420" MinWidth="480" MinHeight="300"
+        WindowStartupLocation="CenterScreen">
+
+  <Border Classes="panel" Margin="16">
+    <DockPanel>
+      <Border Classes="panel-header" DockPanel.Dock="Top">
+        <TextBlock Classes="label" Text="GZCRATE" />
+      </Border>
+      <StackPanel Margin="24" Spacing="8" VerticalAlignment="Center" MaxWidth="520">
+        <TextBlock x:Name="Headline" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="Detail" Classes="muted" TextWrapping="Wrap" />
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</Window>

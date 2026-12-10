@@ -39,7 +39,7 @@ for (int i = 0; i < args.Length; i++)
 
 string root = FindRoot();
 string Dll(string project) => Path.Combine(root, "tests", project, "bin", configuration, "net10.0", project + ".dll");
-string[] projects = ["GZJam.Library.Tests", "GZJam.Audio.Tests", "GZJam.App.Tests"];
+string[] projects = ["GZJam.Library.Tests", "GZJam.Audio.Tests", "GZJam.App.Tests", "GZCrate.App.Tests"];
 foreach (string project in projects)
 {
     if (!File.Exists(Dll(project)))
@@ -70,6 +70,7 @@ var runs = new List<(string Name, string Project, string[] Args)>
 {
     ("Library tests", "GZJam.Library.Tests", []),
     ("Audio tests", "GZJam.Audio.Tests", []),
+    ("GZCrate tests", "GZCrate.App.Tests", []),
 };
 for (int g = 0; g < groups.Count; g++)
     runs.Add(($"App tests {g + 1}/{groups.Count}", "GZJam.App.Tests", [.. groups[g].SelectMany(c => new[] { "-class", c })]));
