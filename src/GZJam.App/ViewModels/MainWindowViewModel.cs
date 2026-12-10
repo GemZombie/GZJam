@@ -42,7 +42,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             FoldedServerPlaylists = settings.FoldedServerPlaylists,
             OpenServerPlaylistFolders = settings.OpenServerPlaylistFolders,
         };
-        Art = new AlbumArtCache(database, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(database.DatabasePath))!, "art"));
+        Art = new AlbumArtCache(database, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(database.DatabasePath))!, "art"), Log.Error);
         NowPlaying = new NowPlayingViewModel(this, settings);
         Queue = new QueueViewModel();
         Queue.Items.CollectionChanged += (_, _) =>

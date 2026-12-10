@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// Two children in a row: the first (say, a title) gets the room it needs, trimming itself only

@@ -1,80 +1,11 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="using:GZJam.App.Controls"
+        xmlns:c="https://github.com/GemZombie/GZJam"
         xmlns:app="using:GZJam.App"
         xmlns:lib="using:GZJam.Library">
 
-  <Style Selector="Window">
-    <Setter Property="Background" Value="{StaticResource BgBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-    <Setter Property="FontSize" Value="13" />
-  </Style>
-
-  <!-- Panel surfaces: square-ish, like equipment rather than cards -->
-  <Style Selector="Border.panel">
-    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="ClipToBounds" Value="True" />
-  </Style>
-  <Style Selector="Border.panel-header">
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-    <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Padding" Value="14,0" />
-    <Setter Property="Height" Value="42" />
-  </Style>
-
-  <!-- Text -->
-  <Style Selector="TextBlock.label">
-    <Setter Property="FontSize" Value="10.5" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="LetterSpacing" Value="1.3" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="TextBlock.muted">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-  </Style>
-  <Style Selector="TextBlock.dim">
-    <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
-  </Style>
-  <!-- A title or artist that comes from the file name, the song having no such tag (#273) -->
-  <Style Selector="TextBlock.from-name">
-    <Setter Property="FontStyle" Value="Italic" />
-  </Style>
-  <Style Selector="TextBlock.mono">
-    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-  </Style>
-
-  <!-- A button's tooltip goes just below it, or above it where there's no room below: never over
-       it. At the pointer (the default), near the bottom of the screen it slid up over the pointer,
-       and the click went to the tooltip, not the button. No gap: flipped above, a gap isn't
-       turned around, and would cover the button's top edge. -->
-  <Style Selector=":is(Button)">
-    <Setter Property="ToolTip.Placement" Value="Bottom" />
-    <Setter Property="ToolTip.VerticalOffset" Value="0" />
-  </Style>
-
-  <!-- Quiet text-style buttons ("+ Folder", "Clear") -->
-  <Style Selector="Button.link">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="6,3" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Cursor" Value="Hand" />
-  </Style>
-  <Style Selector="Button.link:disabled /template/ ContentPresenter">
-    <Setter Property="Background" Value="Transparent" />
-  </Style>
-  <Style Selector="Button.link:disabled">
-    <Setter Property="Opacity" Value="0.35" />
-  </Style>
-  <Style Selector="Button.link:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-  </Style>
+  <!-- Windows, panels, text, tooltips and quiet buttons: shared with GZCrate (GZJam.UI) -->
+  <StyleInclude Source="avares://GZJam.UI/Styles/Base.axaml" />
 
   <!-- Search box -->
   <Style Selector="TextBox.search">
@@ -568,46 +499,8 @@
     <Setter Property="HorizontalAlignment" Value="Left" />
   </Style>
 
-  <!-- Hardware-style keys: dark, square-ish, bold small caps; state is shown by an LED, not by
-       filling the key with color. Works for Button and ToggleButton. -->
-  <Style Selector=":is(Button).hw">
-    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="Padding" Value="11,0" />
-    <Setter Property="MinHeight" Value="{DynamicResource DeckControlHeight}" />
-    <Setter Property="FontSize" Value="11.5" />
-    <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="LetterSpacing" Value="0.6" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-  </Style>
-  <Style Selector=":is(Button).hw:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
-    <Setter Property="BorderBrush" Value="#46505E" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-  </Style>
-  <Style Selector=":is(Button).hw:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyPressedBrush}" />
-  </Style>
-  <Style Selector="ToggleButton.hw:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-  </Style>
-  <Style Selector="ToggleButton.hw:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
-  </Style>
-  <Style Selector=":is(Button).hw:disabled /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
-  </Style>
-  <Style Selector=":is(Button).hw:disabled">
-    <Setter Property="Opacity" Value="0.4" />
-  </Style>
+  <!-- Hardware-style keys: shared with GZCrate (GZJam.UI) -->
+  <StyleInclude Source="avares://GZJam.UI/Styles/Keys.axaml" />
 
   <!-- The JUMP key, small, over the waveform -->
   <Style Selector=":is(Button).hw.small">
@@ -632,36 +525,8 @@
     <Setter Property="Opacity" Value="0.92" />
   </Style>
 
-  <!-- LEDs: dark when off; lit with a soft glow. Color by meaning: red = the room, amber = the
-       headphones, green = running, accent = something you set. -->
-  <Style Selector="Border.led">
-    <Setter Property="Width" Value="7" />
-    <Setter Property="Height" Value="7" />
-    <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="Background" Value="#262B33" />
-    <Setter Property="BorderBrush" Value="#111318" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Border.led.on">
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
-  <Style Selector="Border.led.on.red">
-    <Setter Property="Background" Value="{StaticResource OnAirBrush}" />
-    <Setter Property="BoxShadow" Value="0 0 6 1 #B3F04444" />
-  </Style>
-  <Style Selector="Border.led.on.amber">
-    <Setter Property="Background" Value="{StaticResource Deck2Brush}" />
-    <Setter Property="BoxShadow" Value="0 0 6 1 #B3F5A524" />
-  </Style>
-  <Style Selector="Border.led.on.green">
-    <Setter Property="Background" Value="{StaticResource OkBrush}" />
-    <Setter Property="BoxShadow" Value="0 0 6 1 #B334D399" />
-  </Style>
-  <Style Selector="Border.led.on.accent">
-    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-    <Setter Property="BoxShadow" Value="0 0 6 1 #B37FA3CF" />
-  </Style>
+  <!-- LEDs: shared with GZCrate (GZJam.UI) -->
+  <StyleInclude Source="avares://GZJam.UI/Styles/Leds.axaml" />
 
   <!-- A deck's ON AIR / OFF AIR, beside its LED -->
   <Style Selector="TextBlock.status">
@@ -1185,183 +1050,15 @@
     <Setter Property="Margin" Value="-12,-8,0,-8" />
   </Style>
 
-  <!-- On/off settings: a key with an LED and ON / OFF, instead of a phone-style switch -->
-  <Style Selector="ToggleButton.switch">
-    <Setter Property="MinWidth" Value="62" />
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border x:Name="PART_Key" Background="{StaticResource KeyBrush}" BorderBrush="{StaticResource KeyEdgeBrush}"
-                BorderThickness="1" CornerRadius="4" Padding="9,0" MinHeight="{TemplateBinding MinHeight}">
-          <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Border x:Name="PART_Led" Classes="led green" />
-            <TextBlock x:Name="PART_Text" Text="OFF" FontSize="10.5" FontWeight="Bold" LetterSpacing="0.8"
-                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
-          </StackPanel>
-        </Border>
-      </ControlTemplate>
-    </Setter>
-  </Style>
-  <Style Selector="ToggleButton.switch:checked /template/ Border#PART_Led">
-    <Setter Property="Background" Value="{StaticResource OkBrush}" />
-    <Setter Property="BoxShadow" Value="0 0 6 1 #B33CC97C" />
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
-  <Style Selector="ToggleButton.switch:checked /template/ TextBlock#PART_Text">
-    <Setter Property="Text" Value="ON" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-  </Style>
-  <Style Selector="ToggleButton.switch:pointerover /template/ Border#PART_Key">
-    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
-  </Style>
-  <Style Selector="ToggleButton.switch:disabled">
-    <Setter Property="Opacity" Value="0.4" />
-  </Style>
-
-  <!-- A setting's name and its explanation -->
-  <Style Selector="TextBlock.setting">
-    <Setter Property="FontSize" Value="12.5" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-  <Style Selector="TextBlock.setting-help">
-    <Setter Property="FontSize" Value="11" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-    <Setter Property="TextWrapping" Value="Wrap" />
-  </Style>
-  <!-- Something wrong, to put right: a server that can't be reached, a wrong password -->
-  <Style Selector="TextBlock.setting-help.problem">
-    <Setter Property="Foreground" Value="{StaticResource Deck2Brush}" />
-  </Style>
-
-  <!-- Settings: a panel over the dimmed screen, with sections down the side (Views/SettingsPanel) -->
-  <Style Selector="Border.settings">
-    <Setter Property="Background" Value="{StaticResource SettingsBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource SettingsEdgeBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="ClipToBounds" Value="True" />
-    <Setter Property="BoxShadow" Value="0 16 48 0 #99000000" />
-  </Style>
-  <Style Selector="Border.settings-head">
-    <Setter Property="Background" Value="{StaticResource SettingsHeadBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource SettingsLineBrush}" />
-    <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Padding" Value="16,8,10,8" />
-  </Style>
-  <Style Selector="TextBlock.settings-title">
-    <Setter Property="FontSize" Value="11.5" />
-    <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="LetterSpacing" Value="1.8" />
-    <Setter Property="Foreground" Value="#C9D0DC" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="RadioButton.settings-nav">
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border x:Name="PART_Item" Background="Transparent" BorderBrush="Transparent" BorderThickness="3,0,0,0"
-                Padding="15,0" MinHeight="{DynamicResource DeckControlHeight}">
-          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
-        </Border>
-      </ControlTemplate>
-    </Setter>
-  </Style>
-  <Style Selector="RadioButton.settings-nav:pointerover /template/ Border#PART_Item">
-    <Setter Property="Background" Value="#0AFFFFFF" />
-  </Style>
-  <Style Selector="RadioButton.settings-nav:checked /template/ Border#PART_Item">
-    <Setter Property="Background" Value="#262C37" />
-    <Setter Property="BorderBrush" Value="#C9D0DC" />
-  </Style>
-  <Style Selector="RadioButton.settings-nav:checked">
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-  <Style Selector="TextBlock.settings-group">
-    <Setter Property="FontSize" Value="10" />
-    <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="LetterSpacing" Value="1.6" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-    <Setter Property="Margin" Value="2,0,0,7" />
-  </Style>
-  <Style Selector="Border.settings-card">
-    <Setter Property="Background" Value="{StaticResource SettingsCardBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource SettingsLineBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="5" />
-    <Setter Property="Margin" Value="0,0,0,16" />
-  </Style>
-  <!-- One setting: its name and explanation on the left, the control on the right -->
-  <Style Selector="Grid.settings-row">
-    <Setter Property="ColumnSpacing" Value="16" />
-    <Setter Property="Margin" Value="14,11" />
-  </Style>
-  <!-- A setting that only matters while another is on: dimmed, the whole row, while it's off. -->
-  <Style Selector="Grid.settings-row:disabled">
-    <Setter Property="Opacity" Value="0.45" />
-  </Style>
-  <!-- An output opened from its chip in the top bar: shown for a moment, so the eye finds it -->
-  <Style Selector="Grid.settings-row.found">
-    <Setter Property="Background" Value="#1F8FB8FF" />
-  </Style>
-  <!-- A setting's "?": hover for the longer story; the row itself says it in a few words at most -->
-  <Style Selector="Border.help-dot">
-    <Setter Property="Width" Value="16" />
-    <Setter Property="Height" Value="16" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="BorderBrush" Value="{StaticResource MutedBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Cursor" Value="Help" />
-    <Setter Property="ToolTip.ShowDelay" Value="150" />
-  </Style>
-  <Style Selector="Border.help-dot > TextBlock">
-    <Setter Property="FontSize" Value="10" />
-    <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-    <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <!-- A line no taller than the circle: a taller one isn't drawn at all -->
-    <Setter Property="LineHeight" Value="12" />
-  </Style>
-  <Style Selector="Border.help-dot:pointerover">
-    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
-  </Style>
-  <Style Selector="Border.settings-rule">
-    <Setter Property="Height" Value="1" />
-    <Setter Property="Background" Value="{StaticResource SettingsLineBrush}" />
-  </Style>
-  <Style Selector="Border.settings-card ComboBox">
-    <Setter Property="Width" Value="270" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
+  <!-- On/off keys and settings panels, cards and rows: shared with GZCrate (GZJam.UI) -->
+  <StyleInclude Source="avares://GZJam.UI/Styles/Settings.axaml" />
   <!-- Settings › Keys (#135): an action with no key reads dimmer, until it's waiting for one -->
   <Style Selector="Button.key-choice.none:not(.armed) TextBlock">
     <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
   </Style>
 
-  <!-- Small icon buttons in list rows (preview) -->
-  <Style Selector="Button.row-icon">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="6" />
-    <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
-    <Setter Property="Cursor" Value="Hand" />
-  </Style>
-  <Style Selector="Button.row-icon:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#14FFFFFF" />
-  </Style>
-  <Style Selector="Button.row-icon.active">
-    <Setter Property="Foreground" Value="{StaticResource Deck2Brush}" />
-  </Style>
-  <Style Selector="Button.row-icon:pointerover">
-    <Setter Property="Foreground" Value="{StaticResource Deck2Brush}" />
-  </Style>
+  <!-- Small icon buttons in list rows: shared with GZCrate (GZJam.UI) -->
+  <StyleInclude Source="avares://GZJam.UI/Styles/RowIcons.axaml" />
   <!-- The EQ panel's frame: the app's panel colors rather than the stock flyout gray -->
   <Style Selector="FlyoutPresenter.eq, FlyoutPresenter.panel">
     <Setter Property="Background" Value="{StaticResource PanelBrush}" />

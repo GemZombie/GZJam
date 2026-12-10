@@ -1,7 +1,7 @@
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// A waveform bar's brushes, by its color (<see cref="SeekBar.BandColor"/>): bright for what's to

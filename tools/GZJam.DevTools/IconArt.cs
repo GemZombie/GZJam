@@ -1,4 +1,4 @@
-using GZJam.App.Controls;
+using GZJam.UI.Controls;
 using SkiaSharp;
 
 namespace GZJam.DevTools;

@@ -5,7 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using GZJam.Audio;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>A jump drawn on the waveform: where it leaves and lands (fractions of the file), and whether it's armed.</summary>
 public readonly record struct JumpMarker(double From, double To, bool Armed);

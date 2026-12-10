@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// GZJam's mark: a waveform wrapped into a G (<see cref="LogoShapes"/>), filling the control's

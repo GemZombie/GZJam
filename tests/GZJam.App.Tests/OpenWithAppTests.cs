@@ -89,13 +89,13 @@ public sealed class OpenWithAppTests
                     heard.Add(args);
             });
 
-            Assert.True(SingleInstance.HandOver(SingleInstance.NameFor(folder), [@"C:\Music\One.mp3", "--after-close"]));
+            Assert.True(GZJamPipe.Send(GZJamPipe.NameFor(folder), [@"C:\Music\One.mp3", "--after-close"]));
             AppHarness.WaitFor(() => { lock (heard) return heard.Count == 1; }, TimeSpan.FromSeconds(10));
 
             Assert.Equal([@"C:\Music\One.mp3", "--after-close"], heard[0]);
             Assert.Equal([@"C:\Music\One.mp3"], SingleInstance.Files(heard[0]));   // GZJam's own switches aren't songs
             // Another data folder is another GZJam's (GZJAM_DATA_DIR): nobody listens there.
-            Assert.False(SingleInstance.HandOver(SingleInstance.NameFor(folder + "-other"), ["x.mp3"]));
+            Assert.False(GZJamPipe.Send(GZJamPipe.NameFor(folder + "-other"), ["x.mp3"]));
         }
         finally
         {
@@ -108,9 +108,9 @@ public sealed class OpenWithAppTests
     public void The_same_data_folder_is_the_same_GZJam_whatever_its_spelling()
     {
         string folder = Path.Combine(Path.GetTempPath(), "GZJam Data");
-        Assert.Equal(SingleInstance.NameFor(folder), SingleInstance.NameFor(folder + Path.DirectorySeparatorChar));
-        Assert.NotEqual(SingleInstance.NameFor(folder), SingleInstance.NameFor(folder + " 2"));
+        Assert.Equal(GZJamPipe.NameFor(folder), GZJamPipe.NameFor(folder + Path.DirectorySeparatorChar));
+        Assert.NotEqual(GZJamPipe.NameFor(folder), GZJamPipe.NameFor(folder + " 2"));
         if (OperatingSystem.IsWindows())
-            Assert.Equal(SingleInstance.NameFor(folder), SingleInstance.NameFor(folder.ToUpperInvariant()));
+            Assert.Equal(GZJamPipe.NameFor(folder), GZJamPipe.NameFor(folder.ToUpperInvariant()));
     }
 }

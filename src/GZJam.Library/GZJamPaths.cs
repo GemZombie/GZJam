@@ -1,4 +1,4 @@
-namespace GZJam.App;
+namespace GZJam.Library;
 
 /// <summary>
 /// Where GZJam keeps its files, following each OS's conventions:
@@ -6,9 +6,9 @@ namespace GZJam.App;
 ///   macOS    both in ~/Library/Application Support/GZJam
 ///   Linux    settings in ~/.config/GZJam, database in ~/.local/share/GZJam
 /// Set GZJAM_DATA_DIR to use a different folder (handy for trying things out without touching
-/// your real library and settings).
+/// your real library and settings). GZCrate (#76) finds GZJam's library here too.
 /// </summary>
-internal static class AppPaths
+public static class GZJamPaths
 {
     private static readonly string? Override = Environment.GetEnvironmentVariable("GZJAM_DATA_DIR");
 

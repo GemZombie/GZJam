@@ -1,0 +1,46 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Hardware-style keys: shared by GZJam and GZCrate (#76). GZJam includes it where these styles
+       always were in its AppStyles.axaml, so their order, and so the look, is unchanged. -->
+
+  <!-- Hardware-style keys: dark, square-ish, bold small caps; state is shown by an LED, not by
+       filling the key with color. Works for Button and ToggleButton. -->
+  <Style Selector=":is(Button).hw">
+    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="MinHeight" Value="{DynamicResource DeckControlHeight}" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.6" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector=":is(Button).hw:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
+    <Setter Property="BorderBrush" Value="#46505E" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+  </Style>
+  <Style Selector=":is(Button).hw:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource KeyPressedBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.hw:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.hw:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
+  </Style>
+  <Style Selector=":is(Button).hw:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
+  </Style>
+  <Style Selector=":is(Button).hw:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+</Styles>

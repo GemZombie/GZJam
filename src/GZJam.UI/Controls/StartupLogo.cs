@@ -6,7 +6,7 @@ using Avalonia.Media.Immutable;
 using Avalonia.Platform;
 using Avalonia.Rendering.Composition;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// The startup screen's logo (issue #49): the waveform G's bars rise into place, then the played

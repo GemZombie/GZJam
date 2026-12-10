@@ -183,7 +183,7 @@ The packages aren't signed yet, so the first launch asks for confirmation:
   *Open Anyway*, or run `xattr -dr com.apple.quarantine /Applications/GZJam.app`.
 
 The logo and app icon are drawn in code, so every size is sharp: the shapes are in
-`src/GZJam.App/Controls/LogoShapes.cs`, which the app draws from too. After changing them (or
+`src/GZJam.UI/Controls/LogoShapes.cs`, which the app draws from too. After changing them (or
 `tools/GZJam.DevTools/IconArt.cs`), run `dotnet run --project tools/GZJam.DevTools -- icon .` to redraw
 `src/GZJam.App/Assets/gzjam.ico`, `gzjam.png`, `packaging/macos/GZJam.icns` and the logo's SVG files
 in `branding/` (and a preview of every icon size in the temp folder).
@@ -193,8 +193,9 @@ script, the Linux tarball and install scripts).
 
 ## Layout
 
-- `src/GZJam.App` — the Avalonia desktop app
-- `src/GZJam.Library` — library index: SQLite + FTS5 search, scanner, folder tree, folder watcher
+- `src/GZJam.App` — the Avalonia desktop app: its windows, decks and everything only GZJam needs
+- `src/GZJam.UI` — the look shared with GZCrate (#76): the palette, common styles, and controls that aren't a deck's (album art, the logo, the waveform bar)
+- `src/GZJam.Library` — library index: SQLite + FTS5 search, scanner, folder tree, folder watcher; where GZJam keeps its files, and the pipe to a running GZJam
 - `src/GZJam.Audio` — audio engine: devices, mixer (main + cue buses, crossfader), decks with tempo/key-lock, headphone preview, BPM detection
 - `tests/` — library tests and headless UI tests
 - `tools/test.cs` — runs every test, the UI tests in a few processes at once

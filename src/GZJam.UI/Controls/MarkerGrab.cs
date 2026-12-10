@@ -1,6 +1,6 @@
 using Avalonia.Input;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>Which point a marker on the waveform stands for.</summary>
 public enum MarkerKind { Start, End, JumpFrom, JumpTo, Cue }

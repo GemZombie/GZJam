@@ -257,9 +257,9 @@ public sealed partial class DeckViewModel : ObservableObject
     public bool IsJumpArmed => Deck.Jumps.Any(j => j.Armed);
 
     /// <summary>The jumps as fractions of the file, for the waveform.</summary>
-    public IReadOnlyList<Controls.JumpMarker> JumpMarkers => Deck.Length <= TimeSpan.Zero
+    public IReadOnlyList<GZJam.UI.Controls.JumpMarker> JumpMarkers => Deck.Length <= TimeSpan.Zero
         ? []
-        : Deck.Jumps.Select(j => new Controls.JumpMarker(j.From / Deck.Length, j.To / Deck.Length, j.Armed)).ToList();
+        : Deck.Jumps.Select(j => new GZJam.UI.Controls.JumpMarker(j.From / Deck.Length, j.To / Deck.Length, j.Armed)).ToList();
 
     /// <summary>Where a jump being set leaves from, as a fraction (null if none is being set).</summary>
     public double? PendingJumpFrom => _jumpFrom is { } from && Deck.Length > TimeSpan.Zero ? from / Deck.Length : null;
@@ -408,9 +408,9 @@ public sealed partial class DeckViewModel : ObservableObject
     public int NextCueNumber => Enumerable.Range(1, LibraryDatabase.MaxCues).FirstOrDefault(n => _cues.All(c => c.Number != n));
 
     /// <summary>The cues as fractions of the file, for the waveform.</summary>
-    public IReadOnlyList<Controls.CueMarker> CueMarkers => Deck.Length <= TimeSpan.Zero
+    public IReadOnlyList<GZJam.UI.Controls.CueMarker> CueMarkers => Deck.Length <= TimeSpan.Zero
         ? []
-        : _cues.Select(c => new Controls.CueMarker(c.At / Deck.Length, c.Number)).ToList();
+        : _cues.Select(c => new GZJam.UI.Controls.CueMarker(c.At / Deck.Length, c.Number)).ToList();
 
     /// <summary>Marks a cue, with the lowest free number, at a point in the song. Saved for the song.</summary>
     public bool AddCue(TimeSpan at)
@@ -556,7 +556,7 @@ public sealed partial class DeckViewModel : ObservableObject
     /// Allowed on air: moving a point changes nothing the room hears until the music gets there,
     /// and the end can't be moved before what's playing.
     /// </summary>
-    public bool MoveMarker(Controls.MarkerKind kind, int index, double fraction)
+    public bool MoveMarker(GZJam.UI.Controls.MarkerKind kind, int index, double fraction)
     {
         if (Track is null || Deck.Length <= TimeSpan.Zero)
             return false;
@@ -564,11 +564,11 @@ public sealed partial class DeckViewModel : ObservableObject
         TimeSpan at = TimeSpan.FromMilliseconds(Math.Round((Deck.Length * Math.Clamp(fraction, 0, 1)).TotalMilliseconds));
         return kind switch
         {
-            Controls.MarkerKind.Start => SetStart(at),
-            Controls.MarkerKind.End => SetEnd(at),
-            Controls.MarkerKind.JumpFrom => MoveJump(index, from: at, to: null),
-            Controls.MarkerKind.JumpTo => MoveJump(index, from: null, to: at),
-            Controls.MarkerKind.Cue => MoveCue(index, at),
+            GZJam.UI.Controls.MarkerKind.Start => SetStart(at),
+            GZJam.UI.Controls.MarkerKind.End => SetEnd(at),
+            GZJam.UI.Controls.MarkerKind.JumpFrom => MoveJump(index, from: at, to: null),
+            GZJam.UI.Controls.MarkerKind.JumpTo => MoveJump(index, from: null, to: at),
+            GZJam.UI.Controls.MarkerKind.Cue => MoveCue(index, at),
             _ => false,
         };
     }

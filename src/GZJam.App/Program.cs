@@ -1,4 +1,5 @@
 using Avalonia;
+using GZJam.Library;
 
 namespace GZJam.App;
 
@@ -8,7 +9,7 @@ internal static class Program
     public static void Main(string[] args)
     {
         // One GZJam at a time on a library (#336): a second one hands its songs to the first, and stops.
-        if (!SingleInstance.Claim(AppPaths.DataDirectory, args))
+        if (!SingleInstance.Claim(GZJamPaths.DataDirectory, args))
             return;
         try
         {

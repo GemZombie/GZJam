@@ -21,7 +21,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            Log.Start(AppPaths.DataDirectory);
+            Log.Start(GZJamPaths.DataDirectory);
             Log.Info($"GZJam starting on {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
             AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("Unhandled exception", e.ExceptionObject as Exception);
             TaskScheduler.UnobservedTaskException += (_, e) => Log.Error("Unobserved task exception", e.Exception);
@@ -29,9 +29,9 @@ public partial class App : Application
             WatchForStalls();
 
             RestoreIfAsked();   // before the settings are read: a backup brings its own
-            var settings = AppSettings.Load(AppPaths.SettingsFile);
+            var settings = AppSettings.Load(GZJamPaths.SettingsFile);
             StartOverIfAsked(settings);
-            if (LibraryDatabase.CheckCanOpen(AppPaths.LibraryDatabase) is { } tooNew)
+            if (LibraryDatabase.CheckCanOpen(GZJamPaths.LibraryDatabase) is { } tooNew)
             {
                 ExplainLibraryTooNew(desktop, tooNew);
                 base.OnFrameworkInitializationCompleted();
@@ -82,7 +82,7 @@ public partial class App : Application
     {
         try
         {
-            if (LibraryReset.ApplyPending(AppPaths.LibraryDatabase) is not { } kept)
+            if (LibraryReset.ApplyPending(GZJamPaths.LibraryDatabase) is not { } kept)
                 return;
             Log.Info($"Started over with an empty library; the old one is kept in {kept}");
             settings.SelectedRootPath = null;
@@ -103,7 +103,7 @@ public partial class App : Application
     {
         try
         {
-            if (LibraryBackup.ApplyPending(AppPaths.LibraryDatabase, AppPaths.SettingsFile) is not { } restore)
+            if (LibraryBackup.ApplyPending(GZJamPaths.LibraryDatabase, GZJamPaths.SettingsFile) is not { } restore)
                 return;
             s_restored = restore.Restored;
             Log.Info($"Restored the backup from {restore.Restored.Created:u} (GZJam {restore.Restored.GZJamVersion}); " +
@@ -172,7 +172,7 @@ public partial class App : Application
         {
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();   // let go of the library before the next one moves it
             if (startOver)
-                LibraryReset.Request(AppPaths.DataDirectory);
+                LibraryReset.Request(GZJamPaths.DataDirectory);
             // It waits for this one to close (#336): otherwise it would hand itself over to it.
             Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false, ArgumentList = { SingleInstance.AfterCloseArgument } });
             Log.Info(startOver ? "Opening GZJam again, to start over with an empty library" : "Opening GZJam again, to restore a backup");
@@ -235,7 +235,7 @@ public partial class App : Application
     /// </summary>
     private static void ExplainLibraryTooNew(IClassicDesktopStyleApplicationLifetime desktop, LibraryTooNewException tooNew)
     {
-        Log.Error($"Not opening {AppPaths.LibraryDatabase}: {tooNew.Message}");
+        Log.Error($"Not opening {GZJamPaths.LibraryDatabase}: {tooNew.Message}");
         var dialog = LibraryTooNewDialog();
         dialog.Closed += (_, _) =>
         {
@@ -290,10 +290,10 @@ public partial class App : Application
     /// <summary>Opens the library and starts audio.</summary>
     private static MainWindowViewModel CreateViewModel(AppSettings settings)
     {
-        var database = new LibraryDatabase(AppPaths.LibraryDatabase);
+        var database = new LibraryDatabase(GZJamPaths.LibraryDatabase);
         var (audio, mix, audioError) = StartAudio();
         return new MainWindowViewModel(database, settings, audio, mix, audioError,
-            GZJam.Library.Servers.PasswordStore.ForThisComputer(AppPaths.DataDirectory));
+            GZJam.Library.Servers.PasswordStore.ForThisComputer(GZJamPaths.DataDirectory));
     }
 
     private static MainWindow CreateMainWindow(IClassicDesktopStyleApplicationLifetime desktop, AppSettings settings, MainWindowViewModel viewModel)
@@ -322,7 +322,7 @@ public partial class App : Application
         {
             settings.Window = window.CapturePlacement();
             viewModel.SaveState();
-            settings.Save(AppPaths.SettingsFile);
+            settings.Save(GZJamPaths.SettingsFile);
         };
         desktop.Exit += (_, _) =>
         {

@@ -4,7 +4,7 @@
         xmlns:vm="using:GZJam.App.ViewModels"
         xmlns:v="using:GZJam.App.Views"
         xmlns:lib="using:GZJam.Library"
-        xmlns:c="using:GZJam.App.Controls"
+        xmlns:c="https://github.com/GemZombie/GZJam"
         x:Class="GZJam.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="GZJam"

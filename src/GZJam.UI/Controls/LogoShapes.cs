@@ -1,4 +1,4 @@
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// The shapes of GZJam's logo: a waveform wrapped into a G, and the name, GZJAM, in drawn letters
