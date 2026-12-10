@@ -13,7 +13,10 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.12.0-beta.3.
+Changed:
+
+- **GZJam opens on macOS 12 Monterey** (it needed macOS 13 before). A DJ tried it on an Intel
+  Mac and it works. Apple no longer updates macOS 12, so it isn't tested before each release.
 
 ## 1.12.0-beta.3 (2026-12-09)
 
