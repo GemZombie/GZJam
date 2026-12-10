@@ -195,7 +195,7 @@ public sealed class NowPlayingTests
         app.Play(20);
 
         var window = new NowPlayingWindow { DataContext = vm.NowPlaying, Width = 1920 / 2.0, Height = 1080 / 2.0 };
-        window.SetValue(GZJam.App.Controls.AlbumArt.CacheProperty, vm.Art);
+        window.SetValue(GZJam.UI.Controls.AlbumArt.CacheProperty, vm.Art);
         vm.NowPlaying.IsShown = true;
         vm.NowPlaying.Refresh();
         window.Show();

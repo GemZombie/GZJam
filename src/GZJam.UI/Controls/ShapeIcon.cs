@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// A small icon drawn from a shape (a geometry), as <c>Path</c> and <c>PathIcon</c> draw one, but

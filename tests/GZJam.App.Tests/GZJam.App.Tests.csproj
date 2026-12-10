@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="GZJam.UI" />
+    <Using Include="GZJam.UI.Controls" />
     <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
     <None Include="..\Shared\Formats\tone.mp3" Link="Formats\tone.mp3" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

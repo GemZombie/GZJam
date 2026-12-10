@@ -3,7 +3,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using GZJam.Library;
 
-namespace GZJam.App;
+namespace GZJam.UI;
 
 /// <summary>
 /// Songs' album art, small. The first time a song's art is wanted, its picture is found
@@ -32,10 +32,14 @@ public sealed class AlbumArtCache : IDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly Thread _worker;
 
-    public AlbumArtCache(LibraryDatabase database, string folder)
+    private readonly Action<string, Exception>? _logError;
+
+    /// <param name="logError">Where a picture that couldn't be read is reported (the app's log).</param>
+    public AlbumArtCache(LibraryDatabase database, string folder, Action<string, Exception>? logError = null)
     {
         _database = database;
         _folder = folder;
+        _logError = logError;
         // Below normal: the audio thread and the UI always come first.
         _worker = new Thread(Work) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Album art" };
         _worker.Start();
@@ -132,7 +136,7 @@ public sealed class AlbumArtCache : IDisposable
             }
             catch (Exception ex)
             {
-                Log.Error($"Album art for {path}", ex);
+                _logError?.Invoke($"Album art for {path}", ex);
                 lock (_lock)
                     _keys[path] = null;
             }

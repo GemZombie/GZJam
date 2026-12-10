@@ -1,0 +1,161 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- On/off keys and settings panels, cards and rows: shared by GZJam and GZCrate (#76). GZJam includes it where these styles
+       always were in its AppStyles.axaml, so their order, and so the look, is unchanged. -->
+
+  <!-- On/off settings: a key with an LED and ON / OFF, instead of a phone-style switch -->
+  <Style Selector="ToggleButton.switch">
+    <Setter Property="MinWidth" Value="62" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Key" Background="{StaticResource KeyBrush}" BorderBrush="{StaticResource KeyEdgeBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="9,0" MinHeight="{TemplateBinding MinHeight}">
+          <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Border x:Name="PART_Led" Classes="led green" />
+            <TextBlock x:Name="PART_Text" Text="OFF" FontSize="10.5" FontWeight="Bold" LetterSpacing="0.8"
+                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton.switch:checked /template/ Border#PART_Led">
+    <Setter Property="Background" Value="{StaticResource OkBrush}" />
+    <Setter Property="BoxShadow" Value="0 0 6 1 #B33CC97C" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ToggleButton.switch:checked /template/ TextBlock#PART_Text">
+    <Setter Property="Text" Value="ON" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.switch:pointerover /template/ Border#PART_Key">
+    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.switch:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+  <!-- A setting's name and its explanation -->
+  <Style Selector="TextBlock.setting">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.setting-help">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- Something wrong, to put right: a server that can't be reached, a wrong password -->
+  <Style Selector="TextBlock.setting-help.problem">
+    <Setter Property="Foreground" Value="{StaticResource Deck2Brush}" />
+  </Style>
+
+  <!-- Settings: a panel over the dimmed screen, with sections down the side (Views/SettingsPanel) -->
+  <Style Selector="Border.settings">
+    <Setter Property="Background" Value="{StaticResource SettingsBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SettingsEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="BoxShadow" Value="0 16 48 0 #99000000" />
+  </Style>
+  <Style Selector="Border.settings-head">
+    <Setter Property="Background" Value="{StaticResource SettingsHeadBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SettingsLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="16,8,10,8" />
+  </Style>
+  <Style Selector="TextBlock.settings-title">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.8" />
+    <Setter Property="Foreground" Value="#C9D0DC" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="RadioButton.settings-nav">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Item" Background="Transparent" BorderBrush="Transparent" BorderThickness="3,0,0,0"
+                Padding="15,0" MinHeight="{DynamicResource DeckControlHeight}">
+          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.settings-nav:pointerover /template/ Border#PART_Item">
+    <Setter Property="Background" Value="#0AFFFFFF" />
+  </Style>
+  <Style Selector="RadioButton.settings-nav:checked /template/ Border#PART_Item">
+    <Setter Property="Background" Value="#262C37" />
+    <Setter Property="BorderBrush" Value="#C9D0DC" />
+  </Style>
+  <Style Selector="RadioButton.settings-nav:checked">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.settings-group">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.6" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Margin" Value="2,0,0,7" />
+  </Style>
+  <Style Selector="Border.settings-card">
+    <Setter Property="Background" Value="{StaticResource SettingsCardBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SettingsLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Margin" Value="0,0,0,16" />
+  </Style>
+  <!-- One setting: its name and explanation on the left, the control on the right -->
+  <Style Selector="Grid.settings-row">
+    <Setter Property="ColumnSpacing" Value="16" />
+    <Setter Property="Margin" Value="14,11" />
+  </Style>
+  <!-- A setting that only matters while another is on: dimmed, the whole row, while it's off. -->
+  <Style Selector="Grid.settings-row:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <!-- An output opened from its chip in the top bar: shown for a moment, so the eye finds it -->
+  <Style Selector="Grid.settings-row.found">
+    <Setter Property="Background" Value="#1F8FB8FF" />
+  </Style>
+  <!-- A setting's "?": hover for the longer story; the row itself says it in a few words at most -->
+  <Style Selector="Border.help-dot">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderBrush" Value="{StaticResource MutedBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Help" />
+    <Setter Property="ToolTip.ShowDelay" Value="150" />
+  </Style>
+  <Style Selector="Border.help-dot > TextBlock">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <!-- A line no taller than the circle: a taller one isn't drawn at all -->
+    <Setter Property="LineHeight" Value="12" />
+  </Style>
+  <Style Selector="Border.help-dot:pointerover">
+    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
+  </Style>
+  <Style Selector="Border.settings-rule">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{StaticResource SettingsLineBrush}" />
+  </Style>
+  <Style Selector="Border.settings-card ComboBox">
+    <Setter Property="Width" Value="270" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

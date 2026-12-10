@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:GZJam.App.ViewModels"
-             xmlns:c="using:GZJam.App.Controls"
+             xmlns:c="https://github.com/GemZombie/GZJam"
              x:Class="GZJam.App.Views.RoomEqPanel"
              x:DataType="vm:RoomEqViewModel">
   <!-- The room EQ (#272), rolled down under the decks by the key under MAIN: the venue you're at,

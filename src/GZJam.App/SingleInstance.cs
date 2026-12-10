@@ -1,6 +1,6 @@
 using System.IO.Pipes;
-using System.Security.Cryptography;
 using System.Text;
+using GZJam.Library;
 
 namespace GZJam.App;
 
@@ -37,7 +37,7 @@ internal static class SingleInstance
     /// </summary>
     public static bool Claim(string dataFolder, string[] args)
     {
-        string name = NameFor(dataFolder);
+        string name = GZJamPipe.NameFor(dataFolder);
         s_pipe = name;
         var mutex = new Mutex(initiallyOwned: false, OperatingSystem.IsWindows() ? @"Local\" + name : name);
         bool waitForIt = args.Contains(AfterCloseArgument);
@@ -45,7 +45,7 @@ internal static class SingleInstance
         {
             if (!mutex.WaitOne(waitForIt ? TimeSpan.FromSeconds(30) : TimeSpan.Zero))
             {
-                if (!waitForIt && HandOver(name, args))
+                if (!waitForIt && GZJamPipe.Send(name, args))
                 {
                     mutex.Dispose();
                     return false;
@@ -86,35 +86,6 @@ internal static class SingleInstance
             foreach (var args in s_unheard)
                 heard(args);
             s_unheard.Clear();
-        }
-    }
-
-    /// <summary>The lock's and the pipe's name for a data folder: the same folder, the same name.</summary>
-    internal static string NameFor(string dataFolder)
-    {
-        string folder = Path.GetFullPath(dataFolder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
-            folder = folder.ToUpperInvariant();   // folders whose names differ only in case are one there
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(folder));
-        return "GZJam-" + Convert.ToHexString(hash, 0, 8);
-    }
-
-    /// <summary>Sends <paramref name="args"/> to the GZJam listening; false if none answered in time.</summary>
-    internal static bool HandOver(string name, IReadOnlyList<string> args)
-    {
-        try
-        {
-            using var pipe = new NamedPipeClientStream(".", name, PipeDirection.Out);
-            pipe.Connect(3000);
-            using var writer = new StreamWriter(pipe, new UTF8Encoding(false));
-            foreach (string arg in args)
-                writer.WriteLine(arg);
-            writer.Flush();
-            return true;
-        }
-        catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
-        {
-            return false;
         }
     }
 

@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:GZJam.App.ViewModels"
-        xmlns:c="using:GZJam.App.Controls"
+        xmlns:c="https://github.com/GemZombie/GZJam"
         x:Class="GZJam.App.Views.NowPlayingWindow"
         x:DataType="vm:NowPlayingViewModel"
         Title="GZJam · Now playing"

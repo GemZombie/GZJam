@@ -3,7 +3,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Layout;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// A song's labels as small gray chips in a row (style <c>Border.label-chip</c>), for the library,

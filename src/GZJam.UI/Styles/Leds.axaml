@@ -1,0 +1,36 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- LEDs: shared by GZJam and GZCrate (#76). GZJam includes it where these styles
+       always were in its AppStyles.axaml, so their order, and so the look, is unchanged. -->
+
+  <!-- LEDs: dark when off; lit with a soft glow. Color by meaning: red = the room, amber = the
+       headphones, green = running, accent = something you set. -->
+  <Style Selector="Border.led">
+    <Setter Property="Width" Value="7" />
+    <Setter Property="Height" Value="7" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="#262B33" />
+    <Setter Property="BorderBrush" Value="#111318" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.led.on">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Border.led.on.red">
+    <Setter Property="Background" Value="{StaticResource OnAirBrush}" />
+    <Setter Property="BoxShadow" Value="0 0 6 1 #B3F04444" />
+  </Style>
+  <Style Selector="Border.led.on.amber">
+    <Setter Property="Background" Value="{StaticResource Deck2Brush}" />
+    <Setter Property="BoxShadow" Value="0 0 6 1 #B3F5A524" />
+  </Style>
+  <Style Selector="Border.led.on.green">
+    <Setter Property="Background" Value="{StaticResource OkBrush}" />
+    <Setter Property="BoxShadow" Value="0 0 6 1 #B334D399" />
+  </Style>
+  <Style Selector="Border.led.on.accent">
+    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BoxShadow" Value="0 0 6 1 #B37FA3CF" />
+  </Style>
+</Styles>

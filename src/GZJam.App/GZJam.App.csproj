@@ -45,6 +45,13 @@
   <ItemGroup>
     <ProjectReference Include="..\GZJam.Library\GZJam.Library.csproj" />
     <ProjectReference Include="..\GZJam.Audio\GZJam.Audio.csproj" />
+    <ProjectReference Include="..\GZJam.UI\GZJam.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared look and controls (GZJam.UI), as if they were still here. -->
+    <Using Include="GZJam.UI" />
+    <Using Include="GZJam.UI.Controls" />
   </ItemGroup>
 
   <Import Project="..\..\lib\bass\Bass.targets" />

@@ -4,7 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using GZJam.Library;
 
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// A track's rating: a red heart (I'd play it), a gray broken heart (I wouldn't), or a faint

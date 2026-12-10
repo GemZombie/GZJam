@@ -1,4 +1,4 @@
-namespace GZJam.App.Controls;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// How far the startup screen's sweep has got, 0 to 1. Startup reports each step as it begins,

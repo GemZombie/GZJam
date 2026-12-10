@@ -289,9 +289,9 @@ public sealed class PlannedStartTests
         app.Window.SetQueueColumnShown("Starts", true);
         AppHarness.Settle(300);
 
-        var row = app.Window.FindControl<GZJam.App.Controls.FitRow>("QueueTabsRow")!;
+        var row = app.Window.FindControl<GZJam.UI.Controls.FitRow>("QueueTabsRow")!;
         Assert.False(row.IsDropped(app.Window.FindControl<Button>("QueueStartButton")!));   // the DJ can always set a start time
-        var song = app.Window.FindControl<ListBox>("QueueList")!.GetVisualDescendants().OfType<GZJam.App.Controls.FitRow>().First();
+        var song = app.Window.FindControl<ListBox>("QueueList")!.GetVisualDescendants().OfType<GZJam.UI.Controls.FitRow>().First();
         bool Dropped(string part) => song.IsDropped(song.Children.First(c => c.Classes.Contains(part)));
         // Turned on, it's what the DJ wants to see: at the default width the art, rating and energy
         // give way for it (turned on and showing nothing, it would look broken). The BPM stays.

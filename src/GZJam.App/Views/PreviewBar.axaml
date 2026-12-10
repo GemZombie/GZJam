@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:GZJam.App.ViewModels"
-             xmlns:c="using:GZJam.App.Controls"
+             xmlns:c="https://github.com/GemZombie/GZJam"
              xmlns:v="using:GZJam.App.Views"
              x:Class="GZJam.App.Views.PreviewBar"
              x:DataType="vm:PreviewViewModel">
