@@ -273,7 +273,7 @@ to one you'd use.
 
 **Sound**
 - [Restore old recordings](https://github.com/GemZombie/GZJam/issues/275): clicks, crackle and hiss
-  taken out of worn 78s: a cleaned copy made ahead of the night, in the companion app, and maybe
+  taken out of worn 78s: a cleaned copy made ahead of the night, in GZCrate, and maybe
   later while playing
 
 **Elsewhere**
@@ -285,7 +285,7 @@ to one you'd use.
 - [Two rooms](https://github.com/GemZombie/GZJam/issues/120): two GZJams on the same network, for
   schools with two floors, either one controlling the other
 - [GZJam in other languages](https://github.com/GemZombie/GZJam/issues/102)
-- [A companion app for your collection](https://github.com/GemZombie/GZJam/issues/76), beside
+- [GZCrate, a companion app for your collection](https://github.com/GemZombie/GZJam/issues/76), beside
   GZJam: tags and file names tidied in bulk (missing titles, misspelled artists, files named and
   filed from their tags), [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) straight into
   your music, and old recordings cleaned up
