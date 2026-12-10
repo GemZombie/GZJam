@@ -245,6 +245,11 @@ beta now (see above).
   laptop plugged straight into a PA with no mixer
 - [Hints for new DJs](https://github.com/GemZombie/GZJam/issues/123), quiet and optional: the same
   tempo for too long, a repeat, the limiter held on
+- [GZCrate](https://github.com/GemZombie/GZJam/issues/76), a companion app for your collection,
+  beside GZJam, starting in 1.13: tags, covers and file names fixed an album at a time, then
+  jobs on many songs, [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) straight into
+  your music, and [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
+  First the album screen, in a beta; GZJam itself stays as it is
 
 ## Being considered
 
@@ -285,10 +290,6 @@ to one you'd use.
 - [Two rooms](https://github.com/GemZombie/GZJam/issues/120): two GZJams on the same network, for
   schools with two floors, either one controlling the other
 - [GZJam in other languages](https://github.com/GemZombie/GZJam/issues/102)
-- [GZCrate, a companion app for your collection](https://github.com/GemZombie/GZJam/issues/76), beside
-  GZJam: tags and file names tidied in bulk (missing titles, misspelled artists, files named and
-  filed from their tags), [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) straight into
-  your music, and old recordings cleaned up
 - [A tablet version](https://github.com/GemZombie/GZJam/issues/16), iPad first
 
 ## Decided against
