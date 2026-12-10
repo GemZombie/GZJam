@@ -13,35 +13,14 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Changed:
+Nothing yet since 1.12.0.
 
-- **GZJam opens on macOS 12 Monterey** (it needed macOS 13 before). A DJ tried it on an Intel
-  Mac and it works. Apple no longer updates macOS 12, so it isn't tested before each release.
+## 1.12.0 (2026-12-10)
 
-## 1.12.0-beta.3 (2026-12-09)
-
-The third beta of 1.12: **Settings in plain words**, and the importers on a tab of their own.
-Everything from [1.12.0-beta.2](https://github.com/GemZombie/GZJam/releases/tag/v1.12.0-beta.2)
-is in it too. Try it, and say what feels wrong.
-
-Changed:
-
-- **Settings, in plain words** (#487). Each setting has a short, usual name (*Main output*, *Cue output*,
-  *Exclusive mode*, *Buffer size*, *Auto gain*, *Target level*, *BPM range*…) and one line under
-  it; the longer explanation is in the **?** beside it. The Library tab is grouped (Folders,
-  iTunes, Tags and search, Backup), with *Reset library* set apart at the bottom.
-- **Importing has a tab of its own:** Settings › Import, for Mixxx, playlists and ratings from files.
-- **Clicking CUE (or MAIN or BOOTH) in the top bar opens that output** in Settings › Sound, its
-  list already open, so you don't change the speakers by mistake.
-
-## 1.12.0-beta.2 (2026-12-09)
-
-The first beta of 1.12 (1.12.0-beta.1 was made but never put out): **your iTunes or Music library**, on Windows and the Mac. There won't be
-a 1.11.0, so this beta also has everything from
-[1.11.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v1.11.0-beta.1): versions of the
-same song as one row, keys without Ctrl, write into the files, and the now-playing logo. It adds
-to your library's format (older GZJams still open it), so it's a beta first: try it, and say
-what feels wrong. On a Mac, GZJam reads the Music app's library itself, and the Mac asks first
+**Your iTunes or Music library**, **versions of the same song** as one row, **keys without Ctrl**,
+**write into the files**, **Settings in plain words**, and GZJam on **macOS 12**. There was no
+1.11.0: what was tried in 1.11.0-beta.1 is here. It adds to your library's format; older GZJams
+still open it. On a Mac, GZJam reads the Music app's library itself, and the Mac asks first
 whether it may: say OK.
 
 New:
@@ -56,16 +35,6 @@ New:
   artist, album, genre and year. GZJam reads it again each time you change something in iTunes.
   A heart, BPM or tag of your own stays as it is, and iTunes isn't changed. Its songs kept
   anywhere else are counted, and *Add them* adds their folders to My music.
-
-## 1.11.0-beta.1 (2026-12-07)
-
-The first beta of 1.11: **versions of the same song** as one row, **keys without Ctrl**, **write
-into the files**, and a now-playing screen that steps back to the logo when you share the night
-with another DJ. Versions change how the song list looks, so it's a beta first: try it on a
-night, and say what feels wrong.
-
-New:
-
 - **Write into the files** (#461), in a song's info, for one song or many: with *Write changes into
   the song files too* on, the tags marked with a dot (changed in GZJam's library only) are written
   into the song files, with Undo.
@@ -93,6 +62,15 @@ Changed:
 
 - The now-playing screen, before the first song, shows the GZJam logo large (the waveform G over
   the name), not the small gray name.
+- **Settings, in plain words** (#487). Each setting has a short, usual name (*Main output*, *Cue output*,
+  *Exclusive mode*, *Buffer size*, *Auto gain*, *Target level*, *BPM range*…) and one line under
+  it; the longer explanation is in the **?** beside it. The Library tab is grouped (Folders,
+  iTunes, Tags and search, Backup), with *Reset library* set apart at the bottom.
+- **Importing has a tab of its own:** Settings › Import, for Mixxx, playlists and ratings from files.
+- **Clicking CUE (or MAIN or BOOTH) in the top bar opens that output** in Settings › Sound, its
+  list already open, so you don't change the speakers by mistake.
+- **GZJam opens on macOS 12 Monterey** (it needed macOS 13 before). A DJ tried it on an Intel
+  Mac and it works. Apple no longer updates macOS 12, so it isn't tested before each release.
 
 Fixed:
 

@@ -1,12 +1,12 @@
 # GZJam: what it does, and what's next
 
 GZJam is a free DJ app for social dance nights: swing, West Coast, blues, ballroom and more, on
-Windows, Mac and Linux. Simple, intuitive and useful: what you need to play music for dancers,
-without the clutter. This page is the big picture: what
+Windows, Mac (macOS 12 and later) and Linux. Simple, intuitive and useful: what you need to play
+music for dancers, without the clutter. This page is the big picture: what
 GZJam can do today, what's coming, and what's being considered. It's brought up to date after each
 release.
 
-**Up to date as of 1.10.0** (3 December 2026). [Download the latest release](https://github.com/GemZombie/GZJam/releases/latest) ·
+**Up to date as of 1.12.0** (10 December 2026). [Download the latest release](https://github.com/GemZombie/GZJam/releases/latest) ·
 [what changed in each release](CHANGELOG.md) · [ideas and questions](https://github.com/GemZombie/GZJam/discussions) ·
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/)
 
@@ -73,6 +73,8 @@ release.
 - Start over with an empty library whenever you like; the old one is kept, not deleted.
 - Album art on the decks and queue (and a library column), from the songs' files or the covers in
   their folders, to see at a glance that the right record is loaded.
+- Versions of the same song (a live and a studio take, or two compilations' copies) as one row,
+  the others folded under it, and a chip on the deck and in the queue to pick the one to play.
 - Artist and title from file names, for old transfers and rips with empty tags but good names, and
   *Fill tags from file name* in song info to keep them, with Undo.
 
@@ -172,7 +174,8 @@ release.
 
 **During the night**
 - A now-playing screen for a second monitor or projector: the song the room hears, large, with its
-  album art and the last few songs, for the dancers.
+  album art and the last few songs, for the dancers. Sharing the night with a DJ on another laptop,
+  it can step back to the GZJam logo when your music stops.
 - History: every night saved as a session, with set lists to export as text or a spreadsheet.
 - When the queue ends, beside the clock: the time the music queued runs out, counting the gaps,
   song ends and fades, so you can see whether it reaches the end of the night. A *Plays at* column
@@ -189,7 +192,7 @@ release.
   dividers between panels. A finger held on a position bar moves the song only when it lets go.
 - Fold the library or the queue away into a slim strip, which a tap opens again.
 - Full screen with F11 (on a Mac, also Ctrl+Cmd+F), and Settings with Ctrl+, or Ctrl+O (Cmd on a
-  Mac).
+  Mac). Settings are in plain words, one line each, with a **?** for more.
 - On Windows and Mac, GZJam's own bar is the window's title bar, leaving more room for the decks
   and library.
 - Installs as each system expects: an installer (or a `.zip`) on Windows, a `.dmg` on Mac, and on
@@ -199,6 +202,9 @@ release.
   mixer or PA and a checklist for the night.
 
 **Coming from other players**
+- Your iTunes or Music library, as a source of its own and kept up to date: its playlists in the
+  Playlists panel, its stars as hearts, its plays in the Played column, its typed BPMs, and its
+  names for songs whose files have no tags. iTunes isn't changed.
 - From Mixxx: ratings, crates (as labels), playlists, history, locked BPMs and hot cues.
 - From MediaMonkey, foobar2000, iTunes and most other players: playlists saved as M3U, or as text
   from iTunes (even ones made on another computer, with the music somewhere else), and the star
@@ -209,36 +215,15 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
-**In 1.12,** to try now in
-[1.12.0-beta.3](https://github.com/GemZombie/GZJam/releases/tag/v1.12.0-beta.3). There won't be
-a 1.11.0: what was tried in 1.11.0-beta.1 comes out in 1.12, with your iTunes library.
-
-- Tags saved while a song is playing are written into its file once it isn't, and *Write into the
-  files*, in a song's info, writes the ones kept in GZJam's library
-  ([#461](https://github.com/GemZombie/GZJam/issues/461))
-- Keys without Ctrl: a key on its own, or with Shift, for any action in Settings › Keys, working
-  when you're not typing in a box ([#454](https://github.com/GemZombie/GZJam/issues/454))
-- Versions of the same song: a live and a studio take, or two compilations' copies, as one row
-  with the others folded under it, and a chip on the deck and in the queue to pick the one to
-  play ([#9](https://github.com/GemZombie/GZJam/issues/9))
-- The now-playing screen can step back to the GZJam logo when your music stops, for sharing the
-  night with a DJ on another laptop ([#482](https://github.com/GemZombie/GZJam/issues/482))
-- Your iTunes or Music library, kept up to date: its playlists in the Playlists panel, its stars
-  as hearts, its plays in the Played column, its typed BPMs
-  ([#97](https://github.com/GemZombie/GZJam/issues/97))
-- Settings in plain words: usual names, one line each with a **?** for more, the importers on a
-  tab of their own, and CUE in the top bar opening the cue output
-  ([#487](https://github.com/GemZombie/GZJam/issues/487))
+Nothing yet since 1.12.0.
 
 ## Planned next
 
-**1.10 is out** (3 December 2026): one deck, for DJs who play from a list, and a now-playing
-screen for the dancers. Fixes come as 1.10.1, 1.10.2 and so on. Found something? Say so in
+**1.12 is out** (10 December 2026): your iTunes or Music library, versions of the same song,
+keys without Ctrl, Settings in plain words, and macOS 12. Fixes come as 1.12.1, 1.12.2 and so
+on. Found something? Say so in
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
-
-**1.12: versions of the same song, keys without Ctrl, and your iTunes or Music library** in
-beta now (see above).
 
 **After that:**
 - [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a
