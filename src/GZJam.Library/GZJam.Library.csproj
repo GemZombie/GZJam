@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="GZJam.Library.Tests" />
+    <InternalsVisibleTo Include="GZCrate.App.Tests" />
   </ItemGroup>
 
   <ItemGroup>
