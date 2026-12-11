@@ -1,0 +1,25 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GZCrate.App.App"
+             Name="GZCrate"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- GZJam's palette, sizes and theme overrides (GZJam.UI) -->
+        <ResourceInclude Source="avares://GZJam.UI/Theme/Palette.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <!-- GZJam's common styles, in the order GZJam has them -->
+    <StyleInclude Source="avares://GZJam.UI/Styles/Base.axaml" />
+    <StyleInclude Source="avares://GZJam.UI/Styles/Keys.axaml" />
+    <StyleInclude Source="avares://GZJam.UI/Styles/Leds.axaml" />
+    <StyleInclude Source="avares://GZJam.UI/Styles/Settings.axaml" />
+    <StyleInclude Source="avares://GZJam.UI/Styles/RowIcons.axaml" />
+  </Application.Styles>
+</Application>

@@ -195,6 +195,7 @@ script, the Linux tarball and install scripts).
 
 - `src/GZJam.App` — the Avalonia desktop app: its windows, decks and everything only GZJam needs
 - `src/GZJam.UI` — the look shared with GZCrate (#76): the palette, common styles, and controls that aren't a deck's (album art, the logo, the waveform bar)
+- `src/GZCrate.App` — GZCrate, the companion app for your collection ([#76](https://github.com/GemZombie/GZJam/issues/76)), in the making: built and tested with GZJam, not in the installers yet
 - `src/GZJam.Library` — library index: SQLite + FTS5 search, scanner, folder tree, folder watcher; where GZJam keeps its files, and the pipe to a running GZJam
 - `src/GZJam.Audio` — audio engine: devices, mixer (main + cue buses, crossfader), decks with tempo/key-lock, headphone preview, BPM detection
 - `tests/` — library tests and headless UI tests

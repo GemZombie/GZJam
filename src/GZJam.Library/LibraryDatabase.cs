@@ -157,6 +157,29 @@ public sealed partial class LibraryDatabase
     }
 
     /// <summary>
+    /// How the library at <paramref name="databasePath"/> compares with the upgrades this code
+    /// knows, looked at without changing anything. GZCrate (#76) works only on a library at exactly
+    /// this version: it never upgrades one (that's GZJam's to do, with the same code), and never
+    /// writes one a newer GZJam left, even one GZJam itself could still read.
+    /// </summary>
+    public static LibraryVersionMatch CompareVersion(string databasePath)
+    {
+        if (!File.Exists(databasePath))
+            return LibraryVersionMatch.Missing;
+        using var c = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false,
+        }.ToString());
+        c.Open();
+        long version = (long)(Scalar(c, "PRAGMA user_version;") ?? 0L);
+        return version == Migrations.Length ? LibraryVersionMatch.Same
+            : version < Migrations.Length ? LibraryVersionMatch.Older
+            : LibraryVersionMatch.Newer;
+    }
+
+    /// <summary>
     /// Copies the whole library to <paramref name="path"/> (a new file), consistently, while it
     /// may be in use: what a scan writes meanwhile is in the copy or not, never half of it.
     /// </summary>
