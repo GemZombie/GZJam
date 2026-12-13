@@ -12,6 +12,9 @@ internal sealed record LibraryStatus(LibraryVersionMatch Match, string Headline,
     /// <summary>Whether GZCrate may work on this library.</summary>
     public bool CanUse => Match == LibraryVersionMatch.Same;
 
+    /// <summary>The library, opened only when GZCrate may use it.</summary>
+    public LibraryDatabase? Database { get; private init; }
+
     public static LibraryStatus Of(string databasePath)
     {
         var match = LibraryDatabase.CompareVersion(databasePath);
@@ -31,8 +34,7 @@ internal sealed record LibraryStatus(LibraryVersionMatch Match, string Headline,
         var database = new LibraryDatabase(databasePath);
         int songs = database.GetTrackCount();
         int folders = database.GetRoots().Count;
-        return new(match, "Your library",
-            $"{Count(songs, "song")} in {Count(folders, "music folder")}. Nothing to fix here yet: fixing albums comes next.");
+        return new(match, "Your library", $"{Count(songs, "song")} in {Count(folders, "music folder")}") { Database = database };
     }
 
     private static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n:N0} {what}s";
