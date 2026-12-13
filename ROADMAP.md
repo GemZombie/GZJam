@@ -216,9 +216,10 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 ## Finished, coming in the next release
 
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
-  a preview in every download beside GZJam, for 2.0. First, albums: each folder with what's wrong with its tags, and
-  one album fixed at a time (album, artist, year, genre, track numbers), looked up on MusicBrainz
-  with its cover, saved into the files with Undo. GZJam itself stays as it is.
+  a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
+  albums with what's wrong with their tags, the selected songs' tags edited together, track
+  numbers, MusicBrainz look-ups with covers, saved into the files with Undo. Soft gray, or
+  graphite in dark mode. GZJam itself stays as it is.
 
 ## Planned next
 
@@ -239,7 +240,8 @@ on. Found something? Say so in
   beside GZJam, in 2.0: tags, covers and file names fixed an album at a time, then
   jobs on many songs, [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) straight into
   your music, and [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
-  The album screen is done (above), for a beta; jobs on many songs next
+  The tag editor is done (above), for a beta. Ripping will show a CD beside your library in it,
+  and the jobs on many songs (filing, cleaned copies) will be in its Tools menu
 
 ## Being considered
 
