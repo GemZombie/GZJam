@@ -20,6 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\TestMp3.cs" Link="Shared\TestMp3.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\GZCrate.App\GZCrate.App.csproj" />
   </ItemGroup>
 
