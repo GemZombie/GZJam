@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia.Threading;
 using GZJam.Library;
 using GZJam.UI;
@@ -10,6 +13,7 @@ public partial class MainWindow : Window
 {
     private IReadOnlyList<Album> _albums = [];
     private AlbumArtCache? _art;
+    private LibraryDatabase? _database;
 
     /// <summary>For the visual designer.</summary>
     public MainWindow() => InitializeComponent();
@@ -21,8 +25,24 @@ public partial class MainWindow : Window
         Detail.Text = status.Detail;
         OnlyToFix.IsCheckedChanged += (_, _) => ShowAlbums();
 
+        // Open an album with a click, or Enter on the one selected.
+        AlbumList.Tapped += (_, e) =>
+        {
+            if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is Album album)
+                Open(album);
+        };
+        AlbumList.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && AlbumList.SelectedItem is Album album)
+            {
+                e.Handled = true;
+                Open(album);
+            }
+        };
+
         if (status.Database is { } database)
         {
+            _database = database;
             Detail.Text = $"{status.Detail}. Finding your albums…";
             _art = new AlbumArtCache(database, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(database.DatabasePath))!, "art"));
             AlbumArt.SetCache(this, _art);
@@ -47,6 +67,32 @@ public partial class MainWindow : Window
         {
             Detail.Text = $"{detail}, but GZCrate couldn't read them: {e.Message}";
         }
+    }
+
+    /// <summary>Opens one album to fix it.</summary>
+    internal AlbumView Open(Album album)
+    {
+        var view = new AlbumView(new AlbumFix(album), _database!, () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory));
+        view.Back += saved => _ = CloseAlbumAsync(album, saved);
+        AlbumHost.Content = view;
+        Albums.IsVisible = false;
+        AlbumHost.IsVisible = true;
+        return view;
+    }
+
+    /// <summary>Back to the list: read again if anything was saved, the album still selected.</summary>
+    private async Task CloseAlbumAsync(Album album, bool saved)
+    {
+        if (saved && _database is { } database)
+            await LoadAsync(database, Status!.Detail);
+        AlbumHost.IsVisible = false;
+        AlbumHost.Content = null;
+        Albums.IsVisible = true;
+        var again = _albums.FirstOrDefault(a => a.Folder == album.Folder);
+        AlbumList.SelectedItem = again;
+        if (again is not null)
+            AlbumList.ScrollIntoView(again);
+        AlbumList.Focus();
     }
 
     private void Show(IReadOnlyList<Album> albums)

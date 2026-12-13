@@ -22,6 +22,28 @@ public static class GZJamPipe
         return "GZJam-" + Convert.ToHexString(hash, 0, 8);
     }
 
+    /// <summary>The name of the lock a running GZJam holds for <paramref name="name"/> (see <see cref="NameFor"/>).</summary>
+    public static string LockName(string name) => OperatingSystem.IsWindows() ? @"Local\" + name : name;
+
+    /// <summary>
+    /// Whether a GZJam is running on <paramref name="dataFolder"/>: its lock is there. Only looks,
+    /// never takes it, so a GZJam starting meanwhile isn't kept waiting.
+    /// </summary>
+    public static bool IsRunning(string dataFolder)
+    {
+        try
+        {
+            if (!Mutex.TryOpenExisting(LockName(NameFor(dataFolder)), out var mutex))
+                return false;
+            mutex.Dispose();
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return true;   // there, but another user's
+        }
+    }
+
     /// <summary>Sends <paramref name="lines"/> to the GZJam listening on <paramref name="name"/>; false if none answered in time.</summary>
     public static bool Send(string name, IReadOnlyList<string> lines)
     {

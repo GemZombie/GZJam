@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:GZCrate.App"
+             xmlns:c="https://github.com/GemZombie/GZJam"
+             x:Class="GZCrate.App.AlbumView">
+  <!-- One album: its album-wide tags and its songs' numbers as they'll be, then Save (and Undo) -->
+  <DockPanel Margin="16,12,16,12">
+    <Button x:Name="BackButton" DockPanel.Dock="Top" Classes="link" Content="‹ Albums" HorizontalAlignment="Left" />
+
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,8,0,12">
+      <c:AlbumArt x:Name="Cover" Width="72" Height="72" Accent="{StaticResource DimBrush}" />
+      <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="2">
+        <TextBlock x:Name="AlbumName" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="AlbumFolder" Classes="muted" TextTrimming="LeadingCharacterEllipsis" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Save, Undo, and what saving does or why it can't -->
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+      <TextBlock x:Name="SaveText" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button x:Name="UndoButton" Grid.Column="1" Classes="hw" Content="Undo" IsVisible="False" Margin="12,0,0,0" MinWidth="80" />
+      <Button x:Name="SaveButton" Grid.Column="2" Classes="hw" Content="Save" Margin="12,0,0,0" MinWidth="100" />
+    </Grid>
+
+    <!-- Album-wide tags: one value for every song; empty leaves each song's own -->
+    <ItemsControl x:Name="FieldList" DockPanel.Dock="Top" Margin="0,0,0,12">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="app:AlbumField">
+          <Grid ColumnDefinitions="110,320,*" Margin="0,3">
+            <TextBlock Text="{Binding Label}" Classes="muted" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="Leave as each song has it" />
+            <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Classes="dim"
+                       Text="{Binding Now, StringFormat='Now: {0}'}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- The songs, in file-name order, with their track numbers -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="56,72,*,*" Margin="0,0,0,4">
+      <TextBlock Classes="label" Text="NOW" />
+      <TextBlock Grid.Column="1" Classes="label" Text="TRACK" />
+      <TextBlock Grid.Column="2" Classes="label" Text="TITLE" Margin="4,0,0,0" />
+      <TextBlock Grid.Column="3" Classes="label" Text="ARTIST" />
+    </Grid>
+    <ScrollViewer>
+      <ItemsControl x:Name="SongList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="app:SongNumber">
+            <Grid ColumnDefinitions="56,72,*,*" Margin="0,2">
+              <TextBlock Text="{Binding Now}" Classes="dim" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Text="{Binding Number}" Width="56" HorizontalAlignment="Left"
+                       Classes.changes="{Binding Changes}" />
+              <TextBlock Grid.Column="2" Text="{Binding Track.DisplayTitle}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" Margin="4,0,12,0" />
+              <TextBlock Grid.Column="3" Text="{Binding Track.DisplayArtist}" Classes="muted" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="TextBox.changes">
+      <Setter Property="Foreground" Value="{StaticResource Deck2Brush}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

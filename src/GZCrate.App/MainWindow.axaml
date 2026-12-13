@@ -48,6 +48,9 @@
             </ListBox.ItemTemplate>
           </ListBox>
         </DockPanel>
+
+        <!-- One album, opened from the list -->
+        <ContentControl x:Name="AlbumHost" IsVisible="False" />
       </Panel>
     </DockPanel>
   </Border>

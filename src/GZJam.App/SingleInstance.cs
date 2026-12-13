@@ -39,7 +39,7 @@ internal static class SingleInstance
     {
         string name = GZJamPipe.NameFor(dataFolder);
         s_pipe = name;
-        var mutex = new Mutex(initiallyOwned: false, OperatingSystem.IsWindows() ? @"Local\" + name : name);
+        var mutex = new Mutex(initiallyOwned: false, GZJamPipe.LockName(name));
         bool waitForIt = args.Contains(AfterCloseArgument);
         try
         {
