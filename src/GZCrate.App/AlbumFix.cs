@@ -40,6 +40,54 @@ internal sealed class AlbumFix
     /// <summary>A field or a song's number changed.</summary>
     public event Action? Changed;
 
+    /// <summary>
+    /// Takes a release MusicBrainz knows as the album: its name, artist and first year, and each
+    /// song's number on it, matched by title (a folder may be one disc of several). The songs no
+    /// title matches keep what they had. How many songs matched.
+    /// </summary>
+    public int Take(Release release, IReadOnlyList<ReleaseTrack> tracks, string? firstReleaseDate)
+    {
+        Fields[0].Value = release.Title;
+        Fields[1].Value = release.Artist;
+        if ((release with { FirstReleaseDate = firstReleaseDate ?? release.FirstReleaseDate }).Year is { } year)
+            Fields[2].Value = year.ToString(CultureInfo.InvariantCulture);
+
+        var unused = tracks.ToList();
+        int matched = 0;
+        foreach (var song in Songs)
+        {
+            string title = TitleKey(song.Track.Title ?? FileNameTags.Guess(song.Track.FileName).Title ?? song.Track.FileName);
+            if (title.Length == 0)
+                continue;
+            var match = unused.FirstOrDefault(t => TitleKey(t.Title) == title)
+                ?? unused.FirstOrDefault(t => TitleKey(t.Title) is { Length: >= 8 } key && title.Length >= 8 && (key.StartsWith(title, StringComparison.Ordinal) || title.StartsWith(key, StringComparison.Ordinal)));
+            if (match is null)
+                continue;
+            unused.Remove(match);
+            song.Number = match.Number.ToString(CultureInfo.InvariantCulture);
+            matched++;
+        }
+        return matched;
+    }
+
+    /// <summary>A title to compare: no accents, case, punctuation, bracketed notes ("(Remastered)") or leading "The".</summary>
+    internal static string TitleKey(string title)
+    {
+        string plain = System.Text.RegularExpressions.Regex.Replace(title, @"\([^)]*\)|\[[^\]]*\]", " ");
+        var sb = new System.Text.StringBuilder();
+        foreach (char ch in plain.Normalize(System.Text.NormalizationForm.FormD))
+        {
+            if (char.GetUnicodeCategory(ch) == UnicodeCategory.NonSpacingMark)
+                continue;
+            if (char.IsLetterOrDigit(ch))
+                sb.Append(char.ToLowerInvariant(ch));
+            else if (ch == '&')
+                sb.Append("and");
+        }
+        string key = sb.ToString();
+        return key.StartsWith("the", StringComparison.Ordinal) && key.Length > 6 && title.TrimStart().StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? key[3..] : key;
+    }
+
     /// <summary>Why it can't be saved as it is ("The year must be a number"); null: it can.</summary>
     public string? Problem =>
         Fields.FirstOrDefault(f => f.Problem is not null)?.Problem

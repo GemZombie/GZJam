@@ -14,6 +14,7 @@ public partial class MainWindow : Window
     private IReadOnlyList<Album> _albums = [];
     private AlbumArtCache? _art;
     private LibraryDatabase? _database;
+    private MusicBrainz? _musicBrainz;
 
     /// <summary>For the visual designer.</summary>
     public MainWindow() => InitializeComponent();
@@ -72,7 +73,8 @@ public partial class MainWindow : Window
     /// <summary>Opens one album to fix it.</summary>
     internal AlbumView Open(Album album)
     {
-        var view = new AlbumView(new AlbumFix(album), _database!, () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory));
+        var view = new AlbumView(new AlbumFix(album), _database!, () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory),
+            _musicBrainz ??= new MusicBrainz(MusicBrainz.NewClient()));
         view.Back += saved => _ = CloseAlbumAsync(album, saved);
         AlbumHost.Content = view;
         Albums.IsVisible = false;
@@ -88,7 +90,7 @@ public partial class MainWindow : Window
         AlbumHost.IsVisible = false;
         AlbumHost.Content = null;
         Albums.IsVisible = true;
-        var again = _albums.FirstOrDefault(a => a.Folder == album.Folder);
+        var again = _albums.FirstOrDefault(a => a.FullFolder == album.FullFolder);
         AlbumList.SelectedItem = again;
         if (again is not null)
             AlbumList.ScrollIntoView(again);
