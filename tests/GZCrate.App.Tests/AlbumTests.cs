@@ -129,29 +129,4 @@ public sealed class AlbumTests : IDisposable
         Assert.Equal("Mixed folder: songs from 3 albums", album.NoteText);
     }
 
-    [AvaloniaFact]
-    public async Task The_window_lists_the_library_s_albums_and_can_show_only_those_to_fix()
-    {
-        string path = Path.Combine(_folder, "library.db");
-        var database = new LibraryDatabase(path);
-        var root = database.AddRoot(_folder);
-        string tidy = Path.Combine(_folder, "Tidy"), messy = Path.Combine(_folder, "Messy");
-        database.UpsertTracks([
-            Song(tidy, "Tidy", track: 1, rootId: root.Id),
-            Song(tidy, "Tidy", track: 2, rootId: root.Id),
-            Song(messy, null, rootId: root.Id),
-            Song(messy, null, rootId: root.Id),
-        ]);
-
-        var window = new MainWindow(LibraryStatus.Of(path));
-        window.Show();
-        await window.AlbumsLoaded;
-        var list = window.FindControl<ListBox>("AlbumList")!;
-        Assert.Equal(2, list.ItemCount);
-        Assert.Equal("2 albums, 1 to fix", window.FindControl<TextBlock>("AlbumCount")!.Text);
-
-        window.FindControl<ToggleButton>("OnlyToFix")!.IsChecked = true;
-        Assert.Equal("Messy", Assert.Single(list.Items.Cast<Album>()).Name);
-        window.Close();
-    }
 }

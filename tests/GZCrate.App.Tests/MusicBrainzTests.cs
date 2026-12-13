@@ -37,7 +37,16 @@ internal sealed class FakeMusicBrainz : HttpMessageHandler
          ]}]}
         """;
 
-    public static readonly byte[] Cover = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
+    /// <summary>A real (tiny) JPEG, as the Cover Art Archive sends.</summary>
+    public static readonly byte[] Cover = Jpeg();
+
+    private static byte[] Jpeg()
+    {
+        using var bitmap = new SkiaSharp.SKBitmap(8, 8);
+        bitmap.Erase(new SkiaSharp.SKColor(0xC0, 0x40, 0x20));
+        using var data = SkiaSharp.SKImage.FromBitmap(bitmap).Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 80);
+        return data.ToArray();
+    }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -73,6 +82,21 @@ public sealed class MusicBrainzTests : IDisposable
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private (string DatabasePath, Album Album) Library()
+    {
+        string databasePath = Path.Combine(_folder, "library.db");
+        var database = new LibraryDatabase(databasePath);
+        string music = Path.Combine(_folder, "Music");
+        Directory.CreateDirectory(music);
+        var root = database.AddRoot(music);
+        TestMp3.Write(Path.Combine(music, "Jump", "Caldonia.mp3"), new(Title: "Caldonia", Artist: "Louis Jordan", Album: "Jumpin Like Mad"));
+        TestMp3.Write(Path.Combine(music, "Jump", "Butcher Pete.mp3"), new(Title: "Butcher Pete, Part 1", Artist: "Roy Brown", Album: "Jumpin Like Mad"));
+        TestMp3.Write(Path.Combine(music, "Jump", "Hey Pretty.mp3"), new(Title: "Hey Pretty Mama", Artist: "Roy Brown", Album: "Jumpin Like Mad"));
+        new LibraryScanner(database).Scan(root, cancellationToken: Token);
+        return (databasePath, Assert.Single(Album.FromSongs(database.Search(null, cancellationToken: Token))));
+    }
+
 
     [Fact]
     public async Task A_search_finds_releases_told_apart_by_year_country_and_format()
@@ -125,65 +149,58 @@ public sealed class MusicBrainzTests : IDisposable
     [InlineData("The Butcher Pete Part 1", "Butcher Pete, Part 1")]
     [InlineData("Café & Cigarettes", "cafe and cigarettes [live]")]
     public void Titles_match_without_accents_case_punctuation_or_notes(string a, string b) =>
-        Assert.Equal(AlbumFix.TitleKey(a), AlbumFix.TitleKey(b));
+        Assert.Equal(SongTools.TitleKey(a), SongTools.TitleKey(b));
 
-    private (LibraryDatabase Database, Album Album) Library()
-    {
-        var database = new LibraryDatabase(Path.Combine(_folder, "library.db"));
-        string music = Path.Combine(_folder, "Music");
-        Directory.CreateDirectory(music);
-        var root = database.AddRoot(music);
-        TestMp3.Write(Path.Combine(music, "Jump", "Caldonia.mp3"), new(Title: "Caldonia", Artist: "Louis Jordan", Album: "Jumpin Like Mad"));
-        TestMp3.Write(Path.Combine(music, "Jump", "Butcher Pete.mp3"), new(Title: "Butcher Pete, Part 1", Artist: "Roy Brown", Album: "Jumpin Like Mad"));
-        TestMp3.Write(Path.Combine(music, "Jump", "Hey Pretty.mp3"), new(Title: "Hey Pretty Mama", Artist: "Roy Brown", Album: "Jumpin Like Mad"));
-        new LibraryScanner(database).Scan(root, cancellationToken: Token);
-        return (database, Assert.Single(Album.FromSongs(database.Search(null, cancellationToken: Token))));
-    }
 
     [Fact]
     public async Task Taking_a_release_fills_the_album_and_numbers_the_songs_it_matches()
     {
         var (_, album) = Library();
-        var fix = new AlbumFix(album);
+        var rows = album.Songs.OrderBy(s => s.FileName).Select(s => new SongRow(s)).ToList();   // Butcher Pete, Caldonia, Hey Pretty
         var (tracks, first) = await _musicBrainz.TracksAsync("rel-1", Token);
         var release = (await _musicBrainz.SearchAsync("Jumpin' Like Mad", null, Token))[0];
-        Assert.Equal(2, fix.Take(release, tracks, first));
-        Assert.Equal("Jumpin' Like Mad", fix.Fields[0].Value);
-        Assert.Equal("Various Artists", fix.Fields[1].Value);
-        Assert.Equal("1952", fix.Fields[2].Value);   // the first release, not the reissue
-        Assert.Equal(["3", "2", ""], fix.Songs.Select(s => s.Number));   // Butcher Pete, Caldonia, Hey Pretty (not on it)
+        Assert.Equal(2, SongTools.TakeRelease(rows, release, tracks, first));
+        Assert.All(rows, r => Assert.Equal("Jumpin' Like Mad", r.Album));
+        Assert.All(rows, r => Assert.Equal("Various Artists", r.AlbumArtist));
+        Assert.All(rows, r => Assert.Equal("1952", r.Year));   // the first release, not the reissue
+        Assert.Equal(["3", "2", null], rows.Select(r => r.TrackNumber));   // Hey Pretty isn't on it
     }
 
     [AvaloniaFact]
-    public async Task The_album_screen_looks_up_takes_a_release_and_saves_its_cover_and_Undo_takes_it_away()
+    public async Task Look_up_takes_a_release_Save_keeps_its_cover_in_the_folder_and_Undo_takes_it_away()
     {
-        var (database, album) = Library();
-        var view = new AlbumView(new AlbumFix(album), database, () => false, _musicBrainz);
-        var window = new Window { Content = view };
+        var (databasePath, album) = Library();
+        SqliteConnection.ClearAllPools();
+        var window = new MainWindow(LibraryStatus.Of(databasePath), () => false, _musicBrainz);
+        string? said = null;
+        window.ShowLookup = async lookup =>
+        {
+            lookup.Show();
+            await lookup.SearchAsync();
+            var releases = lookup.FindControl<ListBox>("ReleaseList")!;
+            Assert.Equal(2, releases.ItemCount);
+            said = lookup.FindControl<TextBlock>("LookupText")!.Text;
+            releases.SelectedIndex = 0;
+            await lookup.UseAsync();
+            return lookup.Result;
+        };
         window.Show();
+        await window.AlbumsLoaded;
+        window.FindControl<ListBox>("AlbumList")!.SelectedIndex = 0;
 
-        await view.LookUpAsync();
-        var releases = view.FindControl<ListBox>("ReleaseList")!;
-        Assert.Equal(2, releases.ItemCount);
-        Assert.Equal("Pick the record these songs came from.", view.FindControl<TextBlock>("LookupText")!.Text);
+        await window.LookUpAsync();
+        Assert.Equal("Pick the record these songs came from.", said);
+        Assert.Equal("Took \"Jumpin' Like Mad\" from MusicBrainz: 2 of 3 songs matched by title (the others keep their numbers). Check it, then Save.",
+            window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.All(window.Songs, r => Assert.True(r.IsChanged));
+        Assert.True(window.FindControl<Avalonia.Controls.Image>("NewCover")!.IsVisible);
 
-        releases.SelectedIndex = 0;
-        await view.Working;
-        Assert.Equal("Matched 2 of 3 songs to \"Jumpin' Like Mad\" by title. The others keep their numbers: check them below.",
-            view.FindControl<TextBlock>("LookupText")!.Text);
-        var cover = view.FindControl<CheckBox>("CoverCheck")!;
-        Assert.True(cover.IsVisible);
-        Assert.True(cover.IsChecked);
-        Assert.Equal("Saving writes the tags into 3 files and saves the cover in the folder.", view.FindControl<TextBlock>("SaveText")!.Text);
-
-        view.FindControl<Button>("SaveButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        await view.Working;
+        await window.SaveAsync();
         string picture = Path.Combine(album.FullFolder, "folder.jpg");
         Assert.Equal(FakeMusicBrainz.Cover, File.ReadAllBytes(picture));
-        Assert.Equal("Saved 3 files. The cover is in the folder.", view.FindControl<TextBlock>("SaveText")!.Text);
+        Assert.Equal("Saved 3 files. 1 cover saved in its folder.", window.FindControl<TextBlock>("StatusText")!.Text);
 
-        view.FindControl<Button>("UndoButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        await view.Working;
+        await window.UndoAsync();
         Assert.False(File.Exists(picture));
         window.Close();
     }

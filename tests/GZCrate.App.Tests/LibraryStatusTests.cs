@@ -85,14 +85,15 @@ public sealed class LibraryStatusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void The_window_says_what_it_found_in_GZJam_s_look()
+    public void The_window_says_what_it_found_in_its_own_look()
     {
         var status = LibraryStatus.Of(Path.Combine(_folder, "none.db"));
         var window = new MainWindow(status);
         window.Show();
         Assert.Equal("No library yet", window.FindControl<TextBlock>("Headline")!.Text);
-        // The shared palette and styles are there: the window takes GZJam's background.
-        Assert.Equal(Application.Current!.FindResource("BgBrush"), window.Background);
+        // GZCrate's own in-between look, not GZJam's black gig screen.
+        Assert.True(window.TryFindResource("BarBrush", window.ActualThemeVariant, out var bar));
+        Assert.Equal(bar, window.Background);
         window.Close();
     }
 }

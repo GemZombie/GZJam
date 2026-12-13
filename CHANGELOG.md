@@ -16,15 +16,17 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 GZCrate (#76):
 
 - **GZCrate**, new, a preview in every download beside GZJam: the companion app for tidying
-  your music collection, so GZJam stays simple for playing. This first version fixes albums. It lists each
-  folder as an album with what's wrong with its tags in plain words (two album names, a
-  compilation without an album artist, missing or repeated track numbers), and *Only albums to
-  fix* shows just those. Open one to set its album, album artist, year and genre for every song
-  and its track numbers, or *Look up on MusicBrainz* and pick the record: it fills them in, numbers
-  the songs it matches by title, and offers the cover if the album has none. *Save* writes the
-  tags into the files, and *Undo* puts them back. It saves only while GZJam is closed, so a file
-  GZJam might be playing never changes. On Windows it's a part of the installer, to tick; on a Mac,
-  GZCrate.app beside GZJam.app in the disk image; on Linux, the `gzcrate` command.
+  your music collection, so GZJam stays simple for playing. It's a tag editor like the ones you
+  may know: albums on the left (one per folder, with what's wrong with its tags in plain words,
+  and *Only albums to fix*), the selected songs' tags in the middle (*< keep >* where they
+  differ), and the songs in a table. Type a tag once to set it on every selected song, number
+  the tracks in order or from the file names, or *Look up on MusicBrainz* and pick the record:
+  it fills in the album, album artist, year and track numbers, and offers the cover if the album
+  has none. Changes show in amber until *Save* writes them into the files (Ctrl+S), and *Undo*
+  puts the last save back. It saves only while GZJam is closed, so a file GZJam might be playing
+  never changes. It's soft gray, or graphite when the computer is in dark mode, never GZJam's black.
+  On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
+  GZJam.app in the disk image; on Linux, the `gzcrate` command.
 
 ## 1.12.0 (2026-12-10)
 
