@@ -40,7 +40,7 @@ cat <<EOF
 | Arch, Manjaro (x64) | \`GZJam-$version-linux-x64.pkg.tar.zst\`: \`sudo pacman -U GZJam-$version-linux-x64.pkg.tar.zst\` |
 | Any other Linux (x64) | \`GZJam-$version-linux-x64.tar.gz\`: unpack it and run \`./install.sh\` |
 
-Each one has **GZCrate** in it too, GZJam's new companion for tidying your collection's tags and covers (in the Windows installer, a part you can untick).
+Each one has **GZCrate** in it too, a preview of GZJam's new companion for tidying your collection's tags and covers (in the Windows installer, tick it to install it).
 
 GZJam isn't signed with a paid certificate, so the first time you open it (or GZCrate):
 

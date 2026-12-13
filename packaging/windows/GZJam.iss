@@ -2,7 +2,7 @@
 ;   iscc /DVersion=1.2.0 /DSourceDir=<publish folder> /DOutputDir=<dir> packaging\windows\GZJam.iss
 ;
 ; Installs for the current user (no administrator prompt) into %LOCALAPPDATA%\Programs\GZJam.
-; GZCrate, the collection's companion app (#76), is a component, ticked by default: its few files
+; GZCrate, the collection's companion app (#76), is a component, a preview left unticked: its few files
 ; go in the same folder, sharing GZJam's .NET runtime and libraries, with its own Start menu entry.
 ; Uninstalling removes the program only: settings, the library database and the DJ's data in
 ; %APPDATA%\GZJam and %LOCALAPPDATA%\GZJam are left alone, and music files are never touched.
@@ -42,13 +42,13 @@ CloseApplications=yes
 ChangesAssociations=yes
 
 [Types]
-Name: "full"; Description: "GZJam and GZCrate"
-Name: "gzjam"; Description: "GZJam only"
+Name: "gzjam"; Description: "GZJam"
+Name: "full"; Description: "GZJam and GZCrate (preview)"
 Name: "custom"; Description: "Choose"; Flags: iscustom
 
 [Components]
-Name: "gzjam"; Description: "GZJam, the DJ app"; Types: full gzjam custom; Flags: fixed
-Name: "gzcrate"; Description: "GZCrate, to tidy your music collection's tags and covers"; Types: full
+Name: "gzjam"; Description: "GZJam, the DJ app"; Types: gzjam full custom; Flags: fixed
+Name: "gzcrate"; Description: "GZCrate (preview): tidy your music collection's tags and covers"; Types: full
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
