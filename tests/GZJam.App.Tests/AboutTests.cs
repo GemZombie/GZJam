@@ -47,7 +47,7 @@ public sealed class AboutTests
     }
 
     /// <summary>
-    /// After a release, VersionPrefix in GZJam.App.csproj goes up to the next version, so builds
+    /// After a release, VersionPrefix in src/Version.props goes up to the next version, so builds
     /// made here read "0.6.0-dev" after 0.5.0, not "0.5.0-dev". This fails until it does. Only
     /// for builds made here ("-dev"); release builds take the tag's version, and a checkout
     /// without tags (CI) has nothing to compare with.
@@ -88,7 +88,7 @@ public sealed class AboutTests
         foreach (var (tag, version, final) in released)
         {
             Assert.True(final ? dev > version : dev >= version,
-                $"Builds made here say {About.Version}, but {tag} is already released: raise VersionPrefix in src/GZJam.App/GZJam.App.csproj to the next version.");
+                $"Builds made here say {About.Version}, but {tag} is already released: raise VersionPrefix in src/Version.props to the next version.");
         }
     }
 

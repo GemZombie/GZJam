@@ -107,7 +107,10 @@ Build a self-contained copy on any machine (it includes .NET and the Linux BASS 
 
 ```
 dotnet publish src/GZJam.App -c Release -r linux-x64 --self-contained -o publish/linux-x64
+dotnet publish src/GZCrate.App -c Release -r linux-x64 --self-contained -o publish/linux-x64
 ```
+
+(The second adds GZCrate beside GZJam, as the release packages have it; GZJam runs without it.)
 
 Copy `publish/linux-x64` to the Linux machine and run `./GZJam` from it, or unpack a release
 tarball (see *Builds and releases*) and run `./install.sh`. Or, with the .NET 10 SDK
@@ -170,7 +173,7 @@ GitHub Actions, in `.github/workflows`:
   **Version numbers:** every release build gets a new one; a tag is never moved or reused, even
   for a draft nobody has seen. The patch number is for fixes only (1.0.0 → 1.0.1), the minor
   number for anything new (1.0.x → 1.1.0); [docs/RELEASING.md](docs/RELEASING.md) has the rest.
-  After a release, `VersionPrefix` in `src/GZJam.App/GZJam.App.csproj` goes up to the next minor
+  After a release, `VersionPrefix` in `src/Version.props` (GZJam's and GZCrate's) goes up to the next minor
   version, so builds made in between read "1.1.0-dev". A test fails until it does
   (`A_build_made_here_is_ahead_of_the_newest_release`).
 

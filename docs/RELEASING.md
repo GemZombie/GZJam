@@ -58,7 +58,7 @@ before everyone gets it.
    `## Unreleased` with "Nothing yet since 1.1.0."
 4. ROADMAP.md: "Up to date as of 1.1.0", the finished items into *What GZJam does today*, and
    *Finished, coming in the next release* back to "Nothing yet since 1.1.0."
-5. GZJam.App.csproj: `VersionPrefix` to the next minor (1.2.0), so local builds read 1.2.0-dev.
+5. src/Version.props: `VersionPrefix` to the next minor (1.2.0), so local builds read 1.2.0-dev.
    (`A_build_made_here_is_ahead_of_the_newest_release` fails until it's raised.)
 6. Commit those to main, then tag and push: `git tag -a v1.1.0 -m "GZJam 1.1.0"`,
    `git push origin v1.1.0`.

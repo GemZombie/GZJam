@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The version, shared with GZCrate; shown in Settings › About -->
+  <Import Project="..\Version.props" />
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -10,10 +13,6 @@
     <ApplicationIcon>Assets\gzjam.ico</ApplicationIcon>
     <AssemblyName>GZJam</AssemblyName>
     <RootNamespace>GZJam.App</RootNamespace>
-    <!-- Shown in Settings › About. Release builds set both from the tag (v0.2.0 → 0.2.0); a build
-         made here says "-dev". -->
-    <VersionPrefix>1.13.0</VersionPrefix>
-    <VersionSuffix>dev</VersionSuffix>
     <!-- Published packages are compiled ahead of time, so GZJam starts about a second sooner
          (it no longer compiles its code as it starts). Only a publish for a platform can. -->
     <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>

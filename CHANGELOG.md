@@ -13,7 +13,18 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 1.12.0.
+GZCrate (#76):
+
+- **GZCrate**, new, in every download beside GZJam: the companion app for tidying your music
+  collection, so GZJam stays simple for playing. This first version fixes albums. It lists each
+  folder as an album with what's wrong with its tags in plain words (two album names, a
+  compilation without an album artist, missing or repeated track numbers), and *Only albums to
+  fix* shows just those. Open one to set its album, album artist, year and genre for every song
+  and its track numbers, or *Look up on MusicBrainz* and pick the record: it fills them in, numbers
+  the songs it matches by title, and offers the cover if the album has none. *Save* writes the
+  tags into the files, and *Undo* puts them back. It saves only while GZJam is closed, so a file
+  GZJam might be playing never changes. On Windows it's a part of the installer, ticked; on a Mac,
+  GZCrate.app beside GZJam.app in the disk image; on Linux, the `gzcrate` command.
 
 ## 1.12.0 (2026-12-10)
 

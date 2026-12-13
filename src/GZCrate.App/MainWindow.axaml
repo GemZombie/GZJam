@@ -4,6 +4,7 @@
         xmlns:c="https://github.com/GemZombie/GZJam"
         x:Class="GZCrate.App.MainWindow"
         Title="GZCrate"
+        Icon="/Assets/gzcrate.png"
         Width="1000" Height="720" MinWidth="560" MinHeight="360"
         WindowStartupLocation="CenterScreen">
 
