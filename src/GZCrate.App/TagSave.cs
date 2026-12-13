@@ -23,11 +23,35 @@ internal sealed class TagSave
     /// <summary>The files that couldn't be, and why ("the file is read-only").</summary>
     public IReadOnlyList<(string Path, string Why)> NotWritten { get; private set; } = [];
 
-    /// <summary>Writes <paramref name="changes"/> (by file) and updates the library. Run off the UI thread.</summary>
-    public static TagSave Write(LibraryDatabase database, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> changes)
+    /// <summary>The cover saved into the album's folder, if one was.</summary>
+    public string? CoverSaved { get; private set; }
+
+    /// <summary>
+    /// Writes <paramref name="changes"/> (by file) and updates the library; with <paramref name="cover"/>,
+    /// saves it as the folder's picture too (never over one that's there). Run off the UI thread.
+    /// </summary>
+    public static TagSave Write(LibraryDatabase database, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> changes,
+        (string Folder, byte[] Picture)? cover = null)
     {
         var save = new TagSave(database);
         var failed = new List<(string, string)>();
+        if (cover is var (folder, picture))
+        {
+            string path = Path.Combine(folder, IsPng(picture) ? "folder.png" : "folder.jpg");
+            try
+            {
+                if (AlbumArtFinder.FolderImage(folder) is null)
+                {
+                    using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write))
+                        file.Write(picture);
+                    save.CoverSaved = path;
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                failed.Add((path, e is UnauthorizedAccessException ? "the folder can't be written to" : "the picture couldn't be saved"));
+            }
+        }
         foreach (var (path, fields) in changes)
         {
             var old = TagWriter.ReadFields(path, fields.Keys);
@@ -56,6 +80,17 @@ internal sealed class TagSave
     public IReadOnlyList<(string Path, string Why)> Undo()
     {
         var failed = new List<(string, string)>();
+        if (CoverSaved is { } cover)
+        {
+            try
+            {
+                File.Delete(cover);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                failed.Add((cover, "the picture couldn't be taken away"));
+            }
+        }
         foreach (var (path, old) in _fileBefore)
         {
             if (FileVersion.Of(path) is not { } version)
@@ -74,4 +109,6 @@ internal sealed class TagSave
         }
         return failed;
     }
+
+    private static bool IsPng(byte[] picture) => picture is [0x89, (byte)'P', (byte)'N', (byte)'G', ..];
 }

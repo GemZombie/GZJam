@@ -58,6 +58,17 @@ public sealed class AlbumTests : IDisposable
     }
 
     [Fact]
+    public void The_same_folder_name_in_two_music_folders_is_two_albums()
+    {
+        var songs = new[]
+        {
+            new Track { RootId = 1, Path = Path.Combine("C:", "Music", "Count Basie", "1.mp3"), Folder = "Count Basie", FileName = "1.mp3", Album = "Atomic" },
+            new Track { RootId = 2, Path = Path.Combine("D:", "Swing", "Count Basie", "1.mp3"), Folder = "Count Basie", FileName = "1.mp3", Album = "Chairman" },
+        };
+        Assert.Equal(["Atomic", "Chairman"], Album.FromSongs(songs).Select(album => album.Name));
+    }
+
+    [Fact]
     public void Problems_are_said_in_plain_words()
     {
         var album = One(

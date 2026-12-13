@@ -21,6 +21,9 @@ internal sealed record Album(
     /// <summary>The first song, for the cover.</summary>
     public string FirstSong => Songs[0].Path;
 
+    /// <summary>The folder on disk (<see cref="Folder"/> is within its music folder).</summary>
+    public string FullFolder => Path.GetDirectoryName(FirstSong)!;
+
     /// <summary>Something to fix. Notes (no year, a mixed folder) aren't.</summary>
     public bool HasProblems => Problems.Count > 0;
 
@@ -50,9 +53,11 @@ internal sealed record Album(
         {
             if (song.IsMissing)
                 continue;
-            if (!byFolder.TryGetValue(song.Folder, out var list))
+            // By the folder on disk: two music folders may each have a "Count Basie" folder.
+            string onDisk = Path.GetDirectoryName(song.Path) ?? song.Folder;
+            if (!byFolder.TryGetValue(onDisk, out var list))
             {
-                byFolder[song.Folder] = list = [];
+                byFolder[onDisk] = list = [];
                 folders.Add((song.Folder, list));
             }
             list.Add(song);

@@ -14,17 +14,28 @@ public partial class AlbumView : UserControl
     private readonly AlbumFix? _fix;
     private readonly LibraryDatabase? _database;
     private readonly Func<bool> _gzjamOpen = () => false;
+    private readonly MusicBrainz? _musicBrainz;
     private TagSave? _saved;
     private bool _busy;
+    private byte[]? _cover;   // the chosen release's, offered when the album has no picture
 
     /// <summary>For the visual designer.</summary>
     public AlbumView() => InitializeComponent();
 
-    internal AlbumView(AlbumFix fix, LibraryDatabase database, Func<bool> gzjamOpen) : this()
+    internal AlbumView(AlbumFix fix, LibraryDatabase database, Func<bool> gzjamOpen, MusicBrainz? musicBrainz = null) : this()
     {
         _fix = fix;
         _database = database;
         _gzjamOpen = gzjamOpen;
+        _musicBrainz = musicBrainz;
+        LookupButton.IsVisible = musicBrainz is not null;
+        LookupButton.Click += async (_, _) => await LookUpAsync();
+        ReleaseList.SelectionChanged += async (_, _) =>
+        {
+            if (ReleaseList.SelectedItem is Release release)
+                await TakeAsync(release);
+        };
+        CoverCheck.IsCheckedChanged += (_, _) => Refresh();
         AlbumName.Text = fix.Album.Name;
         AlbumFolder.Text = fix.Album.Folder;
         Cover.SongPath = fix.Album.FirstSong;
@@ -56,12 +67,14 @@ public partial class AlbumView : UserControl
         if (_fix is null || _busy || _saved is not null)
             return;
         int files = _fix.Changes().Count;
+        bool cover = CoverToSave is not null;
         string? why = _fix.Problem
-            ?? (files == 0 ? "Nothing to change: the songs already say this." : null)
+            ?? (files == 0 && !cover ? "Nothing to change: the songs already say this." : null)
             ?? (_gzjamOpen() ? "Close GZJam to save. GZCrate never changes a file GZJam might be playing." : null);
         SaveButton.IsEnabled = why is null;
         SaveButton.Content = files <= 1 ? "Save" : $"Save {files} files";
-        SaveText.Text = why ?? (files == 1 ? "Saving writes the tags into 1 file." : $"Saving writes the tags into {files} files.");
+        string writes = files == 0 ? "" : files == 1 ? "writes the tags into 1 file" : $"writes the tags into {files} files";
+        SaveText.Text = why ?? "Saving " + writes + (cover ? (files > 0 ? " and saves" : "saves") + " the cover in the folder" : "") + ".";
     }
 
     private Task SaveAsync()
@@ -72,10 +85,13 @@ public partial class AlbumView : UserControl
         {
             var changes = _fix.Changes();
             var database = _database;
-            var save = await Task.Run(() => TagSave.Write(database, changes));
+            var cover = CoverToSave is { } picture ? (_fix.Album.FullFolder, picture) : ((string, byte[])?)null;
+            var save = await Task.Run(() => TagSave.Write(database, changes, cover));
             _saved = save;
-            UndoButton.IsVisible = save.Written > 0;
-            SaveText.Text = Said(save.Written, "Saved", save.NotWritten);
+            UndoButton.IsVisible = save.Written > 0 || save.CoverSaved is not null;
+            SaveText.Text = Said(save.Written, "Saved", save.NotWritten) + (save.CoverSaved is not null ? " The cover is in the folder." : "");
+            LookupButton.IsEnabled = false;
+            ReleaseList.IsEnabled = CoverCheck.IsEnabled = false;
             SaveButton.IsEnabled = false;
         });
     }
@@ -93,6 +109,69 @@ public partial class AlbumView : UserControl
         });
     }
 
+    /// <summary>The cover to save with the tags, if one's offered and ticked.</summary>
+    private byte[]? CoverToSave => CoverCheck.IsVisible && CoverCheck.IsChecked == true ? _cover : null;
+
+    /// <summary>Asks MusicBrainz for the album as the fields above name it.</summary>
+    internal Task LookUpAsync()
+    {
+        if (_fix is null || _musicBrainz is not { } musicBrainz || _busy || _saved is not null)
+            return Task.CompletedTask;
+        string album = _fix.Fields[0].WillBe ?? _fix.Album.Name;
+        string? artist = _fix.Fields[1].WillBe ?? (_fix.Album.Artist is "Various artists" ? null : _fix.Album.Artist);
+        return Working = Run(async () =>
+        {
+            LookupText.Text = "Looking it up…";
+            ReleaseList.ItemsSource = null;
+            try
+            {
+                var releases = await musicBrainz.SearchAsync(album, artist);
+                ReleaseList.ItemsSource = releases;
+                ReleaseList.IsVisible = releases.Count > 0;
+                LookupText.Text = releases.Count > 0
+                    ? "Pick the record these songs came from."
+                    : "MusicBrainz doesn't know this album. Change its name or artist above, then look again.";
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+            {
+                LookupText.Text = Busy(e) ? "MusicBrainz is busy. Try again in a minute."
+                    : $"Couldn't reach MusicBrainz ({e.Message}). Check the internet connection and look again.";
+            }
+        });
+    }
+
+    /// <summary>Takes a release as the album: its names, year, the songs' numbers, and its cover if the album has none.</summary>
+    private Task TakeAsync(Release release)
+    {
+        if (_fix is null || _musicBrainz is not { } musicBrainz || _busy)
+            return Task.CompletedTask;
+        return Working = Run(async () =>
+        {
+            LookupText.Text = $"Reading \"{release.Title}\"…";
+            try
+            {
+                var (tracks, first) = await musicBrainz.TracksAsync(release.Id);
+                int matched = _fix.Take(release, tracks, first);
+                int songs = _fix.Songs.Count;
+                LookupText.Text = $"Matched {matched} of {songs} songs to \"{release.Title}\" by title."
+                    + (matched < songs ? " The others keep their numbers: check them below." : "");
+
+                string firstSong = _fix.Album.FirstSong;
+                _cover = await Task.Run(() => AlbumArtFinder.Find(firstSong)) is null ? await musicBrainz.FrontCoverAsync(release.Id) : null;
+                CoverCheck.IsVisible = _cover is not null;
+                CoverCheck.IsChecked = _cover is not null;
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+            {
+                LookupText.Text = Busy(e) ? "MusicBrainz is busy. Pick it again in a minute."
+                    : $"Couldn't read it from MusicBrainz ({e.Message}). Pick it again to retry.";
+                ReleaseList.SelectedItem = null;
+            }
+        });
+    }
+
+    private static bool Busy(Exception e) => e is HttpRequestException { StatusCode: System.Net.HttpStatusCode.ServiceUnavailable };
+
     private async Task Run(Func<Task> work)
     {
         _busy = true;
@@ -105,6 +184,7 @@ public partial class AlbumView : UserControl
         {
             _busy = false;
             UndoButton.IsEnabled = BackButton.IsEnabled = true;
+            Refresh();
         }
     }
 

@@ -22,6 +22,25 @@
       <Button x:Name="SaveButton" Grid.Column="2" Classes="hw" Content="Save" Margin="12,0,0,0" MinWidth="100" />
     </Grid>
 
+    <!-- MusicBrainz: look the album up, pick the record, take its names, year, numbers and cover -->
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,12">
+      <Grid ColumnDefinitions="Auto,*">
+        <Button x:Name="LookupButton" Classes="hw" Content="Look up on MusicBrainz" />
+        <TextBlock x:Name="LookupText" Grid.Column="1" Classes="muted" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </Grid>
+      <ListBox x:Name="ReleaseList" IsVisible="False" MaxHeight="180" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="app:Release">
+            <StackPanel Spacing="1">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Summary}" Classes="muted" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <CheckBox x:Name="CoverCheck" IsVisible="False" Content="Save its cover as the folder's picture (the album has none)" />
+    </StackPanel>
+
     <!-- Album-wide tags: one value for every song; empty leaves each song's own -->
     <ItemsControl x:Name="FieldList" DockPanel.Dock="Top" Margin="0,0,0,12">
       <ItemsControl.ItemTemplate>
