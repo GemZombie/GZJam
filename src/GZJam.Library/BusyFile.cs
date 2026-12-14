@@ -1,4 +1,4 @@
-namespace GZJam.App;
+namespace GZJam.Library;
 
 /// <summary>
 /// Moving or deleting a song file that another program has open for a moment. On Windows, the
@@ -7,7 +7,7 @@ namespace GZJam.App;
 /// process". Waiting a moment and trying again is all it needs. Never call it from the window's
 /// thread: it can wait up to <see cref="MaxWait"/>.
 /// </summary>
-internal static class BusyFile
+public static class BusyFile
 {
     private const int Tries = 10;
     private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(200);
@@ -38,5 +38,5 @@ internal static class BusyFile
     }
 
     /// <summary>Windows' "being used by another process" (sharing violation) and "locked" (lock violation).</summary>
-    internal static bool InUse(IOException e) => (e.HResult & 0xFFFF) is 32 or 33;
+    public static bool InUse(IOException e) => (e.HResult & 0xFFFF) is 32 or 33;
 }

@@ -29,6 +29,8 @@
         <Separator />
         <MenuItem x:Name="NumberMenu" Header="_Number tracks in table order" />
         <MenuItem x:Name="NumbersFromNamesMenu" Header="Track numbers from _file names" />
+        <Separator />
+        <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem x:Name="OnlyToFixMenu" Header="Only albums _to fix" ToggleType="CheckBox" />
@@ -54,6 +56,9 @@
           </Button>
           <Button x:Name="NumberButton" Classes="tool" ToolTip.Tip="Number the selected songs 1, 2, 3… in the table's order">
             <StackPanel><Viewbox Classes="icon"><Path Data="M4 4.5L5.5 3.5V9.5 M4 9.5H7 M4 14.5A1.5 1.5 0 0 1 7 14.5C7 16 4 17.5 4 20.5H7.5 M11 6.5H20.5 M11 12H20.5 M11 17.5H20.5" /></Viewbox><TextBlock Text="Number tracks" /></StackPanel>
+          </Button>
+          <Button x:Name="RenameButton" Classes="tool" ToolTip.Tip="Rename the selected songs' files from their tags, with a pattern like %track% - %title% (Ctrl+R)">
+            <StackPanel><Viewbox Classes="icon"><Path Data="M4 20H8L19 9A2.8 2.8 0 0 0 15 5L4 16Z M13.5 6.5L17.5 10.5" /></Viewbox><TextBlock Text="Rename files" /></StackPanel>
           </Button>
           <Border Classes="toolbar-gap" />
           <Button x:Name="ReloadButton" Classes="tool" ToolTip.Tip="Read the library again (F5)">

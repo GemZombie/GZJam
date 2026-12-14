@@ -25,6 +25,9 @@ GZCrate (#76):
   has none. Changes show in amber until *Save* writes them into the files (Ctrl+S), and *Undo*
   puts the last save back. It saves only while GZJam is closed, so a file GZJam might be playing
   never changes. It's soft gray, or graphite when the computer is in dark mode, never GZJam's black.
+  *Rename files from tags* (#332) renames the selected songs' files with a pattern, as in Mp3tag
+  (`%track% - %title%`, or `%albumartist%/%album%/%track% - %title%` to file them into folders),
+  every new name shown first; hearts, cues, playlists and plays go along, and *Undo* puts them back.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 
