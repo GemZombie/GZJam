@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     private AlbumArtCache? _art;
     private LibraryDatabase? _database;
     private MusicBrainz? _musicBrainz;
-    private TagSave? _lastSave;
+    private object? _last;   // the last save (TagSave) or rename (FileRename): what Undo puts back
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
 
@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ShowLookup = window => window.ShowDialog<LookupChoice?>(this);
+        ShowRename = window => window.ShowDialog<IReadOnlyList<RenameStep>?>(this);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null) : this()
@@ -63,6 +64,8 @@ public partial class MainWindow : Window
         NumberButton.Click += (_, _) => NumberTracks();
         NumberMenu.Click += (_, _) => NumberTracks();
         NumbersFromNamesMenu.Click += (_, _) => NumbersFromFileNames();
+        RenameButton.Click += async (_, _) => await RenameAsync();
+        RenameMenu.Click += async (_, _) => await RenameAsync();
         AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
@@ -105,6 +108,9 @@ public partial class MainWindow : Window
 
     /// <summary>Shows the look-up window; tests answer it themselves.</summary>
     internal Func<LookupWindow, Task<LookupChoice?>> ShowLookup { get; set; }
+
+    /// <summary>Shows the rename window; tests answer it themselves.</summary>
+    internal Func<RenameWindow, Task<IReadOnlyList<RenameStep>?>> ShowRename { get; set; }
 
     private static string About =>
         typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -268,6 +274,66 @@ public partial class MainWindow : Window
         });
     }
 
+    /// <summary>
+    /// Renames the selected songs' files from their tags (#332): the pattern and every new name
+    /// in a window first, then the files, with GZJam's library following them.
+    /// </summary>
+    internal Task RenameAsync()
+    {
+        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        if (_selected.Any(r => r.IsChanged))
+        {
+            StatusText.Text = "Save or revert the changes first: the names come from the tags in the files.";
+            return Task.CompletedTask;
+        }
+        if (_gzjamOpen)
+        {
+            StatusText.Text = "Close GZJam to rename files: GZCrate never changes a file GZJam might be playing.";
+            return Task.CompletedTask;
+        }
+        var songs = Songs.Where(_selected.Contains).ToList();
+        return Working = Run(async () =>
+        {
+            var roots = database.GetRoots();
+            if (await ShowRename(new RenameWindow(songs, roots)) is not { } plan)
+                return;
+            var rename = await Task.Run(() => FileRename.Run(database, plan, roots));
+            _last = rename;
+            await AfterFilesMovedAsync(database, rename.Done, toNew: true);
+            StatusText.Text = Said(rename.Done.Count, "Renamed", rename.NotRenamed)
+                + (rename.CoversCopied > 0 ? $" {Count(rename.CoversCopied, "folder picture")} copied along." : "");
+        });
+    }
+
+    /// <summary>
+    /// Files renamed or put back: the albums they left and joined are read again, and the album
+    /// they're in now is opened. Changes not saved in other albums wait as they were.
+    /// </summary>
+    private async Task AfterFilesMovedAsync(LibraryDatabase database, IReadOnlyList<(string From, string To)> moved, bool toNew)
+    {
+        foreach (var (from, to) in moved)
+        {
+            _rowsByFolder.Remove(Path.GetDirectoryName(from)!);
+            _rowsByFolder.Remove(Path.GetDirectoryName(to)!);
+        }
+        if (moved.Count > 0)
+        {
+            string now = Path.GetDirectoryName(toNew ? moved[0].To : moved[^1].To)!;
+            _album = null;
+            var albums = await Task.Run(() => Album.FromSongs(database.Search(null)));
+            _albums = albums;
+            ShowAlbums();
+            if (albums.FirstOrDefault(a => a.FullFolder == now) is { } there)
+            {
+                if (AlbumList.ItemsSource is IEnumerable<Album> shown && shown.Contains(there))
+                    AlbumList.SelectedItem = there;
+                else
+                    Open(there);
+            }
+        }
+    }
+
     /// <summary>A tool changed songs: the panel shows them again, and says what was done.</summary>
     private void Done(string said)
     {
@@ -315,7 +381,7 @@ public partial class MainWindow : Window
             var changes = rows.ToDictionary(r => r.Path, r => r.Pending, StringComparer.Ordinal);
             var covers = _newCovers.Select(c => (c.Key, c.Value)).ToList();
             var save = await Task.Run(() => TagSave.Write(database, changes, covers));
-            _lastSave = save;
+            _last = save;
             _newCovers.Clear();
             var failed = save.NotWritten.Select(f => f.Path).ToHashSet(StringComparer.Ordinal);
             foreach (var row in rows.Where(r => !failed.Contains(r.Path)))
@@ -327,7 +393,7 @@ public partial class MainWindow : Window
 
     internal Task UndoAsync()
     {
-        if (_database is not { } database || _lastSave is not { } save || _busy)
+        if (_database is not { } database || _last is null || _busy)
             return Task.CompletedTask;
         if (_gzjamOpen)
         {
@@ -336,12 +402,28 @@ public partial class MainWindow : Window
         }
         return Working = Run(async () =>
         {
-            var failed = await Task.Run(save.Undo);
-            _lastSave = null;
-            foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => save.Paths.Contains(r.Path)))
-                row.Reset(database.FindTrack(row.Path));
-            await ReloadAlbumsAsync(database);
-            StatusText.Text = Said(save.Written - failed.Count, "Put back", failed);
+            switch (_last)
+            {
+                case TagSave save:
+                {
+                    var failed = await Task.Run(save.Undo);
+                    _last = null;
+                    foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => save.Paths.Contains(r.Path)))
+                        row.Reset(database.FindTrack(row.Path));
+                    await ReloadAlbumsAsync(database);
+                    StatusText.Text = Said(save.Written - failed.Count, "Put back", failed);
+                    break;
+                }
+                case FileRename rename:
+                {
+                    var renamed = rename.Done.ToList();
+                    var failed = await Task.Run(rename.Undo);
+                    _last = null;
+                    await AfterFilesMovedAsync(database, renamed.Select(r => (r.To, r.From)).ToList(), toNew: true);
+                    StatusText.Text = Said(renamed.Count - failed.Count(f => renamed.Any(r => r.To == f.Path)), "Put back", failed);
+                    break;
+                }
+            }
         });
     }
 
@@ -394,10 +476,11 @@ public partial class MainWindow : Window
         GZJamState.Foreground = this.TryFindResource(_gzjamOpen ? "ChangedBrush" : "MutedBrush", ActualThemeVariant, out var brush) ? brush as Avalonia.Media.IBrush : null;
         bool can = !_busy && WhyNotSave() is null;
         SaveButton.IsEnabled = SaveMenu.IsEnabled = can;
-        UndoButton.IsEnabled = UndoMenu.IsEnabled = !_busy && _lastSave is not null;
+        UndoButton.IsEnabled = UndoMenu.IsEnabled = !_busy && _last is not null;
         bool open = _album is not null && !_busy;
         LookupButton.IsEnabled = LookupMenu.IsEnabled = open;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
+        RenameButton.IsEnabled = RenameMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = Changed.Count > 0 || _newCovers.Count > 0;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
         int changed = Changed.Count;
@@ -432,6 +515,7 @@ public partial class MainWindow : Window
             case Key.S: _ = SaveAsync(); break;
             case Key.Z when e.Source is not TextBox: _ = UndoAsync(); break;
             case Key.L: _ = LookUpAsync(); break;
+            case Key.R: _ = RenameAsync(); break;
             case Key.A when e.Source is not TextBox: SongGrid.SelectAll(); break;
             case Key.F5: _ = ReloadAsync(); break;
             default: return;

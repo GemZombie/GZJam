@@ -1,3 +1,5 @@
+using GZJam.Library;
+
 namespace GZJam.App.Tests;
 
 /// <summary>
