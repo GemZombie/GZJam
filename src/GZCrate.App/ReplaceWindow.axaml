@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        x:Class="GZCrate.App.ReplaceWindow"
+        Title="Replace in tags"
+        Icon="/Assets/gzcrate.png"
+        Width="860" Height="560" MinWidth="600" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- "Basie, Count" to "Count Basie" in every tag picked, every change shown first (#76) -->
+  <DockPanel Margin="14">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,0,0,8">
+      <TextBlock Text="Find" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <TextBox x:Name="FindBox" Grid.Column="1" />
+      <TextBlock Grid.Row="1" Text="Replace with" VerticalAlignment="Center" Margin="0,8,10,0" />
+      <TextBox x:Name="WithBox" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
+               ToolTip.Tip="Leave it empty to take the words out; a tag left empty is taken off" />
+      <TextBlock Grid.Row="2" Text="In" VerticalAlignment="Center" Margin="0,8,10,0" />
+      <ItemsControl x:Name="FieldBoxes" Grid.Row="2" Grid.Column="1" Margin="0,8,0,0">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <WrapPanel Grid.Row="3" Grid.Column="1" Margin="0,6,0,0">
+        <CheckBox x:Name="MatchCase" Content="Match case" Margin="0,0,14,0" />
+        <CheckBox x:Name="WholeWords" Content="Whole words only" Margin="0,0,14,0" />
+        <CheckBox x:Name="UseRegex" Content="Regular expression ($1 for a group)"
+                  ToolTip.Tip="For those who know them: ^(.+), (.+)$ with $2 $1 turns &quot;Basie, Count&quot; into &quot;Count Basie&quot;" />
+      </WrapPanel>
+    </Grid>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="TakeButton" Grid.Column="2" Classes="accent" Content="Replace" IsEnabled="False" Margin="8,0,0,0" MinWidth="90" />
+    </Grid>
+
+    <DataGrid x:Name="Preview" x:DataType="app:TagChange" IsReadOnly="True" HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal" CanUserSortColumns="False" SelectionMode="Single"
+              Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Tag" Binding="{Binding Tag}" Width="100" />
+        <DataGridTextColumn Header="Now" Binding="{Binding Now}" Width="*" />
+        <DataGridTextColumn Header="Will be" Binding="{Binding WillBe}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+  <Window.Styles>
+    <Style Selector="DataGrid DataGridCell">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="DataGrid DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
+  </Window.Styles>
+</Window>
