@@ -1,6 +1,7 @@
 # The .deb, .rpm and Arch package (#249), built by nFPM from a staged Linux publish folder:
 #   cd <folder from package.sh> && VERSION=1.2.0 nfpm package --config nfpm.yaml --packager deb --target <file>
-# Each installs GZJam in /opt/gzjam, a `gzjam` command, the launcher entry and icon. Removing the
+# Each installs GZJam and GZCrate (#76) in /opt/gzjam, `gzjam` and `gzcrate` commands, their
+# launcher entries and icons. Removing the
 # package leaves settings (~/.config/GZJam), the library database (~/.local/share/GZJam) and music.
 name: gzjam
 arch: amd64
@@ -73,13 +74,25 @@ contents:
     dst: /usr/bin/gzjam
     type: symlink
 
+  - src: /opt/gzjam/GZCrate
+    dst: /usr/bin/gzcrate
+    type: symlink
+
   - src: ./gzjam.desktop
     dst: /usr/share/applications/gzjam.desktop
+    file_info:
+      mode: 0644
+  - src: ./gzcrate.desktop
+    dst: /usr/share/applications/gzcrate.desktop
     file_info:
       mode: 0644
 
   - src: ./gzjam.png
     dst: /usr/share/icons/hicolor/256x256/apps/gzjam.png
+    file_info:
+      mode: 0644
+  - src: ./gzcrate.png
+    dst: /usr/share/icons/hicolor/256x256/apps/gzcrate.png
     file_info:
       mode: 0644
 

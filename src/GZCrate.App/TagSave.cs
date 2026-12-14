@@ -23,19 +23,24 @@ internal sealed class TagSave
     /// <summary>The files that couldn't be, and why ("the file is read-only").</summary>
     public IReadOnlyList<(string Path, string Why)> NotWritten { get; private set; } = [];
 
-    /// <summary>The cover saved into the album's folder, if one was.</summary>
-    public string? CoverSaved { get; private set; }
+    private readonly List<string> _covers = [];
+
+    /// <summary>The songs written.</summary>
+    public IReadOnlyCollection<string> Paths => _fileBefore.Keys;
+
+    /// <summary>The covers saved into albums' folders.</summary>
+    public int CoversSaved => _covers.Count;
 
     /// <summary>
-    /// Writes <paramref name="changes"/> (by file) and updates the library; with <paramref name="cover"/>,
-    /// saves it as the folder's picture too (never over one that's there). Run off the UI thread.
+    /// Writes <paramref name="changes"/> (by file) and updates the library; with <paramref name="covers"/>,
+    /// saves each as its folder's picture too (never over one that's there). Run off the UI thread.
     /// </summary>
     public static TagSave Write(LibraryDatabase database, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> changes,
-        (string Folder, byte[] Picture)? cover = null)
+        IEnumerable<(string Folder, byte[] Picture)>? covers = null)
     {
         var save = new TagSave(database);
         var failed = new List<(string, string)>();
-        if (cover is var (folder, picture))
+        foreach (var (folder, picture) in covers ?? [])
         {
             string path = Path.Combine(folder, IsPng(picture) ? "folder.png" : "folder.jpg");
             try
@@ -44,7 +49,7 @@ internal sealed class TagSave
                 {
                     using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write))
                         file.Write(picture);
-                    save.CoverSaved = path;
+                    save._covers.Add(path);
                 }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -80,7 +85,7 @@ internal sealed class TagSave
     public IReadOnlyList<(string Path, string Why)> Undo()
     {
         var failed = new List<(string, string)>();
-        if (CoverSaved is { } cover)
+        foreach (string cover in _covers)
         {
             try
             {

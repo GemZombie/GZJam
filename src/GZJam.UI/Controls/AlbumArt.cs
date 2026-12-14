@@ -25,12 +25,20 @@ public sealed class AlbumArt : Control
     public static readonly StyledProperty<IBrush?> AccentProperty =
         AvaloniaProperty.Register<AlbumArt, IBrush?>(nameof(Accent));
 
+    /// <summary>The square behind the record when there's no art; null: GZJam's dark well.</summary>
+    public static readonly StyledProperty<IBrush?> WellProperty =
+        AvaloniaProperty.Register<AlbumArt, IBrush?>(nameof(Well));
+
+    /// <summary>The square's edge when there's no art; null: GZJam's dark line.</summary>
+    public static readonly StyledProperty<IBrush?> EdgeProperty =
+        AvaloniaProperty.Register<AlbumArt, IBrush?>(nameof(Edge));
+
     public static readonly StyledProperty<double> CornerRadiusProperty =
         AvaloniaProperty.Register<AlbumArt, double>(nameof(CornerRadius), 3);
 
-    private static readonly IBrush Well = new ImmutableSolidColorBrush(Color.Parse("#0E1116"));
+    private static readonly IBrush DarkWell = new ImmutableSolidColorBrush(Color.Parse("#0E1116"));
     private static readonly IBrush Neutral = new ImmutableSolidColorBrush(Color.Parse("#5D6574"));
-    private static readonly IPen Edge = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#252A34")), 1);
+    private static readonly IPen DarkEdge = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#252A34")), 1);
 
     private AlbumArtCache? _cache;
     private Bitmap? _bitmap;
@@ -38,7 +46,7 @@ public sealed class AlbumArt : Control
 
     static AlbumArt()
     {
-        AffectsRender<AlbumArt>(AccentProperty, CornerRadiusProperty);
+        AffectsRender<AlbumArt>(AccentProperty, CornerRadiusProperty, WellProperty, EdgeProperty);
         SongPathProperty.Changed.AddClassHandler<AlbumArt>((art, _) => art.Refresh());
         CacheProperty.Changed.AddClassHandler<AlbumArt>((art, _) => art.Attach());
     }
@@ -57,6 +65,18 @@ public sealed class AlbumArt : Control
     {
         get => GetValue(AccentProperty);
         set => SetValue(AccentProperty, value);
+    }
+
+    public IBrush? Well
+    {
+        get => GetValue(WellProperty);
+        set => SetValue(WellProperty, value);
+    }
+
+    public IBrush? Edge
+    {
+        get => GetValue(EdgeProperty);
+        set => SetValue(EdgeProperty, value);
     }
 
     public double CornerRadius
@@ -136,7 +156,9 @@ public sealed class AlbumArt : Control
         }
 
         // No art: a dim record in the deck's color.
-        context.DrawRectangle(Well, Edge, new RoundedRect(square.Deflate(0.5), radius));
+        IBrush well = Well ?? DarkWell;
+        IPen edge = Edge is { } e ? new Pen(e, 1) : DarkEdge;
+        context.DrawRectangle(well, edge, new RoundedRect(square.Deflate(0.5), radius));
         IBrush ink = Accent ?? Neutral;
         Point center = square.Center;
         double r = size * 0.38;
@@ -154,6 +176,6 @@ public sealed class AlbumArt : Control
         }
         using (context.PushOpacity(0.45))
             context.DrawEllipse(ink, null, center, r * 0.36, r * 0.36);
-        context.DrawEllipse(Well, null, center, Math.Max(1, r * 0.08), Math.Max(1, r * 0.08));
+        context.DrawEllipse(well, null, center, Math.Max(1, r * 0.08), Math.Max(1, r * 0.08));
     }
 }

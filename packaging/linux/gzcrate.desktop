@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GZCrate
+Comment=Tidy your music collection's tags and covers, for GZJam
+Exec=GZCrate
+Icon=gzcrate
+Terminal=false
+Categories=AudioVideo;Audio;

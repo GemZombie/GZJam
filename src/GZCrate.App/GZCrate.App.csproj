@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- GZCrate (#76): the companion app for a music collection, beside GZJam. It shares GZJam's
-       library code (GZJam.Library) and look (GZJam.UI). Not in the installers yet. -->
+       library code (GZJam.Library), look (GZJam.UI) and version, and is in GZJam's packages:
+       published into the same folder, so the .NET runtime and libraries are there once. -->
+  <Import Project="..\Version.props" />
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -10,12 +13,22 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <AssemblyName>GZCrate</AssemblyName>
     <RootNamespace>GZCrate.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\gzcrate.ico</ApplicationIcon>
+    <!-- Compiled ahead of time as GZJam is, so the libraries they share are the same files. -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The window icon, drawn by tools/GZJam.DevTools: icon <repo folder>. -->
+    <AvaloniaResource Include="Assets\gzcrate.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,5 +39,13 @@
     <ProjectReference Include="..\GZJam.Library\GZJam.Library.csproj" />
     <ProjectReference Include="..\GZJam.UI\GZJam.UI.csproj" />
   </ItemGroup>
+
+  <!-- As in GZJam.App: no debug symbols of other people's libraries in the packages. -->
+  <Target Name="LeaveOutLibraryDebugSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Extension)' == '.pdb' and '%(ResolvedFileToPublish.NuGetPackageId)' != ''" />
+    </ItemGroup>
+  </Target>
 
 </Project>

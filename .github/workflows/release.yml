@@ -1,4 +1,4 @@
-# Builds GZJam's install packages on each OS, after its tests pass there:
+# Builds GZJam's install packages on each OS, after its tests pass there, GZCrate (#76) in each:
 #   Windows  GZJam-<version>-windows-x64-setup.exe (installer) and a portable .zip
 #   macOS    GZJam-<version>-macos-arm64.dmg (Apple Silicon) and -macos-x64.dmg (Intel)
 #   Linux    GZJam-<version>-linux-x64.deb, .rpm and .pkg.tar.zst (Arch), and a .tar.gz (with install.sh)
@@ -115,6 +115,9 @@ jobs:
         run: |
           dotnet publish src/GZJam.App $env:PUBLISH_ARGS.Split(' ') -r win-x64 -o publish/GZJam
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # GZCrate in the same folder: it adds its own few files, sharing the rest
+          dotnet publish src/GZCrate.App $env:PUBLISH_ARGS.Split(' ') -r win-x64 -o publish/GZJam
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path publish/GZJam -DestinationPath "dist/GZJam-$env:VERSION-windows-x64.zip"
 
@@ -131,7 +134,8 @@ jobs:
         run: |
           for arch in arm64 x64; do
             dotnet publish src/GZJam.App $PUBLISH_ARGS -r "osx-$arch" -o "publish/osx-$arch"
-            bash packaging/macos/package.sh "publish/osx-$arch" "$VERSION" "$arch" dist
+            dotnet publish src/GZCrate.App $PUBLISH_ARGS -r "osx-$arch" -o "publish/osx-$arch-gzcrate"
+            bash packaging/macos/package.sh "publish/osx-$arch" "$VERSION" "$arch" dist "publish/osx-$arch-gzcrate"
           done
 
       # nFPM makes the .deb, .rpm and Arch package (packaging/linux/nfpm.yaml). A fixed version,
@@ -155,6 +159,7 @@ jobs:
           GZJAM_PACKAGES: required
         run: |
           dotnet publish src/GZJam.App $PUBLISH_ARGS -r linux-x64 -o publish/linux-x64
+          dotnet publish src/GZCrate.App $PUBLISH_ARGS -r linux-x64 -o publish/linux-x64
           bash packaging/linux/package.sh publish/linux-x64 "$VERSION" dist
 
       - uses: actions/upload-artifact@v7

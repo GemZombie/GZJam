@@ -1,0 +1,9 @@
+<Project>
+  <!-- GZJam's and GZCrate's version (#76): one version, one tag, one release for both. Shown in
+       their About. Release builds set both parts from the tag (v1.2.0 → 1.2.0); a build made here
+       says "-dev". After a release, VersionPrefix goes up to the next minor (docs/RELEASING.md). -->
+  <PropertyGroup>
+    <VersionPrefix>2.0.0</VersionPrefix>
+    <VersionSuffix>dev</VersionSuffix>
+  </PropertyGroup>
+</Project>

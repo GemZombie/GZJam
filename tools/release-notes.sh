@@ -40,11 +40,13 @@ cat <<EOF
 | Arch, Manjaro (x64) | \`GZJam-$version-linux-x64.pkg.tar.zst\`: \`sudo pacman -U GZJam-$version-linux-x64.pkg.tar.zst\` |
 | Any other Linux (x64) | \`GZJam-$version-linux-x64.tar.gz\`: unpack it and run \`./install.sh\` |
 
-GZJam isn't signed with a paid certificate, so the first time you open it:
+Each one has **GZCrate** in it too, a preview of GZJam's new companion for tidying your collection's tags and covers (in the Windows installer, tick it to install it).
+
+GZJam isn't signed with a paid certificate, so the first time you open it (or GZCrate):
 
 - **Windows** may say "Windows protected your PC": click **More info**, then **Run anyway**.
 - **macOS** may say it can't check GZJam for malicious software: open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
 
-Your music is only ever read, never changed. Every release's changes: [CHANGELOG.md](https://github.com/GemZombie/GZJam/blob/main/CHANGELOG.md).
+Your song files change only when you ask: GZJam's *Write into the files*, or GZCrate's *Save*, each with Undo. Every release's changes: [CHANGELOG.md](https://github.com/GemZombie/GZJam/blob/main/CHANGELOG.md).
 Every key and gesture, not only the new ones: [the user guide](https://github.com/GemZombie/GZJam/blob/main/docs/GUIDE.md#keys-and-gestures).
 EOF

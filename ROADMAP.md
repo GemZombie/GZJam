@@ -215,7 +215,11 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
-Nothing yet since 1.12.0.
+- [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
+  a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
+  albums with what's wrong with their tags, the selected songs' tags edited together, track
+  numbers, MusicBrainz look-ups with covers, saved into the files with Undo. Soft gray, or
+  graphite in dark mode. GZJam itself stays as it is.
 
 ## Planned next
 
@@ -225,16 +229,19 @@ on. Found something? Say so in
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
 
+**Next is 2.0**, a big one: GZJam with GZCrate beside it (above, and below), through betas first.
+
 **After that:**
 - [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a
   laptop plugged straight into a PA with no mixer
 - [Hints for new DJs](https://github.com/GemZombie/GZJam/issues/123), quiet and optional: the same
   tempo for too long, a repeat, the limiter held on
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), a companion app for your collection,
-  beside GZJam, starting in 1.13: tags, covers and file names fixed an album at a time, then
+  beside GZJam, in 2.0: tags, covers and file names fixed an album at a time, then
   jobs on many songs, [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) straight into
   your music, and [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
-  First the album screen, in a beta; GZJam itself stays as it is
+  The tag editor is done (above), for a beta. Ripping will show a CD beside your library in it,
+  and the jobs on many songs (filing, cleaned copies) will be in its Tools menu
 
 ## Being considered
 

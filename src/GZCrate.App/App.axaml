@@ -2,24 +2,148 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="GZCrate.App.App"
              Name="GZCrate"
-             RequestedThemeVariant="Dark">
+             RequestedThemeVariant="Default">
 
+  <!-- GZCrate looks like a desktop tool (a tag editor), not like GZJam's black gig screen: compact,
+       in one of two in-between looks, following Windows: soft gray (Light) or graphite (Dark), neither white nor black. -->
   <Application.Resources>
     <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries>
-        <!-- GZJam's palette, sizes and theme overrides (GZJam.UI) -->
-        <ResourceInclude Source="avares://GZJam.UI/Theme/Palette.axaml" />
-      </ResourceDictionary.MergedDictionaries>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="BarBrush" Color="#DCDFE3" />
+          <SolidColorBrush x:Key="ContentBrush" Color="#EAECEF" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#F6F7F8" />
+          <SolidColorBrush x:Key="LineBrush" Color="#C3C7CD" />
+          <SolidColorBrush x:Key="GridLineBrush" Color="#D8DBE0" />
+          <SolidColorBrush x:Key="TextBrush" Color="#1B1D20" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#4F545B" />
+          <SolidColorBrush x:Key="DimBrush" Color="#767C85" />
+          <SolidColorBrush x:Key="ChangedBrush" Color="#A34700" />
+          <SolidColorBrush x:Key="ProblemBrush" Color="#B3261E" />
+          <SolidColorBrush x:Key="IconBrush" Color="#33373D" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#BFD8F2" />
+          <SolidColorBrush x:Key="SelectionHoverBrush" Color="#B0CEEE" />
+          <SolidColorBrush x:Key="SelectionUnfocusedBrush" Color="#CBD8E6" />
+          <SolidColorBrush x:Key="ToolHoverBrush" Color="#CBCFD5" />
+          <SolidColorBrush x:Key="ToolHoverLineBrush" Color="#B5BAC2" />
+          <SolidColorBrush x:Key="ToolCheckedBrush" Color="#BFD8F2" />
+          <SolidColorBrush x:Key="ToolCheckedLineBrush" Color="#8FB4DC" />
+          <SolidColorBrush x:Key="CoverWellBrush" Color="#DFE2E6" />
+          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#BFD8F2" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#B0CEEE" />
+          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#CBD8E6" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#B0CEEE" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#F6F7F8" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#F6F7F8" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#F6F7F8" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="BarBrush" Color="#43474E" />
+          <SolidColorBrush x:Key="ContentBrush" Color="#383C42" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#2E3237" />
+          <SolidColorBrush x:Key="LineBrush" Color="#5A5F68" />
+          <SolidColorBrush x:Key="GridLineBrush" Color="#474B52" />
+          <SolidColorBrush x:Key="TextBrush" Color="#ECEEF1" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#B6BBC3" />
+          <SolidColorBrush x:Key="DimBrush" Color="#8F959E" />
+          <SolidColorBrush x:Key="ChangedBrush" Color="#F2AC4E" />
+          <SolidColorBrush x:Key="ProblemBrush" Color="#FF8A80" />
+          <SolidColorBrush x:Key="IconBrush" Color="#DADDE2" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#3A6188" />
+          <SolidColorBrush x:Key="SelectionHoverBrush" Color="#426C96" />
+          <SolidColorBrush x:Key="SelectionUnfocusedBrush" Color="#465362" />
+          <SolidColorBrush x:Key="ToolHoverBrush" Color="#50555D" />
+          <SolidColorBrush x:Key="ToolHoverLineBrush" Color="#636973" />
+          <SolidColorBrush x:Key="ToolCheckedBrush" Color="#3A6188" />
+          <SolidColorBrush x:Key="ToolCheckedLineBrush" Color="#5384B5" />
+          <SolidColorBrush x:Key="CoverWellBrush" Color="#30343A" />
+          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#3A6188" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#426C96" />
+          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#465362" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#426C96" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#2E3237" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#2E3237" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#2E3237" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundOpacity">1</x:Double>
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
-    <FluentTheme />
-    <!-- GZJam's common styles, in the order GZJam has them -->
-    <StyleInclude Source="avares://GZJam.UI/Styles/Base.axaml" />
-    <StyleInclude Source="avares://GZJam.UI/Styles/Keys.axaml" />
-    <StyleInclude Source="avares://GZJam.UI/Styles/Leds.axaml" />
-    <StyleInclude Source="avares://GZJam.UI/Styles/Settings.axaml" />
-    <StyleInclude Source="avares://GZJam.UI/Styles/RowIcons.axaml" />
+    <FluentTheme DensityStyle="Compact" />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectionHoverBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="ListBox.plain">
+      <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- Toolbar buttons: flat, an icon and a word, lit on hover, as in Windows tools -->
+    <Style Selector="Button.tool, ToggleButton.tool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="ToolTip.Placement" Value="Bottom" />
+    </Style>
+    <Style Selector="Button.tool:disabled /template/ ContentPresenter, ToggleButton.tool:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.tool:disabled, ToggleButton.tool:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.tool:pointerover /template/ ContentPresenter, ToggleButton.tool:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ToolHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ToolHoverLineBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ToolCheckedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ToolCheckedLineBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.tool StackPanel, ToggleButton.tool StackPanel">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="6" />
+    </Style>
+    <!-- Icons: drawn on a 24-unit square, shown at 16 -->
+    <Style Selector="Viewbox.icon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Viewbox.icon > Path">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Stroke" Value="{DynamicResource IconBrush}" />
+      <Setter Property="StrokeThickness" Value="1.9" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
   </Application.Styles>
 </Application>

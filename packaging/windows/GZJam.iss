@@ -2,6 +2,8 @@
 ;   iscc /DVersion=1.2.0 /DSourceDir=<publish folder> /DOutputDir=<dir> packaging\windows\GZJam.iss
 ;
 ; Installs for the current user (no administrator prompt) into %LOCALAPPDATA%\Programs\GZJam.
+; GZCrate, the collection's companion app (#76), is a component, a preview left unticked: its few files
+; go in the same folder, sharing GZJam's .NET runtime and libraries, with its own Start menu entry.
 ; Uninstalling removes the program only: settings, the library database and the DJ's data in
 ; %APPDATA%\GZJam and %LOCALAPPDATA%\GZJam are left alone, and music files are never touched.
 
@@ -39,11 +41,26 @@ CloseApplications=yes
 ; Song files open with GZJam (#336): Explorer is told the file types changed
 ChangesAssociations=yes
 
+[Types]
+Name: "gzjam"; Description: "GZJam"
+Name: "full"; Description: "GZJam and GZCrate (preview)"
+Name: "custom"; Description: "Choose"; Flags: iscustom
+
+[Components]
+Name: "gzjam"; Description: "GZJam, the DJ app"; Types: gzjam full custom; Flags: fixed
+Name: "gzcrate"; Description: "GZCrate (preview): tidy your music collection's tags and covers"; Types: full
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\*"; Excludes: "\GZCrate.*"; DestDir: "{app}"; Components: gzjam; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\GZCrate.*"; DestDir: "{app}"; Components: gzcrate; Flags: ignoreversion
+
+[InstallDelete]
+; GZCrate left out of an install over one that had it: its files go, its shortcut with them.
+Type: files; Name: "{app}\GZCrate.*"; Components: not gzcrate
+Type: files; Name: "{autoprograms}\GZCrate.lnk"; Components: not gzcrate
 
 [Registry]
 ; GZJam as a player for song files (#336): in Explorer's "Open with" for each kind it plays,
@@ -80,6 +97,7 @@ Root: HKA; Subkey: "Software\Classes\.wma\OpenWithProgids"; ValueType: string; V
 [Icons]
 Name: "{autoprograms}\GZJam"; Filename: "{app}\GZJam.exe"
 Name: "{autodesktop}\GZJam"; Filename: "{app}\GZJam.exe"; Tasks: desktopicon
+Name: "{autoprograms}\GZCrate"; Filename: "{app}\GZCrate.exe"; Components: gzcrate
 
 [Run]
 Filename: "{app}\GZJam.exe"; Description: "{cm:LaunchProgram,GZJam}"; Flags: nowait postinstall skipifsilent
