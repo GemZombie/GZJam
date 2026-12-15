@@ -31,7 +31,8 @@ Windows, `~/.local/share/GZJam` on Linux, `~/Library/Application Support/GZJam` 
 - **Say what a DJ would notice** under *Unreleased* in [CHANGELOG.md](CHANGELOG.md). How releases
   are made from there: [docs/RELEASING.md](docs/RELEASING.md).
 - **Keep to what's there:** every feature works on all three systems and by touch, nothing is
-  hover-only, and GZJam never writes to anyone's music files.
+  hover-only, and GZJam never changes anyone's music files unless they ask it to. When they do,
+  it shows what will change first, changes only that (the tags, never the audio), and can undo it.
 - **License:** by sending a pull request you agree your change is published under the
   [MIT license](LICENSE), like the rest of GZJam's own code.
 
