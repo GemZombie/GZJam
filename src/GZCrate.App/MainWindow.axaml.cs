@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         ShowLookup = window => window.ShowDialog<LookupChoice?>(this);
         ShowRename = window => window.ShowDialog<IReadOnlyList<RenameStep>?>(this);
+        ShowChanges = window => window.ShowDialog<IReadOnlyList<TagChange>?>(this);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null) : this()
@@ -66,6 +67,8 @@ public partial class MainWindow : Window
         NumbersFromNamesMenu.Click += (_, _) => NumbersFromFileNames();
         RenameButton.Click += async (_, _) => await RenameAsync();
         RenameMenu.Click += async (_, _) => await RenameAsync();
+        CaseMenu.Click += async (_, _) => await FixCaseAsync();
+        ReplaceMenu.Click += async (_, _) => await ReplaceAsync();
         AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
@@ -111,6 +114,9 @@ public partial class MainWindow : Window
 
     /// <summary>Shows the rename window; tests answer it themselves.</summary>
     internal Func<RenameWindow, Task<IReadOnlyList<RenameStep>?>> ShowRename { get; set; }
+
+    /// <summary>Shows Fix case or Replace in tags; tests answer it themselves.</summary>
+    internal Func<Window, Task<IReadOnlyList<TagChange>?>> ShowChanges { get; set; }
 
     private static string About =>
         typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -248,6 +254,26 @@ public partial class MainWindow : Window
     {
         int found = SongTools.NumbersFromFileNames(_selected);
         Done(found == 0 ? "No file name here starts with a track number." : $"Took {Count(found, "track number")} from the file names. Not saved yet.");
+    }
+
+    /// <summary>Fixes the case of the selected songs' tags: the choices and every change in a window first.</summary>
+    internal Task FixCaseAsync() => TakeChangesAsync(songs => new CaseWindow(songs), "Fixed case");
+
+    /// <summary>Replaces words in the selected songs' tags: the choices and every change in a window first.</summary>
+    internal Task ReplaceAsync() => TakeChangesAsync(songs => new ReplaceWindow(songs), "Replaced");
+
+    private Task TakeChangesAsync(Func<IReadOnlyList<SongRow>, Window> window, string did)
+    {
+        if (_album is null || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        var songs = Songs.Where(_selected.Contains).ToList();
+        return Working = Run(async () =>
+        {
+            if (await ShowChanges(window(songs)) is not { Count: > 0 } changes)
+                return;
+            int changed = TagTools.Take(changes);
+            Done($"{did}: {Count(changes.Count, "tag")} in {Count(changed, "song")} changed. Not saved yet.");
+        });
     }
 
     /// <summary>Looks the album up on MusicBrainz, and takes the release chosen as changes to check.</summary>
@@ -481,6 +507,7 @@ public partial class MainWindow : Window
         LookupButton.IsEnabled = LookupMenu.IsEnabled = open;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
         RenameButton.IsEnabled = RenameMenu.IsEnabled = open && _selected.Count > 0;
+        CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = Changed.Count > 0 || _newCovers.Count > 0;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
         int changed = Changed.Count;
@@ -516,6 +543,8 @@ public partial class MainWindow : Window
             case Key.Z when e.Source is not TextBox: _ = UndoAsync(); break;
             case Key.L: _ = LookUpAsync(); break;
             case Key.R: _ = RenameAsync(); break;
+            case Key.K: _ = FixCaseAsync(); break;
+            case Key.H: _ = ReplaceAsync(); break;
             case Key.A when e.Source is not TextBox: SongGrid.SelectAll(); break;
             case Key.F5: _ = ReloadAsync(); break;
             default: return;

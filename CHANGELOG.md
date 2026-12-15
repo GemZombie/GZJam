@@ -28,6 +28,9 @@ GZCrate (#76):
   *Rename files from tags* (#332) renames the selected songs' files with a pattern, as in Mp3tag
   (`%track% - %title%`, or `%albumartist%/%album%/%track% - %title%` to file them into folders),
   every new name shown first; hearts, cues, playlists and plays go along, and *Undo* puts them back.
+  *Fix case* (Ctrl+K) writes ALL CAPS and all-lowercase titles, artists and albums properly
+  (*The Kid from Red Bank*), leaving the words you list alone (DJ, AC/DC, McShann), and *Replace in
+  tags* (Ctrl+H) changes words in any tag, "Basie, Count" to "Count Basie"; both show every change first.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 
