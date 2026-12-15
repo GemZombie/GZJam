@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     private AlbumArtCache? _art;
     private LibraryDatabase? _database;
     private MusicBrainz? _musicBrainz;
-    private object? _last;   // the last save (TagSave) or rename (FileRename): what Undo puts back
+    private object? _last;   // the last save (TagSave), rename (FileRename) or change of tag kind (TagKindChange): what Undo puts back
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
 
@@ -40,6 +40,7 @@ public partial class MainWindow : Window
         ShowLookup = window => window.ShowDialog<LookupChoice?>(this);
         ShowRename = window => window.ShowDialog<IReadOnlyList<RenameStep>?>(this);
         ShowChanges = window => window.ShowDialog<IReadOnlyList<TagChange>?>(this);
+        ShowTagKinds = window => window.ShowDialog<TagKindChoice?>(this);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null) : this()
@@ -69,6 +70,7 @@ public partial class MainWindow : Window
         RenameMenu.Click += async (_, _) => await RenameAsync();
         CaseMenu.Click += async (_, _) => await FixCaseAsync();
         ReplaceMenu.Click += async (_, _) => await ReplaceAsync();
+        TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
@@ -117,6 +119,9 @@ public partial class MainWindow : Window
 
     /// <summary>Shows Fix case or Replace in tags; tests answer it themselves.</summary>
     internal Func<Window, Task<IReadOnlyList<TagChange>?>> ShowChanges { get; set; }
+
+    /// <summary>Shows Make MP3 tags the same kind; tests answer it themselves.</summary>
+    internal Func<TagKindsWindow, Task<TagKindChoice?>> ShowTagKinds { get; set; }
 
     private static string About =>
         typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -333,6 +338,39 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Makes the selected songs' MP3 tags one kind (#76): the choices and every file's change in a
+    /// window first, then the files, with GZJam's library reading them again.
+    /// </summary>
+    internal Task MakeTagsOneKindAsync()
+    {
+        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        if (_selected.Any(r => r.IsChanged))
+        {
+            StatusText.Text = "Save or revert the changes first: this rewrites the tags in the files.";
+            return Task.CompletedTask;
+        }
+        if (_gzjamOpen)
+        {
+            StatusText.Text = "Close GZJam to change the tags: GZCrate never changes a file GZJam might be playing.";
+            return Task.CompletedTask;
+        }
+        var songs = Songs.Where(_selected.Contains).ToList();
+        return Working = Run(async () =>
+        {
+            if (await ShowTagKinds(new TagKindsWindow(songs)) is not { } choice)
+                return;
+            var change = await Task.Run(() => TagKindChange.Run(database, choice));
+            _last = change;
+            foreach (var row in songs.Where(r => change.Paths.Contains(r.Path)))
+                row.Reset(database.FindTrack(row.Path));
+            await ReloadAlbumsAsync(database);
+            StatusText.Text = Said(change.Changed, "Changed the tags of", change.NotChanged)
+                + (change.Changed > 0 ? $" They're ID3v2.{choice.Version} now{(choice.TakeOffOld ? ", with no ID3v1 or APE tags" : "")}." : "");
+        });
+    }
+
+    /// <summary>
     /// Files renamed or put back: the albums they left and joined are read again, and the album
     /// they're in now is opened. Changes not saved in other albums wait as they were.
     /// </summary>
@@ -440,6 +478,16 @@ public partial class MainWindow : Window
                     StatusText.Text = Said(save.Written - failed.Count, "Put back", failed);
                     break;
                 }
+                case TagKindChange change:
+                {
+                    var failed = await Task.Run(change.Undo);
+                    _last = null;
+                    foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => change.Paths.Contains(r.Path)))
+                        row.Reset(database.FindTrack(row.Path));
+                    await ReloadAlbumsAsync(database);
+                    StatusText.Text = Said(change.Changed - failed.Count, "Put back the tags of", failed);
+                    break;
+                }
                 case FileRename rename:
                 {
                     var renamed = rename.Done.ToList();
@@ -506,7 +554,7 @@ public partial class MainWindow : Window
         bool open = _album is not null && !_busy;
         LookupButton.IsEnabled = LookupMenu.IsEnabled = open;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
-        RenameButton.IsEnabled = RenameMenu.IsEnabled = open && _selected.Count > 0;
+        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = Changed.Count > 0 || _newCovers.Count > 0;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
