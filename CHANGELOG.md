@@ -31,8 +31,16 @@ GZCrate (#76):
   *Fix case* (Ctrl+K) writes ALL CAPS and all-lowercase titles, artists and albums properly
   (*The Kid from Red Bank*), leaving the words you list alone (DJ, AC/DC, McShann), and *Replace in
   tags* (Ctrl+H) changes words in any tag, "Basie, Count" to "Count Basie"; both show every change first.
+  *Make MP3 tags the same kind* writes the selected MP3s' tags as ID3v2.3, which everything reads,
+  Windows Explorer and old players too (or ID3v2.4), and takes off old ID3v1 and APE tags, keeping
+  anything only in them; every file's change shows first, the music is never touched, and *Undo*
+  puts the old tags back.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
+
+Changed:
+
+- **Writing tags into an MP3** no longer adds an old ID3v1 tag to a file that has none.
 
 ## 1.12.0 (2026-12-10)
 

@@ -1,0 +1,82 @@
+using Avalonia.Controls;
+using GZJam.Library;
+
+namespace GZCrate.App;
+
+/// <summary>One file in the preview: its name, its kinds of tag now, and what they'll be.</summary>
+internal sealed record TagKindRow(TagKindStep Step)
+{
+    public string File => Path.GetFileName(Step.Path);
+    public string Now => Step.Now;
+    public string WillBe => Step.WillBe;
+}
+
+/// <summary>
+/// Make MP3 tags the same kind (#76): one ID3 version in every MP3 selected, the old ID3v1 and
+/// APE tags taken off, and every file's change shown before anything is written. Closes with
+/// the choice to carry out, or null for Cancel.
+/// </summary>
+public partial class TagKindsWindow : Window
+{
+    // Kept while GZCrate is open, offered again next time.
+    private static int s_version = 3;
+    private static bool s_takeOffOld = true;
+
+    private readonly IReadOnlyList<SongRow> _songs = [];
+
+    public TagKindsWindow() => InitializeComponent();
+
+    internal TagKindsWindow(IReadOnlyList<SongRow> songs) : this()
+    {
+        _songs = songs;
+        Title = songs.Count == 1 ? "Make 1 song's tags the same kind" : $"Make {songs.Count:N0} songs' tags the same kind";
+        VersionBox.SelectedIndex = s_version == 4 ? 1 : 0;
+        TakeOffOld.IsChecked = s_takeOffOld;
+        VersionBox.SelectionChanged += (_, _) => ShowPlan();
+        TakeOffOld.IsCheckedChanged += (_, _) => ShowPlan();
+        OnlyChanges.IsCheckedChanged += (_, _) => ShowSteps();
+        CancelButton.Click += (_, _) => Close(null);
+        ChangeButton.Click += (_, _) => Use();
+        ShowPlan();
+    }
+
+    /// <summary>The ID3v2 version chosen: 3 or 4.</summary>
+    internal int Version => VersionBox.SelectedIndex == 1 ? 4 : 3;
+
+    /// <summary>The plan for the choices as they are (tests read it).</summary>
+    internal IReadOnlyList<TagKindStep> Plan { get; private set; } = [];
+
+    /// <summary>The choice the window closed with; null until Change.</summary>
+    internal TagKindChoice? Result { get; private set; }
+
+    /// <summary>Works out what each file would become, and shows it.</summary>
+    internal void ShowPlan()
+    {
+        bool takeOff = TakeOffOld.IsChecked == true;
+        Plan = _songs.Select(s => Mp3TagKinds.Plan(s.Path, Version, takeOff)).ToList();
+        ShowSteps();
+        int changes = Plan.Count(s => s.Outcome == TagKindOutcome.Changes), right = Plan.Count(s => s.Outcome == TagKindOutcome.AlreadyRight);
+        var stays = Plan.Where(s => s.Outcome == TagKindOutcome.Stays).ToList();
+        var parts = new List<string> { changes == 1 ? "1 file will change" : $"{changes:N0} files will change" };
+        if (right > 0)
+            parts.Add($"{right:N0} already right");
+        if (stays.Count > 0)
+            parts.Add($"{stays.Count:N0} stay ({string.Join(", ", stays.Select(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal)).Distinct())})");
+        SummaryText.Text = string.Join(" · ", parts);
+        ChangeButton.IsEnabled = changes > 0;
+    }
+
+    private void ShowSteps() =>
+        Preview.ItemsSource = (OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == TagKindOutcome.Changes) : Plan)
+            .Select(s => new TagKindRow(s)).ToList();
+
+    internal void Use()
+    {
+        if (!Plan.Any(s => s.Outcome == TagKindOutcome.Changes))
+            return;
+        s_version = Version;
+        s_takeOffOld = TakeOffOld.IsChecked == true;
+        Result = new TagKindChoice(Version, s_takeOffOld, Plan);
+        Close(Result);
+    }
+}

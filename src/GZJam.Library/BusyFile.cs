@@ -18,6 +18,9 @@ public static class BusyFile
     /// <summary><see cref="File.Move(string, string)"/>, trying again while the file is in use.</summary>
     public static void Move(string from, string to) => Retry(() => File.Move(from, to));
 
+    /// <summary><see cref="File.Move(string, string, bool)"/> over the file at <paramref name="to"/>, trying again while either is in use.</summary>
+    public static void Replace(string from, string to) => Retry(() => File.Move(from, to, overwrite: true));
+
     /// <summary><see cref="File.Delete"/>, trying again while the file is in use.</summary>
     public static void Delete(string path) => Retry(() => File.Delete(path));
 

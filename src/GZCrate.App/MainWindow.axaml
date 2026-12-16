@@ -34,6 +34,7 @@
         <MenuItem x:Name="ReplaceMenu" Header="Re_place in tags…" InputGesture="Ctrl+H" />
         <Separator />
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
+        <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem x:Name="OnlyToFixMenu" Header="Only albums _to fix" ToggleType="CheckBox" />
