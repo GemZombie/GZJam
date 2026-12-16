@@ -35,6 +35,10 @@ GZCrate (#76):
   Windows Explorer and old players too (or ID3v2.4), and takes off old ID3v1 and APE tags, keeping
   anything only in them; every file's change shows first, the music is never touched, and *Undo*
   puts the old tags back.
+  *Tags from file names* (Ctrl+T) reads tags out of the names, as in Mp3tag: a pattern like
+  `%track% - %artist% - %title%` (the one most names fit is offered), or
+  `%albumartist%/%album%/%track% - %title%` to read the folders too; every change shows first,
+  and it can fill only the tags the songs haven't got.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 

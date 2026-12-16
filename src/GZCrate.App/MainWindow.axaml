@@ -29,6 +29,7 @@
         <Separator />
         <MenuItem x:Name="NumberMenu" Header="_Number tracks in table order" />
         <MenuItem x:Name="NumbersFromNamesMenu" Header="Track numbers from _file names" />
+        <MenuItem x:Name="NamesToTagsMenu" Header="_Tags from file names…" InputGesture="Ctrl+T" />
         <Separator />
         <MenuItem x:Name="CaseMenu" Header="Fix _case…" InputGesture="Ctrl+K" />
         <MenuItem x:Name="ReplaceMenu" Header="Re_place in tags…" InputGesture="Ctrl+H" />
