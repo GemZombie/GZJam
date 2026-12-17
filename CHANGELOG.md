@@ -43,6 +43,10 @@ GZCrate (#76):
   cover as the folder's picture where there's none, or makes big covers smaller (a 3000-pixel
   scan in every song becomes 1,000 pixels, and the files shrink with it); every file shows first,
   only the pictures change, never the music, and *Undo* puts them back.
+  *Remove junk* (Ctrl+J) takes out what downloads and rippers leave in tags: web addresses,
+  "Downloaded from…" and "Ripped by…" notes, comments that only name the encoder, stand-ins like
+  *Unknown Artist* and *Track 01*, extra spaces, and if you tick it, lyrics pasted into comments;
+  you choose which kinds and which tags, and every change shows first.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 

@@ -33,6 +33,7 @@
         <Separator />
         <MenuItem x:Name="CaseMenu" Header="Fix _case…" InputGesture="Ctrl+K" />
         <MenuItem x:Name="ReplaceMenu" Header="Re_place in tags…" InputGesture="Ctrl+H" />
+        <MenuItem x:Name="JunkMenu" Header="Remove _junk…" InputGesture="Ctrl+J" />
         <Separator />
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
         <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
