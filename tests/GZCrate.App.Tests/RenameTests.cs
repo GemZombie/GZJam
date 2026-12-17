@@ -112,7 +112,7 @@ public sealed class RenameTests : IDisposable
         _database.EditTags([old], new Dictionary<string, string?> { [SongFields.Genre] = "Jump blues" });
 
         var steps = FileRename.Plan("%track% - %artist% - %title%", songs, _database.GetRoots());
-        var rename = FileRename.Run(_database, steps, _database.GetRoots());
+        var rename = FileRename.Run(_database, steps, _database.GetRoots(), stop: Token);
         string now = Path.Combine(_music, "Jump", "03 - Louis Jordan - Caldonia.mp3");
         Assert.Equal([(old, now)], rename.Done);
         Assert.True(File.Exists(now));
@@ -145,7 +145,7 @@ public sealed class RenameTests : IDisposable
         Assert.Equal(Path.Combine("Count Basie", "The Atomic Mr. Basie", "01 - Atomic.mp3"), steps[0].Shown);
         Assert.Equal(Path.Combine("Downloads", "x1.mp3"), steps[0].Before);
 
-        var rename = FileRename.Run(_database, steps, _database.GetRoots());
+        var rename = FileRename.Run(_database, steps, _database.GetRoots(), stop: Token);
         string album = Path.Combine(_music, "Count Basie", "The Atomic Mr. Basie");
         Assert.True(File.Exists(Path.Combine(album, "09 - Splanky.mp3")));
         Assert.Equal(1, rename.CoversCopied);
@@ -167,7 +167,7 @@ public sealed class RenameTests : IDisposable
         var steps = FileRename.Plan("%track% - %title%", Scanned(), _database.GetRoots());
         Assert.Equal(["02 - Fantail.mp3", "01 - Duet.mp3"], steps.Select(s => s.Shown));
 
-        var rename = FileRename.Run(_database, steps, _database.GetRoots());
+        var rename = FileRename.Run(_database, steps, _database.GetRoots(), stop: Token);
         Assert.Empty(rename.NotRenamed);
         Assert.Equal("Fantail", _database.FindTrack(b)!.Title);
         Assert.Equal("Duet", _database.FindTrack(a)!.Title);

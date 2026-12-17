@@ -5,11 +5,15 @@ namespace GZJam.Library;
 /// <summary>A file's tags as they were before GZCrate changed them, to put back (Undo).</summary>
 public sealed class TagBackup
 {
+    private byte[]? _head, _tail;
+    private string? _onDisk;
+    private int _headLength;
+
     internal TagBackup(string path, byte[] head, byte[] tail, long audioLength, FileVersion before, FileVersion written)
     {
         Path = path;
-        Head = head;
-        Tail = tail;
+        _head = head;
+        _tail = tail;
         AudioLength = audioLength;
         Before = before;
         Written = written;
@@ -23,9 +27,123 @@ public sealed class TagBackup
     /// <summary>The file as it was written: it's put back only while it's still like this.</summary>
     public FileVersion Written { get; }
 
-    internal byte[] Head { get; }
-    internal byte[] Tail { get; }
+    /// <summary>The bytes kept: the tags before and after the music, with any pictures in them.</summary>
+    internal long Size => _head is null ? 0 : _head.Length + _tail!.Length;
+
     internal long AudioLength { get; }
+
+    /// <summary>The tags before and after the music, from memory or from the file they were moved to.</summary>
+    internal (byte[] Head, byte[] Tail) Tags()
+    {
+        if (_head is not null)
+            return (_head, _tail!);
+        byte[] bytes = System.IO.File.ReadAllBytes(_onDisk!);
+        return (bytes[.._headLength], bytes[_headLength..]);
+    }
+
+    /// <summary>Moves the bytes kept out of memory into <paramref name="file"/>, for a job over many songs.</summary>
+    internal void MoveTo(string file)
+    {
+        if (_head is null)
+            return;
+        using (var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write))
+        {
+            stream.Write(_head);
+            stream.Write(_tail);
+        }
+        _headLength = _head.Length;
+        _onDisk = file;
+        _head = _tail = null;
+    }
+}
+
+/// <summary>
+/// The backups of a job's files, for its Undo. A job over a whole collection can't keep every
+/// file's tags and pictures in memory, so past <see cref="InMemory"/> bytes they go into a
+/// folder of GZCrate's among the system's temporary files, which <see cref="Dispose"/> deletes.
+/// </summary>
+public sealed class TagBackups : IDisposable
+{
+    /// <summary>Bytes kept in memory before backups go to disk.</summary>
+    public const long InMemory = 64L * 1024 * 1024;
+
+    private readonly List<TagBackup> _backups = [];
+    private readonly long _inMemory;
+    private long _kept;
+    private string? _folder;
+
+    public TagBackups() : this(InMemory) { }
+
+    /// <summary>With a smaller budget, for tests.</summary>
+    public TagBackups(long inMemory) => _inMemory = inMemory;
+
+    /// <summary>Where every job's folder of backups goes.</summary>
+    public static string Root => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "GZCrate", "undo");
+
+    public int Count => _backups.Count;
+
+    public IReadOnlyList<TagBackup> All => _backups;
+
+    /// <summary>Whether any backup is on disk.</summary>
+    public bool OnDisk => _folder is not null;
+
+    /// <summary>The folder of the backups on disk (tests look in it).</summary>
+    internal string? Folder => _folder;
+
+    /// <summary>Keeps <paramref name="backup"/>: in memory while there's room, else on disk (in memory still if the disk refuses).</summary>
+    public void Add(TagBackup backup)
+    {
+        _backups.Add(backup);
+        if (_kept + backup.Size <= _inMemory)
+        {
+            _kept += backup.Size;
+            return;
+        }
+        try
+        {
+            _folder ??= Directory.CreateDirectory(System.IO.Path.Combine(Root, $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}")).FullName;
+            backup.MoveTo(System.IO.Path.Combine(_folder, $"{_backups.Count}.tags"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _kept += backup.Size;
+        }
+    }
+
+    /// <summary>Deletes the backups kept on disk: the job can't be undone after this.</summary>
+    public void Dispose()
+    {
+        if (_folder is null)
+            return;
+        try
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Left among the temporary files; CleanUp takes it next time.
+        }
+        _folder = null;
+    }
+
+    /// <summary>Deletes backups left by a GZCrate that didn't close (a crash, a power cut) over a day ago.</summary>
+    public static void CleanUp()
+    {
+        try
+        {
+            if (!Directory.Exists(Root))
+                return;
+            foreach (var folder in new DirectoryInfo(Root).EnumerateDirectories())
+            {
+                if (folder.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-1))
+                    folder.Delete(recursive: true);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Temporary files: the system clears them in time.
+        }
+    }
 }
 
 /// <summary>
@@ -98,7 +216,16 @@ public static class SafeTagWrite
             byte[] bytes = BusyFile.ReadAllBytes(backup.Path);
             if (Audio(backup.Path, bytes) is not var (start, end) || end - start != backup.AudioLength)
                 return "it changed since";
-            Replace(backup.Path, [.. backup.Head, .. bytes.AsSpan(start, end - start), .. backup.Tail]);
+            byte[] head, tail;
+            try
+            {
+                (head, tail) = backup.Tags();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return "its old tags, kept among the temporary files, are gone";
+            }
+            Replace(backup.Path, [.. head, .. bytes.AsSpan(start, end - start), .. tail]);
             return null;
         }
         catch (Exception e) when (Why(e) is not null)

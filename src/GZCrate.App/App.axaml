@@ -103,6 +103,18 @@
       <Setter Property="BorderThickness" Value="1" />
     </Style>
 
+    <!-- A preview's albums, when it shows a whole collection: the folder's name on a bar, no item count -->
+    <Style Selector="DataGridRowGroupHeader">
+      <Setter Property="IsPropertyNameVisible" Value="False" />
+      <Setter Property="IsItemCountVisible" Value="True" />
+      <Setter Property="ItemCountFormat" Value="({0:N0})" />
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="24" />
+    </Style>
+
     <!-- Toolbar buttons: flat, an icon and a word, lit on hover, as in Windows tools -->
     <Style Selector="Button.tool, ToggleButton.tool">
       <Setter Property="Background" Value="Transparent" />

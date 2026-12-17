@@ -13,9 +13,11 @@ namespace GZCrate.App;
 
 /// <summary>
 /// GZCrate's window (#76), a tag editor as DJs know them: the albums on the left, the selected
-/// songs' tags in the middle, the album's songs in a table on the right. Every change waits,
-/// shown in the problem color, until Save writes it into the files; Undo puts them back. Nothing
-/// is written while GZJam is open, so a file it might be playing never changes under it.
+/// songs' tags in the middle, the album's songs in a table on the right. Above the albums, the
+/// whole collection (the albums listed) opens as one, for the tools. Every change waits, shown in
+/// the problem color, until Save writes it into the files; Undo puts them back. Nothing is
+/// written while GZJam is open, so a file it might be playing never changes under it, and a long
+/// job stops if GZJam opens.
 /// </summary>
 public partial class MainWindow : Window
 {
@@ -26,10 +28,15 @@ public partial class MainWindow : Window
     private DataGridCollectionView? _songs;
     private List<SongRow> _selected = [];
     private Album? _album;
+    private IReadOnlyList<Album>? _whole;   // the albums open as the whole collection, instead of one album
+    private readonly HashSet<SongRow> _changed = [];
+    private readonly Dictionary<SongRow, string> _problems = [];   // a change that can't be saved: the first one stops Save
+    private CancellationTokenSource? _stop;   // the job writing into the files now, to stop
+    private bool _stoppedForGZJam, _refreshQueued;
     private AlbumArtCache? _art;
     private LibraryDatabase? _database;
     private MusicBrainz? _musicBrainz;
-    private object? _last;   // the last save (TagSave), rename (FileRename), change of tag kind (TagKindChange) covers (CoverJob) or another job writing into the files (TagJob): what Undo puts back
+    private object? _lastJob;   // the last save (TagSave), rename (FileRename), change of tag kind (TagKindChange) covers (CoverJob) or another job writing into the files (TagJob): what Undo puts back
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
 
@@ -84,6 +91,18 @@ public partial class MainWindow : Window
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
         AlbumFilter.TextChanged += (_, _) => ShowAlbums();
         AlbumList.SelectionChanged += (_, _) => Open(AlbumList.SelectedItem as Album);
+        WholeList.SelectionChanged += (_, _) =>
+        {
+            if (WholeList.SelectedItem is not null)
+                OpenWhole();
+        };
+        StopButton.Click += (_, _) => _stop?.Cancel();
+        foreach (var field in _fields)
+            field.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(TagField.Text))
+                    Refresh();   // typed: once, after every selected song took it
+            };
         SongGrid.SelectionChanged += (_, _) => ShowSelection();
         KeyDown += OnKeyDown;
 
@@ -109,10 +128,28 @@ public partial class MainWindow : Window
     /// <summary>Done when the albums are on screen (tests wait on it).</summary>
     internal Task AlbumsLoaded { get; private set; } = Task.CompletedTask;
 
-    /// <summary>Done when the last save, undo or look-up is (tests wait on it).</summary>
+    /// <summary>Done when the last save, undo, look-up or job is (tests wait on it).</summary>
     internal Task Working { get; private set; } = Task.CompletedTask;
 
     internal IReadOnlyList<Album> AllAlbums => _albums;
+
+    /// <summary>The whole collection is open: every album listed, as one.</summary>
+    internal bool WholeOpen => _whole is not null;
+
+    /// <summary>An album, or the whole collection, is open.</summary>
+    private bool IsOpen => _album is not null || _whole is not null;
+
+    /// <summary>What Undo puts back; a job replaced lets go of its backups.</summary>
+    private object? _last
+    {
+        get => _lastJob;
+        set
+        {
+            if (!ReferenceEquals(value, _lastJob))
+                (_lastJob as IDisposable)?.Dispose();
+            _lastJob = value;
+        }
+    }
 
     /// <summary>The open album's songs, in the table's order.</summary>
     internal IReadOnlyList<SongRow> Songs => _songs?.Cast<SongRow>().ToList() ?? [];
@@ -150,7 +187,11 @@ public partial class MainWindow : Window
     {
         try
         {
-            ShowLoaded(await Task.Run(() => Album.FromSongs(database.Search(null))));
+            ShowLoaded(await Task.Run(() =>
+            {
+                TagBackups.CleanUp();
+                return Album.FromSongs(database.Search(null));
+            }));
         }
         catch (Exception e)
         {
@@ -160,13 +201,9 @@ public partial class MainWindow : Window
 
     private void ShowLoaded(IReadOnlyList<Album> albums)
     {
-        string? open = _album?.FullFolder;
-        _albums = albums;
         Message.IsVisible = false;
         Editor.IsVisible = true;
-        ShowAlbums();
-        if (open is not null && _albums.FirstOrDefault(a => a.FullFolder == open) is { } again)
-            AlbumList.SelectedItem = again;
+        ShowAgain(albums);
     }
 
     private void ShowAlbums()
@@ -186,6 +223,71 @@ public partial class MainWindow : Window
         AlbumCount.Text = shown.Count == _albums.Count
             ? $"{Count(_albums.Count, "album")}, {toFix:N0} to fix"
             : $"{shown.Count:N0} of {Count(_albums.Count, "album")}";
+
+        string name = filter.Length > 0 ? $"All albums with \"{filter}\""
+            : OnlyToFix.IsChecked == true ? "All albums to fix"
+            : "Whole collection";
+        WholeList.ItemsSource = new[] { new WholeCollection(name, $"{Count(shown.Count, "album")} · {Count(shown.Sum(x => x.Songs.Count), "song")}") };
+        if (_whole is not null)
+        {
+            WholeList.SelectedIndex = 0;
+            if (!shown.SequenceEqual(_whole))
+                OpenWhole(force: true);   // what's listed is what's open
+        }
+    }
+
+    /// <summary>The albums shown in the list, in its order.</summary>
+    private List<Album> Shown => AlbumList.ItemsSource is IEnumerable<Album> shown ? shown.ToList() : [];
+
+    /// <summary>An album's rows, made the first time: changes not saved stay on them while another album is open.</summary>
+    private List<SongRow> RowsOf(Album album)
+    {
+        if (!_rowsByFolder.TryGetValue(album.FullFolder, out var rows))
+        {
+            rows = album.Songs.OrderBy(s => s.FileName, StringComparer.OrdinalIgnoreCase).Select(s => new SongRow(s)).ToList();
+            foreach (var row in rows)
+                row.PropertyChanged += OnRowChanged;
+            _rowsByFolder[album.FullFolder] = rows;
+        }
+        return rows;
+    }
+
+    /// <summary>A folder's rows let go (its files moved, or the library read again), with any changes on them.</summary>
+    private void ForgetRows(string folder)
+    {
+        if (!_rowsByFolder.Remove(folder, out var rows))
+            return;
+        foreach (var row in rows)
+        {
+            row.PropertyChanged -= OnRowChanged;
+            _changed.Remove(row);
+            _problems.Remove(row);
+        }
+    }
+
+    /// <summary>
+    /// Opens every album listed as one (#76): their songs in the table, album after album, all
+    /// selected, so the tag panel and every tool work on them all.
+    /// </summary>
+    internal void OpenWhole(bool force = false)
+    {
+        var shown = Shown;
+        if (!force && _whole is not null && shown.SequenceEqual(_whole))
+            return;
+        _album = null;
+        _whole = shown;
+        AlbumList.SelectedItem = null;
+        if (WholeList.SelectedIndex != 0)
+            WholeList.SelectedIndex = 0;
+        ShowRows(shown.SelectMany(RowsOf).ToList());
+    }
+
+    private void ShowRows(List<SongRow> rows)
+    {
+        _songs = new DataGridCollectionView(rows);
+        SongGrid.ItemsSource = _songs;
+        SongGrid.SelectAll();
+        ShowSelection();
     }
 
     /// <summary>Opens an album: its songs in the table, all selected. Changes to other albums wait, unsaved, until Save.</summary>
@@ -194,17 +296,9 @@ public partial class MainWindow : Window
         if (album is null || ReferenceEquals(album, _album))
             return;
         _album = album;
-        if (!_rowsByFolder.TryGetValue(album.FullFolder, out var rows))
-        {
-            rows = album.Songs.OrderBy(s => s.FileName, StringComparer.OrdinalIgnoreCase).Select(s => new SongRow(s)).ToList();
-            foreach (var row in rows)
-                row.PropertyChanged += OnRowChanged;
-            _rowsByFolder[album.FullFolder] = rows;
-        }
-        _songs = new DataGridCollectionView(rows);
-        SongGrid.ItemsSource = _songs;
-        SongGrid.SelectAll();
-        ShowSelection();
+        _whole = null;
+        WholeList.SelectedItem = null;
+        ShowRows(RowsOf(album));
     }
 
     // ───────────── The selection and its tags ─────────────
@@ -257,19 +351,62 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// A row changed: counted as changed (or not) and checked for a value Save can't write, then
+    /// the window shown again once, after a tool has changed all the rows it's changing.
+    /// </summary>
     private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(SongRow.IsChanged) or null)
+        if (sender is not SongRow row || e.PropertyName is not (nameof(SongRow.IsChanged) or null))
+            return;
+        if (row.IsChanged)
+            _changed.Add(row);
+        else
+            _changed.Remove(row);
+        if (Problem(row) is { } problem)
+            _problems[row] = problem;
+        else
+            _problems.Remove(row);
+        if (_refreshQueued)
+            return;
+        _refreshQueued = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _refreshQueued = false;
             Refresh();
+        });
+    }
+
+    /// <summary>A change on the row Save can't write ("The year isn't a number (Song.mp3).").</summary>
+    private static string? Problem(SongRow row)
+    {
+        foreach (var (field, value) in row.Pending)
+        {
+            if (SongTools.Problem(field, value) is { } problem)
+                return $"{problem} ({row.FileName}).";
+        }
+        return null;
+    }
+
+    /// <summary>The selected songs, in the table's order.</summary>
+    private List<SongRow> Picked()
+    {
+        var picked = _selected.ToHashSet();
+        return Songs.Where(picked.Contains).ToList();
     }
 
     // ───────────── Tools ─────────────
 
+    /// <summary>Numbers the selected songs 1, 2, 3… in the table's order, each folder from 1.</summary>
     private void NumberTracks()
     {
-        var rows = Songs.Where(_selected.Contains).ToList();
-        SongTools.NumberInOrder(rows);
-        Done($"Numbered {Count(rows.Count, "song")} 1 to {rows.Count}, in the table's order. Not saved yet.");
+        var folders = Picked().GroupBy(r => r.Folder, StringComparer.Ordinal).Select(g => g.ToList()).ToList();
+        foreach (var rows in folders)
+            SongTools.NumberInOrder(rows);
+        int songs = folders.Sum(f => f.Count);
+        Done(folders.Count <= 1
+            ? $"Numbered {Count(songs, "song")} 1 to {songs}, in the table's order. Not saved yet."
+            : $"Numbered {Count(songs, "song")} in {folders.Count:N0} folders, each from 1, in the table's order. Not saved yet.");
     }
 
     private void NumbersFromFileNames()
@@ -292,9 +429,9 @@ public partial class MainWindow : Window
 
     private Task TakeChangesAsync(Func<IReadOnlyList<SongRow>, Window> window, string did)
     {
-        if (_album is null || _busy || _selected.Count == 0)
+        if (!IsOpen || _busy || _selected.Count == 0)
             return Task.CompletedTask;
-        var songs = Songs.Where(_selected.Contains).ToList();
+        var songs = Picked();
         return Working = Run(async () =>
         {
             if (await ShowChanges(window(songs)) is not { Count: > 0 } changes)
@@ -335,7 +472,7 @@ public partial class MainWindow : Window
     /// </summary>
     internal Task RenameAsync()
     {
-        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+        if (_database is not { } database || !IsOpen || _busy || _selected.Count == 0)
             return Task.CompletedTask;
         if (_selected.Any(r => r.IsChanged))
         {
@@ -347,17 +484,17 @@ public partial class MainWindow : Window
             StatusText.Text = "Close GZJam to rename files: GZCrate never changes a file GZJam might be playing.";
             return Task.CompletedTask;
         }
-        var songs = Songs.Where(_selected.Contains).ToList();
+        var songs = Picked();
         return Working = Run(async () =>
         {
             var roots = database.GetRoots();
             if (await ShowRename(new RenameWindow(songs, roots)) is not { } plan)
                 return;
-            var rename = await Task.Run(() => FileRename.Run(database, plan, roots));
+            var rename = await Writing("Renaming", plan.Count(s => s.Moves), (progress, stop) => FileRename.Run(database, plan, roots, progress, stop));
             _last = rename;
             await AfterFilesMovedAsync(database, rename.Done, toNew: true);
             StatusText.Text = Said(rename.Done.Count, "Renamed", rename.NotRenamed)
-                + (rename.CoversCopied > 0 ? $" {Count(rename.CoversCopied, "folder picture")} copied along." : "");
+                + (rename.CoversCopied > 0 ? $" {Count(rename.CoversCopied, "folder picture")} copied along." : "") + StoppedText(rename.Stopped);
         });
     }
 
@@ -367,25 +504,25 @@ public partial class MainWindow : Window
     /// </summary>
     internal Task MakeTagsOneKindAsync()
     {
-        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+        if (_database is not { } database || !IsOpen || _busy || _selected.Count == 0)
             return Task.CompletedTask;
         if (WhyNotRewrite("change the tags") is { } why)
         {
             StatusText.Text = why;
             return Task.CompletedTask;
         }
-        var songs = Songs.Where(_selected.Contains).ToList();
+        var songs = Picked();
         return Working = Run(async () =>
         {
             if (await ShowTagKinds(new TagKindsWindow(songs)) is not { } choice)
                 return;
-            var change = await Task.Run(() => TagKindChange.Run(database, choice));
+            var change = await Writing("Changing the tags", choice.Steps.Count(s => s.Outcome == TagKindOutcome.Changes),
+                (progress, stop) => TagKindChange.Run(database, choice, progress, stop));
             _last = change;
-            foreach (var row in songs.Where(r => change.Paths.Contains(r.Path)))
-                row.Reset(database.FindTrack(row.Path));
-            await ReloadAlbumsAsync(database);
+            await ReloadAlbumsAsync(database, change.Paths);
             StatusText.Text = Said(change.Changed, "Changed the tags of", change.NotChanged)
-                + (change.Changed > 0 ? $" They're ID3v2.{choice.Version} now{(choice.TakeOffOld ? ", with no ID3v1 or APE tags" : "")}." : "");
+                + (change.Changed > 0 ? $" They're ID3v2.{choice.Version} now{(choice.TakeOffOld ? ", with no ID3v1 or APE tags" : "")}." : "")
+                + StoppedText(change.Stopped);
         });
     }
 
@@ -401,24 +538,23 @@ public partial class MainWindow : Window
     /// </summary>
     internal Task TrackNumbersAsync()
     {
-        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+        if (_database is not { } database || !IsOpen || _busy || _selected.Count == 0)
             return Task.CompletedTask;
         if (WhyNotRewrite("write into the files") is { } why)
         {
             StatusText.Text = why;
             return Task.CompletedTask;
         }
-        var songs = Songs.Where(_selected.Contains).ToList();
+        var songs = Picked();
         return Working = Run(async () =>
         {
             if (await ShowTrackNumbers(new TrackNumbersWindow(songs)) is not { } plan)
                 return;
-            var job = await Task.Run(() => TrackNumberJob.Run(database, plan));
+            var job = await Writing("Writing the track numbers", plan.Count(s => s.Outcome == StepOutcome.Changes),
+                (progress, stop) => TrackNumberJob.Run(database, plan, progress, stop));
             _last = job;
-            foreach (var row in songs.Where(r => job.Paths.Contains(r.Path)))
-                row.Reset(database.FindTrack(row.Path));
-            await ReloadAlbumsAsync(database);
-            StatusText.Text = Said(job.Changed, "Wrote the track numbers of", job.NotChanged);
+            await ReloadAlbumsAsync(database, job.Paths);
+            StatusText.Text = Said(job.Changed, "Wrote the track numbers of", job.NotChanged) + StoppedText(job.Stopped);
         });
     }
 
@@ -428,24 +564,23 @@ public partial class MainWindow : Window
     /// </summary>
     internal Task GZJamDataIntoFilesAsync()
     {
-        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+        if (_database is not { } database || !IsOpen || _busy || _selected.Count == 0)
             return Task.CompletedTask;
         if (WhyNotRewrite("write into the files") is { } why)
         {
             StatusText.Text = why;
             return Task.CompletedTask;
         }
-        var songs = Songs.Where(_selected.Contains).ToList();
+        var songs = Picked();
         return Working = Run(async () =>
         {
             if (await ShowGZJamData(new GZJamDataWindow(songs)) is not { } plan)
                 return;
-            var job = await Task.Run(() => GZJamDataJob.Run(database, plan));
+            var job = await Writing("Writing BPM and hearts", plan.Count(s => s.Outcome == StepOutcome.Changes),
+                (progress, stop) => GZJamDataJob.Run(database, plan, progress, stop));
             _last = job;
-            foreach (var row in songs.Where(r => job.Paths.Contains(r.Path)))
-                row.Reset(database.FindTrack(row.Path));
-            await ReloadAlbumsAsync(database);
-            StatusText.Text = Said(job.Changed, "Wrote GZJam's BPM and hearts into", job.NotChanged);
+            await ReloadAlbumsAsync(database, job.Paths);
+            StatusText.Text = Said(job.Changed, "Wrote GZJam's BPM and hearts into", job.NotChanged) + StoppedText(job.Stopped);
         });
     }
 
@@ -455,29 +590,29 @@ public partial class MainWindow : Window
     /// </summary>
     internal Task CoversAsync()
     {
-        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+        if (_database is not { } database || !IsOpen || _busy || _selected.Count == 0)
             return Task.CompletedTask;
         if (WhyNotRewrite("change the covers") is { } why)
         {
             StatusText.Text = why;
             return Task.CompletedTask;
         }
-        var songs = Songs.Where(_selected.Contains).ToList();
+        var songs = Picked();
         return Working = Run(async () =>
         {
             if (await ShowCovers(new CoversWindow(songs)) is not { } choice)
                 return;
-            var job = await Task.Run(() => CoverJob.Run(database, choice.Task, choice.Longest, choice.Steps));
+            var job = await Writing(choice.Task == CoverTask.ToFolder ? "Saving folder pictures" : "Changing the covers",
+                choice.Steps.Count(s => s.Outcome == CoverOutcome.Changes),
+                (progress, stop) => CoverJob.Run(database, choice.Task, choice.Longest, choice.Steps, progress, stop));
             _last = job;
-            foreach (var row in songs.Where(r => job.Paths.Contains(r.Path)))
-                row.Reset(database.FindTrack(row.Path));
-            await ReloadAlbumsAsync(database);
+            await ReloadAlbumsAsync(database, job.Paths);
             StatusText.Text = choice.Task switch
             {
                 CoverTask.ToFolder => Said(job.Changed, "Saved", job.NotChanged, "folder picture"),
                 CoverTask.IntoSongs => Said(job.Changed, "Put the folder's picture into", job.NotChanged),
                 _ => Said(job.Changed, "Made the covers smaller in", job.NotChanged),
-            };
+            } + StoppedText(job.Stopped);
             ShowCover();
         });
     }
@@ -490,19 +625,24 @@ public partial class MainWindow : Window
     {
         foreach (var (from, to) in moved)
         {
-            _rowsByFolder.Remove(Path.GetDirectoryName(from)!);
-            _rowsByFolder.Remove(Path.GetDirectoryName(to)!);
+            ForgetRows(Path.GetDirectoryName(from)!);
+            ForgetRows(Path.GetDirectoryName(to)!);
         }
         if (moved.Count > 0)
         {
             string now = Path.GetDirectoryName(toNew ? moved[0].To : moved[^1].To)!;
-            _album = null;
             var albums = await Task.Run(() => Album.FromSongs(database.Search(null)));
+            if (_whole is not null)
+            {
+                ShowAgain(albums);   // the whole collection stays open, its songs where they are now
+                return;
+            }
+            _album = null;
             _albums = albums;
             ShowAlbums();
             if (albums.FirstOrDefault(a => a.FullFolder == now) is { } there)
             {
-                if (AlbumList.ItemsSource is IEnumerable<Album> shown && shown.Contains(there))
+                if (Shown.Contains(there))
                     AlbumList.SelectedItem = there;
                 else
                     Open(there);
@@ -525,21 +665,15 @@ public partial class MainWindow : Window
 
     // ───────────── Save, Undo, Revert ─────────────
 
-    private List<SongRow> Changed => _rowsByFolder.Values.SelectMany(r => r).Where(r => r.IsChanged).ToList();
+    /// <summary>The songs with changes not saved, in the order their albums were opened.</summary>
+    private List<SongRow> Changed => _rowsByFolder.Values.SelectMany(r => r).Where(_changed.Contains).ToList();
 
     private string? WhyNotSave()
     {
-        var changed = Changed;
-        if (changed.Count == 0 && _newCovers.Count == 0)
+        if (_changed.Count == 0 && _newCovers.Count == 0)
             return "Nothing to save.";
-        foreach (var row in changed)
-        {
-            foreach (var (field, value) in row.Pending)
-            {
-                if (SongTools.Problem(field, value) is { } problem)
-                    return $"{problem} ({row.FileName}).";
-            }
-        }
+        if (_problems.Count > 0)
+            return _problems.Values.First();
         return _gzjamOpen ? "Close GZJam to save: GZCrate never changes a file GZJam might be playing." : null;
     }
 
@@ -553,17 +687,15 @@ public partial class MainWindow : Window
         }
         return Working = Run(async () =>
         {
-            var rows = Changed;
-            var changes = rows.ToDictionary(r => r.Path, r => r.Pending, StringComparer.Ordinal);
+            var changes = Changed.ToDictionary(r => r.Path, r => (IReadOnlyDictionary<string, string?>)r.Pending.ToDictionary(), StringComparer.Ordinal);
             var covers = _newCovers.Select(c => (c.Key, c.Value)).ToList();
-            var save = await Task.Run(() => TagSave.Write(database, changes, covers));
+            var save = await Writing("Saving", changes.Count, (progress, stop) => TagSave.Write(database, changes, covers, progress, stop));
             _last = save;
             _newCovers.Clear();
-            var failed = save.NotWritten.Select(f => f.Path).ToHashSet(StringComparer.Ordinal);
-            foreach (var row in rows.Where(r => !failed.Contains(r.Path)))
-                row.Reset(database.FindTrack(row.Path));
-            await ReloadAlbumsAsync(database);
-            StatusText.Text = Said(save.Written, "Saved", save.NotWritten) + (save.CoversSaved > 0 ? $" {Count(save.CoversSaved, "cover")} saved in {(save.CoversSaved == 1 ? "its folder" : "their folders")}." : "");
+            await ReloadAlbumsAsync(database, save.Paths.ToHashSet(StringComparer.Ordinal));
+            StatusText.Text = Said(save.Written, "Saved", save.NotWritten)
+                + (save.CoversSaved > 0 ? $" {Count(save.CoversSaved, "cover")} saved in {(save.CoversSaved == 1 ? "its folder" : "their folders")}." : "")
+                + (save.Stopped ? StoppedText(true).Replace("do it again", "save again", StringComparison.Ordinal) : "");
         });
     }
 
@@ -582,21 +714,17 @@ public partial class MainWindow : Window
             {
                 case TagSave save:
                 {
-                    var failed = await Task.Run(save.Undo);
+                    var failed = await Writing("Putting back", save.Written, (progress, _) => save.Undo(progress), canStop: false);
                     _last = null;
-                    foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => save.Paths.Contains(r.Path)))
-                        row.Reset(database.FindTrack(row.Path));
-                    await ReloadAlbumsAsync(database);
+                    await ReloadAlbumsAsync(database, save.Paths.ToHashSet(StringComparer.Ordinal));
                     StatusText.Text = Said(save.Written - failed.Count, "Put back", failed);
                     break;
                 }
                 case CoverJob covers:
                 {
-                    var failed = await Task.Run(covers.Undo);
+                    var failed = await Writing("Putting back", covers.Changed, (progress, _) => covers.Undo(progress), canStop: false);
                     _last = null;
-                    foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => covers.Paths.Contains(r.Path)))
-                        row.Reset(database.FindTrack(row.Path));
-                    await ReloadAlbumsAsync(database);
+                    await ReloadAlbumsAsync(database, covers.Paths);
                     StatusText.Text = covers.Paths.Count > 0
                         ? Said(covers.Changed - failed.Count, "Put back the covers of", failed)
                         : Said(covers.Changed - failed.Count, "Took away", failed, "folder picture");
@@ -605,28 +733,24 @@ public partial class MainWindow : Window
                 }
                 case TagJob data:
                 {
-                    var failed = await Task.Run(data.Undo);
+                    var failed = await Writing("Putting back", data.Changed, (progress, _) => data.Undo(progress), canStop: false);
                     _last = null;
-                    foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => data.Paths.Contains(r.Path)))
-                        row.Reset(database.FindTrack(row.Path));
-                    await ReloadAlbumsAsync(database);
+                    await ReloadAlbumsAsync(database, data.Paths);
                     StatusText.Text = Said(data.Changed - failed.Count, "Put back the tags of", failed);
                     break;
                 }
                 case TagKindChange change:
                 {
-                    var failed = await Task.Run(change.Undo);
+                    var failed = await Writing("Putting back", change.Changed, (progress, _) => change.Undo(progress), canStop: false);
                     _last = null;
-                    foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => change.Paths.Contains(r.Path)))
-                        row.Reset(database.FindTrack(row.Path));
-                    await ReloadAlbumsAsync(database);
+                    await ReloadAlbumsAsync(database, change.Paths);
                     StatusText.Text = Said(change.Changed - failed.Count, "Put back the tags of", failed);
                     break;
                 }
                 case FileRename rename:
                 {
                     var renamed = rename.Done.ToList();
-                    var failed = await Task.Run(rename.Undo);
+                    var failed = await Writing("Putting back", renamed.Count, (progress, _) => rename.Undo(progress), canStop: false);
                     _last = null;
                     await AfterFilesMovedAsync(database, renamed.Select(r => (r.To, r.From)).ToList(), toNew: true);
                     StatusText.Text = Said(renamed.Count - failed.Count(f => renamed.Any(r => r.To == f.Path)), "Put back", failed);
@@ -649,27 +773,47 @@ public partial class MainWindow : Window
     {
         if (_database is not { } database || _busy)
             return;
-        if (Changed.Count > 0 || _newCovers.Count > 0)
+        if (_changed.Count > 0 || _newCovers.Count > 0)
         {
             StatusText.Text = "Save or revert the changes first: reading the library again would forget them.";
             return;
         }
-        _rowsByFolder.Clear();
-        _album = null;
+        foreach (string folder in _rowsByFolder.Keys.ToList())
+            ForgetRows(folder);
         await ReloadAlbumsAsync(database);
     }
 
-    /// <summary>The album list read again (its problems change with a save), the open album still open.</summary>
-    private async Task ReloadAlbumsAsync(LibraryDatabase database)
+    /// <summary>
+    /// The album list read again (its problems change with a save), the open album or the whole
+    /// collection still open, and the rows of the files written (<paramref name="written"/>)
+    /// taking the songs as the library has them now.
+    /// </summary>
+    private async Task ReloadAlbumsAsync(LibraryDatabase database, IReadOnlySet<string>? written = null)
     {
         var albums = await Task.Run(() => Album.FromSongs(database.Search(null)));
+        if (written is { Count: > 0 })
+        {
+            var now = albums.SelectMany(a => a.Songs).ToDictionary(t => t.Path, StringComparer.Ordinal);
+            foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => written.Contains(r.Path)))
+                row.Reset(now.GetValueOrDefault(row.Path) ?? database.FindTrack(row.Path));
+        }
+        ShowAgain(albums);
+    }
+
+    /// <summary>The albums listed again, with what was open opened again.</summary>
+    private void ShowAgain(IReadOnlyList<Album> albums)
+    {
         string? open = _album?.FullFolder;
+        bool whole = _whole is not null;
         _album = null;
+        _whole = null;
         _albums = albums;
         ShowAlbums();
-        if (open is not null && albums.FirstOrDefault(a => a.FullFolder == open) is { } again)
+        if (whole)
+            OpenWhole();
+        else if (open is not null && albums.FirstOrDefault(a => a.FullFolder == open) is { } again)
         {
-            if (AlbumList.ItemsSource is IEnumerable<Album> shown && shown.Contains(again))
+            if (Shown.Contains(again))
                 AlbumList.SelectedItem = again;
             else
                 Open(again);
@@ -681,25 +825,65 @@ public partial class MainWindow : Window
     private void Refresh()
     {
         _gzjamOpen = _isGZJamOpen();
+        if (_gzjamOpen && _stop is { IsCancellationRequested: false } stop)
+        {
+            _stoppedForGZJam = true;   // never writing a file GZJam might be playing
+            stop.Cancel();
+        }
         GZJamState.Text = _database is null ? "" : _gzjamOpen ? "GZJam is open: close it to save" : "GZJam is closed";
         GZJamState.Foreground = this.TryFindResource(_gzjamOpen ? "ChangedBrush" : "MutedBrush", ActualThemeVariant, out var brush) ? brush as Avalonia.Media.IBrush : null;
         bool can = !_busy && WhyNotSave() is null;
         SaveButton.IsEnabled = SaveMenu.IsEnabled = can;
         UndoButton.IsEnabled = UndoMenu.IsEnabled = !_busy && _last is not null;
-        bool open = _album is not null && !_busy;
-        LookupButton.IsEnabled = LookupMenu.IsEnabled = open;
+        bool open = IsOpen && !_busy;
+        LookupButton.IsEnabled = LookupMenu.IsEnabled = _album is not null && !_busy;
+        TagFields.IsEnabled = !_busy;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
         RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = open && _selected.Count > 0;
-        RevertMenu.IsEnabled = Changed.Count > 0 || _newCovers.Count > 0;
+        RevertMenu.IsEnabled = _changed.Count > 0 || _newCovers.Count > 0;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
-        int changed = Changed.Count;
-        string songs = _album is null ? "" : $"{Count(_songs?.Count ?? 0, "song")}, {_selected.Count:N0} selected";
+        int changed = _changed.Count;
+        string songs = !IsOpen ? "" : $"{Count(_songs?.Count ?? 0, "song")}, {_selected.Count:N0} selected";
         string pending = changed == 0 && _newCovers.Count == 0 ? ""
             : $"{Count(changed, "song")} changed{(_newCovers.Count > 0 ? $", {Count(_newCovers.Count, "cover")}" : "")}, not saved";
         SummaryText.Text = string.Join(" · ", new[] { songs, pending }.Where(s => s.Length > 0));
         PendingDot.IsVisible = pending.Length > 0;
     }
+
+    /// <summary>
+    /// Runs a job that writes into the files, off the window's thread: the status bar says how
+    /// far it got, and Stop (or GZJam opening) stops it after the file it's on.
+    /// </summary>
+    private async Task<T> Writing<T>(string doing, int files, Func<IProgress<int>, CancellationToken, T> job, bool canStop = true)
+    {
+        using var stop = new CancellationTokenSource();
+        bool finished = false;
+        _stop = canStop ? stop : null;
+        _stoppedForGZJam = false;
+        StopButton.IsVisible = canStop && files > 1;
+        StatusText.Text = $"{doing} {Count(files, "file")}…";
+        var progress = new Progress<int>(done =>
+        {
+            if (!finished)
+                StatusText.Text = $"{doing}: {done:N0} of {Count(files, "file")}…";
+        });
+        try
+        {
+            return await Task.Run(() => job(progress, stop.Token));
+        }
+        finally
+        {
+            finished = true;
+            _stop = null;
+            StopButton.IsVisible = false;
+        }
+    }
+
+    /// <summary>What's said after a job that stopped before its last file.</summary>
+    private string StoppedText(bool stopped) => !stopped ? ""
+        : _stoppedForGZJam ? " Stopped when GZJam opened: do it again once GZJam is closed to go on."
+        : " Stopped before the rest: do it again to go on.";
 
     private async Task Run(Func<Task> work)
     {
@@ -740,11 +924,11 @@ public partial class MainWindow : Window
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
-        if (_closingAnyway || (Changed.Count == 0 && _newCovers.Count == 0))
+        if (_closingAnyway || (_changed.Count == 0 && _newCovers.Count == 0))
             return;
         e.Cancel = true;
         if (await Confirm.ShowAsync(this, "Changes not saved",
-                $"{Count(Changed.Count, "song")} changed in GZCrate aren't saved. Close and forget them?", "Close without saving"))
+                $"{Count(_changed.Count, "song")} changed in GZCrate aren't saved. Close and forget them?", "Close without saving"))
         {
             _closingAnyway = true;
             Close();
@@ -754,6 +938,8 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _stop?.Cancel();
+        _last = null;   // its backups on disk go
         _art?.Dispose();
     }
 

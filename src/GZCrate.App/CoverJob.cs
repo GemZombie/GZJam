@@ -31,6 +31,9 @@ internal enum CoverOutcome
 internal sealed record CoverStep(string Path, CoverOutcome Outcome, string Now, string WillBe, byte[]? Picture = null)
 {
     public string Name => System.IO.Path.GetFileName(Path);
+
+    /// <summary>Its folder, as the preview's groups show it.</summary>
+    public string Folder => Previews.FolderOf(Path);
 }
 
 /// <summary>
@@ -39,10 +42,11 @@ internal sealed record CoverStep(string Path, CoverOutcome Outcome, string Now, 
 /// <see cref="SafeTagWrite"/> (only the pictures, never the music); a folder's new picture is a
 /// new file beside the songs, never over one that's there.
 /// </summary>
-internal sealed class CoverJob
+internal sealed class CoverJob : IDisposable
 {
     private readonly LibraryDatabase _database;
-    private readonly List<TagBackup> _songs = [];
+    private readonly TagBackups _songs = new();
+    private readonly HashSet<string> _paths = new(StringComparer.Ordinal);
     private readonly List<(string Path, byte[] Picture)> _folderPictures = [];
 
     private CoverJob(LibraryDatabase database) => _database = database;
@@ -51,10 +55,13 @@ internal sealed class CoverJob
     public int Changed => _songs.Count + _folderPictures.Count;
 
     /// <summary>The songs changed.</summary>
-    public IReadOnlyCollection<string> Paths => _songs.Select(s => s.Path).ToList();
+    public IReadOnlySet<string> Paths => _paths;
 
     /// <summary>The files that couldn't be, and why.</summary>
     public IReadOnlyList<(string Path, string Why)> NotChanged { get; private set; } = [];
+
+    /// <summary>Stopped before the last file (Stop, or GZJam opening).</summary>
+    public bool Stopped { get; private set; }
 
     // ───────────── The plan ─────────────
 
@@ -223,18 +230,26 @@ internal sealed class CoverJob
 
     // ───────────── Doing it ─────────────
 
-    /// <summary>Does every step that changes. Run off the window's thread.</summary>
-    public static CoverJob Run(LibraryDatabase database, CoverTask task, int longest, IReadOnlyList<CoverStep> plan)
+    /// <summary>Does every step that changes, until <paramref name="stop"/>. Run off the window's thread.</summary>
+    public static CoverJob Run(LibraryDatabase database, CoverTask task, int longest, IReadOnlyList<CoverStep> plan,
+        IProgress<int>? progress = null, CancellationToken stop = default)
     {
         var job = new CoverJob(database);
         var failed = new List<(string, string)>();
         var made = new Dictionary<string, byte[]?>(StringComparer.Ordinal);
+        int done = 0;
         foreach (var step in plan.Where(s => s.Outcome == CoverOutcome.Changes))
         {
+            if (stop.IsCancellationRequested)
+            {
+                job.Stopped = true;
+                break;
+            }
             if (task == CoverTask.ToFolder)
             {
                 if (job.SaveFolderPicture(step.Path, step.Picture!) is { } why)
                     failed.Add((step.Path, why));
+                progress?.Report(++done);
                 continue;
             }
             var (backup, whyNot) = SafeTagWrite.Make(step.Path, task == CoverTask.IntoSongs
@@ -244,12 +259,14 @@ internal sealed class CoverJob
                     return true;
                 }
                 : file => SongCovers.Swap(file, picture => Smaller(picture, longest, made)));
+            progress?.Report(++done);
             if (whyNot is not null)
                 failed.Add((step.Path, whyNot));
             if (backup is null)
                 continue;
             database.TagsWritten(step.Path, backup.Before);
             job._songs.Add(backup);
+            job._paths.Add(step.Path);
         }
         database.ReadTagsAgain(job.Paths);
         job.NotChanged = failed;
@@ -274,18 +291,9 @@ internal sealed class CoverJob
     }
 
     /// <summary>Puts every song's old covers back, and takes away the folder pictures made. The files that couldn't be. Run off the window's thread.</summary>
-    public IReadOnlyList<(string Path, string Why)> Undo()
+    public IReadOnlyList<(string Path, string Why)> Undo(IProgress<int>? progress = null)
     {
-        var failed = new List<(string, string)>();
-        foreach (var backup in _songs)
-        {
-            if (SafeTagWrite.Restore(backup) is { } why)
-            {
-                failed.Add((backup.Path, why));
-                continue;
-            }
-            _database.TagsWritten(backup.Path, backup.Written);
-        }
+        var failed = TagJob.Restore(_database, _songs, progress);
         _database.ReadTagsAgain(Paths);
         foreach (var (path, picture) in _folderPictures)
         {
@@ -307,4 +315,6 @@ internal sealed class CoverJob
         }
         return failed;
     }
+
+    public void Dispose() => _songs.Dispose();
 }

@@ -70,7 +70,7 @@ public partial class NamesToTagsWindow : Window
     {
         string pattern = PatternBox.Text ?? "";
         (Changes, NotFit) = TagsFromNames.Changes(_songs, pattern, KeepTags.IsChecked == true);
-        Preview.ItemsSource = Changes;
+        Preview.ItemsSource = Previews.Grouped(Changes, c => c.Song.Path);
         SummaryText.Text = Summary(TagsFromNames.Problem(pattern));
         TakeButton.IsEnabled = Changes.Count > 0;
     }

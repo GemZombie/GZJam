@@ -13,6 +13,7 @@ public partial class GZJamDataWindow : Window
     private static bool s_bpm = true, s_hearts = true;
 
     private readonly IReadOnlyList<SongRow> _songs = [];
+    private readonly PlanWork<DataStep> _work = new();
 
     public GZJamDataWindow() => InitializeComponent();
 
@@ -27,8 +28,12 @@ public partial class GZJamDataWindow : Window
         OnlyChanges.IsCheckedChanged += (_, _) => ShowSteps();
         CancelButton.Click += (_, _) => Close(null);
         WriteButton.Click += (_, _) => Use();
+        Closed += (_, _) => _work.Stop();
         ShowPlan();
     }
+
+    /// <summary>Done when the plan is shown (tests wait on it).</summary>
+    internal Task Planned => _work.Ready;
 
     /// <summary>The plan for the choices as they are (tests read it).</summary>
     internal IReadOnlyList<DataStep> Plan { get; private set; } = [];
@@ -40,7 +45,20 @@ public partial class GZJamDataWindow : Window
     internal void ShowPlan()
     {
         bool bpm = BpmBox.IsChecked == true, hearts = HeartsBox.IsChecked == true;
-        Plan = bpm || hearts ? GZJamDataJob.Plan(_songs.Select(s => s.Track).ToList(), bpm, hearts) : [];
+        WriteButton.IsEnabled = false;
+        if (!bpm && !hearts)
+        {
+            _work.Stop();
+            Show([], false);
+            return;
+        }
+        _work.Start(_songs, part => GZJamDataJob.Plan(part.Select(s => s.Track).ToList(), bpm, hearts),
+            plan => Show(plan, true), working => SummaryText.Text = working);
+    }
+
+    private void Show(IReadOnlyList<DataStep> plan, bool chosen)
+    {
+        Plan = plan;
         ShowSteps();
         int changes = Plan.Count(s => s.Outcome == StepOutcome.Changes), right = Plan.Count(s => s.Outcome == StepOutcome.AlreadyRight);
         var stays = Plan.Where(s => s.Outcome == StepOutcome.Stays).ToList();
@@ -48,17 +66,17 @@ public partial class GZJamDataWindow : Window
         if (right > 0)
             parts.Add($"{right:N0} already right");
         if (stays.Count > 0)
-            parts.Add($"{stays.Count:N0} stay ({string.Join(", ", stays.SelectMany(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal).Split(", ")).Distinct())})");
-        SummaryText.Text = bpm || hearts ? string.Join(" · ", parts) : "Choose the BPM, the hearts or both.";
+            parts.Add($"{stays.Count:N0} stay ({Previews.Reasons(stays.SelectMany(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal).Split(", ")))})");
+        SummaryText.Text = chosen ? string.Join(" · ", parts) : "Choose the BPM, the hearts or both.";
         WriteButton.IsEnabled = changes > 0;
     }
 
     private void ShowSteps() =>
-        Preview.ItemsSource = OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == StepOutcome.Changes).ToList() : Plan;
+        Preview.ItemsSource = Previews.Grouped(OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == StepOutcome.Changes).ToList() : Plan, s => s.Path);
 
     internal void Use()
     {
-        if (!Plan.Any(s => s.Outcome == StepOutcome.Changes))
+        if (_work.Busy || !Plan.Any(s => s.Outcome == StepOutcome.Changes))
             return;
         s_bpm = BpmBox.IsChecked == true;
         s_hearts = HeartsBox.IsChecked == true;

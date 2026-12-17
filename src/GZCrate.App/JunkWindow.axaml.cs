@@ -51,7 +51,7 @@ public partial class JunkWindow : Window
     internal void ShowChanges()
     {
         Changes = JunkTools.Remove(_songs, _fields.Chosen, _junk);
-        Preview.ItemsSource = Changes;
+        Preview.ItemsSource = Previews.Grouped(Changes, c => c.Song.Path);
         string? problem = _junk == Junk.None ? "Tick the junk to take out." : _fields.Chosen.Count == 0 ? "Tick the tags to look in." : null;
         SummaryText.Text = FieldChoice.Summary(Changes, _songs.Count, problem);
         TakeButton.IsEnabled = Changes.Count > 0;

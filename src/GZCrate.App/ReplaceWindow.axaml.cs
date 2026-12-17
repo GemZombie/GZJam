@@ -52,7 +52,7 @@ public partial class ReplaceWindow : Window
         string find = FindBox.Text ?? "";
         bool regex = UseRegex.IsChecked == true;
         Changes = TagTools.Replace(_songs, _fields.Chosen, find, WithBox.Text ?? "", MatchCase.IsChecked == true, WholeWords.IsChecked == true, regex);
-        Preview.ItemsSource = Changes;
+        Preview.ItemsSource = Previews.Grouped(Changes, c => c.Song.Path);
         string? problem = TagTools.FindProblem(find, regex) ?? (_fields.Chosen.Count == 0 ? "Tick the tags to look in." : null);
         SummaryText.Text = FieldChoice.Summary(Changes, _songs.Count, problem);
         TakeButton.IsEnabled = Changes.Count > 0;
