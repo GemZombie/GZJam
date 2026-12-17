@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
     private string _recipesFile = RecipeBook.DefaultFile;
+    private bool _backedUp;
     private List<Recipe> _recipes = [];
     private readonly List<MenuItem> _recipeItems = [];
 
@@ -203,6 +204,15 @@ public partial class MainWindow : Window
     }
 
     internal IReadOnlyList<Recipe> Recipes => _recipes;
+
+    /// <summary>
+    /// Keep GZJam's automatic daily copy of the library before the first change (set as GZCrate
+    /// starts; tests leave it off, so their throwaway libraries aren't copied).
+    /// </summary>
+    internal bool KeepsBackups { get; set; }
+
+    /// <summary>GZJam's settings, which go into the backup with the library.</summary>
+    internal string SettingsFile { get; set; } = GZJamPaths.SettingsFile;
 
     private static string About =>
         typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -990,6 +1000,7 @@ public partial class MainWindow : Window
     /// </summary>
     private async Task<T> Writing<T>(string doing, int files, Func<IProgress<int>, CancellationToken, T> job, bool canStop = true)
     {
+        await BackUpFirstAsync();
         using var stop = new CancellationTokenSource();
         bool finished = false;
         _stop = canStop ? stop : null;
@@ -1013,6 +1024,34 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Before GZCrate first changes anything (#76): the copy of GZJam's library GZJam keeps each
+    /// day, beside it, unless today's is made already. Nothing changes if it can't be made.
+    /// </summary>
+    private async Task BackUpFirstAsync()
+    {
+        if (!KeepsBackups || _backedUp || _database is not { } database)
+            return;
+        StatusText.Text = "Backing up GZJam's library first…";
+        string settingsFile = SettingsFile;
+        try
+        {
+            await Task.Run(() =>
+            {
+                string settings = File.Exists(settingsFile) ? File.ReadAllText(settingsFile) : "{}";
+                LibraryBackupFile.KeepAutomatic(database, settings, DateTime.Now, About);
+            });
+            _backedUp = true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            throw new NotBackedUpException(e is UnauthorizedAccessException ? "its folder can't be written to" : e.Message.TrimEnd('.'));
+        }
+    }
+
+    /// <summary>The library couldn't be backed up first, so nothing was changed.</summary>
+    private sealed class NotBackedUpException(string why) : Exception(why);
+
     /// <summary>What's said after a job that stopped before its last file.</summary>
     private string StoppedText(bool stopped) => !stopped ? ""
         : _stoppedForGZJam ? " Stopped when GZJam opened: do it again once GZJam is closed to go on."
@@ -1025,6 +1064,10 @@ public partial class MainWindow : Window
         try
         {
             await work();
+        }
+        catch (NotBackedUpException e)
+        {
+            StatusText.Text = $"GZCrate changed nothing: it couldn't back up GZJam's library first ({e.Message}).";
         }
         finally
         {

@@ -2181,6 +2181,8 @@ rest of it.
   backup's library and settings take their place. A notice says which backup is back.
 - **Automatic copies:** once the library has started, if none was made today, one goes to
   `backups` beside the library, in the background; the last five are kept. Off in tests.
+  GZCrate makes the same copy before its first change of a session (#76), and changes nothing
+  if it can't (the code is shared, in `GZJam.Library/LibraryBackupFile.cs`).
 - **Not yet:** restoring on a computer where the music lives somewhere else (everything is kept by
   path), #112.
 
