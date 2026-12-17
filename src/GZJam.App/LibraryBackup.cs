@@ -5,14 +5,6 @@ using Microsoft.Data.Sqlite;
 
 namespace GZJam.App;
 
-/// <summary>What a backup holds, as it says of itself: when, from which GZJam, and how much.</summary>
-public sealed record BackupInfo(DateTime Created, string GZJamVersion, int Songs, int Playlists, int Nights, int MarkedSongs,
-    IReadOnlyList<string> MusicFolders)
-{
-    /// <summary>Restored where the music lives somewhere else (#112): each music folder moved, as said once it's open.</summary>
-    public IReadOnlyList<string>? Moved { get; init; }
-}
-
 /// <summary>
 /// Backing up and restoring the library (#84): everything the DJ has given their songs (hearts,
 /// labels, cues, trims, EQ, BPMs, playlists, History) and the waveforms and analysis, so a
@@ -23,20 +15,20 @@ public sealed record BackupInfo(DateTime Created, string GZJamVersion, int Songs
 /// </summary>
 internal static class LibraryBackup
 {
-    public const string Extension = ".gzjam";
+    public const string Extension = LibraryBackupFile.Extension;
 
-    /// <summary>Automatic copies, beside the library: one a day GZJam is opened, the last few kept.</summary>
-    public const string AutomaticFolder = "backups";
-    public const int AutomaticKept = 5;
+    /// <summary>Automatic copies, beside the library: one a day GZJam (or GZCrate, before it changes anything) is opened, the last few kept.</summary>
+    public const string AutomaticFolder = LibraryBackupFile.AutomaticFolder;
+    public const int AutomaticKept = LibraryBackupFile.AutomaticKept;
 
     /// <summary>Where a restore waits for the next start, beside the library.</summary>
     private const string PendingFolder = "restore";
 
-    private const string LibraryEntry = "library.db";
-    private const string SettingsEntry = "settings.json";
-    private const string InfoEntry = "backup.json";
+    private const string LibraryEntry = LibraryBackupFile.LibraryEntry;
+    private const string SettingsEntry = LibraryBackupFile.SettingsEntry;
+    private const string InfoEntry = LibraryBackupFile.InfoEntry;
 
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonOptions = LibraryBackupFile.JsonOptions;
 
     /// <summary>"GZJam backup 2026-10-25.gzjam"</summary>
     public static string SuggestedName(DateTime now) => $"GZJam backup {now:yyyy-MM-dd}{Extension}";
@@ -45,69 +37,8 @@ internal static class LibraryBackup
     /// Backs up the library (while it's in use) and <paramref name="settingsJson"/> to
     /// <paramref name="destination"/>, replacing it whole or not at all. Returns what it holds.
     /// </summary>
-    public static BackupInfo Create(LibraryDatabase database, string settingsJson, string destination)
-    {
-        string work = Directory.CreateTempSubdirectory("gzjam-backup-").FullName;
-        try
-        {
-            string copy = Path.Combine(work, LibraryEntry);
-            database.BackUpTo(copy);
-            BackupInfo info = Describe(copy, DateTime.Now, About.Version);
-
-            string temp = destination + ".tmp";
-            using (var zip = ZipFile.Open(temp, ZipArchiveMode.Create))
-            {
-                zip.CreateEntryFromFile(copy, LibraryEntry, CompressionLevel.Optimal);
-                Write(zip, SettingsEntry, settingsJson);
-                Write(zip, InfoEntry, JsonSerializer.Serialize(info, JsonOptions));
-            }
-            File.Move(temp, destination, overwrite: true);
-            return info;
-        }
-        finally
-        {
-            SqliteConnection.ClearAllPools();
-            TryDelete(work);
-        }
-    }
-
-    private static void Write(ZipArchive zip, string name, string text)
-    {
-        using var writer = new StreamWriter(zip.CreateEntry(name, CompressionLevel.Optimal).Open());
-        writer.Write(text);
-    }
-
-    /// <summary>Counts what a library copy holds.</summary>
-    private static BackupInfo Describe(string databasePath, DateTime created, string version)
-    {
-        using var c = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = databasePath,
-            Mode = SqliteOpenMode.ReadOnly,
-            Pooling = false,
-        }.ToString());
-        c.Open();
-        int Count(string sql)
-        {
-            using var cmd = c.CreateCommand();
-            cmd.CommandText = sql;
-            return Convert.ToInt32(cmd.ExecuteScalar());
-        }
-        var folders = new List<string>();
-        using (var cmd = c.CreateCommand())
-        {
-            cmd.CommandText = "SELECT path FROM roots ORDER BY path;";
-            using var r = cmd.ExecuteReader();
-            while (r.Read())
-                folders.Add(r.GetString(0));
-        }
-        return new BackupInfo(created, version,
-            Count("SELECT COUNT(*) FROM tracks;"),
-            Count("SELECT COUNT(*) FROM playlists;"),
-            Count("SELECT COUNT(*) FROM sessions;"),
-            Count("SELECT COUNT(*) FROM (SELECT path FROM marks UNION SELECT path FROM track_labels UNION SELECT path FROM cues);"),
-            folders);
-    }
+    public static BackupInfo Create(LibraryDatabase database, string settingsJson, string destination) =>
+        LibraryBackupFile.Create(database, settingsJson, destination, About.Version);
 
     /// <summary>What a backup holds, read from it.</summary>
     /// <exception cref="InvalidDataException">It isn't a GZJam backup, or it's damaged.</exception>
@@ -364,19 +295,8 @@ internal static class LibraryBackup
     /// the library, and lets go of the oldest beyond <see cref="AutomaticKept"/>. Returns the new
     /// copy's path, or null if today's was already made.
     /// </summary>
-    public static string? KeepAutomatic(LibraryDatabase database, string settingsJson, DateTime now)
-    {
-        string folder = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(database.DatabasePath))!, AutomaticFolder);
-        Directory.CreateDirectory(folder);
-        string path = Path.Combine(folder, $"GZJam automatic backup {now:yyyy-MM-dd}{Extension}");
-        if (File.Exists(path))
-            return null;
-        Create(database, settingsJson, path);
-        foreach (string old in Directory.GetFiles(folder, "GZJam automatic backup *" + Extension).Order(StringComparer.Ordinal)
-                     .SkipLast(AutomaticKept))
-            File.Delete(old);
-        return path;
-    }
+    public static string? KeepAutomatic(LibraryDatabase database, string settingsJson, DateTime now) =>
+        LibraryBackupFile.KeepAutomatic(database, settingsJson, now, About.Version);
 
     private static void TryDelete(string directory)
     {

@@ -71,6 +71,9 @@ GZCrate (#76):
   picture in, then rename the files. You choose each step in its tool's own window, as you
   always do. A recipe shows every change before it runs, renames last from the tags as the steps
   before made them, and *Undo* puts the whole run back.
+  Before GZCrate first changes anything, it makes GZJam's daily copy of the library (in the
+  `backups` folder beside it), unless GZJam made today's already; if it can't, it changes nothing
+  and says why.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 

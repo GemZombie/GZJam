@@ -1166,7 +1166,7 @@ Your hearts, labels, cues, playlists and History are in GZJam's library, not you
 or in a cloud folder. **Restore** puts one back: it says what's in it and asks first, then
 GZJam opens again with it. The library it replaces is kept in the *previous libraries* folder, never
 deleted. GZJam also keeps a copy of its own each day it's opened, the last five, in its data folder
-under `backups`.
+under `backups`, and GZCrate makes that day's copy too before it first changes anything.
 
 ---
 

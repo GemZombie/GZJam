@@ -225,7 +225,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
   songs, saved beside them, or made smaller, GZJam's BPM and hearts written into the files, and
   track numbers written as 01, 02. Every tool works on one album or on the whole collection at
   once, with progress and Stop for the long jobs, and recipes save the tools you use on every new
-  album, to run in one go. Soft gray, or graphite in dark mode. GZJam
+  album, to run in one go. It backs up GZJam's library before its first change. Soft gray, or graphite in dark mode. GZJam
   itself stays as it is.
 - [Writing tags](https://github.com/GemZombie/GZJam/issues/504) into a song another program has
   open for a moment waits and tries again, instead of saying it couldn't.
