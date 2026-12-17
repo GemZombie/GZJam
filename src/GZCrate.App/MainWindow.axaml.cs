@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     private AlbumArtCache? _art;
     private LibraryDatabase? _database;
     private MusicBrainz? _musicBrainz;
-    private object? _last;   // the last save (TagSave), rename (FileRename) or change of tag kind (TagKindChange): what Undo puts back
+    private object? _last;   // the last save (TagSave), rename (FileRename), change of tag kind (TagKindChange) or covers (CoverJob): what Undo puts back
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
 
@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         ShowRename = window => window.ShowDialog<IReadOnlyList<RenameStep>?>(this);
         ShowChanges = window => window.ShowDialog<IReadOnlyList<TagChange>?>(this);
         ShowTagKinds = window => window.ShowDialog<TagKindChoice?>(this);
+        ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null) : this()
@@ -72,6 +73,7 @@ public partial class MainWindow : Window
         ReplaceMenu.Click += async (_, _) => await ReplaceAsync();
         NamesToTagsMenu.Click += async (_, _) => await TagsFromNamesAsync();
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
+        CoversMenu.Click += async (_, _) => await CoversAsync();
         AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
@@ -123,6 +125,9 @@ public partial class MainWindow : Window
 
     /// <summary>Shows Make MP3 tags the same kind; tests answer it themselves.</summary>
     internal Func<TagKindsWindow, Task<TagKindChoice?>> ShowTagKinds { get; set; }
+
+    /// <summary>Shows Covers; tests answer it themselves.</summary>
+    internal Func<CoversWindow, Task<CoverChoice?>> ShowCovers { get; set; }
 
     private static string About =>
         typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -349,14 +354,9 @@ public partial class MainWindow : Window
     {
         if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
             return Task.CompletedTask;
-        if (_selected.Any(r => r.IsChanged))
+        if (WhyNotRewrite("change the tags") is { } why)
         {
-            StatusText.Text = "Save or revert the changes first: this rewrites the tags in the files.";
-            return Task.CompletedTask;
-        }
-        if (_gzjamOpen)
-        {
-            StatusText.Text = "Close GZJam to change the tags: GZCrate never changes a file GZJam might be playing.";
+            StatusText.Text = why;
             return Task.CompletedTask;
         }
         var songs = Songs.Where(_selected.Contains).ToList();
@@ -371,6 +371,45 @@ public partial class MainWindow : Window
             await ReloadAlbumsAsync(database);
             StatusText.Text = Said(change.Changed, "Changed the tags of", change.NotChanged)
                 + (change.Changed > 0 ? $" They're ID3v2.{choice.Version} now{(choice.TakeOffOld ? ", with no ID3v1 or APE tags" : "")}." : "");
+        });
+    }
+
+    /// <summary>Why a job that rewrites the selected songs' files can't run now; null: it can.</summary>
+    private string? WhyNotRewrite(string what) =>
+        _selected.Any(r => r.IsChanged) ? "Save or revert the changes first: this rewrites the tags in the files."
+        : _gzjamOpen ? $"Close GZJam to {what}: GZCrate never changes a file GZJam might be playing."
+        : null;
+
+    /// <summary>
+    /// Covers (#76) for the selected songs: the folder's picture into each, a song's cover saved as
+    /// the folder's, or big covers made smaller; every file's change in a window first.
+    /// </summary>
+    internal Task CoversAsync()
+    {
+        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        if (WhyNotRewrite("change the covers") is { } why)
+        {
+            StatusText.Text = why;
+            return Task.CompletedTask;
+        }
+        var songs = Songs.Where(_selected.Contains).ToList();
+        return Working = Run(async () =>
+        {
+            if (await ShowCovers(new CoversWindow(songs)) is not { } choice)
+                return;
+            var job = await Task.Run(() => CoverJob.Run(database, choice.Task, choice.Longest, choice.Steps));
+            _last = job;
+            foreach (var row in songs.Where(r => job.Paths.Contains(r.Path)))
+                row.Reset(database.FindTrack(row.Path));
+            await ReloadAlbumsAsync(database);
+            StatusText.Text = choice.Task switch
+            {
+                CoverTask.ToFolder => Said(job.Changed, "Saved", job.NotChanged, "folder picture"),
+                CoverTask.IntoSongs => Said(job.Changed, "Put the folder's picture into", job.NotChanged),
+                _ => Said(job.Changed, "Made the covers smaller in", job.NotChanged),
+            };
+            ShowCover();
         });
     }
 
@@ -482,6 +521,19 @@ public partial class MainWindow : Window
                     StatusText.Text = Said(save.Written - failed.Count, "Put back", failed);
                     break;
                 }
+                case CoverJob covers:
+                {
+                    var failed = await Task.Run(covers.Undo);
+                    _last = null;
+                    foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => covers.Paths.Contains(r.Path)))
+                        row.Reset(database.FindTrack(row.Path));
+                    await ReloadAlbumsAsync(database);
+                    StatusText.Text = covers.Paths.Count > 0
+                        ? Said(covers.Changed - failed.Count, "Put back the covers of", failed)
+                        : Said(covers.Changed - failed.Count, "Took away", failed, "folder picture");
+                    ShowCover();
+                    break;
+                }
                 case TagKindChange change:
                 {
                     var failed = await Task.Run(change.Undo);
@@ -558,7 +610,7 @@ public partial class MainWindow : Window
         bool open = _album is not null && !_busy;
         LookupButton.IsEnabled = LookupMenu.IsEnabled = open;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
-        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = open && _selected.Count > 0;
+        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = Changed.Count > 0 || _newCovers.Count > 0;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
@@ -626,9 +678,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>"Saved 12 files." or "Saved 11 files. 1 couldn't be: Song.mp3 (the file is read-only)."</summary>
-    private static string Said(int done, string what, IReadOnlyList<(string Path, string Why)> failed)
+    private static string Said(int done, string what, IReadOnlyList<(string Path, string Why)> failed, string noun = "file")
     {
-        string text = $"{what} {Count(done, "file")}.";
+        string text = $"{what} {Count(done, noun)}.";
         if (failed.Count > 0)
             text += $" {failed.Count} couldn't be: " + string.Join("; ", failed.Take(3).Select(f => $"{Path.GetFileName(f.Path)} ({f.Why})"))
                 + (failed.Count > 3 ? $"; and {failed.Count - 3} more" : "") + ".";

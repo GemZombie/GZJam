@@ -21,8 +21,8 @@ public static class TagWriter
             using var file = TagLib.File.Create(path);
             if (file.Writeable is false || file.PossiblyCorrupt)
                 return "GZJam can't safely write this file's tags";
-            // TagLib# gives every MP3 an old ID3v1 tag to save; one the file hasn't got stays away.
-            if (file is TagLib.Mpeg.AudioFile && !file.TagTypesOnDisk.HasFlag(TagTypes.Id3v1))
+            // TagLib# gives MP3 and AAC files an old ID3v1 tag to save; one the file hasn't got stays away.
+            if (!file.TagTypesOnDisk.HasFlag(TagTypes.Id3v1))
                 file.RemoveTags(TagTypes.Id3v1);
             TagTypes main = MainTag(file);
             file.GetTag(main, create: true);

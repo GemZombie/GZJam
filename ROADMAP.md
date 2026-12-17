@@ -220,8 +220,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
   albums with what's wrong with their tags, the selected songs' tags edited together, track
   numbers, MusicBrainz look-ups with covers, saved into the files with Undo, files renamed
   from their tags with a pattern, every new name shown first, tags read from file and folder
-  names, case fixed, words replaced, and every MP3's tags made one kind (ID3v2.3, without the
-  old ID3v1 and APE tags). Soft gray, or
+  names, case fixed, words replaced, every MP3's tags made one kind (ID3v2.3, without the
+  old ID3v1 and APE tags), and covers put into songs, saved beside them, or made smaller. Soft gray, or
   graphite in dark mode. GZJam itself stays as it is.
 
 ## Planned next
