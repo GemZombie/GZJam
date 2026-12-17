@@ -1,10 +1,12 @@
 using GZJam.Library;
+using GZJam.Testing;
 
 namespace GZJam.App.Tests;
 
 /// <summary>
 /// A song file another program has open for a moment (the antivirus scanning it, say) is moved
 /// once it lets go, rather than the move failing (#346: reading songs ahead made this likelier).
+/// Its tags are written the same way (#504): Write into the files, and GZCrate's saves and jobs.
 /// </summary>
 public sealed class BusyFileTests
 {
@@ -46,5 +48,62 @@ public sealed class BusyFileTests
             Assert.True(BusyFile.InUse(e));
         }
         Directory.Delete(dir, recursive: true);
+    }
+
+    /// <summary>A song held open as a scanner might for half a second, let go on another thread.</summary>
+    private static (string Path, Task LetGo) Held(string name)
+    {
+        string path = Path.Combine(Directory.CreateTempSubdirectory("gzjam-busy-").FullName, name);
+        TestMp3.Write(path, new(Title: "Caldonia"));
+        var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Assert.Throws<IOException>(() => new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Read).Dispose());   // as it was
+        var letGo = Task.Run(async () =>
+        {
+            await Task.Delay(500, TestContext.Current.CancellationToken);
+            held.Dispose();
+        }, TestContext.Current.CancellationToken);
+        return (path, letGo);
+    }
+
+    [Fact]
+    public async Task A_songs_tags_are_written_once_another_program_lets_go()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a write while a file is open.");
+        var (path, letGo) = Held("song.mp3");
+
+        Assert.Null(TagWriter.Write(path, new Dictionary<string, string?> { [SongFields.Title] = "Caldonia (Live)" }));
+        await letGo;
+        Assert.Equal("Caldonia (Live)", TagWriter.ReadFields(path, [SongFields.Title])![SongFields.Title]);
+        Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+    }
+
+    [Fact]
+    public async Task GZCrates_careful_write_waits_too()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a write while a file is open.");
+        var (path, letGo) = Held("song.mp3");
+
+        var (backup, why) = SafeTagWrite.Make(path, file =>
+        {
+            file.Tag.Title = "Caldonia (Live)";
+            return true;
+        });
+        await letGo;
+        Assert.Null(why);
+        Assert.NotNull(backup);
+        Assert.Equal("Caldonia (Live)", TagWriter.ReadFields(path, [SongFields.Title])![SongFields.Title]);
+        Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+    }
+
+    [Fact]
+    public void A_song_held_too_long_says_why_its_tags_werent_written()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a write while a file is open.");
+        string path = Path.Combine(Directory.CreateTempSubdirectory("gzjam-busy-").FullName, "song.mp3");
+        TestMp3.Write(path, new(Title: "Caldonia"));
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.Equal("the file couldn't be written (another program may have it open, or its drive can't be written to)",
+                TagWriter.Write(path, new Dictionary<string, string?> { [SongFields.Title] = "Caldonia (Live)" }));
+        Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 }

@@ -223,6 +223,8 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
   case fixed, words replaced, junk like web addresses taken out, every MP3's tags made one kind
   (ID3v2.3, without the old ID3v1 and APE tags), and covers put into songs, saved beside them, or
   made smaller. Soft gray, or graphite in dark mode. GZJam itself stays as it is.
+- [Writing tags](https://github.com/GemZombie/GZJam/issues/504) into a song another program has
+  open for a moment waits and tries again, instead of saying it couldn't.
 
 ## Planned next
 
