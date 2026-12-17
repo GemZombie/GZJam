@@ -17,10 +17,12 @@ public partial class RenameWindow : Window
     private readonly IReadOnlyList<LibraryRoot> _roots = [];
     private readonly DispatcherTimer _typing = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly PlanWork<RenameStep> _work = new();
+    private readonly bool _forRecipe;
 
     public RenameWindow() => InitializeComponent();
 
-    internal RenameWindow(IReadOnlyList<SongRow> songs, IReadOnlyList<LibraryRoot> roots) : this()
+    /// <summary>On these songs; with <paramref name="recipe"/>, choosing a recipe's step (its choices to start from).</summary>
+    internal RenameWindow(IReadOnlyList<SongRow> songs, IReadOnlyList<LibraryRoot> roots, RecipeStep? recipe = null) : this()
     {
         _songs = songs;
         _roots = roots;
@@ -44,6 +46,13 @@ public partial class RenameWindow : Window
         CancelButton.Click += (_, _) => Close(null);
         RenameButton.Click += (_, _) => Use();
         PatternBox.Text = LastPattern;
+        if (recipe is not null)
+        {
+            if (recipe.Pattern.Length > 0)
+                PatternBox.Text = recipe.Pattern;
+            _forRecipe = true;
+            RenameButton.Content = "Use in recipe";
+        }
         Closed += (_, _) => _work.Stop();
         ShowPlan();
         Opened += (_, _) => PatternBox.Focus();
@@ -80,7 +89,7 @@ public partial class RenameWindow : Window
             RenameButton.IsEnabled = false;
             return;
         }
-        RenameButton.IsEnabled = false;
+        RenameButton.IsEnabled = _forRecipe;
         var roots = _roots;
         // In one piece: two songs from different folders may be going to the same new name.
         _work.Start(_songs, songs => FileRename.Plan(pattern, songs, roots), Show, working => SummaryText.Text = working, byFolder: false);
@@ -98,14 +107,25 @@ public partial class RenameWindow : Window
         if (stays.Count > 0)
             parts.Add($"{stays.Count:N0} stay ({Previews.Reasons(stays.Select(s => s.Why!))})");
         SummaryText.Text = string.Join(" · ", parts);
-        RenameButton.IsEnabled = moves > 0;
+        RenameButton.IsEnabled = _forRecipe || moves > 0;
     }
+
+    private bool CanUseInRecipe => FileNamePattern.Problem(PatternBox.Text ?? "") is null;
+
+    /// <summary>The choices as a recipe's step.</summary>
+    internal RecipeStep Step => new() { Kind = StepKind.Rename, Pattern = PatternBox.Text ?? "" };
 
     private void ShowSteps() =>
         Preview.ItemsSource = Previews.Grouped(OnlyChanges.IsChecked == true ? Plan.Where(s => !s.AlreadyRight).ToList() : Plan, s => s.Song.Path);
 
     internal void Use()
     {
+        if (_forRecipe)
+        {
+            if (CanUseInRecipe)
+                Close(Step);
+            return;
+        }
         if (_work.Busy || !Plan.Any(s => s.Moves))
             return;
         LastPattern = PatternBox.Text ?? LastPattern;

@@ -14,15 +14,24 @@ public partial class GZJamDataWindow : Window
 
     private readonly IReadOnlyList<SongRow> _songs = [];
     private readonly PlanWork<DataStep> _work = new();
+    private readonly bool _forRecipe;
 
     public GZJamDataWindow() => InitializeComponent();
 
-    internal GZJamDataWindow(IReadOnlyList<SongRow> songs) : this()
+    /// <summary>On these songs; with <paramref name="recipe"/>, choosing a recipe's step (its choices to start from).</summary>
+    internal GZJamDataWindow(IReadOnlyList<SongRow> songs, RecipeStep? recipe = null) : this()
     {
         _songs = songs;
         Title = songs.Count == 1 ? "BPM and hearts into 1 file" : $"BPM and hearts into {songs.Count:N0} files";
         BpmBox.IsChecked = s_bpm;
         HeartsBox.IsChecked = s_hearts;
+        if (recipe is not null)
+        {
+            BpmBox.IsChecked = recipe.Bpm;
+            HeartsBox.IsChecked = recipe.Hearts;
+            _forRecipe = true;
+            WriteButton.Content = "Use in recipe";
+        }
         BpmBox.IsCheckedChanged += (_, _) => ShowPlan();
         HeartsBox.IsCheckedChanged += (_, _) => ShowPlan();
         OnlyChanges.IsCheckedChanged += (_, _) => ShowSteps();
@@ -45,7 +54,7 @@ public partial class GZJamDataWindow : Window
     internal void ShowPlan()
     {
         bool bpm = BpmBox.IsChecked == true, hearts = HeartsBox.IsChecked == true;
-        WriteButton.IsEnabled = false;
+        WriteButton.IsEnabled = _forRecipe && CanUseInRecipe;
         if (!bpm && !hearts)
         {
             _work.Stop();
@@ -68,14 +77,25 @@ public partial class GZJamDataWindow : Window
         if (stays.Count > 0)
             parts.Add($"{stays.Count:N0} stay ({Previews.Reasons(stays.SelectMany(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal).Split(", ")))})");
         SummaryText.Text = chosen ? string.Join(" · ", parts) : "Choose the BPM, the hearts or both.";
-        WriteButton.IsEnabled = changes > 0;
+        WriteButton.IsEnabled = _forRecipe ? CanUseInRecipe : changes > 0;
     }
+
+    private bool CanUseInRecipe => BpmBox.IsChecked == true || HeartsBox.IsChecked == true;
+
+    /// <summary>The choices as a recipe's step.</summary>
+    internal RecipeStep Step => new() { Kind = StepKind.BpmAndHearts, Bpm = BpmBox.IsChecked == true, Hearts = HeartsBox.IsChecked == true };
 
     private void ShowSteps() =>
         Preview.ItemsSource = Previews.Grouped(OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == StepOutcome.Changes).ToList() : Plan, s => s.Path);
 
     internal void Use()
     {
+        if (_forRecipe)
+        {
+            if (CanUseInRecipe)
+                Close(Step);
+            return;
+        }
         if (_work.Busy || !Plan.Any(s => s.Outcome == StepOutcome.Changes))
             return;
         s_bpm = BpmBox.IsChecked == true;

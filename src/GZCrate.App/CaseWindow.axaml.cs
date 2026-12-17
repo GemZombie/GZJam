@@ -17,17 +17,29 @@ public partial class CaseWindow : Window
 
     private readonly IReadOnlyList<SongRow> _songs = [];
     private readonly FieldChoice _fields = new(s_fields);
+    private readonly bool _forRecipe;
 
     public CaseWindow() => InitializeComponent();
 
-    internal CaseWindow(IReadOnlyList<SongRow> songs) : this()
+    /// <summary>On these songs; with <paramref name="recipe"/>, choosing a recipe's step (its choices to start from).</summary>
+    internal CaseWindow(IReadOnlyList<SongRow> songs, RecipeStep? recipe = null) : this()
     {
         _songs = songs;
+        if (recipe is not null)
+            _fields = new FieldChoice(recipe.Fields);
         Title = songs.Count == 1 ? "Fix case of 1 song's tags" : $"Fix case of {songs.Count:N0} songs' tags";
         FieldBoxes.ItemsSource = _fields.Boxes(ShowChanges);
         StyleBox.SelectedIndex = (int)s_style;
         KeepBox.Text = s_keep;
         OnlyShouting.IsChecked = s_onlyShouting;
+        if (recipe is not null)
+        {
+            StyleBox.SelectedIndex = (int)recipe.Style;
+            KeepBox.Text = recipe.KeepWords;
+            OnlyShouting.IsChecked = recipe.OnlyShouting;
+            _forRecipe = true;
+            TakeButton.Content = "Use in recipe";
+        }
         StyleBox.SelectionChanged += (_, _) => ShowChanges();
         KeepBox.TextChanged += (_, _) => ShowChanges();
         OnlyShouting.IsCheckedChanged += (_, _) => ShowChanges();
@@ -46,11 +58,29 @@ public partial class CaseWindow : Window
         Changes = TagTools.FixCase(_songs, _fields.Chosen, Style, OnlyShouting.IsChecked == true, KeepBox.Text ?? "");
         Preview.ItemsSource = Previews.Grouped(Changes, c => c.Song.Path);
         SummaryText.Text = FieldChoice.Summary(Changes, _songs.Count, _fields.Chosen.Count == 0 ? "Tick the tags to fix." : null);
-        TakeButton.IsEnabled = Changes.Count > 0;
+        TakeButton.IsEnabled = _forRecipe ? CanUseInRecipe : Changes.Count > 0;
     }
+
+    private bool CanUseInRecipe => _fields.Chosen.Count > 0;
+
+    /// <summary>The choices as a recipe's step.</summary>
+    internal RecipeStep Step => new()
+    {
+        Kind = StepKind.FixCase,
+        Fields = TagTools.TextFields.Where(_fields.Chosen.Contains).ToList(),
+        Style = Style,
+        OnlyShouting = OnlyShouting.IsChecked == true,
+        KeepWords = KeepBox.Text ?? "",
+    };
 
     internal void Use()
     {
+        if (_forRecipe)
+        {
+            if (CanUseInRecipe)
+                Close(Step);
+            return;
+        }
         if (Changes.Count == 0)
             return;
         s_style = Style;

@@ -65,6 +65,12 @@ GZCrate (#76):
   how far it's got in the status bar, and *Stop* stops it after the file it's on (it stops by
   itself if GZJam opens); the files done stay done, *Undo* puts them back, and doing it again
   goes on from where it stopped. *Number tracks* numbers each album from 1.
+  *Recipes* (Tools › Recipes, or *Recipes* in the toolbar) save the tools you use on every new
+  album, with their choices, under a name like *Tidy new music*, and run them in one go on the
+  selected songs: fix case, take out junk, write track numbers as 01, 02, put the folder's
+  picture in, then rename the files. You choose each step in its tool's own window, as you
+  always do. A recipe shows every change before it runs, renames last from the tags as the steps
+  before made them, and *Undo* puts the whole run back.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 
