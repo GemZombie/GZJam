@@ -320,11 +320,12 @@ public partial class MainWindow : Window
             var window = new LookupWindow(_musicBrainz, name, artist, hasCover);
             if (await ShowLookup(window) is not { } choice)
                 return;
-            int matched = SongTools.TakeRelease(rows, choice.Release, choice.Tracks, choice.FirstReleaseDate);
+            var (matched, ownYears) = SongTools.TakeRelease(rows, choice.Release, choice.Tracks, choice.FirstReleaseDate, choice.SongYears);
             if (choice.Cover is { } cover)
                 _newCovers[album.FullFolder] = cover;
             Done($"Took \"{choice.Release.Title}\" from MusicBrainz: {matched} of {Count(rows.Count, "song")} matched by title"
-                + (matched < rows.Count ? " (the others keep their numbers)" : "") + ". Check it, then Save.");
+                + (matched < rows.Count ? " (the others keep their numbers)" : "")
+                + (ownYears > 0 ? $", {Count(ownYears, "song")} with {(ownYears == 1 ? "its" : "their")} own year" : "") + ". Check it, then Save.");
         });
     }
 

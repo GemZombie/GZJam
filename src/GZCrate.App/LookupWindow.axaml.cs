@@ -3,7 +3,7 @@ using Avalonia.Controls;
 namespace GZCrate.App;
 
 /// <summary>What the DJ chose in <see cref="LookupWindow"/>: the release, its songs, and its cover if wanted and found.</summary>
-internal sealed record LookupChoice(Release Release, IReadOnlyList<ReleaseTrack> Tracks, string? FirstReleaseDate, byte[]? Cover);
+internal sealed record LookupChoice(Release Release, IReadOnlyList<ReleaseTrack> Tracks, string? FirstReleaseDate, byte[]? Cover, bool SongYears = true);
 
 /// <summary>
 /// Looks the selected songs' album up on MusicBrainz (#76): search by album and artist, pick the
@@ -11,6 +11,9 @@ internal sealed record LookupChoice(Release Release, IReadOnlyList<ReleaseTrack>
 /// </summary>
 public partial class LookupWindow : Window
 {
+    // Kept while GZCrate is open, offered again next time.
+    private static bool s_songYears = true;
+
     private readonly MusicBrainz? _musicBrainz;
     private readonly bool _wantsCover;
 
@@ -24,6 +27,7 @@ public partial class LookupWindow : Window
         AlbumBox.Text = MusicBrainz.WithoutDisc(album);
         ArtistBox.Text = artist is null || MusicBrainz.IsVarious(artist) ? "" : artist;
         CoverCheck.IsVisible = _wantsCover;
+        SongYearsCheck.IsChecked = s_songYears;
         SearchButton.Click += async (_, _) => await SearchAsync();
         UseButton.Click += async (_, _) => await UseAsync();
         CancelButton.Click += (_, _) => Close(null);
@@ -75,7 +79,8 @@ public partial class LookupWindow : Window
             {
                 var (tracks, first) = await musicBrainz.TracksAsync(release.Id);
                 byte[]? cover = _wantsCover && CoverCheck.IsChecked == true ? await musicBrainz.FrontCoverAsync(release.Id) : null;
-                Close(Result = new LookupChoice(release, tracks, first, cover));
+                s_songYears = SongYearsCheck.IsChecked == true;
+                Close(Result = new LookupChoice(release, tracks, first, cover, s_songYears));
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
             {

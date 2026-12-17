@@ -30,12 +30,19 @@ internal sealed record Release(
         TrackCount == 1 ? "1 song" : $"{TrackCount} songs",
     }.Where(p => !string.IsNullOrEmpty(p)));
 
-    private static int? YearOf(string? date) =>
+    internal static int? YearOf(string? date) =>
         date is { Length: >= 4 } && int.TryParse(date.AsSpan(0, 4), NumberStyles.None, CultureInfo.InvariantCulture, out int y) && y > 0 ? y : null;
 }
 
 /// <summary>A song on a release: which disc, its number on that disc, its title and artist.</summary>
-internal sealed record ReleaseTrack(int Disc, int Number, string Title, string Artist);
+/// <summary>
+/// One song on a release. <see cref="FirstReleaseDate"/> is when its recording first came out,
+/// on any release: a 1975 collection of 1940s records knows many of them were out in 1946.
+/// </summary>
+internal sealed record ReleaseTrack(int Disc, int Number, string Title, string Artist, string? FirstReleaseDate = null)
+{
+    public int? Year => Release.YearOf(FirstReleaseDate);
+}
 
 /// <summary>
 /// Looks albums up in MusicBrainz (#76): free, open, no account. Its rules: a User-Agent naming
@@ -118,8 +125,10 @@ internal sealed class MusicBrainz(HttpClient http, TimeSpan? gap = null)
                 {
                     i++;
                     int number = t.TryGetProperty("position", out var pos) && pos.TryGetInt32(out int n) ? n : i;
-                    string title = Text(t, "title") ?? (t.TryGetProperty("recording", out var rec) ? Text(rec, "title") : null) ?? "";
-                    tracks.Add(new ReleaseTrack(disc, number, title, Credit(t) is { Length: > 0 } a ? a : Credit(root)));
+                    bool hasRecording = t.TryGetProperty("recording", out var recording);
+                    string title = Text(t, "title") ?? (hasRecording ? Text(recording, "title") : null) ?? "";
+                    tracks.Add(new ReleaseTrack(disc, number, title, Credit(t) is { Length: > 0 } a ? a : Credit(root),
+                        hasRecording ? Text(recording, "first-release-date") : null));
                 }
             }
         }

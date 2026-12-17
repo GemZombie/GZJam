@@ -24,6 +24,10 @@
       <Button x:Name="UseButton" Grid.Column="2" Classes="accent" Content="Use this release" IsEnabled="False" Margin="8,0,0,0" />
     </Grid>
 
+    <CheckBox x:Name="SongYearsCheck" DockPanel.Dock="Bottom" IsChecked="True" Margin="0,8,0,0"
+              Content="Each song's own year, where it came out before the album"
+              ToolTip.Tip="When it was recorded, near enough: a 1975 collection of 1940s records gives each song its 1940s year, where MusicBrainz knows it" />
+
     <TextBlock x:Name="LookupText" DockPanel.Dock="Bottom" Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0" />
 
     <ListBox x:Name="ReleaseList" Classes="plain">
