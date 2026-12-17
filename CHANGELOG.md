@@ -47,6 +47,11 @@ GZCrate (#76):
   "Downloaded from…" and "Ripped by…" notes, comments that only name the encoder, stand-ins like
   *Unknown Artist* and *Track 01*, extra spaces, and if you tick it, lyrics pasted into comments;
   you choose which kinds and which tags, and every change shows first.
+  *BPM and hearts into the files* writes what GZJam knows into the songs' tags, for other players
+  and DJ tools: the BPM GZJam plays by (156.5 stays 156.5 in an MP3), and hearts as star ratings,
+  ♥ as 5 stars and a broken heart as 1, where MediaMonkey, foobar2000 and Windows read them; a
+  song already rated 4 or 5 stars counts as ♥ and stays, every file shows first, and *Undo* puts
+  them back.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 

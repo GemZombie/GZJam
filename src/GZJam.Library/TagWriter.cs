@@ -44,6 +44,17 @@ public static class TagWriter
         // TagLib# gives MP3 and AAC files an old ID3v1 tag to save; one the file hasn't got stays away.
         if (!file.TagTypesOnDisk.HasFlag(TagTypes.Id3v1))
             file.RemoveTags(TagTypes.Id3v1);
+        Apply(file, changes);
+        file.Save();
+        return null;
+    }
+
+    /// <summary>
+    /// Makes <paramref name="changes"/> in an open file's tags, as <see cref="Write"/> does, for
+    /// the caller to save (GZCrate's careful write, <see cref="SafeTagWrite"/>).
+    /// </summary>
+    public static void Apply(TagLib.File file, IReadOnlyDictionary<string, string?> changes)
+    {
         TagTypes main = MainTag(file);
         file.GetTag(main, create: true);
         var id3 = file.GetTag(TagTypes.Id3v2) as TagLib.Id3v2.Tag;
@@ -72,9 +83,10 @@ public static class TagWriter
                     break;
             }
         }
-        file.Save();
-        return null;
     }
+
+    /// <summary>The BPM an open file's tags hold, as GZJam reads it (156.5 from an MP3's text); null for none.</summary>
+    public static double? Bpm(TagLib.File file) => TagReader.ReadBpm(file);
 
     /// <summary>
     /// A file's own values of <paramref name="fields"/>, as read from it (not the library's edits):

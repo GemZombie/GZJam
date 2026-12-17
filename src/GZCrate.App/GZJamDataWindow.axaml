@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        x:Class="GZCrate.App.GZJamDataWindow"
+        Title="BPM and hearts into the files"
+        Icon="/Assets/gzcrate.png"
+        Width="860" Height="560" MinWidth="600" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- GZJam's BPM and hearts written into the songs' tags, every change shown first (#76) -->
+  <DockPanel Margin="14">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <TextBlock Text="Write what GZJam knows into the files, for other players and DJ tools:" />
+      <CheckBox x:Name="BpmBox" Content="BPM: the one GZJam plays by (yours, else the one it found or the tag's)" IsChecked="True" />
+      <CheckBox x:Name="HeartsBox" Content="Hearts, as star ratings: ♥ is 5 stars, a broken heart 1 star" IsChecked="True" />
+      <TextBlock Classes="muted" TextWrapping="Wrap"
+                 Text="Songs with no heart keep the rating they have, and one with 4 or 5 stars already counts as ♥. MediaMonkey, foobar2000 and Windows read these ratings. Only the tags change, never the music." />
+    </StackPanel>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="WriteButton" Grid.Column="2" Classes="accent" Content="Write" IsEnabled="False" Margin="8,0,0,0" MinWidth="90" />
+    </Grid>
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+      <CheckBox x:Name="OnlyChanges" Content="Only files that change" IsChecked="True" />
+    </DockPanel>
+
+    <DataGrid x:Name="Preview" x:DataType="app:DataStep" IsReadOnly="True" HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal" CanUserSortColumns="False" SelectionMode="Single"
+              Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="File" Binding="{Binding Name}" Width="1.5*" />
+        <DataGridTextColumn Header="Now" Binding="{Binding Now}" Width="*" />
+        <DataGridTextColumn Header="Will be" Binding="{Binding WillBe}" Width="1.5*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+  <Window.Styles>
+    <Style Selector="DataGrid DataGridCell">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="DataGrid DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
+  </Window.Styles>
+</Window>

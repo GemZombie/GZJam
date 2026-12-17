@@ -93,7 +93,7 @@ internal static class TagReader
     /// ID3 TBPM is text and DJ tools often write decimals ("156.5"), which TagLib's integer
     /// BeatsPerMinute drops. Read the raw frame first.
     /// </summary>
-    private static double? ReadBpm(TagLib.File file)
+    internal static double? ReadBpm(TagLib.File file)
     {
         if (file.GetTag(TagLib.TagTypes.Id3v2) is TagLib.Id3v2.Tag id3)
         {
