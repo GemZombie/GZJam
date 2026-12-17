@@ -41,7 +41,7 @@
       <DataGrid.Columns>
         <DataGridTextColumn Header="Tag" Binding="{Binding Tag}" Width="100" />
         <DataGridTextColumn Header="Now" Binding="{Binding Now}" Width="*" />
-        <DataGridTextColumn Header="Will be" Binding="{Binding WillBe}" Width="*" />
+        <DataGridTextColumn Header="Will be" Binding="{Binding WillBeShown}" Width="*" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>
