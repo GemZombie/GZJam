@@ -70,6 +70,7 @@ public partial class MainWindow : Window
         RenameMenu.Click += async (_, _) => await RenameAsync();
         CaseMenu.Click += async (_, _) => await FixCaseAsync();
         ReplaceMenu.Click += async (_, _) => await ReplaceAsync();
+        NamesToTagsMenu.Click += async (_, _) => await TagsFromNamesAsync();
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
@@ -117,7 +118,7 @@ public partial class MainWindow : Window
     /// <summary>Shows the rename window; tests answer it themselves.</summary>
     internal Func<RenameWindow, Task<IReadOnlyList<RenameStep>?>> ShowRename { get; set; }
 
-    /// <summary>Shows Fix case or Replace in tags; tests answer it themselves.</summary>
+    /// <summary>Shows Fix case, Replace in tags or Tags from file names; tests answer it themselves.</summary>
     internal Func<Window, Task<IReadOnlyList<TagChange>?>> ShowChanges { get; set; }
 
     /// <summary>Shows Make MP3 tags the same kind; tests answer it themselves.</summary>
@@ -266,6 +267,9 @@ public partial class MainWindow : Window
 
     /// <summary>Replaces words in the selected songs' tags: the choices and every change in a window first.</summary>
     internal Task ReplaceAsync() => TakeChangesAsync(songs => new ReplaceWindow(songs), "Replaced");
+
+    /// <summary>Reads the selected songs' file and folder names into their tags: the pattern and every change in a window first.</summary>
+    internal Task TagsFromNamesAsync() => TakeChangesAsync(songs => new NamesToTagsWindow(songs), "Read from the file names");
 
     private Task TakeChangesAsync(Func<IReadOnlyList<SongRow>, Window> window, string did)
     {
@@ -555,7 +559,7 @@ public partial class MainWindow : Window
         LookupButton.IsEnabled = LookupMenu.IsEnabled = open;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
         RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = open && _selected.Count > 0;
-        CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = open && _selected.Count > 0;
+        CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = Changed.Count > 0 || _newCovers.Count > 0;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
         int changed = Changed.Count;
@@ -593,6 +597,7 @@ public partial class MainWindow : Window
             case Key.R: _ = RenameAsync(); break;
             case Key.K: _ = FixCaseAsync(); break;
             case Key.H: _ = ReplaceAsync(); break;
+            case Key.T: _ = TagsFromNamesAsync(); break;
             case Key.A when e.Source is not TextBox: SongGrid.SelectAll(); break;
             case Key.F5: _ = ReloadAsync(); break;
             default: return;
