@@ -10,6 +10,9 @@ internal sealed record TagChange(SongRow Song, string Field, string? Now, string
 {
     public string SongName => Song.Title ?? Song.FileName;
     public string Tag => SongFields.Describe(Field);
+
+    /// <summary>What the preview shows it'll be: the new value, or that the tag is taken off.</summary>
+    public string WillBeShown => WillBe ?? "(taken off)";
 }
 
 /// <summary>How <see cref="TagTools.FixCase"/> writes a tag.</summary>

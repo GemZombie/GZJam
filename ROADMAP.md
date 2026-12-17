@@ -218,11 +218,11 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
   a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
   albums with what's wrong with their tags, the selected songs' tags edited together, track
-  numbers, MusicBrainz look-ups with covers, saved into the files with Undo, files renamed
-  from their tags with a pattern, every new name shown first, tags read from file and folder
-  names, case fixed, words replaced, every MP3's tags made one kind (ID3v2.3, without the
-  old ID3v1 and APE tags), and covers put into songs, saved beside them, or made smaller. Soft gray, or
-  graphite in dark mode. GZJam itself stays as it is.
+  numbers, MusicBrainz look-ups with covers, saved into the files with Undo, files renamed from
+  their tags with a pattern, every new name shown first, tags read from file and folder names,
+  case fixed, words replaced, junk like web addresses taken out, every MP3's tags made one kind
+  (ID3v2.3, without the old ID3v1 and APE tags), and covers put into songs, saved beside them, or
+  made smaller. Soft gray, or graphite in dark mode. GZJam itself stays as it is.
 
 ## Planned next
 
