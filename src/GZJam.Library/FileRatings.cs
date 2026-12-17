@@ -96,41 +96,124 @@ public sealed class FileRatings
         try
         {
             using var file = TagLib.File.Create(path, TagLib.ReadStyle.None);
-            if (file.GetTag(TagLib.TagTypes.Id3v2) is TagLib.Id3v2.Tag id3)
-            {
-                foreach (var popm in id3.GetFrames<TagLib.Id3v2.PopularimeterFrame>())
-                {
-                    if (StarsFromPopm(popm.Rating) is { } stars)
-                        return stars;
-                }
-                foreach (var txxx in id3.GetFrames<TagLib.Id3v2.UserTextInformationFrame>())
-                {
-                    if (StarsFromText(txxx.Description, txxx.Text.FirstOrDefault()) is { } stars)
-                        return stars;
-                }
-            }
-            if (file.GetTag(TagLib.TagTypes.Xiph) is TagLib.Ogg.XiphComment xiph)
-            {
-                foreach (string field in new[] { "RATING", "FMPS_RATING" })
-                {
-                    if (StarsFromText(field, xiph.GetFirstField(field)) is { } stars)
-                        return stars;
-                }
-            }
-            if (file.GetTag(TagLib.TagTypes.Asf) is TagLib.Asf.Tag asf)
-            {
-                foreach (var rating in asf.GetDescriptors("WM/SharedUserRating"))
-                {
-                    if (StarsFromWmp(rating.ToDWord()) is { } stars)
-                        return stars;
-                }
-            }
-            return null;
+            return Stars(file);
         }
         catch (Exception ex) when (ex is TagLib.CorruptFileException or TagLib.UnsupportedFormatException or IOException or UnauthorizedAccessException)
         {
             return null;
         }
+    }
+
+    /// <summary>Whether a file of this kind keeps a rating GZJam reads and writes (not M4A: iTunes keeps those in its own library).</summary>
+    public static bool CanHold(string path) => Readable.Contains(Path.GetExtension(path));
+
+    /// <summary>The stars (1-5) an open file's tags give it, or null for none.</summary>
+    public static int? Stars(TagLib.File file)
+    {
+        if (file.GetTag(TagLib.TagTypes.Id3v2) is TagLib.Id3v2.Tag id3)
+        {
+            foreach (var popm in id3.GetFrames<TagLib.Id3v2.PopularimeterFrame>())
+            {
+                if (StarsFromPopm(popm.Rating) is { } stars)
+                    return stars;
+            }
+            foreach (var txxx in id3.GetFrames<TagLib.Id3v2.UserTextInformationFrame>())
+            {
+                if (StarsFromText(txxx.Description, txxx.Text.FirstOrDefault()) is { } stars)
+                    return stars;
+            }
+        }
+        if (file.GetTag(TagLib.TagTypes.Xiph) is TagLib.Ogg.XiphComment xiph)
+        {
+            foreach (string field in new[] { "RATING", "FMPS_RATING" })
+            {
+                if (StarsFromText(field, xiph.GetFirstField(field)) is { } stars)
+                    return stars;
+            }
+        }
+        if (file.GetTag(TagLib.TagTypes.Asf) is TagLib.Asf.Tag asf)
+        {
+            foreach (var rating in asf.GetDescriptors("WM/SharedUserRating"))
+            {
+                if (StarsFromWmp(rating.ToDWord()) is { } stars)
+                    return stars;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Gives an open file's tags <paramref name="stars"/> (1-5), where the players that read them
+    /// look, for the caller to save (GZCrate, #76). A rating the file has already is changed in
+    /// its own place and scale, so the player that wrote it reads the new one; a new one is
+    /// written as Windows Media Player and MediaMonkey do (POPM, <c>WM/SharedUserRating</c>), or
+    /// in FLAC and Ogg as foobar2000 does (<c>RATING</c> 1-5), with <c>FMPS_RATING</c> beside it.
+    /// Only for a kind of file <see cref="CanHold"/> says keeps one.
+    /// </summary>
+    public static void Write(TagLib.File file, int stars)
+    {
+        stars = Math.Clamp(stars, 1, 5);
+        switch (file)
+        {
+            case TagLib.Asf.File:
+                var asf = (TagLib.Asf.Tag)file.GetTag(TagLib.TagTypes.Asf, create: true);
+                asf.SetDescriptors(WmpRating, new TagLib.Asf.ContentDescriptor(WmpRating, (uint)WmpSteps[stars - 1]));
+                return;
+            case TagLib.Flac.File or TagLib.Ogg.File:
+                var xiph = (TagLib.Ogg.XiphComment)file.GetTag(TagLib.TagTypes.Xiph, create: true);
+                bool had = false;
+                foreach (string field in new[] { "RATING", "FMPS_RATING" })
+                {
+                    if (xiph.GetFirstField(field) is { } old)
+                    {
+                        xiph.SetField(field, RatingText(field, old, stars));
+                        had = true;
+                    }
+                }
+                if (!had)
+                {
+                    xiph.SetField("RATING", RatingText("RATING", null, stars));
+                    xiph.SetField("FMPS_RATING", RatingText("FMPS_RATING", null, stars));
+                }
+                return;
+            default:   // MP3, WAV, AIFF: ID3
+                var id3 = (TagLib.Id3v2.Tag)file.GetTag(TagLib.TagTypes.Id3v2, create: true);
+                var popms = id3.GetFrames<TagLib.Id3v2.PopularimeterFrame>().ToList();
+                if (popms.Count == 0)
+                    popms.Add(TagLib.Id3v2.PopularimeterFrame.Get(id3, "Windows Media Player 9 Series", create: true));
+                foreach (var popm in popms)
+                    popm.Rating = PopmSteps[stars - 1];
+                foreach (var txxx in id3.GetFrames<TagLib.Id3v2.UserTextInformationFrame>())
+                {
+                    if (txxx.Description is { } field
+                        && (field.Equals("RATING", StringComparison.OrdinalIgnoreCase) || field.Equals("FMPS_RATING", StringComparison.OrdinalIgnoreCase)))
+                        txxx.Text = [RatingText(field, txxx.Text.FirstOrDefault(), stars)];
+                }
+                return;
+        }
+    }
+
+    private const string WmpRating = "WM/SharedUserRating";
+
+    /// <summary>The steps Windows Media Player and MediaMonkey write for 1-5 stars.</summary>
+    private static readonly byte[] PopmSteps = [1, 64, 128, 196, 255];
+
+    private static readonly int[] WmpSteps = [1, 25, 50, 75, 99];
+
+    /// <summary>
+    /// Stars as text for a <c>RATING</c> or <c>FMPS_RATING</c> field, in the scale of the value it
+    /// replaces (<see cref="StarsFromText"/>): FMPS 0.0-1.0; RATING 0.0-1.0, 0-100, or 1-5 stars.
+    /// </summary>
+    internal static string RatingText(string field, string? old, int stars)
+    {
+        string fraction = (stars / 5.0).ToString("0.0##", CultureInfo.InvariantCulture);
+        if (string.Equals(field, "FMPS_RATING", StringComparison.OrdinalIgnoreCase))
+            return fraction;
+        if (old is null || !double.TryParse(old.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value) || value <= 0)
+            return stars.ToString(CultureInfo.InvariantCulture);
+        return value < 1 || value <= 1 && old.Contains('.') ? fraction
+            : value <= 5 ? stars.ToString(CultureInfo.InvariantCulture)
+            : (stars * 20).ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>

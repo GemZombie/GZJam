@@ -38,6 +38,7 @@
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
         <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
         <MenuItem x:Name="CoversMenu" Header="C_overs…" />
+        <MenuItem x:Name="GZJamDataMenu" Header="_BPM and hearts into the files…" />
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem x:Name="OnlyToFixMenu" Header="Only albums _to fix" ToggleType="CheckBox" />
