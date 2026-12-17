@@ -31,9 +31,12 @@ internal sealed class FakeMusicBrainz : HttpMessageHandler
          "artist-credit":[{"name":"Various Artists","joinphrase":""}],
          "release-group":{"id":"rg-1","first-release-date":"1952"},
          "media":[{"position":1,"format":"CD","tracks":[
-           {"position":1,"number":"1","title":"Good Rockin' Tonight","artist-credit":[{"name":"Wynonie Harris"}]},
-           {"position":2,"number":"2","title":"Caldonia (Boogie Woogie)","artist-credit":[{"name":"Louis Jordan","joinphrase":" and His "},{"name":"Tympany Five"}]},
-           {"position":3,"number":"3","title":"The Butcher Pete, Part 1","artist-credit":[{"name":"Roy Brown"}]}
+           {"position":1,"number":"1","title":"Good Rockin' Tonight","artist-credit":[{"name":"Wynonie Harris"}],
+            "recording":{"id":"rec-1","title":"Good Rockin' Tonight","first-release-date":"1948-06"}},
+           {"position":2,"number":"2","title":"Caldonia (Boogie Woogie)","artist-credit":[{"name":"Louis Jordan","joinphrase":" and His "},{"name":"Tympany Five"}],
+            "recording":{"id":"rec-2","title":"Caldonia","first-release-date":"1945-04"}},
+           {"position":3,"number":"3","title":"The Butcher Pete, Part 1","artist-credit":[{"name":"Roy Brown"}],
+            "recording":{"id":"rec-3","title":"Butcher Pete, Part 1","first-release-date":"1952"}}
          ]}]}
         """;
 
@@ -131,7 +134,8 @@ public sealed class MusicBrainzTests : IDisposable
     {
         var (tracks, first) = await _musicBrainz.TracksAsync("rel-1", Token);
         Assert.Equal("1952", first);
-        Assert.Equal(new ReleaseTrack(1, 2, "Caldonia (Boogie Woogie)", "Louis Jordan and His Tympany Five"), tracks[1]);
+        Assert.Equal(new ReleaseTrack(1, 2, "Caldonia (Boogie Woogie)", "Louis Jordan and His Tympany Five", "1945-04"), tracks[1]);
+        Assert.Equal(1945, tracks[1].Year);
         Assert.Equal(FakeMusicBrainz.Cover, await _musicBrainz.FrontCoverAsync("rel-1", Token));
         Assert.Null(await _musicBrainz.FrontCoverAsync("rel-2", Token));
     }
@@ -159,11 +163,16 @@ public sealed class MusicBrainzTests : IDisposable
         var rows = album.Songs.OrderBy(s => s.FileName).Select(s => new SongRow(s)).ToList();   // Butcher Pete, Caldonia, Hey Pretty
         var (tracks, first) = await _musicBrainz.TracksAsync("rel-1", Token);
         var release = (await _musicBrainz.SearchAsync("Jumpin' Like Mad", null, Token))[0];
-        Assert.Equal(2, SongTools.TakeRelease(rows, release, tracks, first));
+        Assert.Equal((2, 1), SongTools.TakeRelease(rows, release, tracks, first));
         Assert.All(rows, r => Assert.Equal("Jumpin' Like Mad", r.Album));
         Assert.All(rows, r => Assert.Equal("Various Artists", r.AlbumArtist));
-        Assert.All(rows, r => Assert.Equal("1952", r.Year));   // the first release, not the reissue
+        Assert.Equal(["1952", "1945", "1952"], rows.Select(r => r.Year));   // the first release, not the reissue; Caldonia's own
         Assert.Equal(["3", "2", null], rows.Select(r => r.TrackNumber));   // Hey Pretty isn't on it
+
+        foreach (var row in rows)
+            row.Reset();
+        Assert.Equal((2, 0), SongTools.TakeRelease(rows, release, tracks, first, songYears: false));
+        Assert.All(rows, r => Assert.Equal("1952", r.Year));
     }
 
     [AvaloniaFact]
@@ -190,7 +199,7 @@ public sealed class MusicBrainzTests : IDisposable
 
         await window.LookUpAsync();
         Assert.Equal("Pick the record these songs came from.", said);
-        Assert.Equal("Took \"Jumpin' Like Mad\" from MusicBrainz: 2 of 3 songs matched by title (the others keep their numbers). Check it, then Save.",
+        Assert.Equal("Took \"Jumpin' Like Mad\" from MusicBrainz: 2 of 3 songs matched by title (the others keep their numbers), 1 song with its own year. Check it, then Save.",
             window.FindControl<TextBlock>("StatusText")!.Text);
         Assert.All(window.Songs, r => Assert.True(r.IsChanged));
         Assert.True(window.FindControl<Avalonia.Controls.Image>("NewCover")!.IsVisible);

@@ -48,10 +48,15 @@ internal static class SongTools
     /// <summary>
     /// Takes a release MusicBrainz knows as the album of these songs: its name, artist and first
     /// year on each, and each song's number on it, matched by title (a folder may be one disc of
-    /// several). The songs no title matches keep their numbers. How many matched.
+    /// several). The songs no title matches keep their numbers. With <paramref name="songYears"/>,
+    /// a song whose recording came out before the album has that year instead (#76): swing and
+    /// blues DJs care when it was recorded, not when it was collected. How many matched, and how
+    /// many of those got their own year.
     /// </summary>
-    public static int TakeRelease(IReadOnlyList<SongRow> rows, Release release, IReadOnlyList<ReleaseTrack> tracks, string? firstReleaseDate)
+    public static (int Matched, int OwnYears) TakeRelease(IReadOnlyList<SongRow> rows, Release release, IReadOnlyList<ReleaseTrack> tracks,
+        string? firstReleaseDate, bool songYears = true)
     {
+        int ownYears = 0;
         int? year = (release with { FirstReleaseDate = firstReleaseDate ?? release.FirstReleaseDate }).Year;
         var unused = tracks.ToList();
         int matched = 0;
@@ -73,8 +78,13 @@ internal static class SongTools
             unused.Remove(match);
             row.Set(SongFields.Track, match.Number.ToString(CultureInfo.InvariantCulture));
             matched++;
+            if (songYears && match.Year is { } own && (year is null || own < year))
+            {
+                row.Set(SongFields.Year, own.ToString(CultureInfo.InvariantCulture));
+                ownYears++;
+            }
         }
-        return matched;
+        return (matched, ownYears);
     }
 
     /// <summary>A title to compare: no accents, case, punctuation, bracketed notes ("(Remastered)") or leading "The".</summary>
