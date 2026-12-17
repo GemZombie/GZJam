@@ -11,7 +11,7 @@ namespace GZJam.App.Tests;
 public sealed class BusyFileTests
 {
     [Fact]
-    public async Task A_file_open_elsewhere_for_a_moment_is_moved_once_it_lets_go()
+    public void A_file_open_elsewhere_for_a_moment_is_moved_once_it_lets_go()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a move while a file is open.");
         string dir = Directory.CreateTempSubdirectory("gzjam-busy-").FullName;
@@ -22,14 +22,10 @@ public sealed class BusyFileTests
         // Open as a scanner might: others may read it, but not move or delete it.
         var held = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read);
         Assert.Throws<IOException>(() => File.Move(from, to));   // as it was
-        var letGo = Task.Run(async () =>
-        {
-            await Task.Delay(500, TestContext.Current.CancellationToken);
-            held.Dispose();
-        }, TestContext.Current.CancellationToken);
+        var letGo = LetGo(held);
 
         BusyFile.Move(from, to);
-        await letGo;
+        letGo.Join();
         Assert.True(File.Exists(to));
         Assert.False(File.Exists(from));
         Directory.Delete(dir, recursive: true);
@@ -50,35 +46,45 @@ public sealed class BusyFileTests
         Directory.Delete(dir, recursive: true);
     }
 
+    /// <summary>
+    /// Lets go of <paramref name="held"/> after half a second, on a thread of its own: a busy test
+    /// run can keep a pool thread waiting longer than the two seconds a write waits.
+    /// </summary>
+    private static Thread LetGo(FileStream held)
+    {
+        var thread = new Thread(() =>
+        {
+            Thread.Sleep(500);
+            held.Dispose();
+        }) { IsBackground = true };
+        thread.Start();
+        return thread;
+    }
+
     /// <summary>A song held open as a scanner might for half a second, let go on another thread.</summary>
-    private static (string Path, Task LetGo) Held(string name)
+    private static (string Path, Thread LetGo) Held(string name)
     {
         string path = Path.Combine(Directory.CreateTempSubdirectory("gzjam-busy-").FullName, name);
         TestMp3.Write(path, new(Title: "Caldonia"));
         var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         Assert.Throws<IOException>(() => new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Read).Dispose());   // as it was
-        var letGo = Task.Run(async () =>
-        {
-            await Task.Delay(500, TestContext.Current.CancellationToken);
-            held.Dispose();
-        }, TestContext.Current.CancellationToken);
-        return (path, letGo);
+        return (path, LetGo(held));
     }
 
     [Fact]
-    public async Task A_songs_tags_are_written_once_another_program_lets_go()
+    public void A_songs_tags_are_written_once_another_program_lets_go()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a write while a file is open.");
         var (path, letGo) = Held("song.mp3");
 
         Assert.Null(TagWriter.Write(path, new Dictionary<string, string?> { [SongFields.Title] = "Caldonia (Live)" }));
-        await letGo;
+        letGo.Join();
         Assert.Equal("Caldonia (Live)", TagWriter.ReadFields(path, [SongFields.Title])![SongFields.Title]);
         Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 
     [Fact]
-    public async Task GZCrates_careful_write_waits_too()
+    public void GZCrates_careful_write_waits_too()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a write while a file is open.");
         var (path, letGo) = Held("song.mp3");
@@ -88,7 +94,7 @@ public sealed class BusyFileTests
             file.Tag.Title = "Caldonia (Live)";
             return true;
         });
-        await letGo;
+        letGo.Join();
         Assert.Null(why);
         Assert.NotNull(backup);
         Assert.Equal("Caldonia (Live)", TagWriter.ReadFields(path, [SongFields.Title])![SongFields.Title]);

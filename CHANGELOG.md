@@ -52,6 +52,9 @@ GZCrate (#76):
   ♥ as 5 stars and a broken heart as 1, where MediaMonkey, foobar2000 and Windows read them; a
   song already rated 4 or 5 stars counts as ♥ and stays, every file shows first, and *Undo* puts
   them back.
+  *Track numbers as 01, 02 in the files* writes 1 as 01, so players that sort by text put 10 after
+  9, and numbers the songs that have none, from the file name or else by their place in file-name
+  order, never giving a number twice; every file shows first, and *Undo* puts them back.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 

@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     private AlbumArtCache? _art;
     private LibraryDatabase? _database;
     private MusicBrainz? _musicBrainz;
-    private object? _last;   // the last save (TagSave), rename (FileRename), change of tag kind (TagKindChange) covers (CoverJob) or BPM and hearts (GZJamDataJob): what Undo puts back
+    private object? _last;   // the last save (TagSave), rename (FileRename), change of tag kind (TagKindChange) covers (CoverJob) or another job writing into the files (TagJob): what Undo puts back
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
 
@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         ShowTagKinds = window => window.ShowDialog<TagKindChoice?>(this);
         ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
+        ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null) : this()
@@ -68,6 +69,7 @@ public partial class MainWindow : Window
         NumberButton.Click += (_, _) => NumberTracks();
         NumberMenu.Click += (_, _) => NumberTracks();
         NumbersFromNamesMenu.Click += (_, _) => NumbersFromFileNames();
+        TrackNumbersMenu.Click += async (_, _) => await TrackNumbersAsync();
         RenameButton.Click += async (_, _) => await RenameAsync();
         RenameMenu.Click += async (_, _) => await RenameAsync();
         CaseMenu.Click += async (_, _) => await FixCaseAsync();
@@ -134,6 +136,9 @@ public partial class MainWindow : Window
 
     /// <summary>Shows BPM and hearts into the files; tests answer it themselves.</summary>
     internal Func<GZJamDataWindow, Task<IReadOnlyList<DataStep>?>> ShowGZJamData { get; set; }
+
+    /// <summary>Shows Track numbers; tests answer it themselves.</summary>
+    internal Func<TrackNumbersWindow, Task<IReadOnlyList<TrackStep>?>> ShowTrackNumbers { get; set; }
 
     private static string About =>
         typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -390,6 +395,33 @@ public partial class MainWindow : Window
         : null;
 
     /// <summary>
+    /// Track numbers in the selected songs' files (#76): two digits, and songs with none numbered;
+    /// every file's change in a window first.
+    /// </summary>
+    internal Task TrackNumbersAsync()
+    {
+        if (_database is not { } database || _album is null || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        if (WhyNotRewrite("write into the files") is { } why)
+        {
+            StatusText.Text = why;
+            return Task.CompletedTask;
+        }
+        var songs = Songs.Where(_selected.Contains).ToList();
+        return Working = Run(async () =>
+        {
+            if (await ShowTrackNumbers(new TrackNumbersWindow(songs)) is not { } plan)
+                return;
+            var job = await Task.Run(() => TrackNumberJob.Run(database, plan));
+            _last = job;
+            foreach (var row in songs.Where(r => job.Paths.Contains(r.Path)))
+                row.Reset(database.FindTrack(row.Path));
+            await ReloadAlbumsAsync(database);
+            StatusText.Text = Said(job.Changed, "Wrote the track numbers of", job.NotChanged);
+        });
+    }
+
+    /// <summary>
     /// GZJam's BPM and hearts into the selected songs' files (#76), for other players and DJ
     /// tools; every file's change in a window first.
     /// </summary>
@@ -570,7 +602,7 @@ public partial class MainWindow : Window
                     ShowCover();
                     break;
                 }
-                case GZJamDataJob data:
+                case TagJob data:
                 {
                     var failed = await Task.Run(data.Undo);
                     _last = null;
@@ -656,7 +688,7 @@ public partial class MainWindow : Window
         bool open = _album is not null && !_busy;
         LookupButton.IsEnabled = LookupMenu.IsEnabled = open;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
-        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = GZJamDataMenu.IsEnabled = open && _selected.Count > 0;
+        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = Changed.Count > 0 || _newCovers.Count > 0;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;

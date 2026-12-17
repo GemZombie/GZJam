@@ -80,14 +80,14 @@ public sealed class GZJamDataTests : IDisposable
 
         var plan = GZJamDataJob.Plan([Song(loved), Song(rejected), Song(plain), Song(same), Song(flac)], bpm: true, hearts: true);
 
-        Assert.Equal(new DataStep(loved, DataOutcome.Changes, "BPM 120 · No rating", "BPM 156.5 · 5 stars", 156.5, 5), plan[0]);
-        Assert.Equal(new DataStep(rejected, DataOutcome.Changes, "No BPM · No rating", "No BPM · 1 star", null, 1), plan[1]);
-        Assert.Equal(new DataStep(plain, DataOutcome.Stays, "No BPM · No rating", "Stays: no BPM in GZJam yet, no heart in GZJam"), plan[2]);
-        Assert.Equal(new DataStep(same, DataOutcome.AlreadyRight, "BPM 138 · 4 stars", "Already right"), plan[3]);
-        Assert.Equal(new DataStep(flac, DataOutcome.Changes, "No BPM · No rating", "BPM 132 · 5 stars", 131.6, 5), plan[4]);   // FLAC keeps whole BPMs
+        Assert.Equal(new DataStep(loved, StepOutcome.Changes, "BPM 120 · No rating", "BPM 156.5 · 5 stars", 156.5, 5), plan[0]);
+        Assert.Equal(new DataStep(rejected, StepOutcome.Changes, "No BPM · No rating", "No BPM · 1 star", null, 1), plan[1]);
+        Assert.Equal(new DataStep(plain, StepOutcome.Stays, "No BPM · No rating", "Stays: no BPM in GZJam yet, no heart in GZJam"), plan[2]);
+        Assert.Equal(new DataStep(same, StepOutcome.AlreadyRight, "BPM 138 · 4 stars", "Already right"), plan[3]);
+        Assert.Equal(new DataStep(flac, StepOutcome.Changes, "No BPM · No rating", "BPM 132 · 5 stars", 131.6, 5), plan[4]);   // FLAC keeps whole BPMs
 
         var hearts = GZJamDataJob.Plan([Song(loved)], bpm: false, hearts: true);
-        Assert.Equal(new DataStep(loved, DataOutcome.Changes, "No rating", "5 stars", null, 5), hearts[0]);
+        Assert.Equal(new DataStep(loved, StepOutcome.Changes, "No rating", "5 stars", null, 5), hearts[0]);
     }
 
     [Fact]
