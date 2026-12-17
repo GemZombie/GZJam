@@ -58,6 +58,13 @@ GZCrate (#76):
   *Look up on MusicBrainz* gives each song its own year where its recording came out before the
   album, so a 1975 collection of Louis Jordan's records tags *Caldonia* 1945, not 1975 (a box to
   untick if you'd rather have the album's year on every song).
+  *Whole collection*, at the top of the album list, opens every album listed as one, so the tag
+  panel and every tool work on all of them at once: your whole collection, or with *Only albums
+  to fix* or a filter on, just those albums. The previews list the files album by album, and a
+  big one is worked out while you wait, without the window freezing. A job over many files says
+  how far it's got in the status bar, and *Stop* stops it after the file it's on (it stops by
+  itself if GZJam opens); the files done stay done, *Undo* puts them back, and doing it again
+  goes on from where it stopped. *Number tracks* numbers each album from 1.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 

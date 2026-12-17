@@ -31,12 +31,15 @@ internal sealed class TagSave
     /// <summary>The covers saved into albums' folders.</summary>
     public int CoversSaved => _covers.Count;
 
+    /// <summary>Stopped before the last file (Stop, or GZJam opening): the files not reached keep their changes waiting.</summary>
+    public bool Stopped { get; private set; }
+
     /// <summary>
     /// Writes <paramref name="changes"/> (by file) and updates the library; with <paramref name="covers"/>,
     /// saves each as its folder's picture too (never over one that's there). Run off the UI thread.
     /// </summary>
     public static TagSave Write(LibraryDatabase database, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> changes,
-        IEnumerable<(string Folder, byte[] Picture)>? covers = null)
+        IEnumerable<(string Folder, byte[] Picture)>? covers = null, IProgress<int>? progress = null, CancellationToken stop = default)
     {
         var save = new TagSave(database);
         var failed = new List<(string, string)>();
@@ -57,8 +60,15 @@ internal sealed class TagSave
                 failed.Add((path, e is UnauthorizedAccessException ? "the folder can't be written to" : "the picture couldn't be saved"));
             }
         }
+        int done = 0;
         foreach (var (path, fields) in changes)
         {
+            if (stop.IsCancellationRequested)
+            {
+                save.Stopped = true;
+                break;
+            }
+            progress?.Report(++done);
             var old = TagWriter.ReadFields(path, fields.Keys);
             if (old is null || FileVersion.Of(path) is not { } version)
             {
@@ -82,7 +92,7 @@ internal sealed class TagSave
     }
 
     /// <summary>Puts every file written back as it was, and GZJam's edits for them. The files that couldn't be. Run off the UI thread.</summary>
-    public IReadOnlyList<(string Path, string Why)> Undo()
+    public IReadOnlyList<(string Path, string Why)> Undo(IProgress<int>? progress = null)
     {
         var failed = new List<(string, string)>();
         foreach (string cover in _covers)
@@ -96,8 +106,10 @@ internal sealed class TagSave
                 failed.Add((cover, "the picture couldn't be taken away"));
             }
         }
+        int done = 0;
         foreach (var (path, old) in _fileBefore)
         {
+            progress?.Report(++done);
             if (FileVersion.Of(path) is not { } version)
             {
                 failed.Add((path, "the file isn't there"));

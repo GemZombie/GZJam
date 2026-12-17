@@ -7,6 +7,9 @@ internal sealed record RenameStep(SongRow Song, string? To, string? Why)
 {
     public string Now => Song.Path;
 
+    /// <summary>Its folder now, as the preview's groups show it.</summary>
+    public string Folder => Previews.FolderOf(Song.Path);
+
     /// <summary>The new name as the preview shows it: under the music folder when it moves, else just the name.</summary>
     public string Shown { get; init; } = "";
 
@@ -45,6 +48,9 @@ internal sealed class FileRename
 
     /// <summary>Folder pictures copied to the songs' new folders.</summary>
     public int CoversCopied => _coversCopied.Count;
+
+    /// <summary>Stopped before the last file (Stop, or GZJam opening).</summary>
+    public bool Stopped { get; private set; }
 
     private static StringComparer PathComparer => OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 
@@ -94,17 +100,18 @@ internal sealed class FileRename
     /// so any order works. Folders left empty go, never a music folder itself. Run off the
     /// window's thread.
     /// </summary>
-    public static FileRename Run(LibraryDatabase database, IReadOnlyList<RenameStep> steps, IReadOnlyList<LibraryRoot> roots)
+    public static FileRename Run(LibraryDatabase database, IReadOnlyList<RenameStep> steps, IReadOnlyList<LibraryRoot> roots,
+        IProgress<int>? progress = null, CancellationToken stop = default)
     {
         var rename = new FileRename(database, roots);
         var failed = new List<(string, string)>();
-        rename.Move(steps.Where(s => s.Moves).Select(s => (s.Song.Path, s.To!)).ToList(), failed, copyCovers: true);
+        rename.Stopped = rename.Move(steps.Where(s => s.Moves).Select(s => (s.Song.Path, s.To!)).ToList(), failed, copyCovers: true, progress, stop);
         rename.NotRenamed = failed;
         return rename;
     }
 
     /// <summary>Puts every file renamed back, and the library with them. The files that couldn't be. Run off the window's thread.</summary>
-    public IReadOnlyList<(string Path, string Why)> Undo()
+    public IReadOnlyList<(string Path, string Why)> Undo(IProgress<int>? progress = null)
     {
         var failed = new List<(string, string)>();
         foreach (string cover in _coversCopied)
@@ -121,7 +128,7 @@ internal sealed class FileRename
         _coversCopied.Clear();
         var back = _done.Select(d => (d.To, d.From)).Reverse().ToList();
         _done.Clear();
-        Move(back, failed, copyCovers: false);
+        Move(back, failed, copyCovers: false, progress);
         _done.Clear();
         return failed;
     }
@@ -133,11 +140,16 @@ internal sealed class FileRename
         public string To { get; } = to;
     }
 
-    private void Move(List<(string From, string To)> moves, List<(string, string)> failed, bool copyCovers)
+    /// <summary>Makes the moves, telling <paramref name="progress"/> how many are done. Whether it stopped before the last.</summary>
+    private bool Move(List<(string From, string To)> moves, List<(string, string)> failed, bool copyCovers,
+        IProgress<int>? progress = null, CancellationToken stop = default)
     {
         var left = new HashSet<string>(PathComparer);
         var pending = moves.Select(m => new Pending(m.From, m.To)).ToList();
-        bool Blocked(Pending p) => !PathComparer.Equals(p.From, p.To) && pending.Any(q => q != p && PathComparer.Equals(q.From, p.To));
+        var leaving = pending.Select(p => p.From).ToHashSet(PathComparer);
+        bool Blocked(Pending p) => !PathComparer.Equals(p.From, p.To) && leaving.Contains(p.To);
+        int done = 0;
+        bool stopped = false;
         void Finish(Pending p)
         {
             _done.Add((p.Original, p.To));
@@ -152,20 +164,29 @@ internal sealed class FileRename
         }
 
         // Those whose new name is free (or freed by one before them), as long as that helps…
-        for (bool moved = true; moved && pending.Count > 0;)
+        for (bool moved = true; moved && pending.Count > 0 && !stopped;)
         {
             moved = false;
-            foreach (var p in pending.ToList())
+            var waiting = new List<Pending>();
+            foreach (var p in pending)
             {
-                if (Blocked(p))
+                stopped = stopped || stop.IsCancellationRequested;
+                if (stopped || Blocked(p))
+                {
+                    waiting.Add(p);
                     continue;
-                pending.Remove(p);
+                }
+                leaving.Remove(p.From);
                 moved = true;
                 if (TryMove(p.From, p.To, failed))
                     Finish(p);
+                progress?.Report(++done);
             }
+            pending = waiting;
         }
         // …then the rest are names swapped among themselves: each out of the way first.
+        if (stopped)
+            pending.Clear();
         foreach (var p in pending)
         {
             string through = Free(p.From + ".gzcrate", File.Exists);
@@ -181,11 +202,13 @@ internal sealed class FileRename
                 Finish(p);
             else if (TryMove(p.From, p.Original, failed))   // back where it was rather than under a strange name
                 _database.RenameSongFiles([(p.From, p.Original)]);
+            progress?.Report(++done);
         }
 
         // Folders left with nothing in them go; ones still holding anything (a picture, a .cue) stay.
         foreach (string folder in left.OrderByDescending(f => f.Length))
             RemoveIfEmpty(folder);
+        return stopped;
     }
 
     private static bool TryMove(string from, string to, List<(string, string)> failed)

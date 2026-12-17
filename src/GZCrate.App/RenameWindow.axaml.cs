@@ -16,6 +16,7 @@ public partial class RenameWindow : Window
     private readonly IReadOnlyList<SongRow> _songs = [];
     private readonly IReadOnlyList<LibraryRoot> _roots = [];
     private readonly DispatcherTimer _typing = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly PlanWork<RenameStep> _work = new();
 
     public RenameWindow() => InitializeComponent();
 
@@ -43,9 +44,13 @@ public partial class RenameWindow : Window
         CancelButton.Click += (_, _) => Close(null);
         RenameButton.Click += (_, _) => Use();
         PatternBox.Text = LastPattern;
+        Closed += (_, _) => _work.Stop();
         ShowPlan();
         Opened += (_, _) => PatternBox.Focus();
     }
+
+    /// <summary>Done when the plan is shown (tests wait on it).</summary>
+    internal Task Planned => _work.Ready;
 
     /// <summary>The plan for the pattern as it is (tests read it).</summary>
     internal IReadOnlyList<RenameStep> Plan { get; private set; } = [];
@@ -68,13 +73,22 @@ public partial class RenameWindow : Window
         string pattern = PatternBox.Text ?? "";
         if (FileNamePattern.Problem(pattern) is { } problem)
         {
+            _work.Stop();
             Plan = [];
             ShowSteps();
             SummaryText.Text = problem;
             RenameButton.IsEnabled = false;
             return;
         }
-        Plan = FileRename.Plan(pattern, _songs, _roots);
+        RenameButton.IsEnabled = false;
+        var roots = _roots;
+        // In one piece: two songs from different folders may be going to the same new name.
+        _work.Start(_songs, songs => FileRename.Plan(pattern, songs, roots), Show, working => SummaryText.Text = working, byFolder: false);
+    }
+
+    private void Show(IReadOnlyList<RenameStep> plan)
+    {
+        Plan = plan;
         ShowSteps();
         int moves = Plan.Count(s => s.Moves), right = Plan.Count(s => s.AlreadyRight);
         var stays = Plan.Where(s => s.To is null).ToList();
@@ -82,17 +96,17 @@ public partial class RenameWindow : Window
         if (right > 0)
             parts.Add($"{right:N0} already right");
         if (stays.Count > 0)
-            parts.Add($"{stays.Count:N0} stay ({string.Join(", ", stays.Select(s => s.Why).Distinct())})");
+            parts.Add($"{stays.Count:N0} stay ({Previews.Reasons(stays.Select(s => s.Why!))})");
         SummaryText.Text = string.Join(" · ", parts);
         RenameButton.IsEnabled = moves > 0;
     }
 
     private void ShowSteps() =>
-        Preview.ItemsSource = OnlyChanges.IsChecked == true ? Plan.Where(s => !s.AlreadyRight).ToList() : Plan;
+        Preview.ItemsSource = Previews.Grouped(OnlyChanges.IsChecked == true ? Plan.Where(s => !s.AlreadyRight).ToList() : Plan, s => s.Song.Path);
 
     internal void Use()
     {
-        if (!Plan.Any(s => s.Moves))
+        if (_work.Busy || !Plan.Any(s => s.Moves))
             return;
         LastPattern = PatternBox.Text ?? LastPattern;
         Result = Plan;

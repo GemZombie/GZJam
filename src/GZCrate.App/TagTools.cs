@@ -9,6 +9,9 @@ namespace GZCrate.App;
 internal sealed record TagChange(SongRow Song, string Field, string? Now, string? WillBe)
 {
     public string SongName => Song.Title ?? Song.FileName;
+
+    /// <summary>Its folder, as the preview's groups show it.</summary>
+    public string Folder => Previews.FolderOf(Song.Path);
     public string Tag => SongFields.Describe(Field);
 
     /// <summary>What the preview shows it'll be: the new value, or that the tag is taken off.</summary>

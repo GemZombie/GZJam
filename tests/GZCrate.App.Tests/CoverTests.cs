@@ -111,7 +111,7 @@ public sealed class CoverTests : IDisposable
             plan.Select(s => (s.Outcome, s.Now, s.WillBe)));
         Assert.Equal(CoverOutcome.Changes, CoverJob.Plan(paths, CoverTask.IntoSongs, replace: true, 1000)[1].Outcome);
 
-        var job = CoverJob.Run(_database, CoverTask.IntoSongs, 1000, plan);
+        var job = CoverJob.Run(_database, CoverTask.IntoSongs, 1000, plan, stop: Token);
         Assert.Equal(1, job.Changed);
         Assert.Equal([folderPicture], Pictures(bare));
         Assert.Equal([own], Pictures(covered));
@@ -141,7 +141,7 @@ public sealed class CoverTests : IDisposable
             ],
             plan.Select(s => (s.Name, s.Outcome, s.WillBe)));
 
-        var job = CoverJob.Run(_database, CoverTask.ToFolder, 1000, plan);
+        var job = CoverJob.Run(_database, CoverTask.ToFolder, 1000, plan, stop: Token);
         string saved = Path.Combine(_music, "Jump", "folder.jpg");
         Assert.Equal(cover, File.ReadAllBytes(saved));
         Assert.Empty(job.Paths);   // no song changed

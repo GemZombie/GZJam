@@ -7,6 +7,7 @@ namespace GZCrate.App;
 internal sealed record TagKindRow(TagKindStep Step)
 {
     public string File => Path.GetFileName(Step.Path);
+    public string Folder => Previews.FolderOf(Step.Path);
     public string Now => Step.Now;
     public string WillBe => Step.WillBe;
 }
@@ -23,6 +24,7 @@ public partial class TagKindsWindow : Window
     private static bool s_takeOffOld = true;
 
     private readonly IReadOnlyList<SongRow> _songs = [];
+    private readonly PlanWork<TagKindStep> _work = new();
 
     public TagKindsWindow() => InitializeComponent();
 
@@ -37,8 +39,12 @@ public partial class TagKindsWindow : Window
         OnlyChanges.IsCheckedChanged += (_, _) => ShowSteps();
         CancelButton.Click += (_, _) => Close(null);
         ChangeButton.Click += (_, _) => Use();
+        Closed += (_, _) => _work.Stop();
         ShowPlan();
     }
+
+    /// <summary>Done when the plan is shown (tests wait on it).</summary>
+    internal Task Planned => _work.Ready;
 
     /// <summary>The ID3v2 version chosen: 3 or 4.</summary>
     internal int Version => VersionBox.SelectedIndex == 1 ? 4 : 3;
@@ -53,7 +59,14 @@ public partial class TagKindsWindow : Window
     internal void ShowPlan()
     {
         bool takeOff = TakeOffOld.IsChecked == true;
-        Plan = _songs.Select(s => Mp3TagKinds.Plan(s.Path, Version, takeOff)).ToList();
+        int version = Version;
+        ChangeButton.IsEnabled = false;
+        _work.Start(_songs, part => part.Select(s => Mp3TagKinds.Plan(s.Path, version, takeOff)).ToList(), Show, working => SummaryText.Text = working);
+    }
+
+    private void Show(IReadOnlyList<TagKindStep> plan)
+    {
+        Plan = plan;
         ShowSteps();
         int changes = Plan.Count(s => s.Outcome == TagKindOutcome.Changes), right = Plan.Count(s => s.Outcome == TagKindOutcome.AlreadyRight);
         var stays = Plan.Where(s => s.Outcome == TagKindOutcome.Stays).ToList();
@@ -61,18 +74,18 @@ public partial class TagKindsWindow : Window
         if (right > 0)
             parts.Add($"{right:N0} already right");
         if (stays.Count > 0)
-            parts.Add($"{stays.Count:N0} stay ({string.Join(", ", stays.Select(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal)).Distinct())})");
+            parts.Add($"{stays.Count:N0} stay ({Previews.Reasons(stays.Select(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal)))})");
         SummaryText.Text = string.Join(" · ", parts);
         ChangeButton.IsEnabled = changes > 0;
     }
 
     private void ShowSteps() =>
-        Preview.ItemsSource = (OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == TagKindOutcome.Changes) : Plan)
-            .Select(s => new TagKindRow(s)).ToList();
+        Preview.ItemsSource = Previews.Grouped((OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == TagKindOutcome.Changes) : Plan)
+            .Select(s => new TagKindRow(s)).ToList(), r => r.Step.Path);
 
     internal void Use()
     {
-        if (!Plan.Any(s => s.Outcome == TagKindOutcome.Changes))
+        if (_work.Busy || !Plan.Any(s => s.Outcome == TagKindOutcome.Changes))
             return;
         s_version = Version;
         s_takeOffOld = TakeOffOld.IsChecked == true;

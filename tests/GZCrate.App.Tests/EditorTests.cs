@@ -127,7 +127,7 @@ public sealed class EditorTests : IDisposable
         }
         SongTools.NumbersFromFileNames(rows);
 
-        var save = TagSave.Write(_database, rows.ToDictionary(r => r.Path, r => r.Pending));
+        var save = TagSave.Write(_database, rows.ToDictionary(r => r.Path, r => r.Pending), stop: Token);
         Assert.Equal(3, save.Written);
         Assert.Empty(save.NotWritten);
         var tags = TagsOf(second);

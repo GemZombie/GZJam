@@ -12,6 +12,7 @@ public partial class TrackNumbersWindow : Window
     private static bool s_twoDigits = true, s_fillIn = true;
 
     private readonly IReadOnlyList<SongRow> _songs = [];
+    private readonly PlanWork<TrackStep> _work = new();
 
     public TrackNumbersWindow() => InitializeComponent();
 
@@ -26,8 +27,12 @@ public partial class TrackNumbersWindow : Window
         OnlyChanges.IsCheckedChanged += (_, _) => ShowSteps();
         CancelButton.Click += (_, _) => Close(null);
         WriteButton.Click += (_, _) => Use();
+        Closed += (_, _) => _work.Stop();
         ShowPlan();
     }
+
+    /// <summary>Done when the plan is shown (tests wait on it).</summary>
+    internal Task Planned => _work.Ready;
 
     /// <summary>The plan for the choices as they are (tests read it).</summary>
     internal IReadOnlyList<TrackStep> Plan { get; private set; } = [];
@@ -39,7 +44,20 @@ public partial class TrackNumbersWindow : Window
     internal void ShowPlan()
     {
         bool twoDigits = TwoDigitsBox.IsChecked == true, fillIn = FillInBox.IsChecked == true;
-        Plan = twoDigits || fillIn ? TrackNumberJob.Plan(_songs.Select(s => s.Path).ToList(), twoDigits, fillIn) : [];
+        WriteButton.IsEnabled = false;
+        if (!twoDigits && !fillIn)
+        {
+            _work.Stop();
+            Show([], false);
+            return;
+        }
+        _work.Start(_songs, part => TrackNumberJob.Plan(part.Select(s => s.Path).ToList(), twoDigits, fillIn),
+            plan => Show(plan, true), working => SummaryText.Text = working);
+    }
+
+    private void Show(IReadOnlyList<TrackStep> plan, bool chosen)
+    {
+        Plan = plan;
         ShowSteps();
         int changes = Plan.Count(s => s.Outcome == StepOutcome.Changes), right = Plan.Count(s => s.Outcome == StepOutcome.AlreadyRight);
         var stays = Plan.Where(s => s.Outcome == StepOutcome.Stays).ToList();
@@ -48,16 +66,16 @@ public partial class TrackNumbersWindow : Window
             parts.Add($"{right:N0} already right");
         if (stays.Count > 0)
             parts.Add($"{stays.Count:N0} stay");
-        SummaryText.Text = twoDigits || fillIn ? string.Join(" · ", parts) : "Choose two digits, numbering the songs that have none, or both.";
+        SummaryText.Text = chosen ? string.Join(" · ", parts) : "Choose two digits, numbering the songs that have none, or both.";
         WriteButton.IsEnabled = changes > 0;
     }
 
     private void ShowSteps() =>
-        Preview.ItemsSource = OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == StepOutcome.Changes).ToList() : Plan;
+        Preview.ItemsSource = Previews.Grouped(OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == StepOutcome.Changes).ToList() : Plan, s => s.Path);
 
     internal void Use()
     {
-        if (!Plan.Any(s => s.Outcome == StepOutcome.Changes))
+        if (_work.Busy || !Plan.Any(s => s.Outcome == StepOutcome.Changes))
             return;
         s_twoDigits = TwoDigitsBox.IsChecked == true;
         s_fillIn = FillInBox.IsChecked == true;

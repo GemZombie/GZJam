@@ -148,3 +148,9 @@ internal sealed record Album(
             .Select(x => x.c).ToList();
     }
 }
+
+/// <summary>
+/// The entry above the albums (#76): every album listed, as one, so the tools and the tag panel
+/// work on a whole collection, on all the albums to fix, or on all those a filter finds.
+/// </summary>
+internal sealed record WholeCollection(string Name, string Summary);

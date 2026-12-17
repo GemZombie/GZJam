@@ -100,7 +100,7 @@ public sealed class GZJamDataTests : IDisposable
         _database.SetRating([flac], Rating.Rejected);
         byte[] before = File.ReadAllBytes(loved), flacBefore = File.ReadAllBytes(flac);
 
-        var job = GZJamDataJob.Run(_database, GZJamDataJob.Plan([Song(loved), Song(flac)], bpm: true, hearts: true));
+        var job = GZJamDataJob.Run(_database, GZJamDataJob.Plan([Song(loved), Song(flac)], bpm: true, hearts: true), stop: Token);
 
         Assert.Equal(2, job.Changed);
         Assert.Empty(job.NotChanged);

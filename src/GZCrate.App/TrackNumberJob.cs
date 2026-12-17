@@ -9,6 +9,9 @@ namespace GZCrate.App;
 internal sealed record TrackStep(string Path, StepOutcome Outcome, string Now, string WillBe, int? Number = null)
 {
     public string Name => System.IO.Path.GetFileName(Path);
+
+    /// <summary>Its folder, as the preview's groups show it.</summary>
+    public string Folder => Previews.FolderOf(Path);
 }
 
 /// <summary>
@@ -116,10 +119,10 @@ internal static class TrackNumberJob
     // ───────────── Doing it ─────────────
 
     /// <summary>Writes every step that changes. Run off the window's thread.</summary>
-    public static TagJob Run(LibraryDatabase database, IReadOnlyList<TrackStep> plan) =>
+    public static TagJob Run(LibraryDatabase database, IReadOnlyList<TrackStep> plan, IProgress<int>? progress = null, CancellationToken stop = default) =>
         TagJob.Run(database, plan.Where(s => s.Outcome == StepOutcome.Changes).Select(step => (step.Path, (Func<TagLib.File, bool>)(file =>
         {
             Write(file, step.Number!.Value);
             return true;
-        }))));
+        }))), progress, stop);
 }

@@ -44,7 +44,7 @@ public partial class CaseWindow : Window
     internal void ShowChanges()
     {
         Changes = TagTools.FixCase(_songs, _fields.Chosen, Style, OnlyShouting.IsChecked == true, KeepBox.Text ?? "");
-        Preview.ItemsSource = Changes;
+        Preview.ItemsSource = Previews.Grouped(Changes, c => c.Song.Path);
         SummaryText.Text = FieldChoice.Summary(Changes, _songs.Count, _fields.Chosen.Count == 0 ? "Tick the tags to fix." : null);
         TakeButton.IsEnabled = Changes.Count > 0;
     }
