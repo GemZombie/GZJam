@@ -18,32 +18,6 @@ public enum TagKindOutcome
 /// <summary>One file in the plan: its kinds of tag now ("ID3v2.4 + ID3v1"), and what they'll be, or why it stays.</summary>
 public sealed record TagKindStep(string Path, TagKindOutcome Outcome, string Now, string WillBe);
 
-/// <summary>A file's tags as they were before they were made one kind, to put back (Undo).</summary>
-public sealed class TagKindBackup
-{
-    internal TagKindBackup(string path, byte[] head, byte[] tail, long audioLength, FileVersion before, FileVersion written)
-    {
-        Path = path;
-        Head = head;
-        Tail = tail;
-        AudioLength = audioLength;
-        Before = before;
-        Written = written;
-    }
-
-    public string Path { get; }
-
-    /// <summary>The file as it was before.</summary>
-    public FileVersion Before { get; }
-
-    /// <summary>The file as it was written: it's put back only while it's still like this.</summary>
-    public FileVersion Written { get; }
-
-    internal byte[] Head { get; }
-    internal byte[] Tail { get; }
-    internal long AudioLength { get; }
-}
-
 /// <summary>
 /// One kind of tag in every MP3 (GZCrate, #76), as DJs do in Mp3tag: one ID3v2 version (2.3 is
 /// read by everything, Windows Explorer and old players too; 2.4 for those who want it), and the
@@ -79,68 +53,11 @@ public static class Mp3TagKinds
     /// <paramref name="takeOffOld"/>. The backup to put it back, or why it couldn't be done
     /// ("the file is read-only"); neither when there was nothing to change.
     /// </summary>
-    public static (TagKindBackup? Backup, string? Why) Make(string path, int version, bool takeOffOld)
-    {
-        try
-        {
-            if (FileVersion.Of(path) is not { } before)
-                return (null, "the file isn't there");
-            if (IsReadOnly(path))
-                return (null, "the file is read-only");
-            byte[] original = System.IO.File.ReadAllBytes(path);
-            byte[] changed;
-            int start, end;
-            using (var stream = new MemoryStream())
-            {
-                stream.Write(original);
-                stream.Position = 0;
-                using (var file = TagLib.File.Create(new InMemory(path, stream)))
-                {
-                    if (file.Writeable is false || file.PossiblyCorrupt)
-                        return (null, "GZCrate can't safely write this file's tags");
-                    if (Apply(file, version, takeOffOld).Outcome != TagKindOutcome.Changes)
-                        return (null, null);
-                    (start, end) = ((int)file.InvariantStartPosition, (int)file.InvariantEndPosition);
-                    file.Save();
-                }
-                changed = stream.ToArray();
-            }
-            if (Audio(path, changed) is not var (newStart, newEnd)
-                || !changed.AsSpan(newStart, newEnd - newStart).SequenceEqual(original.AsSpan(start, end - start)))
-                return (null, "GZCrate couldn't change its tags without touching the music");
-            if (FileVersion.Of(path) != before)
-                return (null, "another program changed it meanwhile");
-            Replace(path, changed);
-            return (new TagKindBackup(path, original[..start], original[end..], end - start, before, FileVersion.Of(path) ?? before), null);
-        }
-        catch (Exception e) when (Why(e) is not null)
-        {
-            return (null, Why(e));
-        }
-    }
+    public static (TagBackup? Backup, string? Why) Make(string path, int version, bool takeOffOld) =>
+        SafeTagWrite.Make(path, file => Apply(file, version, takeOffOld).Outcome == TagKindOutcome.Changes);
 
     /// <summary>Puts the file's old tags back, around its music as it is now. Null if it worked; else why not.</summary>
-    public static string? Restore(TagKindBackup backup)
-    {
-        try
-        {
-            if (FileVersion.Of(backup.Path) is not { } now)
-                return "the file isn't there";
-            if (now != backup.Written)
-                return "it changed since";
-            if (IsReadOnly(backup.Path))
-                return "the file is read-only";
-            byte[] bytes = System.IO.File.ReadAllBytes(backup.Path);
-            if (Audio(backup.Path, bytes) is not var (start, end) || end - start != backup.AudioLength)
-                return "it changed since";
-            Replace(backup.Path, [.. backup.Head, .. bytes.AsSpan(start, end - start), .. backup.Tail]);
-            return null;
-        }
-        catch (Exception e) when (Why(e) is not null)
-        {
-            return Why(e);
-        }
-    }
+    public static string? Restore(TagBackup backup) => SafeTagWrite.Restore(backup);
 
     // ───────────── The change, in memory ─────────────
 
@@ -287,79 +204,5 @@ public static class Mp3TagKinds
         if (disk.HasFlag(TagTypes.RiffInfo))
             kinds.Add("RIFF info");
         return kinds.Count == 0 ? "No tags" : string.Join(" + ", kinds);
-    }
-
-    // ───────────── The file ─────────────
-
-    /// <summary>Where the music is in a file's bytes: after the tags at its start, before those at its end.</summary>
-    private static (int Start, int End)? Audio(string path, byte[] bytes)
-    {
-        try
-        {
-            using var stream = new MemoryStream(bytes, writable: false);
-            using var file = TagLib.File.Create(new InMemory(path, stream), ReadStyle.None);
-            return ((int)file.InvariantStartPosition, (int)file.InvariantEndPosition);
-        }
-        catch (Exception e) when (e is UnsupportedFormatException or CorruptFileException or ArgumentException or InvalidOperationException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Puts <paramref name="bytes"/> in <paramref name="path"/>'s place: written in full beside it
-    /// first, then moved over it, so the file is whole, old or new, however it ends.
-    /// </summary>
-    private static void Replace(string path, byte[] bytes)
-    {
-        string temp = path + ".gzcrate";
-        for (int n = 2; System.IO.File.Exists(temp); n++)
-            temp = $"{path}.gzcrate{n}";
-        try
-        {
-            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
-            {
-                stream.Write(bytes);
-                stream.Flush(flushToDisk: true);
-            }
-            if (!OperatingSystem.IsWindows())
-                System.IO.File.SetUnixFileMode(temp, System.IO.File.GetUnixFileMode(path));
-            BusyFile.Replace(temp, path);
-        }
-        catch
-        {
-            try
-            {
-                System.IO.File.Delete(temp);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // A stray copy beside the song does no harm; the song is as it was.
-            }
-            throw;
-        }
-    }
-
-    private static bool IsReadOnly(string path) =>
-        System.IO.File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)
-        || (!OperatingSystem.IsWindows() && !System.IO.File.GetUnixFileMode(path).HasFlag(UnixFileMode.UserWrite));
-
-    /// <summary>Why it failed, as the DJ reads it; null for a failure nobody expects (thrown on).</summary>
-    private static string? Why(Exception e) => e switch
-    {
-        UnauthorizedAccessException => "its folder can't be written to",
-        IOException => "the file couldn't be written (another program may have it open, or its drive can't be written to)",
-        UnsupportedFormatException or CorruptFileException or NotImplementedException or NotSupportedException
-            or ArgumentException or InvalidOperationException => "GZCrate can't write this kind of file's tags",
-        _ => null,
-    };
-
-    /// <summary>A file's bytes in memory, for TagLib# to read and save into.</summary>
-    private sealed class InMemory(string name, Stream stream) : TagLib.File.IFileAbstraction
-    {
-        public string Name => name;
-        public Stream ReadStream => stream;
-        public Stream WriteStream => stream;
-        public void CloseStream(Stream stream) { }
     }
 }

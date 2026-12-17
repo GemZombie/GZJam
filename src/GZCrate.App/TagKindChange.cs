@@ -13,7 +13,7 @@ internal sealed record TagKindChoice(int Version, bool TakeOffOld, IReadOnlyList
 internal sealed class TagKindChange
 {
     private readonly LibraryDatabase _database;
-    private readonly List<TagKindBackup> _done = [];
+    private readonly List<TagBackup> _done = [];
 
     private TagKindChange(LibraryDatabase database) => _database = database;
 

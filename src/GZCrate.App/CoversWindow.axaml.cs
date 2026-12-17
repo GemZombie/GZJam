@@ -1,0 +1,92 @@
+using Avalonia.Controls;
+
+namespace GZCrate.App;
+
+/// <summary>What the Covers window closes with: the job, and the plan for it.</summary>
+internal sealed record CoverChoice(CoverTask Task, int Longest, IReadOnlyList<CoverStep> Steps);
+
+/// <summary>
+/// Covers (#76): the folder's picture put into every song chosen, or a song's cover saved as the
+/// folder's picture, or covers too big made smaller; every file's change shown before anything
+/// is written. Closes with the choice to carry out, or null for Cancel.
+/// </summary>
+public partial class CoversWindow : Window
+{
+    // Kept while GZCrate is open, offered again next time.
+    private static CoverTask s_task = CoverTask.IntoSongs;
+    private static bool s_replace;
+    private static int s_longest = 1000;
+
+    private readonly IReadOnlyList<SongRow> _songs = [];
+
+    public CoversWindow() => InitializeComponent();
+
+    internal CoversWindow(IReadOnlyList<SongRow> songs) : this()
+    {
+        _songs = songs;
+        Title = songs.Count == 1 ? "Covers of 1 song" : $"Covers of {songs.Count:N0} songs";
+        SizeBox.ItemsSource = CoverImages.Sizes.Select(s => $"{s:N0} px").ToList();
+        SizeBox.SelectedIndex = Math.Max(0, CoverImages.Sizes.ToList().IndexOf(s_longest));
+        TaskBox.SelectedIndex = (int)s_task;
+        ReplaceCovers.IsChecked = s_replace;
+        TaskBox.SelectionChanged += (_, _) => ShowPlan();
+        ReplaceCovers.IsCheckedChanged += (_, _) => ShowPlan();
+        SizeBox.SelectionChanged += (_, _) => ShowPlan();
+        OnlyChanges.IsCheckedChanged += (_, _) => ShowSteps();
+        CancelButton.Click += (_, _) => Close(null);
+        ChangeButton.Click += (_, _) => Use();
+        ShowPlan();
+    }
+
+    internal CoverTask Job => TaskBox.SelectedIndex is >= 0 and <= 2 ? (CoverTask)TaskBox.SelectedIndex : CoverTask.IntoSongs;
+
+    internal int Longest => CoverImages.Sizes[Math.Clamp(SizeBox.SelectedIndex, 0, CoverImages.Sizes.Count - 1)];
+
+    /// <summary>The plan for the choices as they are (tests read it).</summary>
+    internal IReadOnlyList<CoverStep> Plan { get; private set; } = [];
+
+    /// <summary>The choice the window closed with; null until Change.</summary>
+    internal CoverChoice? Result { get; private set; }
+
+    /// <summary>Works out what each file would become, and shows it.</summary>
+    internal void ShowPlan()
+    {
+        var task = Job;
+        ReplaceCovers.IsVisible = task == CoverTask.IntoSongs;
+        SizeRow.IsVisible = task == CoverTask.Shrink;
+        NoteText.Text = task switch
+        {
+            CoverTask.IntoSongs => "The picture is the one GZJam shows for the folder: cover.jpg, folder.jpg or front.jpg. Only the songs' pictures change, never the music.",
+            CoverTask.ToFolder => "Saved as folder.jpg beside the songs, where GZJam and other players look for it. The songs don't change.",
+            _ => "Each song's pictures are swapped for smaller copies, which a screen shows just as well. Only the pictures change, never the music.",
+        };
+        ChangeButton.Content = task == CoverTask.ToFolder ? "Save" : "Change";
+        Plan = CoverJob.Plan(_songs.Select(s => s.Path).ToList(), task, ReplaceCovers.IsChecked == true, Longest);
+        ShowSteps();
+        int changes = Plan.Count(s => s.Outcome == CoverOutcome.Changes), right = Plan.Count(s => s.Outcome == CoverOutcome.AlreadyRight);
+        var stays = Plan.Where(s => s.Outcome == CoverOutcome.Stays).ToList();
+        string what = task == CoverTask.ToFolder ? "folder picture" : "file";
+        var parts = new List<string> { changes == 1 ? $"1 {what} will {(task == CoverTask.ToFolder ? "be saved" : "change")}"
+            : $"{changes:N0} {what}s will {(task == CoverTask.ToFolder ? "be saved" : "change")}" };
+        if (right > 0)
+            parts.Add(task == CoverTask.ToFolder ? $"{right:N0} {(right == 1 ? "folder has" : "folders have")} one" : $"{right:N0} already right");
+        if (stays.Count > 0)
+            parts.Add($"{stays.Count:N0} stay ({string.Join(", ", stays.Select(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal)).Distinct())})");
+        SummaryText.Text = string.Join(" · ", parts);
+        ChangeButton.IsEnabled = changes > 0;
+    }
+
+    private void ShowSteps() =>
+        Preview.ItemsSource = OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == CoverOutcome.Changes).ToList() : Plan;
+
+    internal void Use()
+    {
+        if (!Plan.Any(s => s.Outcome == CoverOutcome.Changes))
+            return;
+        s_task = Job;
+        s_replace = ReplaceCovers.IsChecked == true;
+        s_longest = Longest;
+        Result = new CoverChoice(Job, Longest, Plan);
+        Close(Result);
+    }
+}

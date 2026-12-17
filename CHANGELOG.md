@@ -39,12 +39,16 @@ GZCrate (#76):
   `%track% - %artist% - %title%` (the one most names fit is offered), or
   `%albumartist%/%album%/%track% - %title%` to read the folders too; every change shows first,
   and it can fill only the tags the songs haven't got.
+  *Covers* puts the folder's picture (cover.jpg, folder.jpg) into each song, or saves a song's
+  cover as the folder's picture where there's none, or makes big covers smaller (a 3000-pixel
+  scan in every song becomes 1,000 pixels, and the files shrink with it); every file shows first,
+  only the pictures change, never the music, and *Undo* puts them back.
   On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 
 Changed:
 
-- **Writing tags into an MP3** no longer adds an old ID3v1 tag to a file that has none.
+- **Writing tags into an MP3 or AAC file** no longer adds an old ID3v1 tag to a file that has none.
 
 ## 1.12.0 (2026-12-10)
 
