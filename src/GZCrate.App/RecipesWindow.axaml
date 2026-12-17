@@ -1,0 +1,65 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        x:Class="GZCrate.App.RecipesWindow"
+        Title="Recipes"
+        Icon="/Assets/gzcrate.png"
+        Width="860" Height="520" MinWidth="640" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- Recipes: tools and their choices saved by name, run in one go (#76) -->
+  <DockPanel Margin="14">
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+      <TextBlock Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"
+                 Text="Run a recipe from Tools › Recipes on the songs selected: one album, or the whole collection. Every change shows first." />
+      <Button x:Name="CloseButton" Grid.Column="1" Classes="accent" Content="Close" IsCancel="True" Margin="12,0,0,0" MinWidth="90" />
+    </Grid>
+
+    <Grid ColumnDefinitions="220,14,*">
+      <!-- The recipes -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+          <Button x:Name="NewButton" Content="New" MinWidth="70" />
+          <Button x:Name="DeleteButton" Content="Delete" MinWidth="70" />
+        </StackPanel>
+        <ListBox x:Name="RecipeList" Classes="plain">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="app:Recipe">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,2" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- The one chosen -->
+      <DockPanel x:Name="RecipePane" Grid.Column="2">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+          <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBox x:Name="NameBox" Grid.Column="1" />
+        </Grid>
+        <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="0,0,0,4" TextWrapping="Wrap"
+                   Text="Steps, in the order they run: tag changes first, then the jobs on files, renaming last." />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+          <Button x:Name="AddButton" Content="Add a step ▾">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft" />
+            </Button.Flyout>
+          </Button>
+          <Button x:Name="ChangeButton" Content="Change…" />
+          <Button x:Name="UpButton" Content="Up" />
+          <Button x:Name="DownButton" Content="Down" />
+          <Button x:Name="RemoveButton" Content="Remove" />
+        </StackPanel>
+        <ListBox x:Name="StepList" Classes="plain">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="app:RecipeStep">
+              <StackPanel Spacing="1" Margin="0,2">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Sentence}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

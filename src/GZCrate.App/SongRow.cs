@@ -59,6 +59,15 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
         Changed(field);
     }
 
+    /// <summary>A copy with the same changes, to try a recipe's steps on without changing this row.</summary>
+    public SongRow Copy()
+    {
+        var copy = new SongRow(Track);
+        foreach (var (field, value) in _pending)
+            copy._pending[field] = value;
+        return copy;
+    }
+
     /// <summary>Forgets every change (Revert), or takes the song as the library has it now (after Save or Undo).</summary>
     public void Reset(Track? now = null)
     {

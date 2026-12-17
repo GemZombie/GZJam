@@ -39,6 +39,9 @@ public partial class MainWindow : Window
     private object? _lastJob;   // the last save (TagSave), rename (FileRename), change of tag kind (TagKindChange) covers (CoverJob) or another job writing into the files (TagJob): what Undo puts back
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
+    private string _recipesFile = RecipeBook.DefaultFile;
+    private List<Recipe> _recipes = [];
+    private readonly List<MenuItem> _recipeItems = [];
 
     /// <summary>For the visual designer.</summary>
     public MainWindow()
@@ -51,6 +54,8 @@ public partial class MainWindow : Window
         ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
         ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
+        ShowRecipeRun = window => window.ShowDialog<RecipePlan?>(this);
+        ShowRecipes = window => window.ShowDialog(this);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null) : this()
@@ -86,6 +91,8 @@ public partial class MainWindow : Window
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         CoversMenu.Click += async (_, _) => await CoversAsync();
         GZJamDataMenu.Click += async (_, _) => await GZJamDataIntoFilesAsync();
+        _recipes = RecipeBook.Load(_recipesFile);
+        ShowRecipeMenus();
         AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
@@ -176,6 +183,26 @@ public partial class MainWindow : Window
 
     /// <summary>Shows Track numbers; tests answer it themselves.</summary>
     internal Func<TrackNumbersWindow, Task<IReadOnlyList<TrackStep>?>> ShowTrackNumbers { get; set; }
+
+    /// <summary>Shows what a recipe will change; tests answer it themselves.</summary>
+    internal Func<RecipeRunWindow, Task<RecipePlan?>> ShowRecipeRun { get; set; }
+
+    /// <summary>Shows the recipes to make and change; tests work it themselves.</summary>
+    internal Func<RecipesWindow, Task> ShowRecipes { get; set; }
+
+    /// <summary>Where the recipes are kept (tests use their own).</summary>
+    internal string RecipesFile
+    {
+        get => _recipesFile;
+        set
+        {
+            _recipesFile = value;
+            _recipes = RecipeBook.Load(value);
+            ShowRecipeMenus();
+        }
+    }
+
+    internal IReadOnlyList<Recipe> Recipes => _recipes;
 
     private static string About =>
         typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -617,11 +644,96 @@ public partial class MainWindow : Window
         });
     }
 
+    // ───────────── Recipes ─────────────
+
+    /// <summary>Tools › Recipes and the toolbar's Recipes: each recipe, then the window to make them.</summary>
+    private void ShowRecipeMenus()
+    {
+        _recipeItems.Clear();
+        foreach (var items in new[] { RecipesMenu.Items, ((MenuFlyout)RecipesButton.Flyout!).Items })
+        {
+            items.Clear();
+            foreach (var recipe in _recipes)
+            {
+                var item = new MenuItem { Header = recipe.Name.Replace("_", "__", StringComparison.Ordinal) };
+                item.Click += async (_, _) => await RunRecipeAsync(recipe);
+                items.Add(item);
+                _recipeItems.Add(item);
+            }
+            if (_recipes.Count > 0)
+                items.Add(new Separator());
+            var make = new MenuItem { Header = "_Make and change recipes…" };
+            make.Click += async (_, _) => await MakeRecipesAsync();
+            items.Add(make);
+        }
+        Refresh();
+    }
+
+    /// <summary>The recipe window: steps chosen in their tools' windows, on the songs selected.</summary>
+    internal Task MakeRecipesAsync()
+    {
+        if (_busy)
+            return Task.CompletedTask;
+        var songs = IsOpen ? Picked() : [];
+        return Working = Run(async () =>
+        {
+            var roots = _database?.GetRoots() ?? [];
+            var window = new RecipesWindow(_recipes, _recipesFile, songs, roots);
+            await ShowRecipes(window);
+            ShowRecipeMenus();
+            if (window.SaveProblem is { } why)
+                StatusText.Text = why;
+        });
+    }
+
+    /// <summary>
+    /// Runs a recipe on the selected songs (#76): every step's change shown first, then all of it
+    /// done in one go, undone in one go.
+    /// </summary>
+    internal Task RunRecipeAsync(Recipe recipe)
+    {
+        if (_database is not { } database || !IsOpen || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        if (recipe.Steps.Count == 0)
+        {
+            StatusText.Text = $"“{recipe.Name}” has no steps yet: add them in Tools › Recipes › Make and change recipes.";
+            return Task.CompletedTask;
+        }
+        if (WhyNotRewrite("run a recipe") is { } why)
+        {
+            StatusText.Text = why;
+            return Task.CompletedTask;
+        }
+        var songs = Picked();
+        return Working = Run(async () =>
+        {
+            var roots = database.GetRoots();
+            if (await ShowRecipeRun(new RecipeRunWindow(recipe, songs, roots)) is not { } plan)
+                return;
+            var job = await Writing($"Running “{recipe.Name}”", plan.Work, (progress, stop) => RecipeJob.Run(database, plan, roots, progress, stop));
+            _last = job;
+            if (job.Rename is { Done.Count: > 0 } rename)
+                await AfterFilesMovedAsync(database, rename.Done, toNew: true, job.Paths);
+            else
+                await ReloadAlbumsAsync(database, job.Paths);
+            int renamed = job.Rename?.Done.Count ?? 0;
+            StatusText.Text = $"Ran “{recipe.Name}”: " + (job.Changed == 0 && renamed == 0 ? "nothing changed."
+                    : string.Join(" and ", new[]
+                    {
+                        job.Changed > 0 ? $"changed {Count(job.Changed, "file")}" : "",
+                        renamed > 0 ? $"renamed {Count(renamed, "file")}" : "",
+                    }.Where(t => t.Length > 0)) + ".")
+                + Failed(job.NotChanged) + StoppedText(job.Stopped);
+        });
+    }
+
     /// <summary>
     /// Files renamed or put back: the albums they left and joined are read again, and the album
-    /// they're in now is opened. Changes not saved in other albums wait as they were.
+    /// they're in now is opened. Changes not saved in other albums wait as they were. The rows of
+    /// other files written (<paramref name="written"/>) take the songs as the library has them now.
     /// </summary>
-    private async Task AfterFilesMovedAsync(LibraryDatabase database, IReadOnlyList<(string From, string To)> moved, bool toNew)
+    private async Task AfterFilesMovedAsync(LibraryDatabase database, IReadOnlyList<(string From, string To)> moved, bool toNew,
+        IReadOnlySet<string>? written = null)
     {
         foreach (var (from, to) in moved)
         {
@@ -632,6 +744,7 @@ public partial class MainWindow : Window
         {
             string now = Path.GetDirectoryName(toNew ? moved[0].To : moved[^1].To)!;
             var albums = await Task.Run(() => Album.FromSongs(database.Search(null)));
+            TakeWritten(database, albums, written);
             if (_whole is not null)
             {
                 ShowAgain(albums);   // the whole collection stays open, its songs where they are now
@@ -747,6 +860,18 @@ public partial class MainWindow : Window
                     StatusText.Text = Said(change.Changed - failed.Count, "Put back the tags of", failed);
                     break;
                 }
+                case RecipeJob recipe:
+                {
+                    var renamed = recipe.Rename?.Done.ToList() ?? [];
+                    var failed = await Writing("Putting back", recipe.Work, (progress, _) => recipe.Undo(progress), canStop: false);
+                    _last = null;
+                    if (renamed.Count > 0)
+                        await AfterFilesMovedAsync(database, renamed.Select(r => (r.To, r.From)).ToList(), toNew: true, recipe.Paths);
+                    else
+                        await ReloadAlbumsAsync(database, recipe.Paths);
+                    StatusText.Text = $"Put back what “{recipe.Name}” changed." + Failed(failed);
+                    break;
+                }
                 case FileRename rename:
                 {
                     var renamed = rename.Done.ToList();
@@ -791,13 +916,18 @@ public partial class MainWindow : Window
     private async Task ReloadAlbumsAsync(LibraryDatabase database, IReadOnlySet<string>? written = null)
     {
         var albums = await Task.Run(() => Album.FromSongs(database.Search(null)));
-        if (written is { Count: > 0 })
-        {
-            var now = albums.SelectMany(a => a.Songs).ToDictionary(t => t.Path, StringComparer.Ordinal);
-            foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => written.Contains(r.Path)))
-                row.Reset(now.GetValueOrDefault(row.Path) ?? database.FindTrack(row.Path));
-        }
+        TakeWritten(database, albums, written);
         ShowAgain(albums);
+    }
+
+    /// <summary>The rows of the files written take the songs as the library has them now.</summary>
+    private void TakeWritten(LibraryDatabase database, IReadOnlyList<Album> albums, IReadOnlySet<string>? written)
+    {
+        if (written is not { Count: > 0 })
+            return;
+        var now = albums.SelectMany(a => a.Songs).ToDictionary(t => t.Path, StringComparer.Ordinal);
+        foreach (var row in _rowsByFolder.Values.SelectMany(r => r).Where(r => written.Contains(r.Path)))
+            row.Reset(now.GetValueOrDefault(row.Path) ?? database.FindTrack(row.Path));
     }
 
     /// <summary>The albums listed again, with what was open opened again.</summary>
@@ -842,6 +972,9 @@ public partial class MainWindow : Window
         RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = _changed.Count > 0 || _newCovers.Count > 0;
+        foreach (var item in _recipeItems)
+            item.IsEnabled = open && _selected.Count > 0;
+        RecipesButton.IsEnabled = RecipesMenu.IsEnabled = !_busy;
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
         int changed = _changed.Count;
         string songs = !IsOpen ? "" : $"{Count(_songs?.Count ?? 0, "song")}, {_selected.Count:N0} selected";
@@ -944,14 +1077,14 @@ public partial class MainWindow : Window
     }
 
     /// <summary>"Saved 12 files." or "Saved 11 files. 1 couldn't be: Song.mp3 (the file is read-only)."</summary>
-    private static string Said(int done, string what, IReadOnlyList<(string Path, string Why)> failed, string noun = "file")
-    {
-        string text = $"{what} {Count(done, noun)}.";
-        if (failed.Count > 0)
-            text += $" {failed.Count} couldn't be: " + string.Join("; ", failed.Take(3).Select(f => $"{Path.GetFileName(f.Path)} ({f.Why})"))
-                + (failed.Count > 3 ? $"; and {failed.Count - 3} more" : "") + ".";
-        return text;
-    }
+    private static string Said(int done, string what, IReadOnlyList<(string Path, string Why)> failed, string noun = "file") =>
+        $"{what} {Count(done, noun)}." + Failed(failed);
+
+    /// <summary>" 2 couldn't be: a.mp3 (why); b.mp3 (why).", or nothing.</summary>
+    private static string Failed(IReadOnlyList<(string Path, string Why)> failed) =>
+        failed.Count == 0 ? ""
+        : $" {failed.Count} couldn't be: " + string.Join("; ", failed.Take(3).Select(f => $"{Path.GetFileName(f.Path)} ({f.Why})"))
+            + (failed.Count > 3 ? $"; and {failed.Count - 3} more" : "") + ".";
 
     private static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n:N0} {what}s";
 }

@@ -14,10 +14,12 @@ public partial class NamesToTagsWindow : Window
     private static bool s_keepTags;
 
     private readonly IReadOnlyList<SongRow> _songs = [];
+    private readonly bool _forRecipe;
 
     public NamesToTagsWindow() => InitializeComponent();
 
-    internal NamesToTagsWindow(IReadOnlyList<SongRow> songs) : this()
+    /// <summary>On these songs; with <paramref name="recipe"/>, choosing a recipe's step (its choices to start from).</summary>
+    internal NamesToTagsWindow(IReadOnlyList<SongRow> songs, RecipeStep? recipe = null) : this()
     {
         _songs = songs;
         Title = songs.Count == 1 ? "Tags from 1 song's file name" : $"Tags from {songs.Count:N0} songs' file names";
@@ -36,6 +38,14 @@ public partial class NamesToTagsWindow : Window
         }).ToList();
         PatternBox.Text = TagsFromNames.Best(songs.Select(s => s.Path).ToList(), s_pattern);
         KeepTags.IsChecked = s_keepTags;
+        if (recipe is not null)
+        {
+            if (recipe.Pattern.Length > 0)
+                PatternBox.Text = recipe.Pattern;
+            KeepTags.IsChecked = recipe.KeepTags;
+            _forRecipe = true;
+            TakeButton.Content = "Use in recipe";
+        }
         PatternBox.TextChanged += (_, _) => ShowChanges();
         KeepTags.IsCheckedChanged += (_, _) => ShowChanges();
         CancelButton.Click += (_, _) => Close(null);
@@ -72,8 +82,18 @@ public partial class NamesToTagsWindow : Window
         (Changes, NotFit) = TagsFromNames.Changes(_songs, pattern, KeepTags.IsChecked == true);
         Preview.ItemsSource = Previews.Grouped(Changes, c => c.Song.Path);
         SummaryText.Text = Summary(TagsFromNames.Problem(pattern));
-        TakeButton.IsEnabled = Changes.Count > 0;
+        TakeButton.IsEnabled = _forRecipe ? CanUseInRecipe : Changes.Count > 0;
     }
+
+    private bool CanUseInRecipe => TagsFromNames.Problem(PatternBox.Text ?? "") is null;
+
+    /// <summary>The choices as a recipe's step.</summary>
+    internal RecipeStep Step => new()
+    {
+        Kind = StepKind.TagsFromNames,
+        Pattern = PatternBox.Text ?? "",
+        KeepTags = KeepTags.IsChecked == true,
+    };
 
     /// <summary>"6 tags in 3 songs will change · 1 already right · 2 names don't fit the pattern, like "Bonus.mp3"".</summary>
     private string Summary(string? problem)
@@ -99,6 +119,12 @@ public partial class NamesToTagsWindow : Window
 
     internal void Use()
     {
+        if (_forRecipe)
+        {
+            if (CanUseInRecipe)
+                Close(Step);
+            return;
+        }
         if (Changes.Count == 0)
             return;
         s_pattern = PatternBox.Text;

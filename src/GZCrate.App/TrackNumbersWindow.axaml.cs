@@ -13,15 +13,24 @@ public partial class TrackNumbersWindow : Window
 
     private readonly IReadOnlyList<SongRow> _songs = [];
     private readonly PlanWork<TrackStep> _work = new();
+    private readonly bool _forRecipe;
 
     public TrackNumbersWindow() => InitializeComponent();
 
-    internal TrackNumbersWindow(IReadOnlyList<SongRow> songs) : this()
+    /// <summary>On these songs; with <paramref name="recipe"/>, choosing a recipe's step (its choices to start from).</summary>
+    internal TrackNumbersWindow(IReadOnlyList<SongRow> songs, RecipeStep? recipe = null) : this()
     {
         _songs = songs;
         Title = songs.Count == 1 ? "Track number of 1 song" : $"Track numbers of {songs.Count:N0} songs";
         TwoDigitsBox.IsChecked = s_twoDigits;
         FillInBox.IsChecked = s_fillIn;
+        if (recipe is not null)
+        {
+            TwoDigitsBox.IsChecked = recipe.TwoDigits;
+            FillInBox.IsChecked = recipe.FillIn;
+            _forRecipe = true;
+            WriteButton.Content = "Use in recipe";
+        }
         TwoDigitsBox.IsCheckedChanged += (_, _) => ShowPlan();
         FillInBox.IsCheckedChanged += (_, _) => ShowPlan();
         OnlyChanges.IsCheckedChanged += (_, _) => ShowSteps();
@@ -44,7 +53,7 @@ public partial class TrackNumbersWindow : Window
     internal void ShowPlan()
     {
         bool twoDigits = TwoDigitsBox.IsChecked == true, fillIn = FillInBox.IsChecked == true;
-        WriteButton.IsEnabled = false;
+        WriteButton.IsEnabled = _forRecipe && CanUseInRecipe;
         if (!twoDigits && !fillIn)
         {
             _work.Stop();
@@ -67,14 +76,25 @@ public partial class TrackNumbersWindow : Window
         if (stays.Count > 0)
             parts.Add($"{stays.Count:N0} stay");
         SummaryText.Text = chosen ? string.Join(" · ", parts) : "Choose two digits, numbering the songs that have none, or both.";
-        WriteButton.IsEnabled = changes > 0;
+        WriteButton.IsEnabled = _forRecipe ? CanUseInRecipe : changes > 0;
     }
+
+    private bool CanUseInRecipe => TwoDigitsBox.IsChecked == true || FillInBox.IsChecked == true;
+
+    /// <summary>The choices as a recipe's step.</summary>
+    internal RecipeStep Step => new() { Kind = StepKind.TrackNumbers, TwoDigits = TwoDigitsBox.IsChecked == true, FillIn = FillInBox.IsChecked == true };
 
     private void ShowSteps() =>
         Preview.ItemsSource = Previews.Grouped(OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == StepOutcome.Changes).ToList() : Plan, s => s.Path);
 
     internal void Use()
     {
+        if (_forRecipe)
+        {
+            if (CanUseInRecipe)
+                Close(Step);
+            return;
+        }
         if (_work.Busy || !Plan.Any(s => s.Outcome == StepOutcome.Changes))
             return;
         s_twoDigits = TwoDigitsBox.IsChecked == true;

@@ -17,13 +17,22 @@ public partial class JunkWindow : Window
 
     private readonly IReadOnlyList<SongRow> _songs = [];
     private readonly FieldChoice _fields = new(s_fields);
+    private readonly bool _forRecipe;
     private Junk _junk = s_junk;
 
     public JunkWindow() => InitializeComponent();
 
-    internal JunkWindow(IReadOnlyList<SongRow> songs) : this()
+    /// <summary>On these songs; with <paramref name="recipe"/>, choosing a recipe's step (its choices to start from).</summary>
+    internal JunkWindow(IReadOnlyList<SongRow> songs, RecipeStep? recipe = null) : this()
     {
         _songs = songs;
+        if (recipe is not null)
+        {
+            _fields = new FieldChoice(recipe.Fields);
+            _junk = recipe.Junk;
+            _forRecipe = true;
+            TakeButton.Content = "Use in recipe";
+        }
         Title = songs.Count == 1 ? "Remove junk from 1 song's tags" : $"Remove junk from {songs.Count:N0} songs' tags";
         KindBoxes.ItemsSource = JunkTools.Kinds.Select(kind =>
         {
@@ -54,11 +63,27 @@ public partial class JunkWindow : Window
         Preview.ItemsSource = Previews.Grouped(Changes, c => c.Song.Path);
         string? problem = _junk == Junk.None ? "Tick the junk to take out." : _fields.Chosen.Count == 0 ? "Tick the tags to look in." : null;
         SummaryText.Text = FieldChoice.Summary(Changes, _songs.Count, problem);
-        TakeButton.IsEnabled = Changes.Count > 0;
+        TakeButton.IsEnabled = _forRecipe ? CanUseInRecipe : Changes.Count > 0;
     }
+
+    private bool CanUseInRecipe => _fields.Chosen.Count > 0 && _junk != Junk.None;
+
+    /// <summary>The choices as a recipe's step.</summary>
+    internal RecipeStep Step => new()
+    {
+        Kind = StepKind.RemoveJunk,
+        Fields = TagTools.TextFields.Where(_fields.Chosen.Contains).ToList(),
+        Junk = _junk,
+    };
 
     internal void Use()
     {
+        if (_forRecipe)
+        {
+            if (CanUseInRecipe)
+                Close(Step);
+            return;
+        }
         if (Changes.Count == 0)
             return;
         s_junk = _junk;

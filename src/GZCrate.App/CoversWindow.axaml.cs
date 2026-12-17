@@ -19,10 +19,12 @@ public partial class CoversWindow : Window
 
     private readonly IReadOnlyList<SongRow> _songs = [];
     private readonly PlanWork<CoverStep> _work = new();
+    private readonly bool _forRecipe;
 
     public CoversWindow() => InitializeComponent();
 
-    internal CoversWindow(IReadOnlyList<SongRow> songs) : this()
+    /// <summary>On these songs; with <paramref name="recipe"/>, choosing a recipe's step (its choices to start from).</summary>
+    internal CoversWindow(IReadOnlyList<SongRow> songs, RecipeStep? recipe = null) : this()
     {
         _songs = songs;
         Title = songs.Count == 1 ? "Covers of 1 song" : $"Covers of {songs.Count:N0} songs";
@@ -30,6 +32,13 @@ public partial class CoversWindow : Window
         SizeBox.SelectedIndex = Math.Max(0, CoverImages.Sizes.ToList().IndexOf(s_longest));
         TaskBox.SelectedIndex = (int)s_task;
         ReplaceCovers.IsChecked = s_replace;
+        if (recipe is not null)
+        {
+            SizeBox.SelectedIndex = Math.Max(0, CoverImages.Sizes.ToList().IndexOf(recipe.Longest));
+            TaskBox.SelectedIndex = (int)recipe.CoverTask;
+            ReplaceCovers.IsChecked = recipe.ReplaceCovers;
+            _forRecipe = true;
+        }
         TaskBox.SelectionChanged += (_, _) => ShowPlan();
         ReplaceCovers.IsCheckedChanged += (_, _) => ShowPlan();
         SizeBox.SelectionChanged += (_, _) => ShowPlan();
@@ -68,7 +77,9 @@ public partial class CoversWindow : Window
         ChangeButton.Content = task == CoverTask.ToFolder ? "Save" : "Change";
         bool replace = ReplaceCovers.IsChecked == true;
         int longest = Longest;
-        ChangeButton.IsEnabled = false;
+        ChangeButton.IsEnabled = _forRecipe;
+        if (_forRecipe)
+            ChangeButton.Content = "Use in recipe";
         _work.Start(_songs, part => CoverJob.Plan(part.Select(s => s.Path).ToList(), task, replace, longest),
             plan => Show(plan, task), working => SummaryText.Text = working);
     }
@@ -87,14 +98,25 @@ public partial class CoversWindow : Window
         if (stays.Count > 0)
             parts.Add($"{stays.Count:N0} stay ({Previews.Reasons(stays.Select(s => s.WillBe.Replace("Stays: ", "", StringComparison.Ordinal)))})");
         SummaryText.Text = string.Join(" · ", parts);
-        ChangeButton.IsEnabled = changes > 0;
+        ChangeButton.IsEnabled = _forRecipe || changes > 0;
     }
+
+    private static bool CanUseInRecipe => true;
+
+    /// <summary>The choices as a recipe's step.</summary>
+    internal RecipeStep Step => new() { Kind = StepKind.Covers, CoverTask = Job, ReplaceCovers = ReplaceCovers.IsChecked == true, Longest = Longest };
 
     private void ShowSteps() =>
         Preview.ItemsSource = Previews.Grouped(OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == CoverOutcome.Changes).ToList() : Plan, s => s.Path);
 
     internal void Use()
     {
+        if (_forRecipe)
+        {
+            if (CanUseInRecipe)
+                Close(Step);
+            return;
+        }
         if (_work.Busy || !Plan.Any(s => s.Outcome == CoverOutcome.Changes))
             return;
         s_task = Job;

@@ -65,8 +65,14 @@ public sealed class SongCoversTests : IDisposable
         Assert.Null(SafeTagWrite.Restore(swapped));
         Assert.Equal(withCover, File.ReadAllBytes(path));
 
-        // The first change can't be put back over what came after it.
+        // The first change can't be put back over one after it, but can once that one is undone:
+        // the file and its date are as the first change left them (a recipe's Undo, #76).
+        var (later, _) = SafeTagWrite.Make(path, file => SongCovers.Swap(file, _ => Small));
+        Assert.NotNull(later);
         Assert.Equal("it changed since", SafeTagWrite.Restore(put));
+        Assert.Null(SafeTagWrite.Restore(later));
+        Assert.Null(SafeTagWrite.Restore(put));
+        Assert.Equal(before, File.ReadAllBytes(path));
 
         // A file with nothing after the change is put back as it was, byte for byte.
         string other = Path.Combine(_folder, "again-" + sample);

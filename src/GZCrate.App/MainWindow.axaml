@@ -40,6 +40,8 @@
         <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
         <MenuItem x:Name="CoversMenu" Header="C_overs…" />
         <MenuItem x:Name="GZJamDataMenu" Header="_BPM and hearts into the files…" />
+        <Separator />
+        <MenuItem x:Name="RecipesMenu" Header="R_ecipes" />
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem x:Name="OnlyToFixMenu" Header="Only albums _to fix" ToggleType="CheckBox" />
@@ -68,6 +70,12 @@
           </Button>
           <Button x:Name="RenameButton" Classes="tool" ToolTip.Tip="Rename the selected songs' files from their tags, with a pattern like %track% - %title% (Ctrl+R)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M4 20H8L19 9A2.8 2.8 0 0 0 15 5L4 16Z M13.5 6.5L17.5 10.5" /></Viewbox><TextBlock Text="Rename files" /></StackPanel>
+          </Button>
+          <Button x:Name="RecipesButton" Classes="tool" ToolTip.Tip="Run a recipe on the selected songs: tools and their choices, saved by name and done in one go">
+            <StackPanel><Viewbox Classes="icon"><Path Data="M3.5 6.5L5 8L7.5 5 M3.5 12.5L5 14L7.5 11 M3.5 18.5L5 20L7.5 17 M10.5 6.5H20.5 M10.5 12.5H20.5 M10.5 18.5H20.5" /></Viewbox><TextBlock Text="Recipes" /></StackPanel>
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft" />
+            </Button.Flyout>
           </Button>
           <Border Classes="toolbar-gap" />
           <Button x:Name="ReloadButton" Classes="tool" ToolTip.Tip="Read the library again (F5)">

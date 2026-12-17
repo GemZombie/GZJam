@@ -226,6 +226,16 @@ public static class SafeTagWrite
                 return "its old tags, kept among the temporary files, are gone";
             }
             Replace(backup.Path, [.. head, .. bytes.AsSpan(start, end - start), .. tail]);
+            // The file is as it was byte for byte: its date too, so a job before this one (a
+            // recipe's earlier step) still finds it as it left it, and can put it back in turn.
+            try
+            {
+                System.IO.File.SetLastWriteTimeUtc(backup.Path, new DateTime(backup.Before.ModifiedTicks, DateTimeKind.Utc));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException)
+            {
+                // Only the date is new; the tags are back.
+            }
             return null;
         }
         catch (Exception e) when (Why(e) is not null)
