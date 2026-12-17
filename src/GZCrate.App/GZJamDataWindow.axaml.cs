@@ -42,8 +42,8 @@ public partial class GZJamDataWindow : Window
         bool bpm = BpmBox.IsChecked == true, hearts = HeartsBox.IsChecked == true;
         Plan = bpm || hearts ? GZJamDataJob.Plan(_songs.Select(s => s.Track).ToList(), bpm, hearts) : [];
         ShowSteps();
-        int changes = Plan.Count(s => s.Outcome == DataOutcome.Changes), right = Plan.Count(s => s.Outcome == DataOutcome.AlreadyRight);
-        var stays = Plan.Where(s => s.Outcome == DataOutcome.Stays).ToList();
+        int changes = Plan.Count(s => s.Outcome == StepOutcome.Changes), right = Plan.Count(s => s.Outcome == StepOutcome.AlreadyRight);
+        var stays = Plan.Where(s => s.Outcome == StepOutcome.Stays).ToList();
         var parts = new List<string> { changes == 1 ? "1 file will change" : $"{changes:N0} files will change" };
         if (right > 0)
             parts.Add($"{right:N0} already right");
@@ -54,11 +54,11 @@ public partial class GZJamDataWindow : Window
     }
 
     private void ShowSteps() =>
-        Preview.ItemsSource = OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == DataOutcome.Changes).ToList() : Plan;
+        Preview.ItemsSource = OnlyChanges.IsChecked == true ? Plan.Where(s => s.Outcome == StepOutcome.Changes).ToList() : Plan;
 
     internal void Use()
     {
-        if (!Plan.Any(s => s.Outcome == DataOutcome.Changes))
+        if (!Plan.Any(s => s.Outcome == StepOutcome.Changes))
             return;
         s_bpm = BpmBox.IsChecked == true;
         s_hearts = HeartsBox.IsChecked == true;

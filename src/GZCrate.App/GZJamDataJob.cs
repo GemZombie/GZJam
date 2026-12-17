@@ -2,19 +2,11 @@ using GZJam.Library;
 
 namespace GZCrate.App;
 
-/// <summary>What happens to one song.</summary>
-internal enum DataOutcome
-{
-    Changes,
-    AlreadyRight,
-    Stays,
-}
-
 /// <summary>
 /// One line of the plan: a song, what its file says now and what it'll say, or why it stays.
 /// <see cref="Bpm"/> and <see cref="Stars"/> are what's written (null: that part stays).
 /// </summary>
-internal sealed record DataStep(string Path, DataOutcome Outcome, string Now, string WillBe, double? Bpm = null, int? Stars = null)
+internal sealed record DataStep(string Path, StepOutcome Outcome, string Now, string WillBe, double? Bpm = null, int? Stars = null)
 {
     public string Name => System.IO.Path.GetFileName(Path);
 }
@@ -22,25 +14,10 @@ internal sealed record DataStep(string Path, DataOutcome Outcome, string Now, st
 /// <summary>
 /// GZJam's BPM and hearts into the files (#76), for other players and DJ tools to see: the BPM
 /// GZJam plays by, and a heart as stars (♥ 5 stars, a broken heart 1), each file shown before
-/// anything is written. Songs change through <see cref="SafeTagWrite"/> (only the tags, never
-/// the music), and go back for Undo.
+/// anything is written. Songs change through a <see cref="TagJob"/>.
 /// </summary>
-internal sealed class GZJamDataJob
+internal static class GZJamDataJob
 {
-    private readonly LibraryDatabase _database;
-    private readonly List<TagBackup> _songs = [];
-
-    private GZJamDataJob(LibraryDatabase database) => _database = database;
-
-    /// <summary>How many files changed.</summary>
-    public int Changed => _songs.Count;
-
-    /// <summary>The songs changed.</summary>
-    public IReadOnlyCollection<string> Paths => _songs.Select(s => s.Path).ToList();
-
-    /// <summary>The files that couldn't be, and why.</summary>
-    public IReadOnlyList<(string Path, string Why)> NotChanged { get; private set; } = [];
-
     /// <summary>The stars a heart is written as.</summary>
     public static int? StarsFor(Rating rating) => rating switch
     {
@@ -59,7 +36,7 @@ internal sealed class GZJamDataJob
     {
         var (file, why) = SafeTagWrite.Open(song.Path);
         if (file is null)
-            return new DataStep(song.Path, DataOutcome.Stays, "", "Stays: " + why);
+            return new DataStep(song.Path, StepOutcome.Stays, "", "Stays: " + why);
         using (file)
         {
             try
@@ -121,15 +98,15 @@ internal sealed class GZJamDataJob
 
                 string nowText = string.Join(" · ", now);
                 if (newBpm is not null || newStars is not null)
-                    return new DataStep(song.Path, DataOutcome.Changes, nowText, string.Join(" · ", willBe), newBpm, newStars);
+                    return new DataStep(song.Path, StepOutcome.Changes, nowText, string.Join(" · ", willBe), newBpm, newStars);
                 return right
-                    ? new DataStep(song.Path, DataOutcome.AlreadyRight, nowText, "Already right")
-                    : new DataStep(song.Path, DataOutcome.Stays, nowText, "Stays: " + string.Join(", ", stays));
+                    ? new DataStep(song.Path, StepOutcome.AlreadyRight, nowText, "Already right")
+                    : new DataStep(song.Path, StepOutcome.Stays, nowText, "Stays: " + string.Join(", ", stays));
             }
             catch (Exception e) when (e is TagLib.CorruptFileException or NotSupportedException or NotImplementedException
                                           or ArgumentException or InvalidOperationException)
             {
-                return new DataStep(song.Path, DataOutcome.Stays, "", "Stays: its tags can't be read");
+                return new DataStep(song.Path, StepOutcome.Stays, "", "Stays: its tags can't be read");
             }
         }
     }
@@ -148,46 +125,13 @@ internal sealed class GZJamDataJob
     // ───────────── Doing it ─────────────
 
     /// <summary>Writes every step that changes. Run off the window's thread.</summary>
-    public static GZJamDataJob Run(LibraryDatabase database, IReadOnlyList<DataStep> plan)
-    {
-        var job = new GZJamDataJob(database);
-        var failed = new List<(string, string)>();
-        foreach (var step in plan.Where(s => s.Outcome == DataOutcome.Changes))
+    public static TagJob Run(LibraryDatabase database, IReadOnlyList<DataStep> plan) =>
+        TagJob.Run(database, plan.Where(s => s.Outcome == StepOutcome.Changes).Select(step => (step.Path, (Func<TagLib.File, bool>)(file =>
         {
-            var (backup, why) = SafeTagWrite.Make(step.Path, file =>
-            {
-                if (step.Bpm is { } bpm)
-                    TagWriter.Apply(file, new Dictionary<string, string?> { [SongFields.Bpm] = SongFields.BpmText(bpm) });
-                if (step.Stars is { } stars)
-                    FileRatings.Write(file, stars);
-                return true;
-            });
-            if (why is not null)
-                failed.Add((step.Path, why));
-            if (backup is null)
-                continue;
-            database.TagsWritten(step.Path, backup.Before);
-            job._songs.Add(backup);
-        }
-        database.ReadTagsAgain(job.Paths);
-        job.NotChanged = failed;
-        return job;
-    }
-
-    /// <summary>Puts every song's tags back as they were. The files that couldn't be. Run off the window's thread.</summary>
-    public IReadOnlyList<(string Path, string Why)> Undo()
-    {
-        var failed = new List<(string, string)>();
-        foreach (var backup in _songs)
-        {
-            if (SafeTagWrite.Restore(backup) is { } why)
-            {
-                failed.Add((backup.Path, why));
-                continue;
-            }
-            _database.TagsWritten(backup.Path, backup.Written);
-        }
-        _database.ReadTagsAgain(Paths);
-        return failed;
-    }
+            if (step.Bpm is { } bpm)
+                TagWriter.Apply(file, new Dictionary<string, string?> { [SongFields.Bpm] = SongFields.BpmText(bpm) });
+            if (step.Stars is { } stars)
+                FileRatings.Write(file, stars);
+            return true;
+        }))));
 }
