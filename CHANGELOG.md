@@ -50,6 +50,12 @@ Changed:
 
 - **Writing tags into an MP3 or AAC file** no longer adds an old ID3v1 tag to a file that has none.
 
+Fixed:
+
+- **Writing tags into a song another program has open for a moment** (an antivirus scan, a
+  backup) waits and tries again, as moving songs already does, instead of saying it couldn't be
+  written (#504).
+
 ## 1.12.0 (2026-12-10)
 
 **Your iTunes or Music library**, **versions of the same song** as one row, **keys without Ctrl**,

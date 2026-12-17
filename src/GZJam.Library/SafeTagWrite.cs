@@ -50,7 +50,7 @@ public static class SafeTagWrite
                 return (null, "the file isn't there");
             if (IsReadOnly(path))
                 return (null, "the file is read-only");
-            byte[] original = System.IO.File.ReadAllBytes(path);
+            byte[] original = BusyFile.ReadAllBytes(path);
             byte[] changed;
             using (var stream = new MemoryStream())
             {
@@ -95,7 +95,7 @@ public static class SafeTagWrite
                 return "it changed since";
             if (IsReadOnly(backup.Path))
                 return "the file is read-only";
-            byte[] bytes = System.IO.File.ReadAllBytes(backup.Path);
+            byte[] bytes = BusyFile.ReadAllBytes(backup.Path);
             if (Audio(backup.Path, bytes) is not var (start, end) || end - start != backup.AudioLength)
                 return "it changed since";
             Replace(backup.Path, [.. backup.Head, .. bytes.AsSpan(start, end - start), .. backup.Tail]);
@@ -249,7 +249,7 @@ public static class SafeTagWrite
     /// <summary>Why it failed, as the DJ reads it; null for a failure nobody expects (thrown on).</summary>
     private static string? Why(Exception e) => e switch
     {
-        UnauthorizedAccessException => "its folder can't be written to",
+        UnauthorizedAccessException => "it couldn't be replaced (another program may have it open, or its folder can't be written to)",
         IOException => "the file couldn't be written (another program may have it open, or its drive can't be written to)",
         UnsupportedFormatException or CorruptFileException or NotImplementedException or NotSupportedException
             or ArgumentException or InvalidOperationException => "GZCrate can't write this kind of file's tags",

@@ -18,42 +18,8 @@ public static class TagWriter
     {
         try
         {
-            using var file = TagLib.File.Create(path);
-            if (file.Writeable is false || file.PossiblyCorrupt)
-                return "GZJam can't safely write this file's tags";
-            // TagLib# gives MP3 and AAC files an old ID3v1 tag to save; one the file hasn't got stays away.
-            if (!file.TagTypesOnDisk.HasFlag(TagTypes.Id3v1))
-                file.RemoveTags(TagTypes.Id3v1);
-            TagTypes main = MainTag(file);
-            file.GetTag(main, create: true);
-            var id3 = file.GetTag(TagTypes.Id3v2) as TagLib.Id3v2.Tag;
-            Tag tag = file.Tag;
-            foreach (var (field, value) in changes)
-            {
-                switch (field)
-                {
-                    case SongFields.Title: tag.Title = value; break;
-                    case SongFields.Artist: tag.Performers = Values(value); break;
-                    case SongFields.Album: tag.Album = value; break;
-                    case SongFields.AlbumArtist: tag.AlbumArtists = Values(value); break;
-                    case SongFields.Genre: tag.Genres = Values(value); break;
-                    case SongFields.Comment: SetComment(file, id3, value); break;
-                    case SongFields.Grouping: SetGrouping(file, id3, value); break;
-                    case SongFields.Year: tag.Year = (uint)(SongFields.ParseWhole(value) ?? 0); break;
-                    case SongFields.Track: tag.Track = (uint)(SongFields.ParseWhole(value) ?? 0); break;
-                    case SongFields.Bpm:
-                        double? bpm = SongFields.ParseBpm(value);
-                        tag.BeatsPerMinute = bpm is { } b ? (uint)Math.Round(b) : 0;
-                        id3?.SetTextFrame("TBPM", bpm is { } exact ? SongFields.BpmText(exact) : null);   // as text, so 156.5 stays 156.5
-                        break;
-                    default:
-                        if (SongFields.TagName(field) is { } name)
-                            SongTags.Write(file, main, name, value);
-                        break;
-                }
-            }
-            file.Save();
-            return null;
+            // Another program (an antivirus scan, a backup, a cover being read) may have it open for a moment.
+            return BusyFile.Retry(() => WriteOnce(path, changes));
         }
         catch (UnauthorizedAccessException)
         {
@@ -68,6 +34,46 @@ public static class TagWriter
         {
             return "GZJam can't write this kind of file's tags";
         }
+    }
+
+    private static string? WriteOnce(string path, IReadOnlyDictionary<string, string?> changes)
+    {
+        using var file = TagLib.File.Create(path);
+        if (file.Writeable is false || file.PossiblyCorrupt)
+            return "GZJam can't safely write this file's tags";
+        // TagLib# gives MP3 and AAC files an old ID3v1 tag to save; one the file hasn't got stays away.
+        if (!file.TagTypesOnDisk.HasFlag(TagTypes.Id3v1))
+            file.RemoveTags(TagTypes.Id3v1);
+        TagTypes main = MainTag(file);
+        file.GetTag(main, create: true);
+        var id3 = file.GetTag(TagTypes.Id3v2) as TagLib.Id3v2.Tag;
+        Tag tag = file.Tag;
+        foreach (var (field, value) in changes)
+        {
+            switch (field)
+            {
+                case SongFields.Title: tag.Title = value; break;
+                case SongFields.Artist: tag.Performers = Values(value); break;
+                case SongFields.Album: tag.Album = value; break;
+                case SongFields.AlbumArtist: tag.AlbumArtists = Values(value); break;
+                case SongFields.Genre: tag.Genres = Values(value); break;
+                case SongFields.Comment: SetComment(file, id3, value); break;
+                case SongFields.Grouping: SetGrouping(file, id3, value); break;
+                case SongFields.Year: tag.Year = (uint)(SongFields.ParseWhole(value) ?? 0); break;
+                case SongFields.Track: tag.Track = (uint)(SongFields.ParseWhole(value) ?? 0); break;
+                case SongFields.Bpm:
+                    double? bpm = SongFields.ParseBpm(value);
+                    tag.BeatsPerMinute = bpm is { } b ? (uint)Math.Round(b) : 0;
+                    id3?.SetTextFrame("TBPM", bpm is { } exact ? SongFields.BpmText(exact) : null);   // as text, so 156.5 stays 156.5
+                    break;
+                default:
+                    if (SongFields.TagName(field) is { } name)
+                        SongTags.Write(file, main, name, value);
+                    break;
+            }
+        }
+        file.Save();
+        return null;
     }
 
     /// <summary>
