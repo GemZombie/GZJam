@@ -32,11 +32,14 @@ make_app() {
 
   # Sign every file inside, then the bundle (the way Avalonia's macOS guide does it). The main
   # executable is left to the bundle's signing: signed alone, it's checked as the whole app, and
-  # fails on any file not signed yet.
+  # fails on any file not signed yet. A file's own signature (.NET's are Microsoft's) is taken off
+  # first: since the December 2026 runner image, replacing it fails on some of them ("timestamps
+  # differ by 182 seconds").
   find "$app/Contents/MacOS" -type f ! -path "$app/Contents/MacOS/$name" -print0 | while IFS= read -r -d '' f; do
-    codesign --force --timestamp=none --sign - "$f"
+    codesign --remove-signature "$f" 2>/dev/null || true
+    codesign --force --sign - "$f"
   done
-  codesign --force --timestamp=none --sign - "$app"
+  codesign --force --sign - "$app"
   codesign --verify --verbose "$app"
 }
 
