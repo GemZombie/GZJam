@@ -215,6 +215,10 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 ## Finished, coming in the next release
 
+**In 2.0,** to try now in
+[2.0.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.1). 2.0 stays in
+beta until GZCrate has grown up; 1.12 is the release for your nights until then.
+
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
   a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
   albums with what's wrong with their tags, the selected songs' tags edited together, track
@@ -238,7 +242,8 @@ on. Found something? Say so in
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
 
-**Next is 2.0**, a big one: GZJam with GZCrate beside it (above, and below), through betas first.
+**Next is 2.0**, a big one: GZJam with GZCrate beside it (above, and below), in beta now, and
+out of beta once GZCrate has grown up.
 
 **After that:**
 - [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a

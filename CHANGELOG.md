@@ -13,6 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 2.0.0-beta.1.
+
+## 2.0.0-beta.1 (2026-12-21)
+
+The first beta of 2.0: **GZCrate**, a new companion app for tidying your music collection, in
+every download beside GZJam. GZCrate is a preview, and 2.0 stays in beta while it grows. GZJam
+itself is as it was in 1.12.0, with two changes to how it writes tags (below). Try GZCrate on a
+few albums first, and say what feels wrong.
+
 GZCrate (#76):
 
 - **GZCrate**, new, a preview in every download beside GZJam: the companion app for tidying
@@ -25,56 +34,56 @@ GZCrate (#76):
   has none. Changes show in amber until *Save* writes them into the files (Ctrl+S), and *Undo*
   puts the last save back. It saves only while GZJam is closed, so a file GZJam might be playing
   never changes. It's soft gray, or graphite when the computer is in dark mode, never GZJam's black.
-  *Rename files from tags* (#332) renames the selected songs' files with a pattern, as in Mp3tag
+- *Rename files from tags* (#332) renames the selected songs' files with a pattern, as in Mp3tag
   (`%track% - %title%`, or `%albumartist%/%album%/%track% - %title%` to file them into folders),
   every new name shown first; hearts, cues, playlists and plays go along, and *Undo* puts them back.
-  *Fix case* (Ctrl+K) writes ALL CAPS and all-lowercase titles, artists and albums properly
+- *Fix case* (Ctrl+K) writes ALL CAPS and all-lowercase titles, artists and albums properly
   (*The Kid from Red Bank*), leaving the words you list alone (DJ, AC/DC, McShann), and *Replace in
   tags* (Ctrl+H) changes words in any tag, "Basie, Count" to "Count Basie"; both show every change first.
-  *Make MP3 tags the same kind* writes the selected MP3s' tags as ID3v2.3, which everything reads,
+- *Make MP3 tags the same kind* writes the selected MP3s' tags as ID3v2.3, which everything reads,
   Windows Explorer and old players too (or ID3v2.4), and takes off old ID3v1 and APE tags, keeping
   anything only in them; every file's change shows first, the music is never touched, and *Undo*
   puts the old tags back.
-  *Tags from file names* (Ctrl+T) reads tags out of the names, as in Mp3tag: a pattern like
+- *Tags from file names* (Ctrl+T) reads tags out of the names, as in Mp3tag: a pattern like
   `%track% - %artist% - %title%` (the one most names fit is offered), or
   `%albumartist%/%album%/%track% - %title%` to read the folders too; every change shows first,
   and it can fill only the tags the songs haven't got.
-  *Covers* puts the folder's picture (cover.jpg, folder.jpg) into each song, or saves a song's
+- *Covers* puts the folder's picture (cover.jpg, folder.jpg) into each song, or saves a song's
   cover as the folder's picture where there's none, or makes big covers smaller (a 3000-pixel
   scan in every song becomes 1,000 pixels, and the files shrink with it); every file shows first,
   only the pictures change, never the music, and *Undo* puts them back.
-  *Remove junk* (Ctrl+J) takes out what downloads and rippers leave in tags: web addresses,
+- *Remove junk* (Ctrl+J) takes out what downloads and rippers leave in tags: web addresses,
   "Downloaded from…" and "Ripped by…" notes, comments that only name the encoder, stand-ins like
   *Unknown Artist* and *Track 01*, extra spaces, and if you tick it, lyrics pasted into comments;
   you choose which kinds and which tags, and every change shows first.
-  *BPM and hearts into the files* writes what GZJam knows into the songs' tags, for other players
+- *BPM and hearts into the files* writes what GZJam knows into the songs' tags, for other players
   and DJ tools: the BPM GZJam plays by (156.5 stays 156.5 in an MP3), and hearts as star ratings,
   ♥ as 5 stars and a broken heart as 1, where MediaMonkey, foobar2000 and Windows read them; a
   song already rated 4 or 5 stars counts as ♥ and stays, every file shows first, and *Undo* puts
   them back.
-  *Track numbers as 01, 02 in the files* writes 1 as 01, so players that sort by text put 10 after
+- *Track numbers as 01, 02 in the files* writes 1 as 01, so players that sort by text put 10 after
   9, and numbers the songs that have none, from the file name or else by their place in file-name
   order, never giving a number twice; every file shows first, and *Undo* puts them back.
-  *Look up on MusicBrainz* gives each song its own year where its recording came out before the
+- *Look up on MusicBrainz* gives each song its own year where its recording came out before the
   album, so a 1975 collection of Louis Jordan's records tags *Caldonia* 1945, not 1975 (a box to
   untick if you'd rather have the album's year on every song).
-  *Whole collection*, at the top of the album list, opens every album listed as one, so the tag
+- *Whole collection*, at the top of the album list, opens every album listed as one, so the tag
   panel and every tool work on all of them at once: your whole collection, or with *Only albums
   to fix* or a filter on, just those albums. The previews list the files album by album, and a
   big one is worked out while you wait, without the window freezing. A job over many files says
   how far it's got in the status bar, and *Stop* stops it after the file it's on (it stops by
   itself if GZJam opens); the files done stay done, *Undo* puts them back, and doing it again
   goes on from where it stopped. *Number tracks* numbers each album from 1.
-  *Recipes* (Tools › Recipes, or *Recipes* in the toolbar) save the tools you use on every new
+- *Recipes* (Tools › Recipes, or *Recipes* in the toolbar) save the tools you use on every new
   album, with their choices, under a name like *Tidy new music*, and run them in one go on the
   selected songs: fix case, take out junk, write track numbers as 01, 02, put the folder's
   picture in, then rename the files. You choose each step in its tool's own window, as you
   always do. A recipe shows every change before it runs, renames last from the tags as the steps
   before made them, and *Undo* puts the whole run back.
-  Before GZCrate first changes anything, it makes GZJam's daily copy of the library (in the
+- Before GZCrate first changes anything, it makes GZJam's daily copy of the library (in the
   `backups` folder beside it), unless GZJam made today's already; if it can't, it changes nothing
   and says why.
-  On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
+- On Windows it's a part of the installer, to tick; on a Mac, GZCrate.app beside
   GZJam.app in the disk image; on Linux, the `gzcrate` command.
 
 Changed:
