@@ -34,9 +34,9 @@ make_app() {
   # executable is left to the bundle's signing: signed alone, it's checked as the whole app, and
   # fails on any file not signed yet.
   find "$app/Contents/MacOS" -type f ! -path "$app/Contents/MacOS/$name" -print0 | while IFS= read -r -d '' f; do
-    codesign --force --sign - "$f"
+    codesign --force --timestamp=none --sign - "$f"
   done
-  codesign --force --sign - "$app"
+  codesign --force --timestamp=none --sign - "$app"
   codesign --verify --verbose "$app"
 }
 
