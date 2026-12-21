@@ -216,7 +216,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 ## Finished, coming in the next release
 
 **In 2.0,** to try now in
-[2.0.0-beta.1](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.1). 2.0 stays in
+[2.0.0-beta.2](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.2). 2.0 stays in
 beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,

@@ -13,9 +13,9 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 2.0.0-beta.1.
+Nothing yet since 2.0.0-beta.2.
 
-## 2.0.0-beta.1 (2026-12-21)
+## 2.0.0-beta.2 (2026-12-21)
 
 The first beta of 2.0: **GZCrate**, a new companion app for tidying your music collection, in
 every download beside GZJam. GZCrate is a preview, and 2.0 stays in beta while it grows. GZJam
