@@ -483,6 +483,12 @@ public partial class MainWindow : Window
     {
         if (_album is not { } album || _busy)
             return Task.CompletedTask;
+        if (album.IsMixed)
+        {
+            // One record's names, numbers and cover make no sense for songs from many (#516).
+            StatusText.Text = "A mixed folder's songs come from many records: look each album up in a folder of its own.";
+            return Task.CompletedTask;
+        }
         var rows = _selected.Count > 0 ? _selected : Songs.ToList();
         string name = SongTools.Common(rows, SongFields.Album) is { Length: > 0 } a && a != SongTools.Keep ? a : album.Name;
         string? artist = SongTools.Common(rows, SongFields.AlbumArtist) is { Length: > 0 } aa && aa != SongTools.Keep ? aa

@@ -328,6 +328,29 @@ public sealed class MusicBrainzTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_mixed_folder_isn_t_looked_up_as_one_record()
+    {
+        var (databasePath, _) = Library(jump =>
+        {
+            TestMp3.Write(Path.Combine(jump, "Caldonia.mp3"), new(Title: "Caldonia", Artist: "Louis Jordan", Album: "The Best of Louis Jordan"));
+            TestMp3.Write(Path.Combine(jump, "Butcher Pete.mp3"), new(Title: "Butcher Pete, Part 1", Artist: "Roy Brown", Album: "Good Rocking Tonight"));
+            TestMp3.Write(Path.Combine(jump, "Hey Pretty.mp3"), new(Title: "Hey Pretty Mama", Artist: "Roy Brown", Album: "Mighty Mighty Man"));
+        });
+        SqliteConnection.ClearAllPools();
+        var window = new MainWindow(LibraryStatus.Of(databasePath), () => false, _musicBrainz);
+        window.ShowLookup = _ => throw new InvalidOperationException("no look-up for a mixed folder");
+        window.Show();
+        await window.AlbumsLoaded;
+        window.FindControl<ListBox>("AlbumList")!.SelectedIndex = 0;
+
+        await window.LookUpAsync();
+        Assert.Equal("A mixed folder's songs come from many records: look each album up in a folder of its own.",
+            window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.Empty(_web.Asked);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task A_big_cover_comes_no_bigger_than_covers_are_kept()
     {
         _web.Covers["rel-1/front-1200"] = FakeMusicBrainz.Picture(1600, 1600, new SkiaSharp.SKColor(0xC0, 0x40, 0x20));
