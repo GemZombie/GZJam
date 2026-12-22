@@ -231,6 +231,9 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   once, with progress and Stop for the long jobs, and recipes save the tools you use on every new
   album, to run in one go. It backs up GZJam's library before its first change. Soft gray, or graphite in dark mode. GZJam
   itself stays as it is.
+- [A cover from MusicBrainz for any album](https://github.com/GemZombie/GZJam/issues/514) in
+  GZCrate: the album's cover and the release's side by side, the new one in place of the old in
+  the folder and the songs, with Undo, and bigger than before
 - [Writing tags](https://github.com/GemZombie/GZJam/issues/504) into a song another program has
   open for a moment waits and tries again, instead of saying it couldn't.
 

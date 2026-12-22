@@ -136,13 +136,21 @@ internal sealed class MusicBrainz(HttpClient http, TimeSpan? gap = null)
         return (tracks, first);
     }
 
-    /// <summary>The release's front cover (about 500 pixels), or null if it has none.</summary>
+    /// <summary>
+    /// The release's front cover from the Cover Art Archive: about 1200 pixels, or 500 where it
+    /// has no bigger copy (older pictures). Null if the release has no cover.
+    /// </summary>
     public async Task<byte[]?> FrontCoverAsync(string releaseId, CancellationToken cancellationToken = default)
     {
-        using var response = await http.GetAsync($"{CoverArt}{Uri.EscapeDataString(releaseId)}/front-500", cancellationToken);
-        if (!response.IsSuccessStatusCode)
-            return null;
-        return await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        foreach (int size in (int[])[1200, 500])
+        {
+            using var response = await http.GetAsync($"{CoverArt}{Uri.EscapeDataString(releaseId)}/front-{size}", cancellationToken);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadAsByteArrayAsync(cancellationToken);
+            if (response.StatusCode != System.Net.HttpStatusCode.NotFound)
+                response.EnsureSuccessStatusCode();
+        }
+        return null;
     }
 
     public static bool IsVarious(string artist) =>
