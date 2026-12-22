@@ -4,7 +4,7 @@
         x:Class="GZCrate.App.LookupWindow"
         Title="Look up on MusicBrainz"
         Icon="/Assets/gzcrate.png"
-        Width="640" Height="520" MinWidth="480" MinHeight="380"
+        Width="780" Height="560" MinWidth="620" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <!-- Find the record the selected songs came from, and take its tags (and cover) as changes to check -->
   <DockPanel Margin="16">
@@ -19,7 +19,7 @@
     </Grid>
 
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
-      <CheckBox x:Name="CoverCheck" Content="Take its cover too (when the album has none)" IsChecked="True" VerticalAlignment="Center" />
+      <CheckBox x:Name="CoverCheck" Content="Take its cover too" IsChecked="True" VerticalAlignment="Center" />
       <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
       <Button x:Name="UseButton" Grid.Column="2" Classes="accent" Content="Use this release" IsEnabled="False" Margin="8,0,0,0" />
     </Grid>
@@ -29,6 +29,23 @@
               ToolTip.Tip="When it was recorded, near enough: a 1975 collection of 1940s records gives each song its 1940s year, where MusicBrainz knows it" />
 
     <TextBlock x:Name="LookupText" DockPanel.Dock="Bottom" Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+    <!-- The album's cover now beside the release's (#514): which is better, before choosing -->
+    <StackPanel DockPanel.Dock="Right" Width="172" Margin="14,0,0,0" Spacing="4">
+      <TextBlock Classes="field-label" Text="The album's cover" />
+      <Panel Width="160" Height="160" HorizontalAlignment="Left" Background="{DynamicResource CoverWellBrush}">
+        <Image x:Name="AlbumCoverImage" Stretch="Uniform" />
+        <TextBlock x:Name="AlbumCoverNone" Text="None" Classes="dim" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Panel>
+      <TextBlock x:Name="AlbumCoverText" Classes="dim" FontSize="11" />
+      <TextBlock Classes="field-label" Text="The release's cover" Margin="0,8,0,0" />
+      <Panel Width="160" Height="160" HorizontalAlignment="Left" Background="{DynamicResource CoverWellBrush}">
+        <Image x:Name="ReleaseCoverImage" Stretch="Uniform" />
+        <TextBlock x:Name="ReleaseCoverNone" Classes="dim" TextWrapping="Wrap" TextAlignment="Center" Margin="8"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Panel>
+      <TextBlock x:Name="ReleaseCoverText" Classes="dim" FontSize="11" />
+    </StackPanel>
 
     <ListBox x:Name="ReleaseList" Classes="plain">
       <ListBox.ItemTemplate>

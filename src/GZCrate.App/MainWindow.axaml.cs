@@ -23,7 +23,7 @@ public partial class MainWindow : Window
 {
     private IReadOnlyList<Album> _albums = [];
     private readonly Dictionary<string, List<SongRow>> _rowsByFolder = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, byte[]> _newCovers = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, AlbumCover> _newCovers = new(StringComparer.Ordinal);
     private readonly IReadOnlyList<TagField> _fields = TagField.All();
     private DataGridCollectionView? _songs;
     private List<SongRow> _selected = [];
@@ -357,11 +357,11 @@ public partial class MainWindow : Window
     private void ShowCover()
     {
         string? folder = _album?.FullFolder;
-        if (folder is not null && _newCovers.TryGetValue(folder, out var picture) && Picture(picture) is { } bitmap)
+        if (folder is not null && _newCovers.TryGetValue(folder, out var cover) && Picture(cover.Picture) is { } bitmap)
         {
             NewCover.Source = bitmap;
             NewCover.IsVisible = true;
-            CoverText.Text = "From MusicBrainz, saved into the folder as folder.jpg with the tags.";
+            CoverText.Text = $"From MusicBrainz, {CoverImages.Describe(cover.Picture)}. {cover.WillDo}";
         }
         else
         {
@@ -490,16 +490,25 @@ public partial class MainWindow : Window
         _musicBrainz ??= new MusicBrainz(MusicBrainz.NewClient());
         return Working = Run(async () =>
         {
-            bool hasCover = await Task.Run(() => AlbumArtFinder.Find(album.FirstSong) is not null);
-            var window = new LookupWindow(_musicBrainz, name, artist, hasCover);
+            byte[]? albumCover = await Task.Run(() => AlbumArtFinder.Find(album.FirstSong)?.Data);
+            var window = new LookupWindow(_musicBrainz, name, artist, albumCover);
             if (await ShowLookup(window) is not { } choice)
                 return;
             var (matched, ownYears) = SongTools.TakeRelease(rows, choice.Release, choice.Tracks, choice.FirstReleaseDate, choice.SongYears);
-            if (choice.Cover is { } cover)
-                _newCovers[album.FullFolder] = cover;
+            string sameCover = "";
+            if (choice.Cover is { } picture)
+            {
+                // Where it'll go: where the album's cover is now, in its folder and its songs.
+                var songs = Songs.Select(r => r.Path).Where(p => string.Equals(Path.GetDirectoryName(p), album.FullFolder, StringComparison.Ordinal)).ToList();
+                var cover = await Task.Run(() => AlbumCover.Plan(album.FullFolder, picture, songs));
+                if (cover.Nothing)
+                    sameCover = " It has the release's cover already.";
+                else
+                    _newCovers[album.FullFolder] = cover;
+            }
             Done($"Took \"{choice.Release.Title}\" from MusicBrainz: {matched} of {Count(rows.Count, "song")} matched by title"
                 + (matched < rows.Count ? " (the others keep their numbers)" : "")
-                + (ownYears > 0 ? $", {Count(ownYears, "song")} with {(ownYears == 1 ? "its" : "their")} own year" : "") + ". Check it, then Save.");
+                + (ownYears > 0 ? $", {Count(ownYears, "song")} with {(ownYears == 1 ? "its" : "their")} own year" : "") + "." + sameCover + " Check it, then Save.");
         });
     }
 
@@ -811,13 +820,17 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             var changes = Changed.ToDictionary(r => r.Path, r => (IReadOnlyDictionary<string, string?>)r.Pending.ToDictionary(), StringComparer.Ordinal);
-            var covers = _newCovers.Select(c => (c.Key, c.Value)).ToList();
+            var covers = _newCovers.Values.ToList();
             var save = await Writing("Saving", changes.Count, (progress, stop) => TagSave.Write(database, changes, covers, progress, stop));
             _last = save;
-            _newCovers.Clear();
+            if (!save.Stopped)   // stopped, the covers (saved last) wait with the songs not reached
+                _newCovers.Clear();
             await ReloadAlbumsAsync(database, save.Paths.ToHashSet(StringComparer.Ordinal));
+            ShowCover();
             StatusText.Text = Said(save.Written, "Saved", save.NotWritten)
                 + (save.CoversSaved > 0 ? $" {Count(save.CoversSaved, "cover")} saved in {(save.CoversSaved == 1 ? "its folder" : "their folders")}." : "")
+                + (save.CoversReplaced > 0 ? $" {(save.CoversReplaced == 1 ? "1 album's cover" : $"{save.CoversReplaced:N0} albums' covers")} replaced"
+                    + (save.SongCoversReplaced > 0 ? $", in {Count(save.SongCoversReplaced, "song")} too." : ".") : "")
                 + (save.Stopped ? StoppedText(true).Replace("do it again", "save again", StringComparison.Ordinal) : "");
         });
     }
@@ -837,9 +850,10 @@ public partial class MainWindow : Window
             {
                 case TagSave save:
                 {
-                    var failed = await Writing("Putting back", save.Written, (progress, _) => save.Undo(progress), canStop: false);
+                    var failed = await Writing("Putting back", save.Work, (progress, _) => save.Undo(progress), canStop: false);
                     _last = null;
                     await ReloadAlbumsAsync(database, save.Paths.ToHashSet(StringComparer.Ordinal));
+                    ShowCover();
                     StatusText.Text = Said(save.Written - failed.Count, "Put back", failed);
                     break;
                 }

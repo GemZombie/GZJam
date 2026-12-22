@@ -75,6 +75,36 @@ public static class SongCovers
     }
 
     /// <summary>
+    /// Puts <paramref name="data"/> in place of the song's front cover (or its first picture, when
+    /// none is marked the front), in every tag holding one: its other pictures (the back, the disc)
+    /// stay. Whether it changed anything; a song with no picture gets none.
+    /// </summary>
+    public static bool ReplaceFront(TagLib.File file, byte[] data)
+    {
+        bool changed = false;
+        foreach (var tag in Tags(file).Where(t => t.Pictures.Length > 0))
+        {
+            var pictures = tag.Pictures.ToArray();
+            int i = Array.FindIndex(pictures, p => p.Type == PictureType.FrontCover && p.Data.Count > 0);
+            if (i < 0)
+                i = Array.FindIndex(pictures, p => p.Data.Count > 0);
+            if (i < 0 || pictures[i].Data.Data.AsSpan().SequenceEqual(data))
+                continue;
+            pictures[i] = new Picture(new ByteVector(data))
+            {
+                Type = PictureType.FrontCover,
+                MimeType = MimeType(data),
+                Description = pictures[i].Description ?? "",
+            };
+            tag.Pictures = pictures;
+            if (tag is TagLib.Id3v2.Tag id3)
+                Fresh(file, id3);
+            changed = true;
+        }
+        return changed;
+    }
+
+    /// <summary>
     /// The ID3v2 tag made again with the same frames: TagLib# keeps a smaller tag the size the old
     /// one was (the rest left empty), and smaller pictures should make a smaller file.
     /// </summary>

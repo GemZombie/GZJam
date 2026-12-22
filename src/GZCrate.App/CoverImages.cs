@@ -12,6 +12,12 @@ internal static class CoverImages
     /// <summary>The sizes offered to shrink covers to, in pixels on the longer side.</summary>
     public static IReadOnlyList<int> Sizes { get; } = [500, 800, 1000, 1500];
 
+    /// <summary>
+    /// The size covers are kept to, one of <see cref="Sizes"/>: what Covers last made big ones
+    /// smaller to, and the most a cover from MusicBrainz is. Kept while GZCrate is open.
+    /// </summary>
+    public static int Limit { get; set; } = 1000;
+
     /// <summary>A picture's width and height, read from its header; null if it isn't a picture GZCrate can read.</summary>
     public static (int Width, int Height)? Size(byte[] data)
     {

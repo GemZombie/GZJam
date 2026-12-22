@@ -15,7 +15,6 @@ public partial class CoversWindow : Window
     // Kept while GZCrate is open, offered again next time.
     private static CoverTask s_task = CoverTask.IntoSongs;
     private static bool s_replace;
-    private static int s_longest = 1000;
 
     private readonly IReadOnlyList<SongRow> _songs = [];
     private readonly PlanWork<CoverStep> _work = new();
@@ -29,7 +28,7 @@ public partial class CoversWindow : Window
         _songs = songs;
         Title = songs.Count == 1 ? "Covers of 1 song" : $"Covers of {songs.Count:N0} songs";
         SizeBox.ItemsSource = CoverImages.Sizes.Select(s => $"{s:N0} px").ToList();
-        SizeBox.SelectedIndex = Math.Max(0, CoverImages.Sizes.ToList().IndexOf(s_longest));
+        SizeBox.SelectedIndex = Math.Max(0, CoverImages.Sizes.ToList().IndexOf(CoverImages.Limit));
         TaskBox.SelectedIndex = (int)s_task;
         ReplaceCovers.IsChecked = s_replace;
         if (recipe is not null)
@@ -121,7 +120,7 @@ public partial class CoversWindow : Window
             return;
         s_task = Job;
         s_replace = ReplaceCovers.IsChecked == true;
-        s_longest = Longest;
+        CoverImages.Limit = Longest;
         Result = new CoverChoice(Job, Longest, Plan);
         Close(Result);
     }

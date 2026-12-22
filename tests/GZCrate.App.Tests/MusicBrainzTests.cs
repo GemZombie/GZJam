@@ -41,13 +41,23 @@ internal sealed class FakeMusicBrainz : HttpMessageHandler
         """;
 
     /// <summary>A real (tiny) JPEG, as the Cover Art Archive sends.</summary>
-    public static readonly byte[] Cover = Jpeg();
+    public static readonly byte[] Cover = Picture(8, 8, new SkiaSharp.SKColor(0xC0, 0x40, 0x20));
 
-    private static byte[] Jpeg()
+    /// <summary>Rel-2's cover: the archive has only its 500-pixel copy.</summary>
+    public static readonly byte[] Cover500 = Picture(6, 6, new SkiaSharp.SKColor(0x20, 0x40, 0xC0));
+
+    /// <summary>The covers the archive has, by release and size.</summary>
+    public Dictionary<string, byte[]> Covers { get; } = new()
     {
-        using var bitmap = new SkiaSharp.SKBitmap(8, 8);
-        bitmap.Erase(new SkiaSharp.SKColor(0xC0, 0x40, 0x20));
-        using var data = SkiaSharp.SKImage.FromBitmap(bitmap).Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 80);
+        ["rel-1/front-1200"] = Cover,
+        ["rel-2/front-500"] = Cover500,
+    };
+
+    public static byte[] Picture(int width, int height, SkiaSharp.SKColor color, SkiaSharp.SKEncodedImageFormat format = SkiaSharp.SKEncodedImageFormat.Jpeg)
+    {
+        using var bitmap = new SkiaSharp.SKBitmap(width, height);
+        bitmap.Erase(color);
+        using var data = SkiaSharp.SKImage.FromBitmap(bitmap).Encode(format, 80);
         return data.ToArray();
     }
 
@@ -64,7 +74,8 @@ internal sealed class FakeMusicBrainz : HttpMessageHandler
         return Task.FromResult(
             url.StartsWith(MusicBrainz.Api + "release?") ? Json(SearchJson)
             : url.StartsWith(MusicBrainz.Api + "release/rel-1") ? Json(ReleaseJson)
-            : url == MusicBrainz.CoverArt + "rel-1/front-500" ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Cover) }
+            : url.StartsWith(MusicBrainz.CoverArt) && Covers.TryGetValue(url[MusicBrainz.CoverArt.Length..], out var cover)
+                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(cover) }
             : new HttpResponseMessage(HttpStatusCode.NotFound));
     }
 }
@@ -86,7 +97,7 @@ public sealed class MusicBrainzTests : IDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private (string DatabasePath, Album Album) Library()
+    private (string DatabasePath, Album Album) Library(Action<string>? inTheFolder = null)
     {
         string databasePath = Path.Combine(_folder, "library.db");
         var database = new LibraryDatabase(databasePath);
@@ -96,6 +107,7 @@ public sealed class MusicBrainzTests : IDisposable
         TestMp3.Write(Path.Combine(music, "Jump", "Caldonia.mp3"), new(Title: "Caldonia", Artist: "Louis Jordan", Album: "Jumpin Like Mad"));
         TestMp3.Write(Path.Combine(music, "Jump", "Butcher Pete.mp3"), new(Title: "Butcher Pete, Part 1", Artist: "Roy Brown", Album: "Jumpin Like Mad"));
         TestMp3.Write(Path.Combine(music, "Jump", "Hey Pretty.mp3"), new(Title: "Hey Pretty Mama", Artist: "Roy Brown", Album: "Jumpin Like Mad"));
+        inTheFolder?.Invoke(Path.Combine(music, "Jump"));
         new LibraryScanner(database).Scan(root, cancellationToken: Token);
         return (databasePath, Assert.Single(Album.FromSongs(database.Search(null, cancellationToken: Token))));
     }
@@ -137,7 +149,9 @@ public sealed class MusicBrainzTests : IDisposable
         Assert.Equal(new ReleaseTrack(1, 2, "Caldonia (Boogie Woogie)", "Louis Jordan and His Tympany Five", "1945-04"), tracks[1]);
         Assert.Equal(1945, tracks[1].Year);
         Assert.Equal(FakeMusicBrainz.Cover, await _musicBrainz.FrontCoverAsync("rel-1", Token));
-        Assert.Null(await _musicBrainz.FrontCoverAsync("rel-2", Token));
+        Assert.Equal(FakeMusicBrainz.Cover500, await _musicBrainz.FrontCoverAsync("rel-2", Token));   // no 1200 copy: the 500
+        Assert.Null(await _musicBrainz.FrontCoverAsync("rel-9", Token));
+        Assert.Contains(MusicBrainz.CoverArt + "rel-1/front-1200", _web.Asked);
     }
 
     [Theory]
@@ -213,4 +227,142 @@ public sealed class MusicBrainzTests : IDisposable
         Assert.False(File.Exists(picture));
         window.Close();
     }
+
+    // ───────────── A cover in place of the album's (#514) ─────────────
+
+    private static readonly byte[] OldFolderPicture = FakeMusicBrainz.Picture(16, 16, new SkiaSharp.SKColor(0x30, 0x90, 0x30), SkiaSharp.SKEncodedImageFormat.Png);
+    private static readonly byte[] OldFront = FakeMusicBrainz.Picture(12, 12, new SkiaSharp.SKColor(0x90, 0x90, 0x30));
+    private static readonly byte[] Back = FakeMusicBrainz.Picture(10, 10, new SkiaSharp.SKColor(0x30, 0x30, 0x30));
+
+    /// <summary>The album with a cover: cover.png in its folder, and Caldonia with its own front cover and a back.</summary>
+    private (string DatabasePath, Album Album) LibraryWithCover() => Library(jump =>
+    {
+        File.WriteAllBytes(Path.Combine(jump, "cover.png"), OldFolderPicture);
+        using var file = TagLib.File.Create(Path.Combine(jump, "Caldonia.mp3"));
+        file.Tag.Pictures =
+        [
+            new TagLib.Picture(new TagLib.ByteVector(OldFront)) { Type = TagLib.PictureType.FrontCover, MimeType = "image/jpeg" },
+            new TagLib.Picture(new TagLib.ByteVector(Back)) { Type = TagLib.PictureType.BackCover, MimeType = "image/jpeg" },
+        ];
+        file.Save();
+    });
+
+    private static IReadOnlyList<byte[]> Pictures(string path)
+    {
+        using var file = TagLib.File.Create(path);
+        return SongCovers.Pictures(file).Select(p => p.Data.Data).ToList();
+    }
+
+    /// <summary>The main window, its look-up answered by picking the first release, the cover box ticked or not.</summary>
+    private MainWindow LookUpWindow(string databasePath, bool tick, List<string> said)
+    {
+        var window = new MainWindow(LibraryStatus.Of(databasePath), () => false, _musicBrainz);
+        window.ShowLookup = async lookup =>
+        {
+            lookup.Show();
+            await lookup.SearchAsync();
+            var check = lookup.FindControl<CheckBox>("CoverCheck")!;
+            said.Add($"{check.Content} {check.IsChecked}");
+            lookup.FindControl<ListBox>("ReleaseList")!.SelectedIndex = 0;
+            await lookup.CoverShown;
+            said.Add(lookup.FindControl<TextBlock>("AlbumCoverText")!.Text!);
+            said.Add(lookup.FindControl<TextBlock>("ReleaseCoverText")!.Text!);
+            check.IsChecked = tick;
+            await lookup.UseAsync();
+            return lookup.Result;
+        };
+        return window;
+    }
+
+    [AvaloniaFact]
+    public async Task Ticked_the_release_s_cover_takes_the_place_of_the_album_s_in_its_folder_and_songs_and_Undo_puts_them_back()
+    {
+        var (databasePath, album) = LibraryWithCover();
+        SqliteConnection.ClearAllPools();
+        var said = new List<string>();
+        var window = LookUpWindow(databasePath, tick: true, said);
+        window.Show();
+        await window.AlbumsLoaded;
+        window.FindControl<ListBox>("AlbumList")!.SelectedIndex = 0;
+
+        await window.LookUpAsync();
+        // The box starts unticked: the album has a cover. Both covers show with their sizes.
+        Assert.Equal("Use its cover in place of the album's False", said[0]);
+        Assert.Matches(@"^1[26]×1[26], \d+ bytes$", said[1]);
+        Assert.Equal(CoverImages.Describe(FakeMusicBrainz.Cover), said[2]);
+        Assert.Equal($"From MusicBrainz, {CoverImages.Describe(FakeMusicBrainz.Cover)}. Save puts it in place of cover.png and the cover in 1 song.",
+            window.FindControl<TextBlock>("CoverText")!.Text);
+
+        await window.SaveAsync();
+        string caldonia = Path.Combine(album.FullFolder, "Caldonia.mp3");
+        Assert.Equal("Saved 3 files. 1 album's cover replaced, in 1 song too.", window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.False(File.Exists(Path.Combine(album.FullFolder, "cover.png")));
+        Assert.Equal(FakeMusicBrainz.Cover, File.ReadAllBytes(Path.Combine(album.FullFolder, "cover.jpg")));   // a JPEG now
+        Assert.Equal([FakeMusicBrainz.Cover, Back], Pictures(caldonia));   // the back stays
+        Assert.Empty(Pictures(Path.Combine(album.FullFolder, "Butcher Pete.mp3")));   // a song with none gets none
+
+        await window.UndoAsync();
+        Assert.Equal(OldFolderPicture, File.ReadAllBytes(Path.Combine(album.FullFolder, "cover.png")));
+        Assert.False(File.Exists(Path.Combine(album.FullFolder, "cover.jpg")));
+        Assert.Equal([OldFront, Back], Pictures(caldonia));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Left_unticked_the_album_keeps_its_cover()
+    {
+        var (databasePath, album) = LibraryWithCover();
+        SqliteConnection.ClearAllPools();
+        var window = LookUpWindow(databasePath, tick: false, []);
+        window.Show();
+        await window.AlbumsLoaded;
+        window.FindControl<ListBox>("AlbumList")!.SelectedIndex = 0;
+
+        await window.LookUpAsync();
+        Assert.False(window.FindControl<Avalonia.Controls.Image>("NewCover")!.IsVisible);
+        await window.SaveAsync();
+        Assert.Equal("Saved 3 files.", window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.Equal(OldFolderPicture, File.ReadAllBytes(Path.Combine(album.FullFolder, "cover.png")));
+        Assert.Equal([OldFront, Back], Pictures(Path.Combine(album.FullFolder, "Caldonia.mp3")));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_big_cover_comes_no_bigger_than_covers_are_kept()
+    {
+        _web.Covers["rel-1/front-1200"] = FakeMusicBrainz.Picture(1600, 1600, new SkiaSharp.SKColor(0xC0, 0x40, 0x20));
+        var lookup = new LookupWindow(_musicBrainz, "Jumpin' Like Mad", null, null);
+        lookup.Show();
+        await lookup.SearchAsync();
+        lookup.FindControl<ListBox>("ReleaseList")!.SelectedIndex = 0;
+        await lookup.UseAsync();
+        var (width, height) = CoverImages.Size(lookup.Result!.Cover!)!.Value;
+        // Covers' size (1000 unless a test chose another meanwhile), one of those offered.
+        Assert.Equal(width, height);
+        Assert.Contains(width, CoverImages.Sizes);
+        lookup.Close();
+    }
+
+    [Fact]
+    public void An_album_with_the_release_s_cover_everywhere_has_nothing_to_save()
+    {
+        string folder = Path.Combine(_folder, "Same");
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, "folder.jpg"), FakeMusicBrainz.Cover);
+        string song = Path.Combine(folder, "a.mp3");
+        TestMp3.Write(song, new(Title: "A"));
+        Assert.True(AlbumCover.Plan(folder, FakeMusicBrainz.Cover, [song]).Nothing);
+        var other = AlbumCover.Plan(folder, FakeMusicBrainz.Cover500, [song]);
+        Assert.Equal("Save puts it in place of folder.jpg.", other.WillDo);
+        Assert.Equal("Save keeps it in the folder as folder.jpg.", AlbumCover.Plan(Path.Combine(_folder, "Music"), FakeMusicBrainz.Cover, []).WillDo);
+    }
+
+    [Theory]
+    [InlineData(null, "image/jpeg", "folder.jpg")]
+    [InlineData(null, "image/png", "folder.png")]
+    [InlineData("cover.png", "image/jpeg", "cover.jpg")]
+    [InlineData("Album - Front.jpeg", "image/jpeg", "Album - Front.jpeg")]
+    [InlineData("folder.jpg", "image/png", "folder.png")]
+    public void A_new_cover_keeps_the_old_one_s_name_with_its_own_kind(string? old, string kind, string name) =>
+        Assert.Equal(name, AlbumCover.NewName(old, kind == "image/png" ? OldFolderPicture : FakeMusicBrainz.Cover));
 }
