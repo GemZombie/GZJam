@@ -5,8 +5,9 @@ namespace GZCrate.App;
 /// <summary>
 /// One folder of songs as GZCrate shows it on the album list (#76, step 3): what the tags say the
 /// album is, and what's wrong with them in plain words. A folder is an album when most of its songs
-/// agree on the album name; a folder of loose singles (a "Lindy 140-160" folder) is a mixed folder,
-/// listed but never flagged, since its songs are meant to come from many records.
+/// agree on the album name, or carry none but are numbered like one record; a folder of loose
+/// singles (a "Lindy 140-160" folder), tagged with their albums or not, is a mixed folder, listed
+/// but never flagged, since its songs are meant to come from many records.
 /// </summary>
 internal sealed record Album(
     string Folder,
@@ -75,11 +76,10 @@ internal sealed record Album(
         var artists = Counted(songs.Select(s => s.Artist));
         string folderName = Path.GetFileName(folder.TrimEnd('/', '\\')) is { Length: > 0 } leaf ? leaf : folder;
 
-        bool isMixed = songs.Count > 1 && albumNames.Count > 1
-            && albumNames[0].Count < songs.Count * AlbumMajority;
-        if (isMixed)
+        int noName = songs.Count(s => string.IsNullOrWhiteSpace(s.Album));
+        if (AreLooseSingles(songs, albumNames))
             return new(folder, folderName, artists.Count == 1 ? artists[0].Value : "Various artists",
-                null, songs, true, [], [$"Mixed folder: songs from {albumNames.Count} albums"]);
+                null, songs, true, [], [MixedNote(albumNames.Count, noName)]);
 
         string name = albumNames.Count > 0 ? albumNames[0].Value : folderName;
         string artist = albumArtists.Count > 0 ? albumArtists[0].Value
@@ -91,7 +91,6 @@ internal sealed record Album(
 
         var problems = new List<string>();
         var notes = new List<string>();
-        int noName = songs.Count(s => string.IsNullOrWhiteSpace(s.Album));
         if (albumNames.Count == 0)
             problems.Add("No album name");
         else if (albumNames.Count > 1)
@@ -123,6 +122,28 @@ internal sealed record Album(
 
         return new(folder, name, artist, year, songs, false, problems, notes);
     }
+
+    /// <summary>
+    /// No album name shared by half the songs (songs without one count against it, #516): loose
+    /// singles, unless the songs are numbered like one record (1, 2, 3… without repeats), which is
+    /// an album whose names are missing, so it's flagged to fix instead. Songs naming two or more
+    /// albums are mixed whatever their numbers: each carries its own record's.
+    /// </summary>
+    private static bool AreLooseSingles(IReadOnlyList<Track> songs, List<(string Value, int Count)> albumNames)
+    {
+        if (songs.Count < 2 || (albumNames.Count > 0 && albumNames[0].Count >= songs.Count * AlbumMajority))
+            return false;
+        if (albumNames.Count > 1)
+            return true;
+        int numbers = songs.Where(s => s.TrackNumber > 0).Select(s => s.TrackNumber).Distinct().Count();
+        return numbers < songs.Count * AlbumMajority;
+    }
+
+    /// <summary>"Mixed folder: songs from 3 albums", "… and 9 without one", "… with no album names".</summary>
+    private static string MixedNote(int albums, int noName) =>
+        albums == 0 ? "Mixed folder: songs with no album names"
+        : (albums == 1 ? "Mixed folder: songs from 1 album" : $"Mixed folder: songs from {albums} albums")
+            + (noName == 0 ? "" : $" and {noName} without one");
 
     private static string SongCount(int n, string what) => n == 1 ? $"1 song {what}" : $"{n} songs {what}";
 
