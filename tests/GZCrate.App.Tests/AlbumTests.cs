@@ -129,4 +129,52 @@ public sealed class AlbumTests : IDisposable
         Assert.Equal("Mixed folder: songs from 3 albums", album.NoteText);
     }
 
+    [Fact]
+    public void Singles_with_no_album_names_are_a_mixed_folder_too()
+    {
+        // #516: a "Lindy 140-160" folder downloaded years ago, never tagged with albums.
+        var album = One(
+            Song("Lindy 140", null, artist: "Louis Jordan"),
+            Song("Lindy 140", null, artist: "Roy Brown", track: 1),
+            Song("Lindy 140", null, artist: "Wynonie Harris", track: 1));
+        Assert.True(album.IsMixed);
+        Assert.False(album.HasProblems);
+        Assert.Equal("Lindy 140", album.Name);
+        Assert.Equal("Various artists", album.Artist);
+        Assert.Equal("Mixed folder: songs with no album names", album.NoteText);
+
+        // One artist's singles too.
+        var jordan = One(Song("Jordan singles", null, artist: "Louis Jordan"), Song("Jordan singles", null, artist: "Louis Jordan"));
+        Assert.True(jordan.IsMixed);
+        Assert.Equal("Louis Jordan", jordan.Artist);
+    }
+
+    [Fact]
+    public void Singles_where_a_few_name_their_album_are_a_mixed_folder()
+    {
+        var album = One(
+            Song("Lindy 140", "The Best of Louis Jordan", artist: "Louis Jordan", track: 4),
+            Song("Lindy 140", null, artist: "Roy Brown"),
+            Song("Lindy 140", null, artist: "Wynonie Harris"));
+        Assert.True(album.IsMixed);
+        Assert.Equal("Mixed folder: songs from 1 album and 2 without one", album.NoteText);
+    }
+
+    [Fact]
+    public void Songs_numbered_like_one_record_are_an_album_missing_its_name()
+    {
+        // An untagged rip: the numbers say it's one record, so the missing names are worth fixing.
+        var rip = One(
+            Song("Rip", null, artist: "Louis Jordan", track: 1),
+            Song("Rip", null, artist: "Roy Brown", track: 2),
+            Song("Rip", null, artist: "Wynonie Harris", track: 3));
+        Assert.False(rip.IsMixed);
+        Assert.Equal(["No album name", "3 artists and no album artist"], rip.Problems);
+
+        // Most songs naming the album and a few without it: still an album with a problem.
+        var album = One(Song("A", "X", track: 1), Song("A", "X", track: 2), Song("A", null, track: 3));
+        Assert.False(album.IsMixed);
+        Assert.Equal(["1 song without the album name"], album.Problems);
+    }
+
 }

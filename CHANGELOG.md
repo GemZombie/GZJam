@@ -21,6 +21,10 @@ GZCrate (#76):
   was: the folder's picture and the songs that carry a cover, their other pictures (the back, the
   disc) left as they are, and *Undo* puts the old ones back. Covers come at 1,200 pixels where
   MusicBrainz has them (500 before), no bigger than the size *Covers* makes big ones smaller to.
+- **A folder of singles with no album names is a mixed folder** (#516), like one whose songs name
+  different albums: listed, never flagged, so *Only albums to fix* no longer shows it with "No
+  album name · No track numbers · 12 artists". Songs numbered 1, 2, 3… like one record are still
+  an album whose names are missing.
 - **Look up on MusicBrainz** isn't offered for a mixed folder (songs from many records): it says to
   look each album up in a folder of its own, since one record's names and cover would be wrong
   for the rest (#516).
