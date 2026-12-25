@@ -13,7 +13,8 @@ namespace GZCrate.App;
 
 /// <summary>
 /// GZCrate's window (#76), a tag editor as DJs know them: the albums on the left, the selected
-/// songs' tags in the middle, the album's songs in a table on the right. Above the albums, the
+/// songs' tags in the middle, the album's songs in a table on the right. Above the albums, a CD in
+/// the drive opens to be ripped (#41), and the
 /// whole collection (the albums listed) opens as one, for the tools. Every change waits, shown in
 /// the problem color, until Save writes it into the files; Undo puts them back. Nothing is
 /// written while GZJam is open, so a file it might be playing never changes under it, and a long
@@ -42,6 +43,10 @@ public partial class MainWindow : Window
     private string _recipesFile = RecipeBook.DefaultFile;
     private bool _backedUp;
     private List<Recipe> _recipes = [];
+    private readonly ICdDrives? _cdDrives;
+    private Dictionary<string, CdAlbum> _cds = new(StringComparer.Ordinal);   // the CDs in the drives, by drive and disc
+    private CdAlbum? _cd;   // the CD open, instead of an album
+    private bool _checkingDrives, _ripping;
     private readonly List<MenuItem> _recipeItems = [];
 
     /// <summary>For the visual designer.</summary>
@@ -57,13 +62,15 @@ public partial class MainWindow : Window
         ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
         ShowRecipeRun = window => window.ShowDialog<RecipePlan?>(this);
         ShowRecipes = window => window.ShowDialog(this);
+        CdPane.ShowLookup = window => ShowLookup(window);
     }
 
-    internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null) : this()
+    internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null, ICdDrives? cdDrives = null) : this()
     {
         Status = status;
         _isGZJamOpen = isGZJamOpen ?? _isGZJamOpen;
         _musicBrainz = musicBrainz;
+        _cdDrives = cdDrives;
         Headline.Text = status.Headline;
         Detail.Text = status.Detail;
         TagFields.ItemsSource = _fields;
@@ -92,6 +99,12 @@ public partial class MainWindow : Window
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         CoversMenu.Click += async (_, _) => await CoversAsync();
         GZJamDataMenu.Click += async (_, _) => await GZJamDataIntoFilesAsync();
+        RipButton.Click += async (_, _) => await OpenCdAsync();
+        RipMenu.Click += async (_, _) => await OpenCdAsync();
+        CdList.SelectionChanged += (_, _) => OpenCd(CdList.SelectedItem as CdAlbum);
+        CdPane.Albums = () => _albums;
+        CdPane.WhyNot = () => _gzjamOpen ? "Close GZJam to rip: GZCrate leaves the computer to the music while it's open." : null;
+        CdPane.RipAsked += async order => await RipAsync(order);
         _recipes = RecipeBook.Load(_recipesFile);
         ShowRecipeMenus();
         AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
@@ -124,7 +137,11 @@ public partial class MainWindow : Window
 
             // GZJam opening or closing changes whether Save can: look now and then.
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-            timer.Tick += (_, _) => Refresh();
+            timer.Tick += async (_, _) =>
+            {
+                Tick();
+                await CheckDrivesAsync();
+            };
             Opened += (_, _) => timer.Start();
             Closed += (_, _) => timer.Stop();
         }
@@ -312,6 +329,7 @@ public partial class MainWindow : Window
         if (!force && _whole is not null && shown.SequenceEqual(_whole))
             return;
         _album = null;
+        CloseCd();
         _whole = shown;
         AlbumList.SelectedItem = null;
         if (WholeList.SelectedIndex != 0)
@@ -334,8 +352,200 @@ public partial class MainWindow : Window
             return;
         _album = album;
         _whole = null;
+        CloseCd();
         WholeList.SelectedItem = null;
         ShowRows(RowsOf(album));
+    }
+
+    // ───────────── CDs ─────────────
+
+    /// <summary>
+    /// Looks at the drives (#41): a CD put in shows above the albums, and one taken out goes from
+    /// there. Not while a disc is being ripped, which has the drive to itself.
+    /// </summary>
+    internal async Task CheckDrivesAsync()
+    {
+        if (_cdDrives is not { } drives || _checkingDrives || _ripping || !Editor.IsVisible)
+            return;
+        _checkingDrives = true;
+        try
+        {
+            var found = await Task.Run(() =>
+            {
+                var discs = new List<(string Key, ICdDrive Drive, CdContents Contents)>();
+                foreach (var drive in drives.Find())
+                {
+                    if (drive.Read() is { } contents)
+                        discs.Add(($"{discs.Count} {drive.Name} {contents.DiscId}", drive, contents));
+                    drive.Release();
+                }
+                return discs;
+            });
+            if (_ripping || found.Select(f => f.Key).SequenceEqual(_cds.Keys))
+                return;
+            _cds = found.ToDictionary(f => f.Key, f => _cds.GetValueOrDefault(f.Key) ?? new CdAlbum(f.Drive, f.Contents), StringComparer.Ordinal);
+            var open = _cd;
+            CdList.ItemsSource = _cds.Values.ToList();
+            CdList.IsVisible = _cds.Count > 0;
+            if (open is null)
+                return;
+            if (_cds.ContainsValue(open))
+                CdList.SelectedItem = open;
+            else
+                LeaveCd();
+        }
+        finally
+        {
+            _checkingDrives = false;
+        }
+    }
+
+    /// <summary>Rip CD: opens the CD in the drive, or says there's none.</summary>
+    internal async Task OpenCdAsync()
+    {
+        if (_busy)
+            return;
+        await CheckDrivesAsync();
+        if (_cds.Count > 0)
+            CdList.SelectedItem ??= _cds.Values.First();
+        else
+            StatusText.Text = "No audio CD found. Put one in the drive: it shows above the albums once it's read.";
+    }
+
+    /// <summary>Opens a CD where an album's songs are.</summary>
+    internal void OpenCd(CdAlbum? cd)
+    {
+        if (cd is null || ReferenceEquals(cd, _cd))
+            return;
+        _cd = cd;
+        _album = null;
+        _whole = null;
+        AlbumList.SelectedItem = null;
+        WholeList.SelectedItem = null;
+        SongGrid.ItemsSource = _songs = null;
+        ShowSelection();
+        CdPane.MusicBrainz = _musicBrainz ??= new MusicBrainz(MusicBrainz.NewClient());
+        CdPane.Roots = _database?.GetRoots() ?? [];
+        ShowCdPane(true);
+        CdPane.Show(cd);
+    }
+
+    /// <summary>An album is opened instead.</summary>
+    private void CloseCd()
+    {
+        if (_cd is null)
+            return;
+        _cd = null;
+        CdList.SelectedItem = null;
+        ShowCdPane(false);
+    }
+
+    /// <summary>The CD was taken out: its last ripped album opens, or the whole collection.</summary>
+    private void LeaveCd()
+    {
+        string? ripped = _rippedFolder;
+        CloseCd();
+        if (ripped is not null && _albums.FirstOrDefault(a => a.FullFolder == ripped) is { } album)
+            OpenOrSelect(album);
+        else
+            OpenWhole();
+    }
+
+    private void OpenOrSelect(Album album)
+    {
+        if (Shown.Contains(album))
+            AlbumList.SelectedItem = album;
+        else
+            Open(album);
+    }
+
+    private void ShowCdPane(bool show)
+    {
+        CdPane.IsVisible = show;
+        TagPane.IsVisible = TagSplit.IsVisible = SongGrid.IsVisible = !show;
+    }
+
+    private string? _rippedFolder;   // where the CD open was last ripped to
+
+    /// <summary>
+    /// Rips a CD's songs (#41) into the music, on a thread below normal priority, then has GZJam's
+    /// library read them. As every job here, only while GZJam is closed: one that opens meanwhile
+    /// stops it, and finds the songs done by itself.
+    /// </summary>
+    internal Task RipAsync(RipOrder order)
+    {
+        if (_database is not { } database || _busy)
+            return Task.CompletedTask;
+        int songs = order.Steps.Count(s => s.Rips);
+        return Working = Run(async () =>
+        {
+            if (_gzjamOpen || songs == 0)
+                return;
+            _ripping = true;
+            _rippedFolder = null;
+            CdPane.SetRipping(true);
+            var progress = new Progress<RipProgress>(CdPane.ShowProgress);
+            CdRip rip;
+            try
+            {
+                rip = await Writing("Ripping", songs, (done, stop) => InBackground(() =>
+                {
+                    var ripped = CdRip.Run(order.Album.Drive, order.Album.Contents, order.Steps, order.Format, order.Files, progress, done, stop);
+                    if (ripped.Done.Count > 0 && !_isGZJamOpen())
+                        new LibraryScanner(database).AddFiles(ripped.Done);
+                    if (order.Eject && ripped is { Stopped: false, GaveUp: null, Failed.Count: 0 })
+                        order.Album.Drive.Eject();
+                    return ripped;
+                }), noun: "song", always: true);
+            }
+            finally
+            {
+                _ripping = false;
+                CdPane.SetRipping(false);
+            }
+            if (rip.Done.Count > 0)
+            {
+                _rippedFolder = Path.GetDirectoryName(rip.Done[0]);
+                await ReloadAlbumsAsync(database);
+            }
+            CdPane.ShowResult(rip);
+            StatusText.Text = Said(rip, order.Folder);
+        });
+    }
+
+    private string Said(CdRip rip, string folder)
+    {
+        string said = rip.Done.Count == 0 ? "Nothing was ripped." : $"Ripped {Count(rip.Done.Count, "song")} into {_rippedFolder ?? folder}.";
+        if (rip.Failed.Count > 0)
+            said += $" {rip.Failed.Count} couldn't be: " + string.Join("; ", rip.Failed.Take(3).Select(f => $"track {f.Track} ({f.Why})")) + (rip.Failed.Count > 3 ? $"; and {rip.Failed.Count - 3} more" : "") + ".";
+        else if (rip.GaveUp is { } why)
+            said += $" {char.ToUpperInvariant(why[0])}{why[1..]}.";
+        if (rip.Troubled.Count > 0)
+            said += $" Have a listen to {(rip.Troubled.Count == 1 ? "track" : "tracks")} {string.Join(", ", rip.Troubled.Select(t => t.Track))}: the drive had trouble reading {(rip.Troubled.Count == 1 ? "it" : "them")}.";
+        return said + (!rip.Stopped ? "" : _stoppedForGZJam ? " Stopped when GZJam opened: rip again once GZJam is closed, and it goes on from there."
+            : " Stopped before the rest: rip again to go on from there.");
+    }
+
+    /// <summary>Runs work that takes minutes on a thread of its own, giving way to everything else on the computer.</summary>
+    private static T InBackground<T>(Func<T> work)
+    {
+        T result = default!;
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failed = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                result = work();
+            }
+            catch (Exception e)
+            {
+                failed = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e);
+            }
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Rip" };
+        thread.Start();
+        thread.Join();
+        failed?.Throw();
+        return result;
     }
 
     // ───────────── The selection and its tags ─────────────
@@ -982,8 +1192,12 @@ public partial class MainWindow : Window
 
     // ───────────── State ─────────────
 
+    /// <summary>What the timer does every two seconds; tests call it, as timers don't run in them.</summary>
+    internal void Tick() => Refresh();
+
     private void Refresh()
     {
+        bool gzjamWasOpen = _gzjamOpen;
         _gzjamOpen = _isGZJamOpen();
         if (_gzjamOpen && _stop is { IsCancellationRequested: false } stop)
         {
@@ -1005,6 +1219,9 @@ public partial class MainWindow : Window
         foreach (var item in _recipeItems)
             item.IsEnabled = open && _selected.Count > 0;
         RecipesButton.IsEnabled = RecipesMenu.IsEnabled = !_busy;
+        RipButton.IsEnabled = RipMenu.IsEnabled = !_busy && _database is not null;
+        if (_cd is not null && gzjamWasOpen != _gzjamOpen)
+            CdPane.ShowPlan();   // whether it can rip changed
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
         int changed = _changed.Count;
         string songs = !IsOpen ? "" : $"{Count(_songs?.Count ?? 0, "song")}, {_selected.Count:N0} selected";
@@ -1018,19 +1235,21 @@ public partial class MainWindow : Window
     /// Runs a job that writes into the files, off the window's thread: the status bar says how
     /// far it got, and Stop (or GZJam opening) stops it after the file it's on.
     /// </summary>
-    private async Task<T> Writing<T>(string doing, int files, Func<IProgress<int>, CancellationToken, T> job, bool canStop = true)
+    private async Task<T> Writing<T>(string doing, int files, Func<IProgress<int>, CancellationToken, T> job, bool canStop = true,
+        string noun = "file", bool always = false)
     {
         await BackUpFirstAsync();
         using var stop = new CancellationTokenSource();
         bool finished = false;
         _stop = canStop ? stop : null;
         _stoppedForGZJam = false;
-        StopButton.IsVisible = canStop && files > 1;
-        StatusText.Text = $"{doing} {Count(files, "file")}…";
+        StopButton.IsVisible = canStop && (files > 1 || always);
+        ToolTip.SetTip(StopButton, _ripping ? "Stop now. The songs done stay; the one it's on is let go." : "Stop after the file it's on. The files done stay done, and Undo puts them back.");
+        StatusText.Text = $"{doing} {Count(files, noun)}…";
         var progress = new Progress<int>(done =>
         {
             if (!finished)
-                StatusText.Text = $"{doing}: {done:N0} of {Count(files, "file")}…";
+                StatusText.Text = $"{doing}: {done:N0} of {Count(files, noun)}…";
         });
         try
         {
@@ -1110,6 +1329,7 @@ public partial class MainWindow : Window
             case Key.H: _ = ReplaceAsync(); break;
             case Key.T: _ = TagsFromNamesAsync(); break;
             case Key.J: _ = RemoveJunkAsync(); break;
+            case Key.D: _ = OpenCdAsync(); break;
             case Key.A when e.Source is not TextBox: SongGrid.SelectAll(); break;
             case Key.F5: _ = ReloadAsync(); break;
             default: return;
@@ -1120,6 +1340,18 @@ public partial class MainWindow : Window
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
+        if (_ripping)
+        {
+            // Stopped first, so half a song isn't left behind.
+            e.Cancel = true;
+            if (await Confirm.ShowAsync(this, "Ripping a CD", "A CD is being ripped. Stop and close? The songs done stay.", "Stop and close"))
+            {
+                _stop?.Cancel();
+                await Working;
+                Close();
+            }
+            return;
+        }
         if (_closingAnyway || (_changed.Count == 0 && _newCovers.Count == 0))
             return;
         e.Cancel = true;

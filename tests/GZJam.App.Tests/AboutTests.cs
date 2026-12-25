@@ -116,6 +116,32 @@ public sealed class AboutTests
         Assert.Empty(missing);
     }
 
+    /// <summary>
+    /// The native libraries GZCrate rips with (#41): each in the notices, and in Windows' installer
+    /// only with GZCrate, so GZJam alone doesn't carry them.
+    /// </summary>
+    [Fact]
+    public void The_ripping_libraries_are_in_the_notices_and_go_with_gzcrate()
+    {
+        string repo = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(repo, "GZJam.slnx")))
+            repo = Path.GetDirectoryName(repo)!;
+        string notices = File.ReadAllText(Path.Combine(repo, "THIRD-PARTY-NOTICES.txt"));
+        string list = notices[..notices.IndexOf("\n####", StringComparison.Ordinal)];
+        string installer = File.ReadAllText(Path.Combine(repo, "packaging", "windows", "GZJam.iss"));
+
+        string[] files = [.. Directory.GetFiles(Path.Combine(repo, "lib", "bass", "rip", "win-x64"), "*.dll").Select(f => Path.GetFileName(f)!)];
+        Assert.Equal(["basscd.dll", "bassenc.dll", "bassenc_flac.dll", "bassenc_mp3.dll"], files.Order(StringComparer.Ordinal));
+        foreach (string file in files)
+        {
+            Assert.Matches($@"(?i)\b{Path.GetFileNameWithoutExtension(file)}\b", list);
+            string pattern = file.StartsWith("bassenc", StringComparison.Ordinal) ? "bassenc*.dll" : file;
+            Assert.Matches($@"Excludes: ""[^""]*\\{Regex.Escape(pattern)}[^""]*""; DestDir: ""{{app}}""; Components: gzjam;", installer);
+            Assert.Matches($@"\\{Regex.Escape(pattern)}""; DestDir: ""{{app}}""; Components: gzcrate;", installer);
+            Assert.Matches($@"Name: ""{{app}}\\{Regex.Escape(pattern)}""; Components: not gzcrate", installer);
+        }
+    }
+
     /// <summary>"Avalonia.X11" → "Avalonia.X11", "Avalonia".</summary>
     private static IEnumerable<string> Families(string id)
     {

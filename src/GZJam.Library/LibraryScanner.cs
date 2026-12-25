@@ -159,6 +159,25 @@ public sealed class LibraryScanner(LibraryDatabase database)
         };
     }
 
+    /// <summary>
+    /// Adds files just made in the music folders (songs GZCrate ripped from a CD, #41) without
+    /// looking through everything else: each to the innermost music folder it's in. How many;
+    /// files outside every music folder are left out.
+    /// </summary>
+    public int AddFiles(IEnumerable<string> paths)
+    {
+        var roots = database.GetRoots().OrderByDescending(r => r.Path.Length).ToList();
+        var tracks = new List<Track>();
+        foreach (var file in paths.Where(IsAudioFile).Select(p => new FileInfo(p)).Where(f => f.Exists))
+        {
+            if (roots.FirstOrDefault(r => IsInside(file.FullName, r.Path)) is { } root)
+                tracks.Add(TagReader.Read(root.Id, root.Path, file));
+        }
+        if (tracks.Count > 0)
+            database.UpsertTracks(tracks);
+        return tracks.Count;
+    }
+
     private static StringComparison PathComparison => OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
 
     /// <summary>Whether <paramref name="folder"/> is inside <paramref name="outer"/> (not the same folder).</summary>

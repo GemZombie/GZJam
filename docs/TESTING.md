@@ -188,3 +188,15 @@ Do each while a song is playing to the room.
       Closing it with no title bar (#55).
 - [ ] **Fonts:** the readouts fall back to DejaVu Sans Mono and still line up.
 - [ ] AAC songs are listed and say why they can't play.
+
+## GZCrate: ripping a CD
+
+On each system with a CD drive, with GZJam closed.
+- [ ] Put a CD in: *Rip CD* shows it, with its songs and names. Nothing comes up by itself.
+- [ ] Rip a whole CD as FLAC, another as MP3: the songs play to their ends in GZJam, with their tags
+      and cover, and the CD comes out when it's done.
+- [ ] **A scratched CD:** songs with trouble are named, and the rest are ripped.
+- [ ] *Stop* halfway, and take the CD out halfway: no `.partial` file is left, and GZCrate says why.
+- [ ] **Linux:** the drive is found without extra rights (some systems want you in the `cdrom` or
+      `optical` group).
+- [ ] **macOS:** the CD in the Finder is the one GZCrate shows, with the right number of songs.

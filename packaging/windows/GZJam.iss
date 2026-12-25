@@ -48,18 +48,23 @@ Name: "custom"; Description: "Choose"; Flags: iscustom
 
 [Components]
 Name: "gzjam"; Description: "GZJam, the DJ app"; Types: gzjam full custom; Flags: fixed
-Name: "gzcrate"; Description: "GZCrate (preview): tidy your music collection's tags and covers"; Types: full
+Name: "gzcrate"; Description: "GZCrate (preview): tidy your music collection's tags and covers, and rip CDs"; Types: full
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "{#SourceDir}\*"; Excludes: "\GZCrate.*"; DestDir: "{app}"; Components: gzjam; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\*"; Excludes: "\GZCrate.*,\basscd.dll,\bassenc*.dll"; DestDir: "{app}"; Components: gzjam; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SourceDir}\GZCrate.*"; DestDir: "{app}"; Components: gzcrate; Flags: ignoreversion
+; Reading CDs, and the FLAC and MP3 encoders (#41)
+Source: "{#SourceDir}\basscd.dll"; DestDir: "{app}"; Components: gzcrate; Flags: ignoreversion
+Source: "{#SourceDir}\bassenc*.dll"; DestDir: "{app}"; Components: gzcrate; Flags: ignoreversion
 
 [InstallDelete]
 ; GZCrate left out of an install over one that had it: its files go, its shortcut with them.
 Type: files; Name: "{app}\GZCrate.*"; Components: not gzcrate
+Type: files; Name: "{app}\basscd.dll"; Components: not gzcrate
+Type: files; Name: "{app}\bassenc*.dll"; Components: not gzcrate
 Type: files; Name: "{autoprograms}\GZCrate.lnk"; Components: not gzcrate
 
 [Registry]

@@ -45,6 +45,16 @@ internal sealed record ReleaseTrack(int Disc, int Number, string Title, string A
 }
 
 /// <summary>
+/// A release a CD may be (#41): the songs on that disc of it, which disc of how many, and whether
+/// MusicBrainz knows the very disc (else it's one whose songs are about as long).
+/// </summary>
+internal sealed record DiscMatch(Release Release, IReadOnlyList<ReleaseTrack> Tracks, int Disc, int Discs, bool IsExact)
+{
+    /// <summary>"Jumpin' Like Mad · Various Artists · 1990 · GB · CD · 3 songs", as the list of releases shows it.</summary>
+    public string Text => string.Join(" · ", new[] { Release.Title, Discs > 1 ? $"disc {Disc} of {Discs}" : "", Release.Summary }.Where(t => t.Length > 0));
+}
+
+/// <summary>
 /// Looks albums up in MusicBrainz (#76): free, open, no account. Its rules: a User-Agent naming
 /// the program and a way to reach its makers, and no more than one request a second. Nothing about
 /// the DJ is sent: only the album and artist names searched for. <c>gap</c>: the time between
@@ -86,21 +96,7 @@ internal sealed class MusicBrainz(HttpClient http, TimeSpan? gap = null)
         {
             foreach (var r in list.EnumerateArray())
             {
-                string? format = null;
-                if (r.TryGetProperty("media", out var media))
-                {
-                    var formats = media.EnumerateArray().Select(m => Text(m, "format")).Where(f => f is not null).Distinct().ToList();
-                    format = formats.Count == 0 ? null : (media.GetArrayLength() > 1 ? $"{media.GetArrayLength()}×" : "") + string.Join("+", formats);
-                }
-                releases.Add(new Release(
-                    Text(r, "id")!,
-                    Text(r, "title") ?? "",
-                    Credit(r),
-                    Text(r, "date"),
-                    r.TryGetProperty("release-group", out var group) ? Text(group, "first-release-date") : null,
-                    Text(r, "country"),
-                    format,
-                    r.TryGetProperty("track-count", out var count) && count.TryGetInt32(out int n) ? n : 0));
+                releases.Add(ReleaseOf(r));
             }
         }
         return releases;
@@ -110,30 +106,89 @@ internal sealed class MusicBrainz(HttpClient http, TimeSpan? gap = null)
     public async Task<(IReadOnlyList<ReleaseTrack> Tracks, string? FirstReleaseDate)> TracksAsync(string releaseId, CancellationToken cancellationToken = default)
     {
         using var json = await GetAsync($"{Api}release/{Uri.EscapeDataString(releaseId)}?fmt=json&inc=recordings+artist-credits+release-groups", cancellationToken);
-        var tracks = new List<ReleaseTrack>();
         var root = json.RootElement;
-        if (root.TryGetProperty("media", out var media))
-        {
-            int disc = 0;
-            foreach (var medium in media.EnumerateArray())
-            {
-                disc = medium.TryGetProperty("position", out var p) && p.TryGetInt32(out int d) ? d : disc + 1;
-                if (!medium.TryGetProperty("tracks", out var list))
-                    continue;
-                int i = 0;
-                foreach (var t in list.EnumerateArray())
-                {
-                    i++;
-                    int number = t.TryGetProperty("position", out var pos) && pos.TryGetInt32(out int n) ? n : i;
-                    bool hasRecording = t.TryGetProperty("recording", out var recording);
-                    string title = Text(t, "title") ?? (hasRecording ? Text(recording, "title") : null) ?? "";
-                    tracks.Add(new ReleaseTrack(disc, number, title, Credit(t) is { Length: > 0 } a ? a : Credit(root),
-                        hasRecording ? Text(recording, "first-release-date") : null));
-                }
-            }
-        }
+        var tracks = TracksOf(root);
         string? first = root.TryGetProperty("release-group", out var group) ? Text(group, "first-release-date") : null;
         return (tracks, first);
+    }
+
+    /// <summary>
+    /// The releases with this very CD in them, by its disc ID; or, when MusicBrainz doesn't know it,
+    /// those whose songs are about as long (<see cref="DiscMatch.IsExact"/> false): often another
+    /// pressing, sometimes another record.
+    /// </summary>
+    public async Task<IReadOnlyList<DiscMatch>> DiscAsync(CdContents disc, CancellationToken cancellationToken = default)
+    {
+        string id = disc.DiscId;
+        using var json = await GetAsync($"{Api}discid/{Uri.EscapeDataString(id)}?fmt=json&cdstubs=no&inc=recordings+artist-credits+release-groups&toc={disc.Toc}", cancellationToken);
+        var matches = new List<DiscMatch>();
+        if (!json.RootElement.TryGetProperty("releases", out var releases))
+            return matches;
+        int songs = disc.Songs.Count;
+        foreach (var release in releases.EnumerateArray())
+        {
+            if (!release.TryGetProperty("media", out var media))
+                continue;
+            int exact = 0, near = 0, position = 0;
+            foreach (var medium in media.EnumerateArray())
+            {
+                position = medium.TryGetProperty("position", out var p) && p.TryGetInt32(out int at) ? at : position + 1;
+                if (medium.TryGetProperty("discs", out var discs) && discs.EnumerateArray().Any(d => Text(d, "id") == id))
+                    exact = position;
+                else if (near == 0 && medium.TryGetProperty("track-count", out var count) && count.TryGetInt32(out int n) && n == songs)
+                    near = position;
+            }
+            int which = exact > 0 ? exact : near;
+            var tracks = TracksOf(release).Where(t => t.Disc == which).ToList();
+            if (tracks.Count > 0)
+                matches.Add(new DiscMatch(ReleaseOf(release) with { TrackCount = tracks.Count }, tracks, which, media.GetArrayLength(), exact > 0));
+        }
+        return matches.OrderByDescending(m => m.IsExact).ToList();
+    }
+
+    private static Release ReleaseOf(JsonElement r)
+    {
+        string? format = null;
+        if (r.TryGetProperty("media", out var media))
+        {
+            var formats = media.EnumerateArray().Select(m => Text(m, "format")).Where(f => f is not null).Distinct().ToList();
+            format = formats.Count == 0 ? null : (media.GetArrayLength() > 1 ? $"{media.GetArrayLength()}×" : "") + string.Join("+", formats);
+        }
+        return new Release(
+            Text(r, "id")!,
+            Text(r, "title") ?? "",
+            Credit(r),
+            Text(r, "date"),
+            r.TryGetProperty("release-group", out var group) ? Text(group, "first-release-date") : null,
+            Text(r, "country"),
+            format,
+            r.TryGetProperty("track-count", out var count) && count.TryGetInt32(out int n) ? n : 0);
+    }
+
+    /// <summary>A release's songs, disc by disc.</summary>
+    private static List<ReleaseTrack> TracksOf(JsonElement root)
+    {
+        var tracks = new List<ReleaseTrack>();
+        if (!root.TryGetProperty("media", out var media))
+            return tracks;
+        int disc = 0;
+        foreach (var medium in media.EnumerateArray())
+        {
+            disc = medium.TryGetProperty("position", out var p) && p.TryGetInt32(out int d) ? d : disc + 1;
+            if (!medium.TryGetProperty("tracks", out var list))
+                continue;
+            int i = 0;
+            foreach (var t in list.EnumerateArray())
+            {
+                i++;
+                int number = t.TryGetProperty("position", out var pos) && pos.TryGetInt32(out int n) ? n : i;
+                bool hasRecording = t.TryGetProperty("recording", out var recording);
+                string title = Text(t, "title") ?? (hasRecording ? Text(recording, "title") : null) ?? "";
+                tracks.Add(new ReleaseTrack(disc, number, title, Credit(t) is { Length: > 0 } a ? a : Credit(root),
+                    hasRecording ? Text(recording, "first-release-date") : null));
+            }
+        }
+        return tracks;
     }
 
     /// <summary>

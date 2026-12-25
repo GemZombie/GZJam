@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:GZCrate.App"
+             x:Class="GZCrate.App.CdView"
+             x:DataType="app:CdAlbum">
+  <!-- The CD in the drive (#41): its names to look over, where its songs go, and Rip -->
+  <Grid ColumnDefinitions="300,Auto,*">
+    <!-- ───────────── The album ───────────── -->
+    <DockPanel Classes="pane">
+      <Border DockPanel.Dock="Top" Classes="pane-header">
+        <TextBlock Classes="pane-title" Text="Audio CD" />
+      </Border>
+      <ScrollViewer>
+        <StackPanel x:Name="AlbumFields" Margin="12,8,12,12" Spacing="2">
+          <TextBlock x:Name="LookupText" Classes="muted" TextWrapping="Wrap" />
+          <ComboBox x:Name="MatchBox" HorizontalAlignment="Stretch" Margin="0,4,0,0" IsVisible="False">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="app:DiscMatch">
+                <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,6,0,10">
+            <Button x:Name="LookupButton" Content="Look up again" ToolTip.Tip="Ask MusicBrainz which CD this is, by its songs' lengths" />
+            <Button x:Name="SearchButton" Content="Search by name…" ToolTip.Tip="Find the album on MusicBrainz by its name and artist" />
+          </StackPanel>
+
+          <TextBlock Classes="field-label" Text="Album" />
+          <TextBox x:Name="NameBox" Text="{Binding Name}" Margin="0,0,0,6" />
+          <TextBlock Classes="field-label" Text="Album artist" />
+          <TextBox x:Name="ArtistBox" Text="{Binding Artist}" Margin="0,0,0,6"
+                   ToolTip.Tip="Various Artists for a compilation: each song has its own artist in the list" />
+          <Grid ColumnDefinitions="90,8,*" RowDefinitions="Auto,Auto">
+            <TextBlock Classes="field-label" Text="Year" />
+            <TextBox x:Name="YearBox" Grid.Row="1" Text="{Binding Year}" />
+            <TextBlock Grid.Column="2" Classes="field-label" Text="Genre" />
+            <TextBox x:Name="GenreBox" Grid.Row="1" Grid.Column="2" Text="{Binding Genre}" />
+          </Grid>
+          <CheckBox x:Name="SongYearsCheck" Margin="0,6,0,0" ToolTip.Tip="Where a song came out before the album: a 1975 collection of 1940s records gives each song its 1940s year, where MusicBrainz knows it">
+            <TextBlock Text="Each song's own year, where it came out before the album" TextWrapping="Wrap" />
+          </CheckBox>
+
+          <TextBlock Classes="field-label" Text="Cover" Margin="0,8,0,2" />
+          <Panel Width="220" Height="220" HorizontalAlignment="Left" Background="{DynamicResource CoverWellBrush}">
+            <Image x:Name="CoverImage" Stretch="Uniform" />
+            <TextBlock x:Name="CoverNone" Classes="dim" Text="None" TextWrapping="Wrap" TextAlignment="Center" Margin="8" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Panel>
+          <CheckBox x:Name="CoverCheck" Content="Put it in the songs" IsChecked="True" IsVisible="False" />
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+    <Border Grid.Column="1" Width="1" Background="{DynamicResource LineBrush}" />
+
+    <!-- ───────────── Its songs, and where they go ───────────── -->
+    <DockPanel Grid.Column="2" Classes="pane">
+      <Border DockPanel.Dock="Bottom" Classes="rip-bar">
+        <StackPanel Spacing="6">
+          <Grid x:Name="Choices" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,6,Auto,6,Auto">
+            <TextBlock Text="Into" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBox x:Name="FolderBox" Grid.Column="1" />
+            <Button x:Name="FolderButton" Grid.Column="2" Content="Choose…" Margin="6,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <TextBlock Grid.Row="2" Text="Named" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBox x:Name="PatternBox" Grid.Row="2" Grid.Column="1" FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
+                     ToolTip.Tip="Made from the tags, as in Rename files. A / makes folders." />
+            <Button x:Name="PatternButton" Grid.Row="2" Grid.Column="2" Content="Patterns ▾" Margin="6,0,0,0">
+              <Button.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight" />
+              </Button.Flyout>
+            </Button>
+            <TextBlock Grid.Row="4" Text="As" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <!-- Under one another where the window is narrow -->
+            <WrapPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" ItemSpacing="16" LineSpacing="4">
+              <ComboBox x:Name="FormatBox" MinWidth="220" />
+              <CheckBox x:Name="EjectCheck" Content="Eject the CD when it's done" />
+            </WrapPanel>
+          </Grid>
+          <TextBlock x:Name="HaveText" TextWrapping="Wrap" Foreground="{DynamicResource ChangedBrush}" IsVisible="False" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="RipText" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button x:Name="RipButton" Grid.Column="1" Classes="accent" Content="Rip" MinWidth="120" Margin="12,0,0,0" HorizontalContentAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <DataGrid x:Name="SongGrid" Classes="cd" x:DataType="app:CdSong" IsReadOnly="True" SelectionMode="Single"
+                CanUserReorderColumns="False" CanUserSortColumns="False" CanUserResizeColumns="True">
+        <DataGrid.Resources>
+          <!-- No sorting here, so no room kept for its arrow in the narrow columns' headers -->
+          <x:Double x:Key="DataGridSortIconMinWidth">0</x:Double>
+        </DataGrid.Resources>
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Width="40" CanUserResize="False">
+            <DataGridTemplateColumn.Header>
+              <CheckBox x:Name="AllCheck" IsChecked="True" ToolTip.Tip="Rip every song, or none" />
+            </DataGridTemplateColumn.Header>
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="app:CdSong">
+                <CheckBox IsChecked="{Binding Rip}" Margin="6,0,0,0" MinWidth="0" ToolTip.Tip="Rip this song" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="38" />
+          <DataGridTemplateColumn Header="Title" Width="3*" MinWidth="120">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="app:CdSong"><TextBox Classes="cell" Text="{Binding Title}" PlaceholderText="Type its title" /></DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Artist" Width="2*" MinWidth="100">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="app:CdSong"><TextBox Classes="cell" Text="{Binding Artist}" PlaceholderText="The album artist" /></DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Year" Width="62">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="app:CdSong"><TextBox Classes="cell" Text="{Binding Year}" /></DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Length" Binding="{Binding Length}" Width="62" />
+          <DataGridTemplateColumn Header="File" Width="4*" MinWidth="140">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="app:CdSong">
+                <TextBlock VerticalAlignment="Center" ToolTip.Tip="{Binding WillBe}" TextTrimming="PrefixCharacterEllipsis" Text="{Binding WillBe}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="" Width="110">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="app:CdSong">
+                <TextBlock VerticalAlignment="Center" ToolTip.Tip="{Binding State}" TextTrimming="CharacterEllipsis" Text="{Binding State}" Classes.problem="{Binding IsProblem}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="Border.rip-bar">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="DataGrid.cd">
+      <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource GridLineBrush}" />
+      <Setter Property="HeadersVisibility" Value="Column" />
+    </Style>
+    <Style Selector="DataGrid.cd DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="DataGrid.cd DataGridCell">
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="DataGrid.cd DataGridCell TextBlock">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <!-- A box to type in, plain to see and to tap, without a frame on every cell -->
+    <Style Selector="TextBox.cell">
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Margin" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="DataGrid.ripping TextBox.cell, DataGrid.ripping CheckBox">
+      <Setter Property="IsEnabled" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="Foreground" Value="{DynamicResource ChangedBrush}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

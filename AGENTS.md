@@ -51,7 +51,7 @@ thread?**
 | `src/GZCrate.App` | The companion tag editor |
 | `src/Version.props` | The one version both apps share |
 | `native/` | `gzjam_dsp.c`, the native DSP on BASS's audio thread |
-| `lib/bass/` | BASS libraries per platform; `Bass.targets` must be imported by each app csproj |
+| `lib/bass/` | BASS libraries per platform; `Bass.targets` must be imported by each app csproj; `rip/` is GZCrate's (CDs, FLAC and MP3 encoders) |
 | `tests/` | xUnit v3 tests; `GZJam.App.Tests` drives real windows headless |
 | `tools/test.cs` | The full test run, split across processes |
 | `docs/` | GUIDE (for DJs), FEATURES (the spec and why), RELEASING, TESTING, mockups |
