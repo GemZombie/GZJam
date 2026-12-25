@@ -131,7 +131,7 @@ public sealed class AboutTests
         string installer = File.ReadAllText(Path.Combine(repo, "packaging", "windows", "GZJam.iss"));
 
         string[] files = [.. Directory.GetFiles(Path.Combine(repo, "lib", "bass", "rip", "win-x64"), "*.dll").Select(f => Path.GetFileName(f)!)];
-        Assert.Equal(["basscd.dll", "bassenc.dll", "bassenc_flac.dll", "bassenc_mp3.dll"], files.Order());
+        Assert.Equal(["basscd.dll", "bassenc.dll", "bassenc_flac.dll", "bassenc_mp3.dll"], files.Order(StringComparer.Ordinal));
         foreach (string file in files)
         {
             Assert.Matches($@"(?i)\b{Path.GetFileNameWithoutExtension(file)}\b", list);
