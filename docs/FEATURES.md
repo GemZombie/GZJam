@@ -2882,7 +2882,8 @@ is what's playing and what's next.
   eject: the system locks the door when a disc goes in, so GZCrate asks the kernel (`LinuxCd`).
 - **macOS:** BASSCD has no Mac version. GZCrate reads the disc as macOS mounts it: AIFF tracks in
   `/Volumes`, and the table of contents in its `.TOC.plist`. macOS does its own error handling and
-  doesn't say when a spot was bad.
+  doesn't say when a spot was bad. It names the disc and the songs but no artists, and capitalizes
+  them its own way, so GZCrate asks the drive for the CD-Text itself (`MacCdText`), once a disc.
 - **Names:** MusicBrainz by disc ID, then by the songs' lengths, then the CD's own text, or *Search by
   name*. No gnudb: it wants an email address with every request, and GZCrate sends nothing about the DJ.
 - **Files:** written as `.partial`, tagged, then renamed, so what's in the folder is whole. An existing
