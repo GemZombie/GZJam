@@ -15,6 +15,14 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 GZCrate (#76):
 
+- **Rip a CD** (#41): put one in and *Rip CD* (Ctrl+D) shows it beside your library, with its
+  names from MusicBrainz or from the CD itself, to look over and fix first. Choose FLAC, exactly as
+  on the CD, or MP3 (320 kbps, or V0, a little smaller), and *Rip* puts the songs in your music
+  folder, named by your pattern, with their tags and the cover in them, and in GZJam's library. It
+  never replaces a song you have, says so if you may have the album already, and names any song the
+  drive had trouble reading. *Stop* leaves no half-made file behind, and the CD comes out when it's
+  done, unless you'd rather it stayed in. Like everything that changes your collection, it works
+  while GZJam is closed. For now, a Mac reads the CD as macOS shows it.
 - **A cover from MusicBrainz for any album** (#514): *Look up on MusicBrainz* shows the album's
   cover beside the release's, with each one's size, so a blurry or wrong cover can be swapped for
   the right one. Tick *Use its cover in place of the album's* and *Save* puts it where the old one

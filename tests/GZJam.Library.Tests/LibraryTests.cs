@@ -124,6 +124,28 @@ public sealed class ScanningTests : IDisposable
         Assert.Single(_lib.Database.Search(null));
     }
 
+    /// <summary>Songs GZCrate just ripped (#41) go in by themselves: nothing else is looked at, or taken out.</summary>
+    [Fact]
+    public void Adds_just_the_files_given_to_the_innermost_music_folder()
+    {
+        string gone = _lib.AddMp3("Swing/gone.mp3", new TestMp3.Tags(Title: "Gone"));
+        LibraryRoot outer = _lib.AddRootAndScan();
+        LibraryRoot inner = _lib.Database.AddRoot(Path.Combine(_lib.MusicPath, "CDs"));
+        File.Delete(gone);
+        _lib.AddMp3("Swing/unasked.mp3", new TestMp3.Tags(Title: "Unasked"));
+        string ripped = _lib.AddMp3("CDs/Basie/01.mp3", new TestMp3.Tags(Title: "Ripped")), other = _lib.AddMp3("Blues/02.mp3", new TestMp3.Tags(Title: "Other"));
+        string outside = Path.Combine(_lib.Directory, "outside.mp3");
+        TestMp3.Write(outside, new TestMp3.Tags(Title: "Outside"));
+
+        int added = _lib.Scanner.AddFiles([ripped, other, outside, Path.Combine(_lib.MusicPath, "CDs", "never made.mp3")]);
+
+        Assert.Equal(2, added);
+        var songs = _lib.Database.Search(null).ToDictionary(t => t.Title!);
+        Assert.Equal(["Gone", "Other", "Ripped"], songs.Keys.Order());
+        Assert.Equal(inner.Id, songs["Ripped"].RootId);
+        Assert.Equal(outer.Id, songs["Other"].RootId);
+    }
+
     [Fact]
     public void Rescan_picks_up_added_changed_and_removed_files()
     {

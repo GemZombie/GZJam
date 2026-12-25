@@ -231,6 +231,9 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   once, with progress and Stop for the long jobs, and recipes save the tools you use on every new
   album, to run in one go. It backs up GZJam's library before its first change. Soft gray, or graphite in dark mode. GZJam
   itself stays as it is.
+- [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) in GZCrate: the CD shows beside your
+  library, named by MusicBrainz or by the CD itself, and its songs go into your music folder as FLAC
+  or MP3, tagged, with the cover, any trouble reading them said plainly
 - [A cover from MusicBrainz for any album](https://github.com/GemZombie/GZJam/issues/514) in
   GZCrate: the album's cover and the release's side by side, the new one in place of the old in
   the folder and the songs, with Undo, and bigger than before
@@ -256,11 +259,11 @@ out of beta once GZCrate has grown up.
 - [Hints for new DJs](https://github.com/GemZombie/GZJam/issues/123), quiet and optional: the same
   tempo for too long, a repeat, the limiter held on
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), a companion app for your collection,
-  beside GZJam, in 2.0: tags, covers and file names fixed an album at a time, then
-  jobs on many songs, [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) straight into
-  your music, and [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
-  The tag editor is done (above), for a beta. Ripping will show a CD beside your library in it,
-  and the jobs on many songs (filing, cleaned copies) will be in its Tools menu
+  beside GZJam, in 2.0: tags, covers and file names fixed an album at a time, CDs ripped straight
+  into your music, then jobs on many songs, and
+  [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
+  The tag editor and ripping are done (above), for a beta. The jobs on many songs (filing, cleaned
+  copies) will be in its Tools menu
 
 ## Being considered
 

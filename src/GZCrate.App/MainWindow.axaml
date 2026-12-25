@@ -15,6 +15,8 @@
         <MenuItem x:Name="SaveMenu" Header="_Save" InputGesture="Ctrl+S" />
         <MenuItem x:Name="RevertMenu" Header="_Revert changes not saved" />
         <Separator />
+        <MenuItem x:Name="RipMenu" Header="Rip a _CD" InputGesture="Ctrl+D" />
+        <Separator />
         <MenuItem x:Name="ReloadMenu" Header="Read the _library again" InputGesture="F5" />
         <Separator />
         <MenuItem x:Name="ExitMenu" Header="E_xit" />
@@ -78,6 +80,9 @@
             </Button.Flyout>
           </Button>
           <Border Classes="toolbar-gap" />
+          <Button x:Name="RipButton" Classes="tool" ToolTip.Tip="Save the songs on the CD in the drive into your music, named and tagged (Ctrl+D)">
+            <StackPanel><Viewbox Classes="icon"><Path Data="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 9.5A2.5 2.5 0 1 1 12 14.5A2.5 2.5 0 1 1 12 9.5Z" /></Viewbox><TextBlock Text="Rip CD" /></StackPanel>
+          </Button>
           <Button x:Name="ReloadButton" Classes="tool" ToolTip.Tip="Read the library again (F5)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M20 12A8 8 0 1 1 17.5 6.2 M18 2.5V6.5H14" /></Viewbox><TextBlock Text="Refresh" /></StackPanel>
           </Button>
@@ -121,6 +126,20 @@
               <TextBlock Text="Albums" Classes="pane-title" />
             </DockPanel>
           </Border>
+          <!-- The CD in a drive (#41), only while one's in: never opens by itself -->
+          <ListBox x:Name="CdList" DockPanel.Dock="Top" Classes="albums whole" IsVisible="False">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="app:CdAlbum">
+                <DockPanel Margin="0,1">
+                  <Viewbox Classes="icon" Margin="0,0,8,0" VerticalAlignment="Center"><Path Data="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 9.5A2.5 2.5 0 1 1 12 14.5A2.5 2.5 0 1 1 12 9.5Z" /></Viewbox>
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{Binding ListName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ListSummary}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
           <!-- Every album listed at once: what the tools work on when no single album is open (#76) -->
           <ListBox x:Name="WholeList" DockPanel.Dock="Top" Classes="albums whole">
             <ListBox.ItemTemplate>
@@ -148,8 +167,11 @@
         </DockPanel>
         <GridSplitter Grid.Column="1" Classes="pane-split" />
 
+        <!-- The CD's names and songs, in place of the tag panel and the table while it's open (#41) -->
+        <app:CdView x:Name="CdPane" Grid.Column="2" Grid.ColumnSpan="3" IsVisible="False" />
+
         <!-- ───────────── Tag panel: the selected songs' tags ───────────── -->
-        <DockPanel Grid.Column="2" Classes="pane">
+        <DockPanel x:Name="TagPane" Grid.Column="2" Classes="pane">
           <Border DockPanel.Dock="Top" Classes="pane-header">
             <TextBlock x:Name="TagsHeader" Classes="pane-title" Text="Tags" />
           </Border>
@@ -177,7 +199,7 @@
             </StackPanel>
           </ScrollViewer>
         </DockPanel>
-        <GridSplitter Grid.Column="3" Classes="pane-split" />
+        <GridSplitter x:Name="TagSplit" Grid.Column="3" Classes="pane-split" />
 
         <!-- ───────────── Songs ───────────── -->
         <DataGrid x:Name="SongGrid" Grid.Column="4" Classes="songs" SelectionMode="Extended" x:DataType="app:SongRow"

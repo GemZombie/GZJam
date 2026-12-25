@@ -9,6 +9,18 @@ BASSWASAPI: on Windows, the speakers for GZJam alone
   BASSFLAC includes libFLAC (BSD license), BASSOPUS libopus (BSD), and BASSALAC Apple's
   ALAC decoder (Apache License 2.0) and David Hammerton's (MIT).
 
+BASSCD, BASSenc and BASSenc_FLAC: in GZCrate, reading CDs and making FLAC files
+  Copyright (c) Un4seen Developments Ltd. https://www.un4seen.com
+  Free for non-commercial software, under Un4seen's own license.
+  BASSenc_FLAC includes libFLAC (BSD license).
+
+BASSenc_MP3, with LAME: in GZCrate, making MP3 files
+  LAME: Copyright (c) 1999-2026 The LAME Project. https://lame.sourceforge.io
+  GNU LGPL, version 2 or later. The source code of BASSenc_MP3, LAME in it, is at
+  https://www.un4seen.com/files/bassenc_mp3-source.zip, and it comes as its own file
+  (bassenc_mp3.dll, libbassenc_mp3.so or libbassenc_mp3.dylib), which can be replaced with
+  another build of it.
+
 .NET: the runtime GZJam runs on, included in every package
   Copyright (c) .NET Foundation and Contributors. MIT license. https://dot.net
 
@@ -41,7 +53,7 @@ LICENSE TEXTS
 ################################################################################################
 
 ================================================================================================
-libFLAC, in BASSFLAC (BSD)
+libFLAC, in BASSFLAC and BASSenc_FLAC (BSD)
 ================================================================================================
 
 Copyright (C) 2000-2009  Josh Coalson
@@ -2998,11 +3010,15 @@ mozzconf.h is distributed under the MPL 1.1/GPL 2.0/LGPL 2.1 tri-license.
 ################################################################################
 
 ================================================================================================
-TagLib# (GNU LGPL 2.1)
+TagLib#, and LAME in BASSenc_MP3 (GNU LGPL 2.1)
 ================================================================================================
 
 Copyright (c) 2006-2007 Brian Nickel. Copyright (c) 2009-2020 Other contributors.
 Source code: https://github.com/mono/taglib-sharp
+
+LAME: Copyright (c) 1999-2026 The LAME Project. "GNU Library General Public License ... version 2
+of the License, or (at your option) any later version": version 2.1, below, is the next one.
+Source code: https://www.un4seen.com/files/bassenc_mp3-source.zip
 
                   GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999

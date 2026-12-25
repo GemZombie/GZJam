@@ -7,6 +7,10 @@
 
     Picked by target RID, or by the build OS when no RID is given (dotnet run / build).
     lib/bass/osx holds universal binaries (Intel + Apple Silicon), so both macOS RIDs use it.
+
+    GZCrate sets BassForRipping (#41): it takes BASS itself and lib/bass/rip (reading CDs, and the
+    FLAC and MP3 encoders), and none of what GZJam plays with. BASSCD has no macOS version: there
+    GZCrate reads a CD as macOS shows it.
   -->
   <PropertyGroup>
     <BassRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</BassRid>
@@ -15,6 +19,7 @@
     <BassRid Condition="'$(BassRid)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">osx</BassRid>
     <BassRid Condition="'$(BassRid)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</BassRid>
     <BassDir>$(MSBuildThisFileDirectory)$(BassRid)\</BassDir>
+    <BassRipDir>$(MSBuildThisFileDirectory)rip\$(BassRid)\</BassRipDir>
   </PropertyGroup>
 
   <!--
@@ -29,7 +34,8 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(BassPatchForMac)' == 'true'">
-    <BassMacLibrary Include="$(MSBuildThisFileDirectory)osx\*.dylib" />
+    <BassMacLibrary Include="$(MSBuildThisFileDirectory)osx\*.dylib" Condition="'$(BassForRipping)' != 'true'" />
+    <BassMacLibrary Include="$(MSBuildThisFileDirectory)osx\libbass.dylib;$(MSBuildThisFileDirectory)rip\osx\*.dylib" Condition="'$(BassForRipping)' == 'true'" />
     <None Include="@(BassMacLibrary->'$(BassDir)%(Filename)%(Extension)')"
           Link="%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest"
@@ -38,7 +44,10 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(BassPatchForMac)' != 'true'">
-    <None Include="$(BassDir)*.dll;$(BassDir)*.so;$(BassDir)*.dylib"
+    <BassLibrary Include="$(BassDir)*.dll;$(BassDir)*.so;$(BassDir)*.dylib" Condition="'$(BassForRipping)' != 'true'" />
+    <BassLibrary Include="$(BassDir)bass.dl?;$(BassDir)libbass.s?;$(BassDir)libbass.dyli?;$(BassRipDir)*.dll;$(BassRipDir)*.so;$(BassRipDir)*.dylib"
+                 Condition="'$(BassForRipping)' == 'true'" />
+    <None Include="@(BassLibrary)"
           Link="%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest"
@@ -48,7 +57,7 @@
   <Target Name="PatchBassForMac" Condition="'$(BassPatchForMac)' == 'true'" BeforeTargets="PrepareForBuild"
           Inputs="@(BassMacLibrary)" Outputs="@(BassMacLibrary->'$(BassDir)%(Filename)%(Extension)')">
     <Copy SourceFiles="@(BassMacLibrary)" DestinationFolder="$(BassDir)" />
-    <Exec Command="install_name_tool -change @rpath/libbass.dylib @loader_path/libbass.dylib &quot;$(BassDir)%(BassMacLibrary.Filename)%(BassMacLibrary.Extension)&quot;"
+    <Exec Command="install_name_tool -change @rpath/libbass.dylib @loader_path/libbass.dylib -change @rpath/libbassenc.dylib @loader_path/libbassenc.dylib &quot;$(BassDir)%(BassMacLibrary.Filename)%(BassMacLibrary.Extension)&quot;"
           IgnoreStandardErrorWarningFormat="true" />
     <Exec Command="codesign --force --sign - &quot;$(BassDir)%(BassMacLibrary.Filename)%(BassMacLibrary.Extension)&quot;" />
   </Target>

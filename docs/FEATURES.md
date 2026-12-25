@@ -1968,7 +1968,7 @@ rest of it.
   a gap between the number and the art.
 - **Settings:** `SeenColumns` makes a column added later start hidden in settings saved before it
   existed, once; after that `HiddenColumns` holds the DJ's choice.
-- **Not yet:** a bigger picture on hover or tap; covers fetched for ripped CDs (#41).
+- **Not yet:** a bigger picture on hover or tap.
 
 ### Status: a booth (monitor) output (2026-10-24, issue #8)
 
@@ -2864,3 +2864,24 @@ is what's playing and what's next.
 - Danny (who built his own take on servers in a fork) reviewed and tested this against his
   Navidrome; the Downloads window, two-at-a-time downloads and kept playlists' marks came from his
   version, and the freezes he found on a big server were fixed (#302).
+
+### Status: GZCrate rips CDs (#41, 2.0)
+
+- **Where:** *Rip CD* in the toolbar, File › *Rip a CD* (Ctrl/Cmd+D), or the CD itself above the
+  albums. It never comes up by itself when a disc goes in.
+- **Only while GZJam is closed,** like GZCrate's other jobs, and it stops if GZJam opens: a drive
+  spinning up, two encoders and new files in the library are nothing to have beside a dance.
+- **Reading:** BASSCD on Windows and Linux, in a "no sound" BASS that never opens the computer's
+  output. The drive's own error reports (C2) are used where it has them, and a bad spot is read again
+  up to 5 times. A song with spots that stayed unreadable is kept and named in the results; one more
+  than a tenth unreadable isn't kept. There's no AccurateRip check yet, so "no trouble" means the
+  drive reported none.
+- **macOS:** BASSCD has no Mac version. GZCrate reads the disc as macOS mounts it: AIFF tracks in
+  `/Volumes`, and the table of contents in its `.TOC.plist`. macOS does its own error handling and
+  doesn't say when a spot was bad.
+- **Names:** MusicBrainz by disc ID, then by the songs' lengths, then the CD's own text, or *Search by
+  name*. No gnudb: it wants an email address with every request, and GZCrate sends nothing about the DJ.
+- **Files:** written as `.partial`, tagged, then renamed, so what's in the folder is whole. An existing
+  file is never replaced. FLAC is checked as it's encoded (`-V`). `folder.jpg` goes only into a
+  folder made for the album. Discs of a set are "Album (Disc N)", so each has its own folder.
+- **LAME** is LGPL: `bassenc_mp3` stays a separate file that can be replaced, as the notices say.
