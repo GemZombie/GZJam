@@ -12,13 +12,15 @@ namespace GZCrate.App;
 /// </summary>
 internal sealed class MacCdDrives(string volumes) : ICdDrives
 {
+    private readonly MacCdText _text = new();
+
     public IReadOnlyList<ICdDrive> Find()
     {
         try
         {
             return Directory.EnumerateDirectories(volumes)
                 .Where(v => File.Exists(Path.Combine(v, MacCdDrive.TocFile)))
-                .Select(v => new MacCdDrive(v)).ToList<ICdDrive>();
+                .Select(v => new MacCdDrive(v, _text)).ToList<ICdDrive>();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -27,7 +29,7 @@ internal sealed class MacCdDrives(string volumes) : ICdDrives
     }
 }
 
-internal sealed class MacCdDrive(string volume) : ICdDrive
+internal sealed class MacCdDrive(string volume, MacCdText text) : ICdDrive
 {
     public const string TocFile = ".TOC.plist";
 
@@ -39,7 +41,10 @@ internal sealed class MacCdDrive(string volume) : ICdDrive
         {
             using var stream = File.OpenRead(Path.Combine(volume, TocFile));
             using var xml = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null });
-            return ContentsOf(XDocument.Load(xml), NamesOf(Path.GetFileName(volume), Files().Select(f => (f.Key, Path.GetFileNameWithoutExtension(f.Value)))));
+            // The names on the disc itself first: macOS shows them without the artists, and changes some letters.
+            var names = NamesOf(Path.GetFileName(volume), Files().Select(f => (f.Key, Path.GetFileNameWithoutExtension(f.Value))));
+            return ContentsOf(XDocument.Load(xml)) is { } contents
+                ? contents with { Text = text.Of(volume, contents.Toc)?.Or(names) ?? names } : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or XmlException or FormatException or OverflowException)
         {
@@ -48,7 +53,7 @@ internal sealed class MacCdDrive(string volume) : ICdDrive
     }
 
     /// <summary>The disc's contents from macOS's property list: its sessions, each with its tracks.</summary>
-    internal static CdContents? ContentsOf(XDocument plist, CdText? names = null)
+    internal static CdContents? ContentsOf(XDocument plist)
     {
         if (plist.Root?.Element("dict") is not { } root || Value(root, "Sessions") is not { } sessions)
             return null;
@@ -68,7 +73,7 @@ internal sealed class MacCdDrive(string volume) : ICdDrive
         starts.Sort((a, b) => a.Start.CompareTo(b.Start));
         // Counted from two seconds before the first track; GZCrate counts from the first track, as BASSCD does.
         int from = starts[0].Start >= 150 ? 150 : 0;
-        var contents = CdContents.Of(starts.Select(s => (s.Number, s.Start - from, s.IsAudio)).ToList(), end - from, names);
+        var contents = CdContents.Of(starts.Select(s => (s.Number, s.Start - from, s.IsAudio)).ToList(), end - from);
         return contents.Songs.Count > 0 ? contents : null;
     }
 

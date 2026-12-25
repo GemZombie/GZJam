@@ -48,6 +48,56 @@ public sealed class CdTests
         Assert.Equal("Café", BassCdDrive.TextOf([0x43, 0x61, 0x66, 0xE9]));
     }
 
+    /// <summary>CD-Text as a drive gives it: each kind's texts one after another, in packs of 12 bytes.</summary>
+    private static byte[] Packs(params (byte Kind, byte Language, string[] Texts)[] kinds)
+    {
+        var packs = new List<byte>();
+        foreach (var (kind, language, texts) in kinds)
+        {
+            var letters = texts.SelectMany((t, track) => Encoding.Latin1.GetBytes(t + "\0").Select((b, at) => (Letter: b, Track: (byte)track, Before: (byte)Math.Min(at, 15)))).ToList();
+            foreach (var pack in letters.Chunk(12))
+                packs.AddRange([kind, pack[0].Track, (byte)(packs.Count / 18), (byte)(language | pack[0].Before), .. pack.Select(p => p.Letter), .. new byte[12 - pack.Length], 0, 0]);
+        }
+        return [(byte)((packs.Count + 2) >> 8), (byte)(packs.Count + 2), 0, 0, .. packs];
+    }
+
+    [Fact]
+    public void CD_Text_reads_from_a_drives_packs()
+    {
+        byte[] packs = Packs(
+            (0x80, 0, ["Songs I Like", "It's Wonderful, They Say", "Café", "", "Hi"]),
+            (0x81, 0, ["Paul", "Ella and Louis", "\t", "", "Count Basie"]),
+            (0x82, 0, ["A songwriter"]),
+            (0x80, 0x10, ["Lieder, die ich mag"]));   // a second language
+
+        var text = CdText.OfPacks([.. packs, .. packs[4..22]])!;   // past its size: not to be read
+
+        Assert.Equal("Songs I Like", text.Album);
+        Assert.Equal("Paul", text.Artist);
+        Assert.Equal([(1, "It's Wonderful, They Say"), (2, "Café"), (4, "Hi")], text.Titles.OrderBy(t => t.Key).Select(t => (t.Key, t.Value)));
+        Assert.Equal([(1, "Ella and Louis"), (2, "Ella and Louis"), (4, "Count Basie")], text.Artists.OrderBy(t => t.Key).Select(t => (t.Key, t.Value)));
+
+        // A pack that went missing takes the names in it, and no others.
+        text = CdText.OfPacks([.. packs[..22], .. packs[40..]])!;
+        Assert.Equal("Hi", text.Titles[4]);
+        Assert.DoesNotContain(1, text.Titles.Keys);
+
+        Assert.Null(CdText.OfPacks([]));
+        Assert.Null(CdText.OfPacks([0, 2, 0, 0]));
+        Assert.Null(CdText.OfPacks([0xFF, 0xFF, 0, 0, 0x80, 0]));   // cut short
+        Assert.Null(CdText.OfPacks(Packs((0x80, 0x80, ["Two bytes a letter"]))));
+    }
+
+    [Fact]
+    public void A_CDs_own_names_come_first_and_macOSs_fill_in()
+    {
+        var own = CdText.Of(["PERFORMER0=Paul", "TITLE1=Is You Is/Or Is You Ain't"])!;
+        var both = own.Or(CdText.Of(["TITLE0=Songs I Like", "TITLE1=Is You Is:Or Is You Ain't", "TITLE2=Caldonia"]));
+        Assert.Equal(("Songs I Like", "Paul"), (both.Album, both.Artist));
+        Assert.Equal(["Is You Is/Or Is You Ain't", "Caldonia"], both.Titles.OrderBy(t => t.Key).Select(t => t.Value));
+        Assert.Same(own, own.Or(null));
+    }
+
     // ───────────── A Mac ─────────────
 
     private const string Plist = """

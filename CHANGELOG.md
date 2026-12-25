@@ -22,7 +22,8 @@ GZCrate (#76):
   never replaces a song you have, says so if you may have the album already, and names any song the
   drive had trouble reading. *Stop* leaves no half-made file behind, and the CD comes out when it's
   done, unless you'd rather it stayed in. Like everything that changes your collection, it works
-  while GZJam is closed. For now, a Mac reads the CD as macOS shows it.
+  while GZJam is closed. A Mac reads the CD as macOS shows it, which can't say when a song was hard
+  to read, so give an old or scratched CD a listen.
 - **A cover from MusicBrainz for any album** (#514): *Look up on MusicBrainz* shows the album's
   cover beside the release's, with each one's size, so a blurry or wrong cover can be swapped for
   the right one. Tick *Use its cover in place of the album's* and *Save* puts it where the old one

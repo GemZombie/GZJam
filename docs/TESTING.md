@@ -199,4 +199,5 @@ On each system with a CD drive, with GZJam closed.
 - [ ] *Stop* halfway, and take the CD out halfway: no `.partial` file is left, and GZCrate says why.
 - [ ] **Linux:** the drive is found without extra rights (some systems want you in the `cdrom` or
       `optical` group).
-- [ ] **macOS:** the CD in the Finder is the one GZCrate shows, with the right number of songs.
+- [ ] **macOS:** the CD in the Finder is the one GZCrate shows, with the right number of songs, and
+      the artist too where the CD names one. If macOS asks to allow access to the CD, allow it.

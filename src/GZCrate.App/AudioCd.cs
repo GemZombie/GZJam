@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -42,6 +44,70 @@ internal sealed record CdText(string? Album, string? Artist, IReadOnlyDictionary
         titles.Remove(0, out string? album);
         artists.Remove(0, out string? artist);
         return new CdText(album, artist, titles, artists);
+    }
+
+    private const int PackBytes = 18, PackText = 12;
+
+    /// <summary>
+    /// From CD-Text as a drive gives it: a size, then packs of 18 bytes. Each has what it is (0x80
+    /// titles, 0x81 artists), the track its first letter belongs to, its number, its language with how
+    /// many of that name's letters came before, then 12 bytes of text. The names run on from pack to
+    /// pack, a zero after each. Only the first language, and not one written in two bytes a letter
+    /// (Japanese, say). Null when it names nothing.
+    /// </summary>
+    public static CdText? OfPacks(ReadOnlySpan<byte> data)
+    {
+        if (data.Length < 4)
+            return null;
+        data = data[4..Math.Clamp(2 + BinaryPrimitives.ReadUInt16BigEndian(data), 4, data.Length)];
+        var lines = new List<string>();
+        foreach (var (kind, name) in new[] { ((byte)0x80, "TITLE"), ((byte)0x81, "PERFORMER") })
+        {
+            var text = new List<byte>();
+            string before = "";
+            int track = -1;
+            bool cut = false;
+            for (int at = 0; at + PackBytes <= data.Length; at += PackBytes)
+            {
+                var pack = data.Slice(at, PackBytes);
+                if (pack[0] != kind || (pack[3] & 0xF0) != 0)
+                    continue;
+                if (pack[1] != track)
+                {
+                    text.Clear();   // the first, or some went missing before it, maybe with the start of a name
+                    track = pack[1];
+                    cut = (pack[3] & 0x0F) != 0;
+                }
+                foreach (byte letter in pack.Slice(4, PackText))
+                {
+                    if (letter != 0)
+                    {
+                        text.Add(letter);
+                        continue;
+                    }
+                    string value = BassCdDrive.TextOf(CollectionsMarshal.AsSpan(text));
+                    before = value == "\t" ? before : value;   // a tab: the same as the track before
+                    if (!cut)
+                        lines.Add(string.Create(CultureInfo.InvariantCulture, $"{name}{track}={before}"));
+                    cut = false;
+                    text.Clear();
+                    track++;
+                }
+            }
+        }
+        return Of(lines);
+    }
+
+    /// <summary>These names, with <paramref name="other"/>'s where they have none.</summary>
+    public CdText Or(CdText? other) => other is null ? this
+        : new CdText(Album ?? other.Album, Artist ?? other.Artist, Both(Titles, other.Titles), Both(Artists, other.Artists));
+
+    private static Dictionary<int, string> Both(IReadOnlyDictionary<int, string> first, IReadOnlyDictionary<int, string> second)
+    {
+        var both = new Dictionary<int, string>(second);
+        foreach (var (track, name) in first)
+            both[track] = name;
+        return both;
     }
 }
 
