@@ -13,6 +13,7 @@ internal static unsafe partial class Bass
     public const int C2Errors = 0x800;       // BASS_CD_C2ERRORS: 296 bytes after each frame, saying which of it is doubtful
     public const int CanReadC2 = 0x10000000; // BASS_CD_RWFLAG_READC2
     public const int DataTrack = 4;          // BASS_CD_TOC_CON_DATA
+    public const int TocTimes = 0x100;       // BASS_CD_TOC_TIME: positions as hours, minutes, seconds and frames
     public const int CdTextId = 4;           // BASS_CDID_TEXT
     public const int CdErrorSync = 1000;     // BASS_SYNC_CD_ERROR
     public const int Mixtime = 0x40000000;   // BASS_SYNC_MIXTIME

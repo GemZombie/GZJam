@@ -2876,6 +2876,10 @@ is what's playing and what's next.
   up to 5 times. A song with spots that stayed unreadable is kept and named in the results; one more
   than a tenth unreadable isn't kept. There's no AccurateRip check yet, so "no trouble" means the
   drive reported none.
+- **Linux:** BASSCD 2.4.8's `BASS_CD_GetTOC` crashes there unless it's asked for times
+  (`BASS_CD_TOC_TIME`): working out frames, it takes the table's size with its bytes the wrong way round
+  and writes past the buffer. So GZCrate asks for times and works out the frames itself. Nor can it
+  eject: the system locks the door when a disc goes in, so GZCrate asks the kernel (`LinuxCd`).
 - **macOS:** BASSCD has no Mac version. GZCrate reads the disc as macOS mounts it: AIFF tracks in
   `/Volumes`, and the table of contents in its `.TOC.plist`. macOS does its own error handling and
   doesn't say when a spot was bad.

@@ -55,24 +55,37 @@ internal sealed unsafe class BassCdDrive(int drive, Bass.CdInfo info) : ICdDrive
     {
         if (!Bass.BASS_CD_IsReady(drive))
             return null;
-        // Two bytes of size, the first and last track, then 8 bytes for each track and for the disc's end (170).
-        byte* toc = stackalloc byte[4 + 100 * 8];
-        if (!Bass.BASS_CD_GetTOC(drive, 0, toc))
+        // On Linux, BASSCD 2.4.8 crashes working out the tracks' positions in frames: it takes the size
+        // for one with its bytes the other way round, and writes far past the end. As times, it doesn't.
+        bool times = OperatingSystem.IsLinux();
+        byte* toc = stackalloc byte[TocBytes];
+        if (!Bass.BASS_CD_GetTOC(drive, times ? Bass.TocTimes : 0, toc))
             return null;
-        int entries = Math.Clamp((*(ushort*)toc - 2) / 8, 0, 100);
-        var starts = new List<(int, int, bool)>();
-        int end = 0;
-        for (int i = 0; i < entries; i++)
-        {
-            byte* entry = toc + 4 + i * 8;
-            int start = *(int*)(entry + 4);
-            if (entry[2] is >= 1 and <= 99)
-                starts.Add((entry[2], start, (entry[1] & Bass.DataTrack) == 0));
-            else
-                end = start;
-        }
+        var (starts, end) = TracksOf(new ReadOnlySpan<byte>(toc, TocBytes), times);
         var contents = CdContents.Of(starts, end, _cdText ? ReadText() : null);
         return contents.Songs.Count > 0 ? contents : null;
+    }
+
+    internal const int TocBytes = 4 + 100 * 8;
+
+    /// <summary>
+    /// The table of contents: two bytes of size (not to be trusted on Linux), the first and last track,
+    /// then 8 bytes for each track, and for the disc's end (170) last. Where each starts is in frames,
+    /// or as hours, minutes, seconds and frames, which count from two seconds before the first.
+    /// </summary>
+    internal static (List<(int Number, int Start, bool IsAudio)> Starts, int End) TracksOf(ReadOnlySpan<byte> toc, bool times)
+    {
+        var starts = new List<(int, int, bool)>();
+        for (int at = 4; at + 8 <= toc.Length; at += 8)
+        {
+            var entry = toc.Slice(at, 8);
+            int start = times ? ((entry[4] * 60 + entry[5]) * 60 + entry[6]) * 75 + entry[7] - 150 : MemoryMarshal.Read<int>(entry[4..]);
+            if (entry[2] == 170)
+                return (starts, start);
+            if (entry[2] is >= 1 and <= 99)
+                starts.Add((entry[2], start, (entry[1] & Bass.DataTrack) == 0));
+        }
+        return ([], 0);   // no end: not a disc to go by
     }
 
     /// <summary>The CD-Text: strings one after another, an empty one last.</summary>
@@ -121,6 +134,12 @@ internal sealed unsafe class BassCdDrive(int drive, Bass.CdInfo info) : ICdDrive
 
     public void Eject()
     {
+        if (OperatingSystem.IsLinux())
+        {
+            Release();
+            LinuxCd.Eject(drive);
+            return;
+        }
         Bass.BASS_CD_Door(drive, Bass.DoorOpen);
         Release();
     }

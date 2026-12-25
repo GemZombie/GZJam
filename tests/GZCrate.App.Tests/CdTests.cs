@@ -134,6 +134,37 @@ public sealed class CdTests
         Assert.Null(MacCdDrive.ContentsOf(XDocument.Parse("<plist><dict><key>Sessions</key><array/></dict></plist>")));
 
     /// <summary>
+    /// BASSCD's table of contents, as frames (Windows) and as times (Linux, where its size has its
+    /// bytes the other way round): the same tracks, up to the disc's end.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BASSCDs_table_of_contents_reads_the_same_as_frames_and_as_times(bool times)
+    {
+        (byte Number, byte Control, int Start)[] tracks = [(1, 0x10, 0), (2, 0x12, 16918), (3, 0x14, 300_000), (170, 0x10, 330_001)];
+        var toc = new byte[BassCdDrive.TocBytes];
+        toc[times ? 1 : 0] = (byte)(2 + tracks.Length * 8);
+        (toc[2], toc[3]) = (1, 3);
+        for (int i = 0; i < tracks.Length; i++)
+        {
+            var entry = toc.AsSpan(4 + i * 8, 8);
+            (entry[1], entry[2]) = (tracks[i].Control, tracks[i].Number);
+            int start = tracks[i].Start, time = start + 150;
+            if (times)
+                (entry[4], entry[5], entry[6], entry[7]) = ((byte)(time / 270_000), (byte)(time / 4500 % 60), (byte)(time / 75 % 60), (byte)(time % 75));
+            else
+                BitConverter.TryWriteBytes(entry[4..], start);
+        }
+
+        var (starts, end) = BassCdDrive.TracksOf(toc, times);
+
+        Assert.Equal([(1, 0, true), (2, 16918, true), (3, 300_000, false)], starts);
+        Assert.Equal(330_001, end);
+        Assert.Empty(BassCdDrive.TracksOf(new byte[BassCdDrive.TocBytes], times).Starts);
+    }
+
+    /// <summary>
     /// The drive on this computer, with an audio CD in it: set GZCRATE_TEST_CD=1. Reads its shortest
     /// song twice, which must be the same both times, as long as the disc says.
     /// </summary>
