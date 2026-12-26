@@ -824,6 +824,24 @@ file.
 
 Unless you turn on writing tag edits, the files are only read, never changed.
 
+### Ripping a CD with GZCrate
+
+GZCrate, the companion app that comes with GZJam 2.0 (in beta), copies your CDs into your music
+folder:
+
+1. Close GZJam: GZCrate only rips while it's closed. If GZJam is new on this computer, or just
+   updated, open it once first.
+2. Put the CD in, open GZCrate and click **Rip CD**.
+3. Look over the names, and fix any that are wrong. They come from MusicBrainz, or from the CD
+   itself. *Search by name…* finds an album MusicBrainz didn't know by its songs' lengths.
+4. Choose FLAC (exactly as on the CD) or MP3, and click **Rip**. The songs go into your music folder
+   and GZJam's library, and the CD comes out when it's done.
+
+**On a Mac,** the Music app may ask "Would you like to import the CD into your music library?" Click
+**No**: that's Music making its own copy, not GZCrate. To stop it asking about every CD, set *When a
+CD is inserted* to *Show CD* in Music › Settings › General. A Mac can't tell GZCrate when a song was
+hard to read, so give an old or scratched CD a listen afterward.
+
 ---
 
 ## Your own music server
