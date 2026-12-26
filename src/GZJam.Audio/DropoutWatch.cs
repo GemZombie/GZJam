@@ -15,6 +15,11 @@ namespace GZJam.Audio;
 /// started, or a busy computer giving the core away) makes the position seem behind for one tick,
 /// then it catches up. Those looks are left out where they're taken, too (MixEngine).
 /// </para>
+/// <para>
+/// Nor is a sound card starting a gap (#521): just opened, its position stands still until it
+/// plays (17 to 79 ms as measured), and on a cold start it jumped ahead 80 ms, then stood still
+/// for 140 more. The watch counts from when the position keeps pace with the clock.
+/// </para>
 /// </summary>
 internal sealed class DropoutWatch
 {
@@ -33,9 +38,21 @@ internal sealed class DropoutWatch
     /// <summary>Longer than this between ticks (the computer slept, say): start again rather than guess.</summary>
     private static readonly TimeSpan TooLong = TimeSpan.FromSeconds(10);
 
+    /// <summary>A sound card has started once its position has kept pace with the clock for this long…</summary>
+    internal static readonly TimeSpan Started = TimeSpan.FromMilliseconds(100);
+
+    /// <summary>…to within this from one look to the next…</summary>
+    private static readonly TimeSpan Pace = TimeSpan.FromMilliseconds(5);
+
+    /// <summary>…or this long after it first moved, steady or not: one that stutters from the start has dropouts.</summary>
+    internal static readonly TimeSpan StartsWithin = TimeSpan.FromSeconds(1);
+
     private readonly Queue<(TimeSpan At, double Lag)> _recent = new();
     private TimeSpan? _lastReal;
     private double _lastPlayed;
+    private bool _started;          // the sound card has: until then nothing is a dropout
+    private TimeSpan? _firstMoved;
+    private TimeSpan _kept;         // how long its position has kept pace with the clock
     private double _lag;   // seconds the clock has gone on beyond what was played
     private double? _gapFrom;
     private double _gapPeak;
@@ -53,6 +70,9 @@ internal sealed class DropoutWatch
     {
         _recent.Clear();
         _lastReal = null;
+        _started = false;
+        _firstMoved = null;
+        _kept = TimeSpan.Zero;
         _lag = 0;
         _gapFrom = null;
     }
@@ -73,7 +93,25 @@ internal sealed class DropoutWatch
             }
             return null;
         }
-        _lag += (real - last).TotalSeconds - (played - _lastPlayed);
+        double behind = (real - last).TotalSeconds - (played - _lastPlayed);
+        if (!_started)
+        {
+            if (played > _lastPlayed)
+                _firstMoved ??= real;
+            // Standing still is never keeping pace, however short the look.
+            _kept = played > _lastPlayed && Math.Abs(behind) <= Pace.TotalSeconds ? _kept + (real - last) : TimeSpan.Zero;
+            if (_kept >= Started || real - _firstMoved >= StartsWithin)
+            {
+                // What starting took isn't sound gone missing. A card that never starts never gets
+                // here: its silence grows until the speakers count as lost.
+                Reset();
+                _started = true;
+                _lastReal = real;
+                _lastPlayed = played;
+                return null;
+            }
+        }
+        _lag += behind;
         _lastReal = real;
         _lastPlayed = played;
 
@@ -93,7 +131,7 @@ internal sealed class DropoutWatch
             _gapFrom = null;
             _recent.Clear();
             _recent.Enqueue((real, _lag));
-            return missing >= Threshold.TotalSeconds ? TimeSpan.FromSeconds(missing) : null;
+            return _started && missing >= Threshold.TotalSeconds ? TimeSpan.FromSeconds(missing) : null;
         }
 
         while (_recent.Count > 0 && real - _recent.Peek().At > Window)

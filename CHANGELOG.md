@@ -13,7 +13,10 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 2.0.0-beta.3.
+Fixed:
+
+- **The log no longer shows a dropout that never happened** when GZJam opens the speakers: a sound
+  card slow to start could look like the sound stopping for a moment (#521).
 
 ## 2.0.0-beta.3 (2026-12-25)
 

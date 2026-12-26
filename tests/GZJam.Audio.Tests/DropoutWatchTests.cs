@@ -53,6 +53,90 @@ public sealed class DropoutWatchTests
         Assert.Equal(TimeSpan.Zero, _watch.Silent);
     }
 
+    /// <summary>
+    /// Speakers just opened (#521): the sound card took 79 ms to start, as measured, its position
+    /// standing still until then. Nothing had played yet, so nothing went missing.
+    /// </summary>
+    [Fact]
+    public void A_sound_card_slow_to_start_is_no_dropout()
+    {
+        _played = 0;
+        Step(0, 0);
+        Step(33.6, 0);
+        Step(42.9, 0);
+        Step(37, 34.7);
+        Steady(90);
+        Assert.Empty(_found);
+
+        // Opened again: slower still.
+        _played = 0;
+        for (int i = 0; i < 20; i++)
+            Step(33, 0);
+        Steady(90);
+        Assert.Empty(_found);
+        Assert.Equal(TimeSpan.Zero, _watch.Silent);
+    }
+
+    /// <summary>The first speakers opened, as measured: ahead by 80 ms at once, then standing still again.</summary>
+    [Fact]
+    public void A_sound_card_that_starts_in_jumps_is_no_dropout()
+    {
+        _played = 0;
+        Step(0, 0);
+        foreach (var (real, played) in new[] { (34.4, 0), (34, 0), (33.6, 0), (34, 80), (34.2, 0), (33.7, 0), (34.6, 0), (38.3, 7.9) })
+            Step(real, played);
+        Steady(90);
+        Assert.Empty(_found);
+    }
+
+    [Fact]
+    public void A_sound_card_still_starting_after_a_standstill_is_no_dropout()
+    {
+        _played = 0;
+        Step(0, 0);
+        foreach (var (real, played) in new[] { (33, 33), (33, 33), (33, 0), (33, 33), (33, 33), (34, 80), (33, 0), (33, 0), (33, 0) })
+            Step(real, played);
+        Steady(90);
+        Assert.Empty(_found);
+    }
+
+    [Fact]
+    public void A_sound_card_that_stutters_from_the_start_has_dropouts()
+    {
+        _played = 0;
+        for (int i = 0; i < 20; i++)
+        {
+            Step(33, 33);
+            Step(33, 33);
+            Step(50, 0);
+        }
+        Steady(30);
+        Assert.NotEmpty(_found);
+    }
+
+    [Fact]
+    public void A_sound_card_that_never_starts_is_seen_silent()
+    {
+        _played = 0;
+        for (int i = 0; i < 70; i++)
+            Step(33, 0);
+        Assert.InRange(_watch.Silent.TotalSeconds, 2, 2.4);   // so the speakers count as lost (#353)
+        Assert.Empty(_found);
+    }
+
+    [Fact]
+    public void A_gap_soon_after_the_sound_starts_is_a_dropout()
+    {
+        _played = 0;
+        Step(0, 0);
+        Step(60, 0);     // starting
+        Steady(5);       // playing for a moment
+        Step(100, 0);    // and 100 ms of silence
+        Steady(30);
+        TimeSpan gap = Assert.Single(_found);
+        Assert.InRange(gap.TotalMilliseconds, 95, 105);
+    }
+
     [Fact]
     public void A_gap_is_reported_once_whole_after_it_ends()
     {
