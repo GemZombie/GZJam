@@ -28,5 +28,7 @@
   <string>NSApplication</string>
   <key>NSHighResolutionCapable</key>
   <true/>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>GZCrate records your turntable, cassette deck or mixer when you press Record. macOS counts every sound input as a microphone.</string>
 </dict>
 </plist>

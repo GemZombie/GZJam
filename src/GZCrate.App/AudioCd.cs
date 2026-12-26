@@ -15,9 +15,6 @@ internal sealed record CdTrack(int Number, int Start, int Frames, bool IsAudio)
     public const int FramesPerSecond = 75;
     public const int BytesPerFrame = 2352;
 
-    /// <summary>44.1 kHz samples in a frame.</summary>
-    public const int SamplesPerFrame = 588;
-
     public TimeSpan Length => TimeSpan.FromSeconds((double)Frames / FramesPerSecond);
 }
 
@@ -136,6 +133,9 @@ internal sealed record CdContents(IReadOnlyList<CdTrack> Tracks, CdText? Text = 
         return new CdContents(tracks, text);
     }
 
+    /// <summary>Samples a second: a CD's, unless it's a recording (#523).</summary>
+    public int Rate { get; init; } = 44100;
+
     /// <summary>The tracks with music on them.</summary>
     public IReadOnlyList<CdTrack> Songs { get; } = Tracks.Where(t => t.IsAudio && t.Frames > 0).ToList();
 
@@ -197,7 +197,7 @@ internal interface ICdDrive
     void Eject();
 }
 
-/// <summary>A track's sound, read from the start: 44.1 kHz, 16-bit stereo, a whole number of frames at a time.</summary>
+/// <summary>A track's sound, read from the start: 16-bit stereo at the disc's rate, a whole number of frames at a time.</summary>
 internal interface ICdTrackReader : IDisposable
 {
     /// <summary>Fills <paramref name="buffer"/> as far as it can; 0 at the track's end. Throws <see cref="CdReadException"/>.</summary>

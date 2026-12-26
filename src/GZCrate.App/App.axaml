@@ -20,6 +20,7 @@
           <SolidColorBrush x:Key="DimBrush" Color="#767C85" />
           <SolidColorBrush x:Key="ChangedBrush" Color="#A34700" />
           <SolidColorBrush x:Key="ProblemBrush" Color="#B3261E" />
+          <SolidColorBrush x:Key="RecordBrush" Color="#C62828" />
           <SolidColorBrush x:Key="IconBrush" Color="#33373D" />
           <SolidColorBrush x:Key="SelectionBrush" Color="#BFD8F2" />
           <SolidColorBrush x:Key="SelectionHoverBrush" Color="#B0CEEE" />
@@ -48,6 +49,7 @@
           <SolidColorBrush x:Key="DimBrush" Color="#8F959E" />
           <SolidColorBrush x:Key="ChangedBrush" Color="#F2AC4E" />
           <SolidColorBrush x:Key="ProblemBrush" Color="#FF8A80" />
+          <SolidColorBrush x:Key="RecordBrush" Color="#F0473C" />
           <SolidColorBrush x:Key="IconBrush" Color="#DADDE2" />
           <SolidColorBrush x:Key="SelectionBrush" Color="#3A6188" />
           <SolidColorBrush x:Key="SelectionHoverBrush" Color="#426C96" />

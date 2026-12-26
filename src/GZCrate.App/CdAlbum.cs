@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -11,8 +12,12 @@ internal sealed class CdSong(CdTrack track) : INotifyPropertyChanged
     private string _title = "", _artist = "", _year = "", _willBe = "", _state = "";
     private bool _rip = true, _isProblem;
 
-    public CdTrack Track { get; } = track;
+    public CdTrack Track { get; private set; } = track;
     public int Number => Track.Number;
+
+    /// <summary>Its number in the table: none for a piece of a recording left out.</summary>
+    public string NumberText => Number > 0 ? Number.ToString(CultureInfo.InvariantCulture) : "";
+
     public string Length => Track.Length.ToString(Track.Length.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
 
     public bool Rip { get => _rip; set => Set(ref _rip, value); }
@@ -55,6 +60,16 @@ internal sealed class CdSong(CdTrack track) : INotifyPropertyChanged
         YearTyped = false;
     }
 
+    /// <summary>A recording's song (#523), after a split was moved: its place, length and number, its names as they were.</summary>
+    public void Take(CdTrack track)
+    {
+        if (Track == track)
+            return;
+        Track = track;
+        foreach (string name in (string[])[nameof(Number), nameof(NumberText), nameof(Length)])
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
     public void SetYear(string year) => Set(ref _year, year, nameof(Year));
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string name = "")
@@ -71,7 +86,7 @@ internal sealed class CdSong(CdTrack track) : INotifyPropertyChanged
 /// <summary>
 /// The CD in a drive (#41), as the album it'll be: its names from MusicBrainz, else from the disc
 /// itself (CD-Text), else typed in. Kept while the disc is in, so looking at another album and
-/// coming back loses nothing.
+/// coming back loses nothing. A recording (#523) is one too, with songs that change as it's split.
 /// </summary>
 internal sealed class CdAlbum : INotifyPropertyChanged
 {
@@ -79,26 +94,71 @@ internal sealed class CdAlbum : INotifyPropertyChanged
     private bool _songYears = true, _taking;
     private byte[]? _cover;
 
+    private readonly ObservableCollection<CdSong> _songs;
+
     public CdAlbum(ICdDrive drive, CdContents contents)
     {
         Drive = drive;
         Contents = contents;
-        Songs = contents.Songs.Select(t => new CdSong(t)).ToList();
-        foreach (var song in Songs)
-            song.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName is nameof(CdSong.Title) or nameof(CdSong.Artist) or nameof(CdSong.Year))
-                    Changed(null);
-                else if (e.PropertyName is nameof(CdSong.Rip))
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CdSong.Rip)));
-            };
+        _songs = new(contents.Songs.Select(NewSong));
         if (contents.Text is { } text)
             Take(text);
     }
 
     public ICdDrive Drive { get; }
-    public CdContents Contents { get; }
-    public IReadOnlyList<CdSong> Songs { get; }
+    public CdContents Contents { get; private set; }
+    public IReadOnlyList<CdSong> Songs => _songs;
+
+    /// <summary>It's a recording, not a CD: nothing to look up by, and its songs can change.</summary>
+    public bool IsRecording => Drive is RecordingDrive;
+
+    /// <summary>What every song's comment says: a recording's, what it was recorded from.</summary>
+    public string? Note { get; init; }
+
+    private CdSong NewSong(CdTrack track)
+    {
+        var song = new CdSong(track);
+        song.PropertyChanged += (_, e) =>
+        {
+            if (!_songs.Contains(song))
+                return;   // joined to another since
+            if (e.PropertyName is nameof(CdSong.Title) or nameof(CdSong.Artist) or nameof(CdSong.Year))
+                Changed(null);
+            else if (e.PropertyName is nameof(CdSong.Rip))
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CdSong.Rip)));
+        };
+        return song;
+    }
+
+    /// <summary>
+    /// A recording's songs after its splits changed: one more at <paramref name="added"/>, the one
+    /// at <paramref name="removed"/> joined to the one before it, the same ones moved, or more or
+    /// fewer at the end. The names stay.
+    /// </summary>
+    public void TakeSongs(CdContents contents, int? added = null, int? removed = null)
+    {
+        Contents = contents;
+        if (removed is { } gone)
+            _songs.RemoveAt(gone);
+        if (added is { } place)
+        {
+            var song = NewSong(contents.Tracks[place]);
+            song.SetYear(Year.Trim());
+            _songs.Insert(place, song);
+        }
+        while (_songs.Count > contents.Tracks.Count)
+            _songs.RemoveAt(_songs.Count - 1);
+        while (_songs.Count < contents.Tracks.Count)
+        {
+            var song = NewSong(contents.Tracks[_songs.Count]);
+            song.SetYear(Year.Trim());
+            _songs.Add(song);
+        }
+        for (int i = 0; i < _songs.Count; i++)
+            _songs[i].Take(contents.Tracks[i]);
+        Tell(null);
+        Tell(nameof(Contents));
+    }
 
     public string Name { get => _name; set => Set(ref _name, value); }
     public string Artist { get => _artist; set => Set(ref _artist, value); }
@@ -208,6 +268,7 @@ internal sealed class CdAlbum : INotifyPropertyChanged
             [SongFields.Year] = Or(song.Year),
             [SongFields.Track] = song.Number.ToString(CultureInfo.InvariantCulture),
             [SongFields.Genre] = Or(Genre),
+            [SongFields.Comment] = Note,
         }.Where(t => t.Value is not null).ToDictionary();
     }
 

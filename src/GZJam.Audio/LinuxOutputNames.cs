@@ -99,6 +99,19 @@ internal static class LinuxOutputNames
     private static string Field(string[] lines, string key) =>
         lines.FirstOrDefault(l => l.StartsWith(key + ": ", StringComparison.Ordinal))?[(key.Length + 2)..] ?? "";
 
+    /// <summary>The name of the card <paramref name="driver"/> ("hw:1,0") is on; null if there's none. For inputs too.</summary>
+    internal static string? CardOf(string driver)
+    {
+        try
+        {
+            return TryParseHw(driver, out int card, out _) ? CardName(card) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The card's name from /proc/asound/cards: " 1 [Creation ]: USB-Audio - Cable Creation".</summary>
     private static string? CardName(int card)
     {

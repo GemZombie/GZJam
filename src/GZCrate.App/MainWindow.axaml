@@ -16,6 +16,7 @@
         <MenuItem x:Name="RevertMenu" Header="_Revert changes not saved" />
         <Separator />
         <MenuItem x:Name="RipMenu" Header="Rip a _CD" InputGesture="Ctrl+D" />
+        <MenuItem x:Name="RecordMenu" Header="R_ecord" InputGesture="Ctrl+E" />
         <Separator />
         <MenuItem x:Name="ReloadMenu" Header="Read the _library again" InputGesture="F5" />
         <Separator />
@@ -85,6 +86,9 @@
           <Button x:Name="RipButton" Classes="tool" ToolTip.Tip="Save the songs on the CD in the drive into your music, named and tagged (Ctrl+D)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 9.5A2.5 2.5 0 1 1 12 14.5A2.5 2.5 0 1 1 12 9.5Z" /></Viewbox><TextBlock Text="Rip CD" /></StackPanel>
           </Button>
+          <Button x:Name="RecordButton" Classes="tool" ToolTip.Tip="Record a turntable, a cassette deck or what this computer plays, split into songs (Ctrl+E)">
+            <StackPanel><Viewbox Classes="icon"><Path Data="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 8.5A3.5 3.5 0 1 1 12 15.5A3.5 3.5 0 1 1 12 8.5Z" Fill="{DynamicResource RecordBrush}" /></Viewbox><TextBlock Text="Record" /></StackPanel>
+          </Button>
           <Button x:Name="ReloadButton" Classes="tool" ToolTip.Tip="Read the library again (F5)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M20 12A8 8 0 1 1 17.5 6.2 M18 2.5V6.5H14" /></Viewbox><TextBlock Text="Refresh" /></StackPanel>
           </Button>
@@ -142,6 +146,20 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          <!-- A recording (#523): being made, or not saved yet -->
+          <ListBox x:Name="RecordList" DockPanel.Dock="Top" Classes="albums whole" IsVisible="False">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="app:RecordingItem">
+                <DockPanel Margin="0,1">
+                  <Viewbox Classes="icon" Margin="0,0,8,0" VerticalAlignment="Center"><Path Data="M12 5A7 7 0 1 1 12 19A7 7 0 1 1 12 5Z" Fill="{DynamicResource RecordBrush}" Stroke="Transparent" /></Viewbox>
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Summary}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
           <!-- Every album listed at once: what the tools work on when no single album is open (#76) -->
           <ListBox x:Name="WholeList" DockPanel.Dock="Top" Classes="albums whole">
             <ListBox.ItemTemplate>
@@ -171,6 +189,9 @@
 
         <!-- The CD's names and songs, in place of the tag panel and the table while it's open (#41) -->
         <app:CdView x:Name="CdPane" Grid.Column="2" Grid.ColumnSpan="3" IsVisible="False" />
+
+        <!-- A recording to make, split and save (#523), in the same place -->
+        <app:RecordView x:Name="RecordPane" Grid.Column="2" Grid.ColumnSpan="3" IsVisible="False" />
 
         <!-- ───────────── Tag panel: the selected songs' tags ───────────── -->
         <DockPanel x:Name="TagPane" Grid.Column="2" Classes="pane">

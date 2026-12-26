@@ -25,11 +25,11 @@ internal static class RipFormats
     public static string MimeType(this RipFormat format) => format == RipFormat.Flac ? "taglib/flac" : "taglib/mp3";
 
     /// <summary>The most a second of sound takes, in bytes: to see there's room first.</summary>
-    public static long BytesPerSecond(this RipFormat format) => format == RipFormat.Flac ? 176_400 : 40_000;
+    public static long BytesPerSecond(this RipFormat format, int rate = 44100) => format == RipFormat.Flac ? rate * 4 : 40_000;
 }
 
 /// <summary>
-/// Writes 16-bit sound (a CD's, or a cleaned song's) as a FLAC or MP3 file, with BASSenc's encoders
+/// Writes 16-bit sound (a CD's, a recording's, or a cleaned song's) as a FLAC or MP3 file, with BASSenc's encoders
 /// (libFLAC and LAME). They hand back what to write, and GZCrate writes it, so a full or unplugged
 /// drive is known as itself.
 /// </summary>

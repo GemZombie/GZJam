@@ -202,6 +202,23 @@ On each system with a CD drive, with GZJam closed.
 - [ ] **macOS:** the CD in the Finder is the one GZCrate shows, with the right number of songs, and
       the artist too where the CD names one. If macOS asks to allow access to the CD, allow it.
 
+## GZCrate: recording
+
+On each system, with GZJam closed.
+- [ ] Plug a USB turntable or mixer in with *Record* open: it shows in the list by itself. Choose it and
+      its level moves. Unplug it: GZCrate says so.
+- [ ] Record a side of a record: the songs are split at the gaps, and none starts late or ends early.
+      *Record more* goes on with the other side.
+- [ ] Unplug it while recording: what was recorded before that is there.
+- [ ] *Play* sounds in the headphones chosen in GZJam, from the split chosen.
+- [ ] Save the songs: they play in GZJam to their ends, with names, cover and the comment.
+- [ ] Close GZCrate without saving: the recording is there the next time.
+- [ ] Open GZJam while recording: it stops, and what was recorded is kept.
+- [ ] **Windows and Linux:** record the computer's own audio for a few minutes, with a pause in it, and
+      compare it by ear with the original. The pause is as long as it was.
+- [ ] **macOS:** it asks for the microphone once, and after an update says whether it asks again. With *Don't
+      Allow*, GZCrate says there's no sound and why that may be.
+
 ## GZCrate: cleaning up old recordings
 
 On each system, with GZJam closed and headphones chosen in its settings.

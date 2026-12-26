@@ -14,7 +14,7 @@ internal static class SongReader
 
     /// <summary>
     /// GZJam's sound engine, started when first needed and kept while GZCrate is open: it plays
-    /// through an output only while the DJ listens to a cleaned song.
+    /// through an output only while the DJ listens to a cleaned song or a recording.
     /// </summary>
     public static AudioEngine Engine
     {

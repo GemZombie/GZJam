@@ -2918,3 +2918,34 @@ is what's playing and what's next.
 - **Its sound:** GZCrate's only one. It opens the headphones chosen in GZJam's settings when *Play* is
   pressed, or the default output if none are chosen. If they aren't plugged in it says so rather than
   play from the speakers, and it lets go at once if GZJam opens.
+
+### Status: GZCrate records (#523, 2.0)
+
+- **Where:** *Record* in the toolbar, File › *Record* (Ctrl/Cmd+E), in the place of an album's songs, as
+  a CD is. A recording goes on while the DJ looks at albums, with a line of its own above them.
+- **Neutral by design:** it says *Record*, *Line in* and *Computer audio*, and names no service or website
+  anywhere. It blocks, detects and nags about nothing: what to record is the DJ's decision. It records
+  only what the system gives it.
+- **Sources** (`SoundSources`): every input through BASS, on all three systems. None is opened until the
+  DJ chooses it, so a laptop's microphone never comes on by itself.
+- **Computer audio on Windows:** BASS's loopback of an output. Windows gives no data at all while nothing
+  plays, which would lose the silence between songs, so GZCrate plays silence there itself. In a trial
+  a quiet tone came back at the same level, with the difference under -120 dB full scale.
+- **Computer audio on Linux:** the monitor of the sound server's usual output, through PulseAudio's simple
+  client library, which PipeWire answers too. Without the library, only the inputs are listed.
+- **Computer audio on macOS:** not yet. It needs native code, macOS 13 or later and another permission.
+- **The file:** 16-bit stereo at the source's own rate (44.1 or 48 kHz; others go to the nearer one), in a
+  WAV file beside the library until it's saved. The sound card's thread only queues the sound, and
+  another writes it, so a slow drive leaves no hole. A crash loses nothing but the last moment: the
+  length is worked out from the file. It stops with 200 MB left on the drive, or at 4 GB (six hours).
+- **Splits** (`SongSplits`): a gap is 1.2 seconds or more that's 26 dB under the music on both sides, or 18 dB
+  under and steady, as a groove's noise is. Songs under 30 seconds are joined to a neighbor, so a break in
+  the music isn't a gap. Clicks under a tenth of a second don't fill one. The silence around each song is
+  left out, and a fade is kept until it's lost in the noise. Every split is shown first and can be moved.
+- **Saving** goes the way of a ripped CD (`RecordingDrive` stands in for the drive): the same names, patterns,
+  encoders and never writing over a file. A song's first and last 1/75 second fade, so a cut in the
+  hiss doesn't click. The comment says what it was recorded from, so it can't pass for a lossless original.
+- **Too loud** is four samples in a row at the very top, and only told for inputs: computer audio is as loud
+  as it was made.
+- **Only while GZJam is closed,** and GZJam opening stops it: computer audio would record the room's music
+  too. What was recorded is kept.

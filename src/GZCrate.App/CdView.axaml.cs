@@ -12,7 +12,7 @@ internal sealed record RipOrder(CdAlbum Album, IReadOnlyList<RipStep> Steps, Rip
 /// <summary>
 /// The CD in a drive, shown where an album's songs are (#41): its names, looked up when it's first
 /// opened and changed as the DJ likes, where each song's file goes, and Rip, which hands the window
-/// a <see cref="RipOrder"/>.
+/// a <see cref="RipOrder"/>. A recording's songs (#523) are named and saved here the same way.
 /// </summary>
 public partial class CdView : UserControl
 {
@@ -24,7 +24,7 @@ public partial class CdView : UserControl
     ];
 
     private string _file = RipSettings.DefaultFile;
-    private RipSettings _settings = new();
+    private RipSettings? _kept;
     private CdAlbum? _album;
     private IReadOnlyList<RipStep> _plan = [];
     private bool _showing, _ripping, _planQueued;
@@ -33,7 +33,7 @@ public partial class CdView : UserControl
     public CdView()
     {
         InitializeComponent();
-        FormatBox.ItemsSource = Formats.Select(f => f.Text).ToList();
+        ShowKind(recording: false);
         foreach (string preset in (string[])[RipSettings.DefaultPattern, .. FileNamePattern.Presets.Where(p => p != RipSettings.DefaultPattern),
                      "%albumartist%/%album%/%track% - %artist% - %title%"])
         {
@@ -105,11 +105,30 @@ public partial class CdView : UserControl
         set
         {
             _file = value;
-            _settings = RipSettings.Load(value);
+            _kept = null;
         }
     }
 
+    /// <summary>The choices kept from last time, read when first needed.</summary>
+    private RipSettings Settings
+    {
+        get => _kept ??= RipSettings.Load(_file);
+        set => _kept = value;
+    }
+
     // ───────────── The disc ─────────────
+
+    private bool IsRecording => _album?.IsRecording == true;
+
+    /// <summary>What's said of a CD, and what of a recording, which has no disc to look up or give back.</summary>
+    private void ShowKind(bool recording)
+    {
+        KindText.Text = recording ? "Album" : "Audio CD";
+        LookupButton.IsVisible = EjectCheck.IsVisible = !recording;
+        int format = FormatBox.SelectedIndex;
+        FormatBox.ItemsSource = Formats.Select(f => f.Format == RipFormat.Flac && recording ? "FLAC, exactly as recorded" : f.Text).ToList();
+        FormatBox.SelectedIndex = format;
+    }
 
     /// <summary>Shows a disc, and the first time, asks MusicBrainz what it is.</summary>
     internal void Show(CdAlbum album)
@@ -123,13 +142,14 @@ public partial class CdView : UserControl
             _album.PropertyChanged -= OnAlbumChanged;
         _album = album;
         _showing = true;
+        ShowKind(album.IsRecording);
         DataContext = album;
-        album.SongYears = _settings.SongYears;
-        SongYearsCheck.IsChecked = _settings.SongYears;
-        FolderBox.Text = _settings.Folder.Length > 0 ? _settings.Folder : Roots.FirstOrDefault()?.Path ?? "";
-        PatternBox.Text = _settings.Pattern;
-        FormatBox.SelectedIndex = Math.Max(0, Array.FindIndex(Formats, f => f.Format == _settings.Format));
-        EjectCheck.IsChecked = _settings.Eject;
+        album.SongYears = Settings.SongYears;
+        SongYearsCheck.IsChecked = Settings.SongYears;
+        FolderBox.Text = Settings.Folder.Length > 0 ? Settings.Folder : Roots.FirstOrDefault()?.Path ?? "";
+        PatternBox.Text = Settings.Pattern;
+        FormatBox.SelectedIndex = Math.Max(0, Array.FindIndex(Formats, f => f.Format == Settings.Format));
+        EjectCheck.IsChecked = Settings.Eject;
         SongGrid.ItemsSource = album.Songs;
         _showing = false;
         album.PropertyChanged += OnAlbumChanged;
@@ -168,7 +188,7 @@ public partial class CdView : UserControl
     /// </summary>
     internal Task LookUpAsync(bool asked)
     {
-        if (_album is not { } album || MusicBrainz is not { } musicBrainz)
+        if (_album is not { } album || MusicBrainz is not { } musicBrainz || album.IsRecording)
             return Task.CompletedTask;
         return Working = Look();
 
@@ -261,7 +281,7 @@ public partial class CdView : UserControl
         if (choice.Cover is { } cover)
             album.Cover = cover;
         if (disc.Count() != album.Songs.Count)
-            LookupText.Text = $"That release has {disc.Count()} songs and the CD {album.Songs.Count}: check the names.";
+            LookupText.Text = $"That release has {disc.Count()} songs and the {(album.IsRecording ? "recording" : "CD")} {album.Songs.Count}: check the names{(album.IsRecording ? " and the splits" : "")}.";
     }
 
     private void ShowMatches()
@@ -320,7 +340,7 @@ public partial class CdView : UserControl
 
     private void Keep()
     {
-        _settings = new RipSettings
+        Settings = new RipSettings
         {
             Folder = FolderBox.Text?.Trim() ?? "",
             Pattern = PatternBox.Text ?? "",
@@ -337,7 +357,7 @@ public partial class CdView : UserControl
         string now = FolderBox.Text?.Trim() ?? "";
         var picked = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "The folder to rip into",
+            Title = IsRecording ? "The folder to save into" : "The folder to rip into",
             SuggestedStartLocation = Directory.Exists(now) ? await storage.TryGetFolderFromPathAsync(now) : null,
         });
         if (picked is [var folder, ..] && folder.TryGetLocalPath() is { } path)
@@ -350,8 +370,9 @@ public partial class CdView : UserControl
         if (_album is not { } album || _showing || _ripping)
             return;
         string folder = FolderBox.Text?.Trim() ?? "", pattern = PatternBox.Text ?? "";
-        string? problem = folder.Length == 0 ? "Choose the folder to rip into."
-            : !Path.IsPathFullyQualified(folder) || !Directory.Exists(folder) ? "The folder to rip into isn't there."
+        string save = IsRecording ? "save" : "rip";
+        string? problem = folder.Length == 0 ? $"Choose the folder to {save} into."
+            : !Path.IsPathFullyQualified(folder) || !Directory.Exists(folder) ? $"The folder to {save} into isn't there."
             : FileNamePattern.Problem(pattern);
         _plan = problem is null ? CdRip.Plan(album.Songs.Where(s => s.Rip).Select(s => (s.Track, album.TagsOf(s))).ToList(), Path.GetFullPath(folder), pattern, Format) : [];
         foreach (var song in album.Songs)
@@ -373,10 +394,11 @@ public partial class CdView : UserControl
             problem = $"{(cannot.Count == 1 ? "1 song" : $"{cannot.Count} songs")} can't be named ({Previews.Reasons(cannot.Select(c => c.Why!))}): type it in, or untick {(cannot.Count == 1 ? "it" : "them")}.";
         problem ??= WhyNot();
         RipText.Text = problem ?? (rips == 0
-            ? there > 0 ? "Every song ticked is there already." : "Tick the songs to rip."
+            ? there > 0 ? "Every song ticked is there already." : $"Tick the songs to {save}."
             : there > 0 ? $"{(there == 1 ? "1 song is" : $"{there} songs are")} there already, and {(there == 1 ? "stays" : "stay")} as {(there == 1 ? "it is" : "they are")}."
             : !Roots.Any(r => IsIn(folder, r.Path)) ? "This folder isn't in your music folders, so GZJam won't show the songs." : "");
-        RipButton.Content = rips == 1 ? "Rip 1 song" : $"Rip {rips} songs";
+        string verb = IsRecording ? "Save" : "Rip";
+        RipButton.Content = rips == 1 ? $"{verb} 1 song" : $"{verb} {rips} songs";
         RipButton.IsEnabled = problem is null && rips > 0;
         ShowHave(album);
         if (_all is not null)
@@ -413,10 +435,10 @@ public partial class CdView : UserControl
         if (_album is not { } album || !RipButton.IsEnabled || _ripping)
             return;
         Keep();
-        _settings.Save(_file);
+        Settings.Save(_file);
         var match = album.Match;
         RipAsked?.Invoke(new RipOrder(album, _plan, Format,
-            new RipAlbum(CoverCheck.IsChecked == true ? album.Cover : null, match?.Disc ?? 0, match?.Discs ?? 0), _settings.Eject, Path.GetFullPath(_settings.Folder)));
+            new RipAlbum(CoverCheck.IsChecked == true ? album.Cover : null, match?.Disc ?? 0, match?.Discs ?? 0), Settings.Eject, Path.GetFullPath(Settings.Folder)));
     }
 
     /// <summary>The window started ripping, or is done: nothing here changes meanwhile.</summary>
@@ -428,7 +450,7 @@ public partial class CdView : UserControl
         if (ripping)
         {
             RipButton.IsEnabled = false;
-            RipButton.Content = "Ripping…";
+            RipButton.Content = IsRecording ? "Saving…" : "Ripping…";
             RipText.Text = "";
             foreach (var step in _plan.Where(p => p.Rips))
                 SongOf(step.Track.Number)!.State = "Waiting";
