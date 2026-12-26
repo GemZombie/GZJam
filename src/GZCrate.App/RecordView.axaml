@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:GZCrate.App"
+             x:Class="GZCrate.App.RecordView">
+  <!-- Recording (#523): what to record and how loud it is, then the recording split into songs, then their names and files as a CD's -->
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="record-bar">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="2*,3*,Auto,Auto">
+          <ComboBox x:Name="SourceBox" HorizontalAlignment="Stretch" MaxWidth="380" MinHeight="34" PlaceholderText="Choose what to record"
+                    AutomationProperties.Name="What to record">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="app:SoundSource">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                  <TextBlock Text="{Binding About}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <app:LevelMeter x:Name="Meter" Grid.Column="1" Height="23" Margin="14,0" VerticalAlignment="Center" />
+          <TextBlock x:Name="TimeText" Grid.Column="2" FontSize="20" FontFeatures="+tnum" VerticalAlignment="Center" MinWidth="72" TextAlignment="Right" Margin="0,0,14,0" />
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+            <Button x:Name="NewButton" Content="New recording" MinHeight="34" VerticalContentAlignment="Center" IsVisible="False" ToolTip.Tip="Let this recording go, and start another" />
+            <Button x:Name="RecordButton" MinWidth="104" MinHeight="34" HorizontalContentAlignment="Center" ToolTip.Tip="Record, or stop">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Panel Width="11" Height="11" VerticalAlignment="Center">
+                  <Ellipse x:Name="RecordDot" Fill="{DynamicResource RecordBrush}" />
+                  <Rectangle x:Name="StopSquare" Fill="{DynamicResource TextBrush}" IsVisible="False" />
+                </Panel>
+                <TextBlock x:Name="RecordText" Text="Record" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <TextBlock x:Name="StateText" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <!-- All of the recording, and a few seconds of it -->
+    <Border x:Name="Waves" DockPanel.Dock="Top" Classes="record-waves" IsVisible="False">
+      <StackPanel Spacing="6">
+        <app:SplitWave x:Name="Whole" Height="76" />
+        <app:SplitWave x:Name="Close" Height="76" />
+        <WrapPanel x:Name="SplitTools" ItemSpacing="6" LineSpacing="4">
+          <Button x:Name="PlayButton" Content="Play" MinWidth="64" HorizontalContentAlignment="Center" ToolTip.Tip="Play from the line, or stop (Space)" />
+          <Button x:Name="SplitButton" Content="Split here" ToolTip.Tip="A new song starts at the line" />
+          <Button x:Name="JoinButton" Content="Remove split" ToolTip.Tip="Join the songs on both sides of the split chosen (Delete)" />
+          <Button x:Name="FindButton" Content="Find the songs again" ToolTip.Tip="Put the splits back in the gaps between songs" />
+          <CheckBox x:Name="SilenceCheck" Content="Leave out the silence" IsChecked="True" Margin="6,0,0,0"
+                    ToolTip.Tip="Save each song without the silence before and after it, drawn lighter here" />
+          <TextBlock x:Name="PlaceText" Classes="muted" VerticalAlignment="Center" Margin="6,0,0,0" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <Panel>
+      <StackPanel x:Name="Help" MaxWidth="520" Margin="24" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock x:Name="HelpTitle" Text="Record" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="HelpText" Classes="muted" TextWrapping="Wrap" />
+      </StackPanel>
+      <app:CdView x:Name="SongsPane" IsVisible="False" />
+    </Panel>
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="Border.record-bar, Border.record-waves">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

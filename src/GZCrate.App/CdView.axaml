@@ -3,12 +3,12 @@
              xmlns:app="using:GZCrate.App"
              x:Class="GZCrate.App.CdView"
              x:DataType="app:CdAlbum">
-  <!-- The CD in the drive (#41): its names to look over, where its songs go, and Rip -->
+  <!-- The CD in the drive (#41), or a recording (#523): its names to look over, where its songs go, and Rip -->
   <Grid ColumnDefinitions="300,Auto,*">
     <!-- ───────────── The album ───────────── -->
     <DockPanel Classes="pane">
       <Border DockPanel.Dock="Top" Classes="pane-header">
-        <TextBlock Classes="pane-title" Text="Audio CD" />
+        <TextBlock x:Name="KindText" Classes="pane-title" Text="Audio CD" />
       </Border>
       <ScrollViewer>
         <StackPanel x:Name="AlbumFields" Margin="12,8,12,12" Spacing="2">
@@ -91,15 +91,15 @@
         <DataGrid.Columns>
           <DataGridTemplateColumn Width="40" CanUserResize="False">
             <DataGridTemplateColumn.Header>
-              <CheckBox x:Name="AllCheck" IsChecked="True" ToolTip.Tip="Rip every song, or none" />
+              <CheckBox x:Name="AllCheck" IsChecked="True" ToolTip.Tip="Save every song, or none" />
             </DataGridTemplateColumn.Header>
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="app:CdSong">
-                <CheckBox IsChecked="{Binding Rip}" Margin="6,0,0,0" MinWidth="0" ToolTip.Tip="Rip this song" />
+                <CheckBox IsChecked="{Binding Rip}" Margin="6,0,0,0" MinWidth="0" ToolTip.Tip="Save this song, or leave it out" />
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="38" />
+          <DataGridTextColumn Header="#" Binding="{Binding NumberText}" Width="38" />
           <DataGridTemplateColumn Header="Title" Width="3*" MinWidth="120">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="app:CdSong"><TextBox Classes="cell" Text="{Binding Title}" PlaceholderText="Type its title" /></DataTemplate>

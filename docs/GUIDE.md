@@ -845,6 +845,38 @@ asking about every CD, set *When a CD is inserted* to *Show CD* in Music › Set
 A Mac can't tell GZCrate when a song was hard to read, so give an old or scratched CD a listen
 afterward.
 
+### Recording records and tapes with GZCrate
+
+GZCrate can record a turntable, a cassette deck or a mixer, split a whole side into its songs, and save
+them into your music:
+
+1. Plug the turntable or deck in: by USB, or into the computer's line input. A turntable without USB
+   needs a phono preamp, or a mixer with a phono input, in between.
+2. Close GZJam, open GZCrate and click **Record**. Choose what to record: GZCrate remembers it for next
+   time, and never opens a microphone you didn't choose.
+3. Play a loud part and watch the level. It should reach amber, and never stay in red. If GZCrate says
+   it's too loud, turn the input down on the mixer or in the computer's sound settings.
+4. Click **Record**, start the record, and click **Stop** at the end of the side. For the other side, turn it
+   over and click **Record more**.
+5. Look over the splits between the songs. The upper picture is the whole recording and the lower one is
+   a few seconds of it. Drag a split to move it, or choose it and use the arrow keys. **Play** (or
+   Space) plays from the line, in the headphones you chose in GZJam. *Split here* starts a new song at
+   the line, and *Remove split* joins two songs. The parts drawn lighter are silence, and aren't saved.
+6. Type in the names, or use *Search by name…* to find the album on MusicBrainz. Untick anything you
+   don't want, and click **Save**. Each song's comment says it's a recording, and what from.
+
+A recording isn't lost if you close GZCrate, or open GZJam, before saving it: it's there the next time you
+click *Record*, until its songs are saved or you start a new one. One recording can be about six hours
+long. A worn record can be cleaned up afterward (below).
+
+**Computer audio** (Windows and Linux) records what the computer itself is playing: a mix of your own from
+another program, say. Everything it plays is recorded, notification sounds too, so turn those off first,
+and plug in your headphones before you start, not halfway. A recording is never better than what was
+played: a FLAC made from an MP3 still sounds like the MP3.
+
+**On a Mac,** macOS asks once whether GZCrate may use the microphone: click **OK**. It counts every sound
+input as one. A Mac doesn't offer its own audio to GZCrate yet.
+
 ### Cleaning up old recordings with GZCrate
 
 GZCrate can take the clicks, crackle and hiss out of songs from worn 78s and LPs, and save a cleaned

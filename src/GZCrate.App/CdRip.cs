@@ -18,7 +18,7 @@ internal sealed record RipAlbum(byte[]? Cover = null, int Disc = 0, int Discs = 
 internal sealed record RipProgress(int Track, double Done);
 
 /// <summary>
-/// Rips songs from a CD into a folder (#41). Each is read, encoded and tagged under a name ending in
+/// Rips songs from a CD, or a recording's (#523), into a folder (#41). Each is read, encoded and tagged under a name ending in
 /// <c>.partial</c>, and takes its own name only when it's whole, so stopping, or a drive unplugged,
 /// never leaves half a song. A file that's there is never written over.
 /// </summary>
@@ -28,6 +28,7 @@ internal sealed class CdRip
     private const double MostUnreadable = 0.1;
 
     private readonly List<string> _done = [];
+    private int _rate = 44100;
     private readonly List<(int Track, string Why)> _failed = [], _troubled = [];
 
     /// <summary>The songs' files, in the order they were made.</summary>
@@ -90,7 +91,8 @@ internal sealed class CdRip
             else if (now.DiscId != contents.DiscId)
                 rip.GaveUp = "another CD is in the drive now";
             else
-                rip.GaveUp = NoRoom(rips, format);
+                rip.GaveUp = NoRoom(rips, format, contents.Rate);
+            rip._rate = contents.Rate;
             foreach (var step in rips)
             {
                 if (rip.GaveUp is not null)
@@ -124,7 +126,7 @@ internal sealed class CdRip
             for (string? up = folder; up is not null && !Directory.Exists(up); up = Path.GetDirectoryName(up))
                 made.Insert(0, up);
             Directory.CreateDirectory(folder);
-            var (unreadable, doubtful) = Encode(drive, step.Track, partial, format, progress, stop);
+            var (unreadable, doubtful) = Encode(drive, step.Track, _rate, partial, format, progress, stop);
             if (unreadable > step.Track.Frames * MostUnreadable)
             {
                 _failed.Add((track, $"{Seconds(unreadable)} of it can't be read: the CD is too scratched, or needs a clean"));
@@ -172,14 +174,15 @@ internal sealed class CdRip
         }
     }
 
-    private static (int Unreadable, int Doubtful) Encode(ICdDrive drive, CdTrack track, string partial, RipFormat format,
+    private static (int Unreadable, int Doubtful) Encode(ICdDrive drive, CdTrack track, int rate, string partial, RipFormat format,
         IProgress<RipProgress>? progress, CancellationToken stop)
     {
         using var reader = drive.Open(track);
         using var file = new FileStream(partial, FileMode.Create, FileAccess.ReadWrite, FileShare.Read, 1 << 16);
-        using var encoder = new SongEncoder(format, file, (long)track.Frames * CdTrack.SamplesPerFrame);
-        var sound = new byte[CdTrack.BytesPerFrame * 32];
-        long bytes = 0, all = (long)track.Frames * CdTrack.BytesPerFrame, next = 0;
+        int samples = rate / CdTrack.FramesPerSecond, frame = samples * 4;   // in a frame, 16-bit stereo
+        using var encoder = new SongEncoder(format, file, (long)track.Frames * samples, rate);
+        var sound = new byte[frame * 32];
+        long bytes = 0, all = (long)track.Frames * frame, next = 0;
         progress?.Report(new RipProgress(track.Number, 0));
         for (int read; (read = reader.Read(sound, stop)) > 0;)
         {
@@ -255,7 +258,7 @@ internal sealed class CdRip
         }
     }
 
-    private static string? NoRoom(IReadOnlyList<RipStep> rips, RipFormat format)
+    private static string? NoRoom(IReadOnlyList<RipStep> rips, RipFormat format, int rate)
     {
         if (rips.Count == 0)
             return null;
@@ -266,7 +269,7 @@ internal sealed class CdRip
                 there = Path.GetDirectoryName(there);
             if (there is null)
                 return "the folder isn't there";
-            long needed = (long)(rips.Sum(r => r.Track.Length.TotalSeconds) * format.BytesPerSecond());
+            long needed = (long)(rips.Sum(r => r.Track.Length.TotalSeconds) * format.BytesPerSecond(rate));
             long free = new DriveInfo(there).AvailableFreeSpace;
             return free < needed ? $"there may not be room for it: it can take {CoverImages.Bytes(needed)}, and the drive has {CoverImages.Bytes(free)} free" : null;
         }

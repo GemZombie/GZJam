@@ -21,9 +21,19 @@ GZCrate (#76):
   much hiss to take out. The cleaned song is saved as a FLAC copy beside your file, with its tags
   and cover and "(cleaned)" in its name, and *Undo* takes the copies away. Your own files never
   change. It works while GZJam is closed, on Windows, Mac and Linux.
+- **Record your records and tapes** (#523): *Record* (Ctrl+E) takes a turntable, a cassette deck or a
+  mixer, by USB or the line input, and on Windows and Linux what the computer itself is playing. Check
+  the level first, then record a whole side: when you stop, it's split into its songs at the gaps, with
+  the silence around them left out. Drag a split to move it, press *Play* to hear it, and *Record more*
+  goes on with the other side. Then name the songs, or find the album on MusicBrainz, and save them
+  like a ripped CD: as FLAC or MP3, tagged, in your music folder and GZJam's library, with a comment
+  that says what they were recorded from. A recording you haven't saved is still there if GZCrate
+  closes, or the computer goes down.
 
 Fixed:
 
+- **GZCrate remembers how you rip CDs** (#41): the folder, the file names and FLAC or MP3 were
+  forgotten each time it was closed.
 - **The log no longer shows a dropout that never happened** when GZJam opens the speakers: a sound
   card slow to start could look like the sound stopping for a moment (#521).
 

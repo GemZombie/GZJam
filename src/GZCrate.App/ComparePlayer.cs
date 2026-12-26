@@ -31,7 +31,7 @@ internal interface IComparePlayer : IDisposable
 }
 
 /// <summary>
-/// GZCrate's only sound (#275): in the headphones chosen in GZJam's settings, or the computer's
+/// How GZCrate plays a song it cleans (#275): in the headphones chosen in GZJam's settings, or the computer's
 /// usual output if none are. If the headphones aren't plugged in it says so, rather than play from
 /// the speakers. The output is opened when Play is pressed, never sooner.
 /// </summary>
@@ -82,11 +82,9 @@ internal sealed class ComparePlayer(string settingsFile) : IComparePlayer
         try
         {
             var engine = SongReader.Engine;
-            var chosen = Headphones(settingsFile);
-            var device = chosen is null ? engine.GetDefaultDevice() : engine.FindDevice(chosen);
+            var (device, why) = Output(settingsFile);
             if (device is null)
-                return chosen is null ? "This computer has no sound output to play on."
-                    : $"The headphones chosen in GZJam ({chosen.Name}) aren't plugged in.";
+                return why;
             if (_device is { } old && old != device.Index)
                 Release();
             Stop();
@@ -103,9 +101,9 @@ internal sealed class ComparePlayer(string settingsFile) : IComparePlayer
             Sound.ChannelSetAttribute(_stream, ChannelAttribute.Buffer, 0.15f);   // short, so a switch is heard at once
             if (Sound.ChannelPlay(_stream))
                 return null;
-            string why = $"The sound didn't start (BASS error: {Sound.LastError}).";
+            string error = $"The sound didn't start (BASS error: {Sound.LastError}).";
             Stop();
-            return why;
+            return error;
         }
         catch (Exception e) when (e is AudioException or SongReadException or BassException)
         {
@@ -150,6 +148,16 @@ internal sealed class ComparePlayer(string settingsFile) : IComparePlayer
     }
 
     public void Dispose() => Release();
+
+    /// <summary>Where GZCrate plays: the headphones chosen in GZJam's settings, or the computer's usual output if none are; or why it can't.</summary>
+    internal static (AudioDevice? Device, string? Why) Output(string settingsFile)
+    {
+        var chosen = Headphones(settingsFile);
+        var device = chosen is null ? SongReader.Engine.GetDefaultDevice() : SongReader.Engine.FindDevice(chosen);
+        return (device, device is not null ? null
+            : chosen is null ? "This computer has no sound output to play on."
+            : $"The headphones chosen in GZJam ({chosen.Name}) aren't plugged in.");
+    }
 
     /// <summary>The headphones chosen in GZJam's settings; null if none are, or there are no settings.</summary>
     internal static AudioDevicePreference? Headphones(string settingsFile)

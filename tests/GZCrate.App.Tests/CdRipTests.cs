@@ -278,6 +278,22 @@ public sealed class CdRipTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task How_CDs_were_ripped_last_time_is_remembered()
+    {
+        var window = await WindowAsync(new FakeCd(100));
+        // Read when the first disc is shown, not only when a test points it at a file.
+        new RipSettings { Folder = _folder, Pattern = "%artist%/%title%", Format = RipFormat.Mp3V0, Eject = false }.Save(Path.Combine(_folder, "rip.json"));
+        await window.OpenCdAsync();
+        var pane = Pane(window);
+        await pane.Working;
+        Assert.Equal(_folder, pane.FindControl<TextBox>("FolderBox")!.Text);
+        Assert.Equal("%artist%/%title%", pane.FindControl<TextBox>("PatternBox")!.Text);
+        Assert.Contains("V0", (string)pane.FindControl<ComboBox>("FormatBox")!.SelectedItem!);
+        Assert.False(pane.FindControl<CheckBox>("EjectCheck")!.IsChecked);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task With_GZJam_open_it_waits_and_opening_GZJam_stops_it()
     {
         bool open = true;
