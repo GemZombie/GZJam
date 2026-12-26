@@ -298,10 +298,6 @@ to one you'd use.
 - [The night ahead in the queue](https://github.com/GemZombie/GZJam/issues/269): a tempo curve,
   and gentle marks for the same artist twice or a big tempo jump
 
-**Sound**
-- [Restore old recordings while they play](https://github.com/GemZombie/GZJam/issues/275): the
-  clicks and hiss taken out on the deck, without making a cleaned copy in GZCrate first (above)
-
 **Elsewhere**
 - [Now playing for the room](https://github.com/GemZombie/GZJam/issues/456): a page dancers open
   from a QR code, for "what was that song?"
