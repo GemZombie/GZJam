@@ -8,9 +8,9 @@
     Picked by target RID, or by the build OS when no RID is given (dotnet run / build).
     lib/bass/osx holds universal binaries (Intel + Apple Silicon), so both macOS RIDs use it.
 
-    GZCrate sets BassForRipping (#41): it takes BASS itself and lib/bass/rip (reading CDs, and the
-    FLAC and MP3 encoders), and none of what GZJam plays with. BASSCD has no macOS version: there
-    GZCrate reads a CD as macOS shows it.
+    GZCrate sets BassForRipping (#41): it takes lib/bass/rip too (reading CDs, and the FLAC and MP3
+    encoders), beside what GZJam plays with, which it reads and plays songs with to clean them
+    (#275). BASSCD has no macOS version: there GZCrate reads a CD as macOS shows it.
   -->
   <PropertyGroup>
     <BassRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</BassRid>
@@ -34,8 +34,8 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(BassPatchForMac)' == 'true'">
-    <BassMacLibrary Include="$(MSBuildThisFileDirectory)osx\*.dylib" Condition="'$(BassForRipping)' != 'true'" />
-    <BassMacLibrary Include="$(MSBuildThisFileDirectory)osx\libbass.dylib;$(MSBuildThisFileDirectory)rip\osx\*.dylib" Condition="'$(BassForRipping)' == 'true'" />
+    <BassMacLibrary Include="$(MSBuildThisFileDirectory)osx\*.dylib" />
+    <BassMacLibrary Include="$(MSBuildThisFileDirectory)rip\osx\*.dylib" Condition="'$(BassForRipping)' == 'true'" />
     <None Include="@(BassMacLibrary->'$(BassDir)%(Filename)%(Extension)')"
           Link="%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest"
@@ -44,8 +44,8 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(BassPatchForMac)' != 'true'">
-    <BassLibrary Include="$(BassDir)*.dll;$(BassDir)*.so;$(BassDir)*.dylib" Condition="'$(BassForRipping)' != 'true'" />
-    <BassLibrary Include="$(BassDir)bass.dl?;$(BassDir)libbass.s?;$(BassDir)libbass.dyli?;$(BassRipDir)*.dll;$(BassRipDir)*.so;$(BassRipDir)*.dylib"
+    <BassLibrary Include="$(BassDir)*.dll;$(BassDir)*.so;$(BassDir)*.dylib" />
+    <BassLibrary Include="$(BassRipDir)*.dll;$(BassRipDir)*.so;$(BassRipDir)*.dylib"
                  Condition="'$(BassForRipping)' == 'true'" />
     <None Include="@(BassLibrary)"
           Link="%(Filename)%(Extension)"

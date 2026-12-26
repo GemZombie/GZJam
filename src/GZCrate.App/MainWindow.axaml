@@ -43,6 +43,8 @@
         <MenuItem x:Name="CoversMenu" Header="C_overs…" />
         <MenuItem x:Name="GZJamDataMenu" Header="_BPM and hearts into the files…" />
         <Separator />
+        <MenuItem x:Name="CleanMenu" Header="Clean _up old recordings…" />
+        <Separator />
         <MenuItem x:Name="RecipesMenu" Header="R_ecipes" />
       </MenuItem>
       <MenuItem Header="_View">

@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Compile Include="..\Shared\TestMp3.cs" Link="Shared\TestMp3.cs" />
+    <Compile Include="..\Shared\TestWav.cs" Link="Shared\TestWav.cs" />
     <None Include="..\Shared\Formats\*" Link="Formats\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

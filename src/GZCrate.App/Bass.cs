@@ -4,8 +4,8 @@ namespace GZCrate.App;
 
 /// <summary>
 /// The parts of BASS GZCrate rips with (#41): BASSCD to read the disc, BASSenc's FLAC and MP3
-/// encoders to write the songs. BASS runs on its "no sound" device here: GZCrate never opens the
-/// computer's sound, so it can't be heard in the room or take GZJam's speakers.
+/// encoders to write the songs. BASS runs on its "no sound" device here, so ripping can't be heard
+/// in the room or take GZJam's speakers; only <see cref="ComparePlayer"/> opens an output.
 /// </summary>
 internal static unsafe partial class Bass
 {

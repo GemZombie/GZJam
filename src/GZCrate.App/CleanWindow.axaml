@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        x:Class="GZCrate.App.CleanWindow"
+        Title="Clean up old recordings"
+        Icon="/Assets/gzcrate.png"
+        Width="820" Height="500" MinWidth="680" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- Clicks and hiss out of songs from worn records (#275): heard before and after, then saved as copies -->
+  <DockPanel Margin="14">
+    <TextBlock DockPanel.Dock="Top" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10"
+               Text="Takes the clicks and hiss out of songs from worn records. Each is saved as a FLAC copy beside the song, with “(cleaned)” in its name; the song itself never changes." />
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="SaveButton" Grid.Column="2" Classes="accent" Content="Save copies" Margin="8,0,0,0" MinWidth="100" />
+    </Grid>
+
+    <Grid ColumnDefinitions="*,14,1.25*">
+      <ListBox x:Name="SongList" Classes="plain">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="app:CleanSong">
+            <DockPanel>
+              <CheckBox IsChecked="{Binding Wanted}" VerticalAlignment="Center" MinWidth="0" Margin="0,0,6,0"
+                        ToolTip.Tip="Save a cleaned copy of this song" AutomationProperties.Name="{Binding Name}" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding About}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <StackPanel Grid.Column="2" Spacing="12">
+        <StackPanel Spacing="3">
+          <TextBlock x:Name="NameText" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="WearText" Classes="muted" TextWrapping="Wrap" MinHeight="34" />
+        </StackPanel>
+
+        <StackPanel x:Name="Listening" Spacing="12">
+          <Grid ColumnDefinitions="Auto,Auto,*">
+            <Button x:Name="PlayButton" Content="Play" MinWidth="70" HorizontalContentAlignment="Center" ToolTip.Tip="Play or stop (Space)" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0" Spacing="12">
+              <RadioButton x:Name="OriginalButton" Content="Original" ToolTip.Tip="Hear the song as it is. C goes from one to the other, at the same moment of the song." />
+              <RadioButton x:Name="CleanedButton" Content="Cleaned" IsChecked="True" ToolTip.Tip="Hear the cleaned copy. C goes from one to the other, at the same moment of the song." />
+            </StackPanel>
+            <TextBlock x:Name="KeysText" Grid.Column="2" Classes="dim" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Text="Space plays, C compares" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <Slider x:Name="PositionSlider" Minimum="0" Maximum="1" AutomationProperties.Name="Where in the song" />
+            <TextBlock x:Name="PositionText" Grid.Column="1" Classes="muted" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="76" TextAlignment="Right" />
+          </Grid>
+          <StackPanel>
+            <TextBlock x:Name="StrengthText" />
+            <Slider x:Name="StrengthSlider" Minimum="0" Maximum="100" Value="50" SmallChange="5" LargeChange="10"
+                    TickFrequency="50" TickPlacement="BottomRight" AutomationProperties.Name="How much hiss is taken out" />
+            <Grid ColumnDefinitions="*,*,*">
+              <TextBlock Text="Clicks only" Classes="dim" FontSize="11" />
+              <TextBlock Grid.Column="1" Text="Usual" Classes="dim" FontSize="11" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="Strong" Classes="dim" FontSize="11" HorizontalAlignment="Right" />
+            </Grid>
+          </StackPanel>
+          <Button x:Name="SameButton" Content="Use this strength for every song here" />
+        </StackPanel>
+        <TextBlock x:Name="ProblemText" Foreground="{DynamicResource ProblemBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</Window>

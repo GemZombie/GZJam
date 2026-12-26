@@ -2895,3 +2895,26 @@ is what's playing and what's next.
   file is never replaced. FLAC is checked as it's encoded (`-V`). `folder.jpg` goes only into a
   folder made for the album. Discs of a set are "Album (Disc N)", so each has its own folder.
 - **LAME** is LGPL: `bassenc_mp3` stays a separate file that can be replaced, as the notices say.
+
+### Status: GZCrate cleans up old recordings (#275, 2.0)
+
+- **No AI.** In a listening test on a worn 78, a neural network trained on 78s sounded worst
+  ("compressed with lots of artifacts") and took minutes a song; classic restoration did the job in
+  a second or two. It's plain C# with nothing to download, so it's the same on every system.
+- **Clicks** (`ClickRemover`): linear prediction finds the samples the music can't explain, and least
+  squares fills them in from both sides (Godsill and Rayner). Brass was the trap: a trumpet's pulses
+  are as sharp as clicks, but they come again a turn of the pitch later, and a click doesn't.
+- **Hiss** (`HissReducer`): Ephraim and Malah's log-spectral estimate. The hiss is learned from the
+  song's quietest moments and followed slowly, by at most 5 dB. It's turned down 12 dB and no more at
+  the usual strength: taken down further, what was left came and went with the music, which one
+  listener noticed on two of ten songs. In that blind test the cleaned one was preferred nine times
+  and the original never (the tenth was squashed in the original, beyond help); the two songs were
+  then fixed, and preferred so.
+- **Tone is left alone:** a gentle and a strong correction could hardly be told apart by ear.
+- **A mono record in a stereo file** (the sides less than -20 dB apart) is mixed to one channel, which
+  takes out some wear by itself. Real stereo stays stereo.
+- **Copies only:** 16-bit FLAC at the song's own rate, written as `.partial` and renamed when whole,
+  never over a file. The title gets "(cleaned)", which GZJam takes for a version of the same song.
+- **Its sound:** GZCrate's only one. It opens the headphones chosen in GZJam's settings when *Play* is
+  pressed, or the default output if none are chosen. If they aren't plugged in it says so rather than
+  play from the speakers, and it lets go at once if GZJam opens.
