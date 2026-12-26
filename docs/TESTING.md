@@ -201,3 +201,13 @@ On each system with a CD drive, with GZJam closed.
       `optical` group).
 - [ ] **macOS:** the CD in the Finder is the one GZCrate shows, with the right number of songs, and
       the artist too where the CD names one. If macOS asks to allow access to the CD, allow it.
+
+## GZCrate: cleaning up old recordings
+
+On each system, with GZJam closed and headphones chosen in its settings.
+- [ ] Select a few old songs, *Tools › Clean up old recordings…*: Space plays in the headphones, not
+      the speakers. C goes between original and cleaned with no gap or click.
+- [ ] Moving the slider while it plays changes the hiss a moment later.
+- [ ] Unplug the headphones: *Play* says they aren't plugged in, and nothing sounds.
+- [ ] Open GZJam while it plays: it goes silent, and GZJam plays normally.
+- [ ] *Save copies*: they play in GZJam to their ends, with tags and cover. *Undo* takes them away.

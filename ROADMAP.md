@@ -237,6 +237,9 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [A cover from MusicBrainz for any album](https://github.com/GemZombie/GZJam/issues/514) in
   GZCrate: the album's cover and the release's side by side, the new one in place of the old in
   the folder and the songs, with Undo, and bigger than before
+- [Old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275) in GZCrate: the clicks
+  and hiss taken out of worn 78s and LPs, heard before and after in the headphones, and saved as a
+  copy beside the song
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
@@ -264,8 +267,8 @@ out of beta once GZCrate has grown up.
   beside GZJam, in 2.0: tags, covers and file names fixed an album at a time, CDs ripped straight
   into your music, then jobs on many songs, and
   [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
-  The tag editor and ripping are done (above), for a beta. The jobs on many songs (filing, cleaned
-  copies) will be in its Tools menu
+  The tag editor, ripping and cleaned copies are done (above), for a beta. The jobs on many songs
+  still to come (filing) will be in its Tools menu
 - [Recording in GZCrate](https://github.com/GemZombie/GZJam/issues/523), probably next after the
   cleaned-up old recordings: a turntable, a cassette deck or the computer's own audio recorded to
   FLAC, a record's side split into songs, then tagged and filed like a ripped CD
@@ -296,9 +299,8 @@ to one you'd use.
   and gentle marks for the same artist twice or a big tempo jump
 
 **Sound**
-- [Restore old recordings](https://github.com/GemZombie/GZJam/issues/275): clicks, crackle and hiss
-  taken out of worn 78s: a cleaned copy made ahead of the night, in GZCrate, and maybe
-  later while playing
+- [Restore old recordings while they play](https://github.com/GemZombie/GZJam/issues/275): the
+  clicks and hiss taken out on the deck, without making a cleaned copy in GZCrate first (above)
 
 **Elsewhere**
 - [Now playing for the room](https://github.com/GemZombie/GZJam/issues/456): a page dancers open

@@ -29,8 +29,9 @@ internal static class RipFormats
 }
 
 /// <summary>
-/// Writes CD audio as a FLAC or MP3 file, with BASSenc's encoders (libFLAC and LAME). They hand
-/// back what to write, and GZCrate writes it, so a full or unplugged drive is known as itself.
+/// Writes 16-bit sound (a CD's, or a cleaned song's) as a FLAC or MP3 file, with BASSenc's encoders
+/// (libFLAC and LAME). They hand back what to write, and GZCrate writes it, so a full or unplugged
+/// drive is known as itself.
 /// </summary>
 internal sealed unsafe class SongEncoder : IDisposable
 {
@@ -42,7 +43,9 @@ internal sealed unsafe class SongEncoder : IDisposable
 
     /// <param name="to">Where the file goes; the encoder goes back to its start to finish it.</param>
     /// <param name="samples">How long the song is, so a FLAC file can be sought in quickly.</param>
-    public SongEncoder(RipFormat format, Stream to, long samples)
+    /// <param name="rate">Samples a second: a CD's unless said.</param>
+    /// <param name="channels">1 or 2.</param>
+    public SongEncoder(RipFormat format, Stream to, long samples, int rate = 44100, int channels = 2)
     {
         _to = to;
         _self = GCHandle.Alloc(this);
@@ -51,7 +54,7 @@ internal sealed unsafe class SongEncoder : IDisposable
             if (!Bass.Start())
                 throw new InvalidOperationException("BASS isn't here");
             Bass.BASS_Encode_GetVersion();   // loaded first: the two encoders need it
-            _channel = Bass.BASS_StreamCreate(44100, 2, Bass.Decode, 0, 0);   // never played: only says what the sound is like
+            _channel = Bass.BASS_StreamCreate(rate, channels, Bass.Decode, 0, 0);   // never played: only says what the sound is like
             nint user = GCHandle.ToIntPtr(_self);
             // FLAC: small, and each block decoded again and compared as it's made (-V).
             _encoder = _channel == 0 ? 0 : format switch

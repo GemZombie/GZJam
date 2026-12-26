@@ -845,6 +845,26 @@ asking about every CD, set *When a CD is inserted* to *Show CD* in Music › Set
 A Mac can't tell GZCrate when a song was hard to read, so give an old or scratched CD a listen
 afterward.
 
+### Cleaning up old recordings with GZCrate
+
+GZCrate can take the clicks, crackle and hiss out of songs from worn 78s and LPs, and save a cleaned
+copy to play instead:
+
+1. Close GZJam, open GZCrate, and select the songs, one or many.
+2. Choose *Tools › Clean up old recordings…*. Each song takes a second or two to read when you click
+   it, and GZCrate says how many clicks and how much hiss it found.
+3. Press **Space** to play it, and **C** to go between the original and the cleaned song: it stays
+   at the same moment, so you hear just what changed. It plays in the headphones you chose in GZJam's
+   settings, or on the computer's usual output if you chose none.
+4. Move the slider to suit the song: *Clicks only* leaves the hiss as it is, *Usual* suits most songs,
+   and *Strong* takes out more, which can dull the music. Untick any song that sounds better as it was.
+5. Click **Save copies**. Each goes beside its song as `<name> (cleaned).flac`, with the song's tags
+   and cover, and into GZJam's library. *Undo* takes them away again.
+
+Your own files never change. It can't bring back what the record never had: a harsh or thin
+recording stays harsh or thin, only quieter underneath. Songs over 10 minutes are left out, and so
+are songs with more than two channels.
+
 ---
 
 ## Your own music server

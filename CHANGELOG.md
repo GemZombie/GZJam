@@ -13,6 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+GZCrate (#76):
+
+- **Clean up old recordings** (#275): takes the clicks and hiss out of songs from worn 78s and LPs.
+  Select songs and choose *Tools › Clean up old recordings…*, listen to each in your headphones
+  before and after (C goes from one to the other, at the same moment of the song), and set how
+  much hiss to take out. The cleaned song is saved as a FLAC copy beside your file, with its tags
+  and cover and "(cleaned)" in its name, and *Undo* takes the copies away. Your own files never
+  change. It works while GZJam is closed, on Windows, Mac and Linux.
+
 Fixed:
 
 - **The log no longer shows a dropout that never happened** when GZJam opens the speakers: a sound

@@ -277,7 +277,7 @@ internal sealed class CdRip
     }
 
     // ERROR_DISK_FULL and ERROR_HANDLE_DISK_FULL on Windows, ENOSPC elsewhere.
-    private static bool IsFull(Exception e) => (e.HResult & 0xFFFF) is 0x70 or 0x27 || (!OperatingSystem.IsWindows() && e.HResult == 28);
+    internal static bool IsFull(Exception e) => (e.HResult & 0xFFFF) is 0x70 or 0x27 || (!OperatingSystem.IsWindows() && e.HResult == 28);
 
     /// <summary>"1 moment" under a tenth of a second, then "0.4 seconds".</summary>
     private static string Seconds(int frames)

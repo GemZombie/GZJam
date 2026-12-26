@@ -1025,6 +1025,28 @@ public sealed partial class LibraryDatabase
         tx.Commit();
     }
 
+    /// <summary>
+    /// Songs whose files GZCrate took away again (#275): out of the index at once, as a scan would
+    /// do once it finds them gone.
+    /// </summary>
+    public void RemoveSongFiles(IReadOnlyList<string> paths)
+    {
+        using var c = Open();
+        using var tx = c.BeginTransaction();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "DELETE FROM tracks WHERE path = $path;";
+            var path = cmd.Parameters.Add("$path", SqliteType.Text);
+            foreach (string file in paths)
+            {
+                path.Value = file;
+                cmd.ExecuteNonQuery();
+            }
+        }
+        tx.Commit();
+        ForgetTagNames();
+    }
+
     /// <summary>A song copied (#325): the copy has what the original has; the original keeps it.</summary>
     public void CopySongFiles(IReadOnlyList<(string From, string To)> copies)
     {

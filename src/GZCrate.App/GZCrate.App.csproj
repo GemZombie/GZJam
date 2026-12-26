@@ -5,7 +5,8 @@
        published into the same folder, so the .NET runtime and libraries are there once. -->
   <Import Project="..\Version.props" />
 
-  <!-- Ripping CDs (#41): BASS, BASSCD and the FLAC and MP3 encoders beside the program -->
+  <!-- Ripping CDs (#41) and cleaning old recordings (#275): BASS and what GZJam plays with, and
+       BASSCD and the FLAC and MP3 encoders, beside the program -->
   <PropertyGroup>
     <BassForRipping>true</BassForRipping>
   </PropertyGroup>
@@ -46,6 +47,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\GZJam.Audio\GZJam.Audio.csproj" />
     <ProjectReference Include="..\GZJam.Library\GZJam.Library.csproj" />
     <ProjectReference Include="..\GZJam.UI\GZJam.UI.csproj" />
   </ItemGroup>

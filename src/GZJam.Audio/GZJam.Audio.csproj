@@ -18,6 +18,8 @@
     <InternalsVisibleTo Include="GZJam.Audio.Tests" />
     <InternalsVisibleTo Include="GZJam.App.Tests" />
     <InternalsVisibleTo Include="GZJam.DevTools" />
+    <InternalsVisibleTo Include="GZCrate" />
+    <InternalsVisibleTo Include="GZCrate.App.Tests" />
   </ItemGroup>
 
   <!-- Native BASS binaries are copied by lib/bass/Bass.targets, imported by each app. -->

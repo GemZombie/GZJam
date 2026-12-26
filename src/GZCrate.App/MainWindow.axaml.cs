@@ -46,7 +46,7 @@ public partial class MainWindow : Window
     private readonly ICdDrives? _cdDrives;
     private Dictionary<string, CdAlbum> _cds = new(StringComparer.Ordinal);   // the CDs in the drives, by drive and disc
     private CdAlbum? _cd;   // the CD open, instead of an album
-    private bool _checkingDrives, _ripping;
+    private bool _checkingDrives, _ripping, _cleaning;
     private readonly List<MenuItem> _recipeItems = [];
 
     /// <summary>For the visual designer.</summary>
@@ -60,6 +60,7 @@ public partial class MainWindow : Window
         ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
         ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
+        ShowClean = window => window.ShowDialog<IReadOnlyList<CleanOrder>?>(this);
         ShowRecipeRun = window => window.ShowDialog<RecipePlan?>(this);
         ShowRecipes = window => window.ShowDialog(this);
         CdPane.ShowLookup = window => ShowLookup(window);
@@ -99,6 +100,7 @@ public partial class MainWindow : Window
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         CoversMenu.Click += async (_, _) => await CoversAsync();
         GZJamDataMenu.Click += async (_, _) => await GZJamDataIntoFilesAsync();
+        CleanMenu.Click += async (_, _) => await CleanUpAsync();
         RipButton.Click += async (_, _) => await OpenCdAsync();
         RipMenu.Click += async (_, _) => await OpenCdAsync();
         CdList.SelectionChanged += (_, _) => OpenCd(CdList.SelectedItem as CdAlbum);
@@ -201,6 +203,12 @@ public partial class MainWindow : Window
 
     /// <summary>Shows Track numbers; tests answer it themselves.</summary>
     internal Func<TrackNumbersWindow, Task<IReadOnlyList<TrackStep>?>> ShowTrackNumbers { get; set; }
+
+    /// <summary>Shows Clean up old recordings; tests answer it themselves.</summary>
+    internal Func<CleanWindow, Task<IReadOnlyList<CleanOrder>?>> ShowClean { get; set; }
+
+    /// <summary>What Clean up old recordings plays with; tests have one that makes no sound.</summary>
+    internal Func<IComparePlayer> NewPlayer { get; set; } = () => new ComparePlayer(GZJamPaths.SettingsFile);
 
     /// <summary>Shows what a recipe will change; tests answer it themselves.</summary>
     internal Func<RecipeRunWindow, Task<RecipePlan?>> ShowRecipeRun { get; set; }
@@ -541,7 +549,7 @@ public partial class MainWindow : Window
             {
                 failed = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e);
             }
-        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Rip" };
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "GZCrate job" };
         thread.Start();
         thread.Join();
         failed?.Throw();
@@ -879,6 +887,48 @@ public partial class MainWindow : Window
         });
     }
 
+    /// <summary>
+    /// Cleaned copies of the selected songs, from worn records (#275): heard before and after in a
+    /// window first, then saved beside the songs and read into GZJam's library. The songs
+    /// themselves never change.
+    /// </summary>
+    internal Task CleanUpAsync()
+    {
+        if (_database is not { } database || !IsOpen || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        if (_gzjamOpen)
+        {
+            StatusText.Text = "Close GZJam to clean up recordings: GZCrate leaves the computer and its sound to GZJam while it's open.";
+            return Task.CompletedTask;
+        }
+        var songs = Picked();
+        return Working = Run(async () =>
+        {
+            if (await ShowClean(new CleanWindow(songs, NewPlayer(), _isGZJamOpen)) is not { Count: > 0 } orders)
+                return;
+            CleanJob job;
+            _cleaning = true;
+            try
+            {
+                job = await Writing("Cleaning", orders.Count, (progress, stop) => InBackground(() =>
+                    CleanJob.Run(database, orders, progress, stop, () => !_isGZJamOpen())), noun: "song", always: true);
+            }
+            finally
+            {
+                _cleaning = false;
+            }
+            if (job.Made.Count > 0)
+            {
+                _last = job;
+                await ReloadAlbumsAsync(database);
+            }
+            StatusText.Text = (job.Made.Count == 0 ? "No copies were saved."
+                    : job.Made.Count == 1 ? $"Saved “{Path.GetFileName(job.Made[0])}” beside the song."
+                    : $"Saved {job.Made.Count:N0} cleaned copies beside their songs.")
+                + Failed(job.Failed) + StoppedText(job.Stopped);
+        });
+    }
+
     // ───────────── Recipes ─────────────
 
     /// <summary>Tools › Recipes and the toolbar's Recipes: each recipe, then the window to make them.</summary>
@@ -1084,6 +1134,14 @@ public partial class MainWindow : Window
                     ShowCover();
                     break;
                 }
+                case CleanJob cleaned:
+                {
+                    var left = await Writing("Taking away", cleaned.Made.Count, (progress, _) => cleaned.Undo(progress), canStop: false);
+                    _last = null;
+                    await ReloadAlbumsAsync(database);
+                    StatusText.Text = Said(cleaned.Made.Count - left.Count, "Took away", left, "cleaned copy", "cleaned copies");
+                    break;
+                }
                 case TagJob data:
                 {
                     var failed = await Writing("Putting back", data.Changed, (progress, _) => data.Undo(progress), canStop: false);
@@ -1157,7 +1215,31 @@ public partial class MainWindow : Window
     {
         var albums = await Task.Run(() => Album.FromSongs(database.Search(null)));
         TakeWritten(database, albums, written);
+        MatchRows(albums);
         ShowAgain(albums);
+    }
+
+    /// <summary>Rows for the songs new to an album opened before, and none for those gone from it, unless changes wait on them.</summary>
+    private void MatchRows(IReadOnlyList<Album> albums)
+    {
+        var byFolder = albums.ToDictionary(a => a.FullFolder, StringComparer.Ordinal);
+        foreach (var (folder, rows) in _rowsByFolder.ToList())
+        {
+            var songs = (byFolder.GetValueOrDefault(folder)?.Songs ?? []).ToDictionary(s => s.Path, StringComparer.Ordinal);
+            foreach (var row in rows.Where(r => !songs.ContainsKey(r.Path) && !r.IsChanged).ToList())
+            {
+                row.PropertyChanged -= OnRowChanged;
+                rows.Remove(row);
+            }
+            var there = rows.Select(r => r.Path).ToHashSet(StringComparer.Ordinal);
+            foreach (var song in songs.Values.Where(s => !there.Contains(s.Path)))
+            {
+                var row = new SongRow(song);
+                row.PropertyChanged += OnRowChanged;
+                int at = rows.FindIndex(r => StringComparer.OrdinalIgnoreCase.Compare(r.FileName, row.FileName) > 0);
+                rows.Insert(at < 0 ? rows.Count : at, row);
+            }
+        }
     }
 
     /// <summary>The rows of the files written take the songs as the library has them now.</summary>
@@ -1213,7 +1295,7 @@ public partial class MainWindow : Window
         LookupButton.IsEnabled = LookupMenu.IsEnabled = _album is not null && !_busy;
         TagFields.IsEnabled = !_busy;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
-        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
+        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = CleanMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = open && _selected.Count > 0;
         RevertMenu.IsEnabled = _changed.Count > 0 || _newCovers.Count > 0;
         foreach (var item in _recipeItems)
@@ -1244,7 +1326,7 @@ public partial class MainWindow : Window
         _stop = canStop ? stop : null;
         _stoppedForGZJam = false;
         StopButton.IsVisible = canStop && (files > 1 || always);
-        ToolTip.SetTip(StopButton, _ripping ? "Stop now. The songs done stay; the one it's on is let go." : "Stop after the file it's on. The files done stay done, and Undo puts them back.");
+        ToolTip.SetTip(StopButton, _ripping || _cleaning ? "Stop now. The songs done stay; the one it's on is let go." : "Stop after the file it's on. The files done stay done, and Undo puts them back.");
         StatusText.Text = $"{doing} {Count(files, noun)}…";
         var progress = new Progress<int>(done =>
         {
@@ -1340,11 +1422,12 @@ public partial class MainWindow : Window
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
-        if (_ripping)
+        if (_ripping || _cleaning)
         {
             // Stopped first, so half a song isn't left behind.
             e.Cancel = true;
-            if (await Confirm.ShowAsync(this, "Ripping a CD", "A CD is being ripped. Stop and close? The songs done stay.", "Stop and close"))
+            if (await (_ripping ? Confirm.ShowAsync(this, "Ripping a CD", "A CD is being ripped. Stop and close? The songs done stay.", "Stop and close")
+                    : Confirm.ShowAsync(this, "Cleaning recordings", "Songs are being cleaned. Stop and close? The copies done stay.", "Stop and close")))
             {
                 _stop?.Cancel();
                 await Working;
@@ -1372,8 +1455,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>"Saved 12 files." or "Saved 11 files. 1 couldn't be: Song.mp3 (the file is read-only)."</summary>
-    private static string Said(int done, string what, IReadOnlyList<(string Path, string Why)> failed, string noun = "file") =>
-        $"{what} {Count(done, noun)}." + Failed(failed);
+    private static string Said(int done, string what, IReadOnlyList<(string Path, string Why)> failed, string noun = "file", string? nouns = null) =>
+        $"{what} {(done == 1 ? $"1 {noun}" : $"{done:N0} {nouns ?? noun + "s"}")}." + Failed(failed);
 
     /// <summary>" 2 couldn't be: a.mp3 (why); b.mp3 (why).", or nothing.</summary>
     private static string Failed(IReadOnlyList<(string Path, string Why)> failed) =>
