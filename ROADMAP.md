@@ -264,6 +264,9 @@ out of beta once GZCrate has grown up.
   [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
   The tag editor and ripping are done (above), for a beta. The jobs on many songs (filing, cleaned
   copies) will be in its Tools menu
+- [Recording in GZCrate](https://github.com/GemZombie/GZJam/issues/523), probably next after the
+  cleaned-up old recordings: a turntable, a cassette deck or the computer's own audio recorded to
+  FLAC, a record's side split into songs, then tagged and filed like a ripped CD
 
 ## Being considered
 
