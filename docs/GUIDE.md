@@ -837,10 +837,13 @@ folder:
 4. Choose FLAC (exactly as on the CD) or MP3, and click **Rip**. The songs go into your music folder
    and GZJam's library, and the CD comes out when it's done.
 
-**On a Mac,** the Music app may ask "Would you like to import the CD into your music library?" Click
-**No**: that's Music making its own copy, not GZCrate. To stop it asking about every CD, set *When a
-CD is inserted* to *Show CD* in Music › Settings › General. A Mac can't tell GZCrate when a song was
-hard to read, so give an old or scratched CD a listen afterward.
+**On a Mac,** macOS asks once whether GZCrate may use files on a removable volume (that's the CD), and
+may ask about the folder your music is in: click **Allow**. The Music app may also ask "Would you like to import the
+CD into your music library?" Click **No**: that's Music making its own copy, not GZCrate. To stop it
+asking about every CD, set *When a CD is inserted* to *Show CD* in Music › Settings › General.
+
+A Mac can't tell GZCrate when a song was hard to read, so give an old or scratched CD a listen
+afterward.
 
 ---
 
