@@ -13,6 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 2.0.0-beta.3.
+
+## 2.0.0-beta.3 (2026-12-25)
+
+A beta of 2.0: **GZCrate now rips your CDs** into your music folder, and finds better covers for
+the albums you have. GZCrate is a preview, and 2.0 stays in beta while it grows; 1.12 is the
+release for your nights until then. GZJam itself is as it was in 2.0.0-beta.2. Try a CD or two
+first, and say what feels wrong.
+
 GZCrate (#76):
 
 - **Rip a CD** (#41): put one in and *Rip CD* (Ctrl+D) shows it beside your library, with its
