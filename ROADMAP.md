@@ -239,6 +239,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   the folder and the songs, with Undo, and bigger than before
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
+- [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
+  a dropout
 - [Writing tags](https://github.com/GemZombie/GZJam/issues/504) into a song another program has
   open for a moment waits and tries again, instead of saying it couldn't.
 

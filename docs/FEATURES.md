@@ -1517,6 +1517,11 @@ Kept in step with GZJam's library, not a one-time import: Settings â€º Library â
   memory GZJam uses: at Hot Jam it reached a gigabyte over four hours, and nothing tried since
   (browsing, a first scan and analysis of 12,700 songs, 30 songs loaded onto the decks) makes it
   grow past 200 MB, so the log is to show when it does.
+- **Not a sound card starting (#521):** just opened, its position stands still until it plays, and on
+  a cold start it can jump ahead and stand still again, up to 190 ms behind in all. That was logged as
+  a dropout in 7 of 65 openings on one PC. The watch now counts from when the position has kept pace
+  with the clock for 100 ms, or from a second after it first moved, so a card that stutters from the
+  start is still logged. One that never starts still counts as lost after 2 s (#353).
 - Tested on the computer's real speakers, shared (`SpeakerDropoutTests`, skipped on CI), and
   with the readings BASS gave (`DropoutWatchTests`).
 - **Windows default warning:** when the speakers GZJam has to itself are also Windows' default
