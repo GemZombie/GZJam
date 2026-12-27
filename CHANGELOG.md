@@ -30,6 +30,12 @@ GZCrate (#76):
   find the album on MusicBrainz, and save them like a ripped CD: as FLAC or MP3, tagged, in your music
   folder and GZJam's library, with a comment that says what they were recorded from. A recording you
   haven't saved is still there if GZCrate closes, or the computer goes down.
+- **Folders outside your music** (#515): *Open a folder…* (Ctrl+O), or drag one in, to tidy a download or a
+  USB stick before it's in your collection. It's listed above the albums, beside *My music*, until you
+  close it, and every tool works on its songs, while GZJam is open too. Then *Add to my music…* (Ctrl+M)
+  moves the songs you select into your music folders, or copies them, as you choose (off a USB stick it
+  offers to copy), with the names they have or named from their tags. Every new place is shown first,
+  nothing is written over, the album's picture goes along, and *Undo* puts them back.
 
 Fixed:
 

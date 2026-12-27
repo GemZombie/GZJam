@@ -2896,6 +2896,25 @@ is what's playing and what's next.
   folder made for the album. Discs of a set are "Album (Disc N)", so each has its own folder.
 - **LAME** is LGPL: `bassenc_mp3` stays a separate file that can be replaced, as the notices say.
 
+### Status: GZCrate opens folders outside the library (#515, 2.0)
+
+- **Places** are listed above the albums: *My music*, then the folders opened, kept in `gzcrate-folders.json`.
+  Each keeps its own changes not saved, and its own Undo.
+- **A library of its own** (`SongPlace`): a folder's songs are read into a small library in the temporary
+  folder, gone when GZCrate closes, so every tool works on them as on the collection. GZJam's library isn't
+  told of them.
+- **GZJam may be open** for these songs: the rule that GZCrate writes only while it's closed is about the
+  library. Two things still wait for it to close: moving or renaming a file GZJam keeps a heart, a cue, a play or a
+  playlist entry for (songs opened from Files can have those), and cleaning up recordings, which plays sound.
+- **Never two ways in:** a folder inside a music folder opens *My music* instead, one with a music folder in it isn't
+  opened, and one made a music folder later comes off the list.
+- **Adding** (`AddToMusic`): moved, or copied from a stick, a network drive or anywhere without a trash. Between
+  drives a song is copied whole as `.partial`, renamed, and only then taken from where it was. A name that's
+  taken gets " (2)"; the same name and size counts as there already. An album's picture goes into a folder made for
+  it, and folders left empty go, never the one opened.
+- **GZJam's library** reads the songs at once when it's closed. Open, its folder watcher finds them, so GZCrate doesn't
+  write to a library in use.
+
 ### Status: GZCrate cleans up old recordings (#275, 2.0)
 
 - **No AI.** In a listening test on a worn 78, a neural network trained on 78s sounded worst
