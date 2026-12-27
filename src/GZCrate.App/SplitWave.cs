@@ -11,7 +11,8 @@ namespace GZCrate.App;
 /// A recording drawn (#523), with a line for each mark: its start, each split, numbered with the
 /// song after it, and its end. All of it, or a few seconds of it to put a split just right, where
 /// each song's own start and end have a grip at the bottom too (#526). A mark or a grip is dragged
-/// by the mouse or a finger; anywhere else moves the place to play from.
+/// by the mouse or a finger; anywhere else moves the place to play from. A song to trim is drawn
+/// the same way, with its cues in place of the marks.
 /// </summary>
 internal sealed class SplitWave : Control
 {
@@ -35,7 +36,7 @@ internal sealed class SplitWave : Control
         AutomationProperties.SetName(this, "The recording");
     }
 
-    public RecordedSound? Sound { get; set; }
+    public SoundPicture? Sound { get; set; }
 
     /// <summary>Its songs; null while it's being recorded.</summary>
     public SongSplits? Splits { get; set; }
@@ -51,6 +52,12 @@ internal sealed class SplitWave : Control
 
     /// <summary>The mark chosen; -1 for none.</summary>
     public int Chosen { get; set; } = -1;
+
+    /// <summary>The splits are drawn, and can be taken hold of: not when it's one song.</summary>
+    public bool HasMarks { get; set; } = true;
+
+    /// <summary>The song's cues: where, and their numbers.</summary>
+    public IReadOnlyList<(double Frame, int Number)> Cues { get; set; } = [];
 
     /// <summary>Each song's start and end can be taken hold of: in the closer look.</summary>
     public bool HasEdges { get; set; }
@@ -126,7 +133,15 @@ internal sealed class SplitWave : Control
             return;
         double at = XOf(At);
         context.FillRectangle(text, new Rect(Math.Round(at) - 0.5, Flag, 1, Bounds.Height - Flag));
-        for (int i = 0; i < marks.Marks.Count; i++)
+        foreach (var (frame, number) in Cues)
+        {
+            var (first, last) = marks.Songs[0];
+            var color = frame >= first && frame < last ? text : left;   // one cut off is drawn as what's around it
+            double x = Math.Round(XOf(frame));
+            context.FillRectangle(color, new Rect(x, 0, 1, Bounds.Height));
+            DrawFlag(context, number.ToString(CultureInfo.CurrentCulture), x, color, toLeft: false);
+        }
+        for (int i = 0; HasMarks && i < marks.Marks.Count; i++)
         {
             double x = Math.Round(XOf(marks.Marks[i]));
             if (x < -30 || x > Bounds.Width + 30)
@@ -138,11 +153,7 @@ internal sealed class SplitWave : Control
             context.FillRectangle(line, new Rect(x - 1, 0, 2, Bounds.Height));
             bool end = i == marks.Marks.Count - 1;
             string label = end ? "End" : (i + 1).ToString(CultureInfo.CurrentCulture);
-            var words = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, weight: FontWeight.SemiBold), 10.5, Brush("FieldBrush"));
-            double wide = words.Width + 8;
-            var flag = new Rect(end ? x - wide : x, 0, wide, Flag - 1);
-            context.FillRectangle(line, flag);
-            context.DrawText(words, new Point(flag.X + 4, (Flag - 1 - words.Height) / 2));
+            DrawFlag(context, label, x, line, toLeft: end);
         }
         if (!HasEdges)
             return;
@@ -164,6 +175,16 @@ internal sealed class SplitWave : Control
                     context.FillRectangle(Brush("FieldBrush"), new Rect(grip.X + line - (isEnd ? 0.5 : 0), grip.Y + 5, 1, GripTall - 10));
             }
         }
+    }
+
+    /// <summary>A mark's number, in the strip above the wave.</summary>
+    private void DrawFlag(DrawingContext context, string label, double x, IBrush color, bool toLeft)
+    {
+        var words = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, weight: FontWeight.SemiBold), 10.5, Brush("FieldBrush"));
+        double wide = words.Width + 8;
+        var flag = new Rect(toLeft ? x - wide : x, 0, wide, Flag - 1);
+        context.FillRectangle(color, flag);
+        context.DrawText(words, new Point(flag.X + 4, (Flag - 1 - words.Height) / 2));
     }
 
     /// <summary>Where a song's start or end is taken hold of.</summary>
@@ -203,7 +224,7 @@ internal sealed class SplitWave : Control
     /// <summary>The mark within reach of a place, the nearest; -1 for none. Its number counts as it.</summary>
     internal int MarkAt(Point point)
     {
-        if (Splits is not { } splits)
+        if (!HasMarks || Splits is not { } splits)
             return -1;
         int nearest = -1;
         double best = Near;

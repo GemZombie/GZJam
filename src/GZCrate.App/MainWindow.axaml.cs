@@ -65,6 +65,7 @@ public partial class MainWindow : Window
         ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
         ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
+        ShowTrim = window => window.ShowDialog<TrimOrder?>(this);
         ShowClean = window => window.ShowDialog<IReadOnlyList<CleanOrder>?>(this);
         ShowAdd = window => window.ShowDialog<AddChoice?>(this);
         ShowDuplicates = window => window.ShowDialog<AsideChoice?>(this);
@@ -111,6 +112,7 @@ public partial class MainWindow : Window
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         CoversMenu.Click += async (_, _) => await CoversAsync();
         GZJamDataMenu.Click += async (_, _) => await GZJamDataIntoFilesAsync();
+        TrimMenu.Click += async (_, _) => await TrimAsync();
         CleanMenu.Click += async (_, _) => await CleanUpAsync();
         DuplicatesMenu.Click += async (_, _) => await FindDuplicatesAsync();
         MissingMenu.Click += async (_, _) => await FindMissingAsync();
@@ -277,6 +279,9 @@ public partial class MainWindow : Window
     /// <summary>Shows Track numbers; tests answer it themselves.</summary>
     internal Func<TrackNumbersWindow, Task<IReadOnlyList<TrackStep>?>> ShowTrackNumbers { get; set; }
 
+    /// <summary>Shows Trim song; tests answer it themselves.</summary>
+    internal Func<TrimWindow, Task<TrimOrder?>> ShowTrim { get; set; }
+
     /// <summary>Shows Clean up old recordings; tests answer it themselves.</summary>
     internal Func<CleanWindow, Task<IReadOnlyList<CleanOrder>?>> ShowClean { get; set; }
 
@@ -303,7 +308,7 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>What Clean up old recordings plays with; tests have one that makes no sound.</summary>
+    /// <summary>What Trim song and Clean up old recordings play with; tests have one that makes no sound.</summary>
     internal Func<IComparePlayer> NewPlayer { get; set; } = () => new ComparePlayer(GZJamPaths.SettingsFile);
 
     /// <summary>Shows what a recipe will change; tests answer it themselves.</summary>
@@ -1336,27 +1341,66 @@ public partial class MainWindow : Window
         {
             if (await ShowClean(new CleanWindow(songs, NewPlayer(), _isGZJamOpen)) is not { Count: > 0 } orders)
                 return;
-            CleanJob job;
-            _cleaning = true;
-            try
-            {
-                job = await Writing("Cleaning", orders.Count, (progress, stop) => InBackground(() =>
-                    CleanJob.Run(database, orders, progress, stop, () => !_isGZJamOpen())), noun: "song", always: true);
-            }
-            finally
-            {
-                _cleaning = false;
-            }
-            if (job.Made.Count > 0)
-            {
-                _last = job;
-                await ReloadAlbumsAsync(database);
-            }
+            var job = await SaveCopiesAsync("Cleaning", database, orders);
             StatusText.Text = (job.Made.Count == 0 ? "No copies were saved."
                     : job.Made.Count == 1 ? $"Saved “{Path.GetFileName(job.Made[0])}” beside the song."
                     : $"Saved {job.Made.Count:N0} cleaned copies beside their songs.")
                 + Failed(job.Failed) + StoppedText(job.Stopped);
         });
+    }
+
+    /// <summary>
+    /// A shorter copy of the song selected (#526), without the applause or silence at its ends:
+    /// shown in a window first, then saved beside it, with its cues moved to match. The song itself
+    /// never changes.
+    /// </summary>
+    internal Task TrimAsync()
+    {
+        if (_here.Database is not { } database || _database is not { } library || !IsOpen || _busy || _selected.Count == 0)
+            return Task.CompletedTask;
+        if (_selected.Count > 1)
+        {
+            StatusText.Text = "Select one song to trim: each has its own start and end.";
+            return Task.CompletedTask;
+        }
+        if (_gzjamOpen)
+        {
+            StatusText.Text = "Close GZJam to trim a song: GZCrate leaves the computer and its sound to GZJam while it's open.";
+            return Task.CompletedTask;
+        }
+        var song = Picked()[0];
+        return Working = Run(async () =>
+        {
+            var (cues, set) = await Task.Run(() => (library.GetCues(song.Path), library.GetTrim(song.Path)));
+            if (await ShowTrim(new TrimWindow(song, cues, set, NewPlayer(), _isGZJamOpen)) is not { } order)
+                return;
+            var job = await SaveCopiesAsync("Trimming", database, [order]);
+            StatusText.Text = (job.Made.Count == 0 ? "No copy was saved." : $"Saved “{Path.GetFileName(job.Made[0])}” beside the song."
+                    + (cues.Count > 0 && !job.IsAdded ? " GZJam opened first, so the copy has no cues." : ""))
+                + Failed(job.Failed) + StoppedText(job.Stopped);
+        });
+    }
+
+    /// <summary>Saves cleaned or trimmed copies of songs, for Undo to take away.</summary>
+    private async Task<CopyJob> SaveCopiesAsync(string doing, LibraryDatabase database, IReadOnlyList<CopyOrder> orders)
+    {
+        CopyJob job;
+        _cleaning = true;
+        try
+        {
+            job = await Writing(doing, orders.Count, (progress, stop) => InBackground(() =>
+                CopyJob.Run(database, orders, progress, stop, () => !_isGZJamOpen(), _database)), noun: "song", always: true);
+        }
+        finally
+        {
+            _cleaning = false;
+        }
+        if (job.Made.Count > 0)
+        {
+            _last = job;
+            await ReloadAlbumsAsync(database);
+        }
+        return job;
     }
 
     // ───────────── The whole library (#490) ─────────────
@@ -1742,12 +1786,12 @@ public partial class MainWindow : Window
                     ShowCover();
                     break;
                 }
-                case CleanJob cleaned:
+                case CopyJob cleaned:
                 {
                     var left = await Writing("Taking away", cleaned.Made.Count, (progress, _) => cleaned.Undo(progress), canStop: false);
                     _last = null;
                     await ReloadAlbumsAsync(database);
-                    StatusText.Text = Said(cleaned.Made.Count - left.Count, "Took away", left, "cleaned copy", "cleaned copies");
+                    StatusText.Text = Said(cleaned.Made.Count - left.Count, "Took away", left, $"{cleaned.Kind} copy", $"{cleaned.Kind} copies");
                     break;
                 }
                 case DuplicateJob aside:
@@ -1924,7 +1968,7 @@ public partial class MainWindow : Window
         LookupButton.IsEnabled = LookupMenu.IsEnabled = _album is not null && !_busy;
         TagFields.IsEnabled = !_busy;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
-        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = CleanMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
+        RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = TrimMenu.IsEnabled = CleanMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = open && _selected.Count > 0;
         if (!_here.IsMusic)
             GZJamDataMenu.IsEnabled = false;   // GZJam knows no BPM or hearts for them
@@ -2070,7 +2114,7 @@ public partial class MainWindow : Window
             e.Cancel = true;
             if (await (_savesRecording && _ripping ? Confirm.ShowAsync(this, "Saving songs", "The recording's songs are being saved. Stop and close? The songs done stay.", "Stop and close")
                     : _ripping ? Confirm.ShowAsync(this, "Ripping a CD", "A CD is being ripped. Stop and close? The songs done stay.", "Stop and close")
-                    : Confirm.ShowAsync(this, "Cleaning recordings", "Songs are being cleaned. Stop and close? The copies done stay.", "Stop and close")))
+                    : Confirm.ShowAsync(this, "Saving copies", "Copies of songs are being saved. Stop and close? The copies done stay.", "Stop and close")))
             {
                 _stop?.Cancel();
                 await Working;

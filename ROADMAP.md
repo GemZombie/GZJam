@@ -240,6 +240,9 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [Old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275) in GZCrate: the clicks
   and hiss taken out of worn 78s and LPs, heard before and after in the headphones, and saved as a
   copy beside the song
+- [Songs you already have trimmed](https://github.com/GemZombie/GZJam/issues/526) in GZCrate: applause,
+  talking or silence cut off the start or end, with a fade if you like, saved as a copy beside the song
+  with its cues moved to match
 - [Recording](https://github.com/GemZombie/GZJam/issues/523) in GZCrate: a turntable, a cassette deck
   or a mixer, and on Windows and Linux the computer's own audio, with a side split into its songs, each
   [trimmed and faded](https://github.com/GemZombie/GZJam/issues/526) as you like, then named, tagged and
@@ -277,10 +280,8 @@ out of beta once GZCrate has grown up.
   beside GZJam, in 2.0: tags, covers and file names fixed an album at a time, CDs ripped straight
   into your music, then jobs on many songs, and
   [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
-  The tag editor, ripping, cleaned copies and recording are done (above), for a beta. The jobs on many songs
+  The tag editor, ripping, cleaned and trimmed copies and recording are done (above), for a beta. The jobs on many songs
   still to come (filing) will be in its Tools menu
-- [Trimming songs you already have](https://github.com/GemZombie/GZJam/issues/526) in GZCrate, as copies: a
-  live song with a minute of applause, say
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in GZCrate's
   *Record*, which has it on Windows and Linux (above)
 

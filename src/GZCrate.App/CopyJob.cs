@@ -3,39 +3,66 @@ using GZJam.Library;
 
 namespace GZCrate.App;
 
+/// <summary>A song to save a changed copy of: a cleaned one, or a trimmed one.</summary>
+internal abstract record CopyOrder(string Path)
+{
+    /// <summary>What the copy is, in its name and title: "cleaned" for "Song (cleaned)".</summary>
+    public abstract string Kind { get; }
+
+    /// <summary>The copy's sound. Throws <see cref="SongReadException"/> when the song can't be read.</summary>
+    public abstract Recording Make(CancellationToken stop);
+
+    /// <summary>The copy is in the library: gives it what GZJam keeps for the song, if it should have that.</summary>
+    public virtual void Added(LibraryDatabase library, string copy) { }
+}
+
 /// <summary>A song to save a cleaned copy of, and how strongly to clean it (<see cref="SongCleaner.Clean"/>).</summary>
-internal sealed record CleanOrder(string Path, double Strength);
+internal sealed record CleanOrder(string Path, double Strength) : CopyOrder(Path)
+{
+    public override string Kind => "cleaned";
+
+    public override Recording Make(CancellationToken stop) => SongCleaner.Listen(SongReader.Read(Path, stop), stop).Clean(Strength, stop);
+}
 
 /// <summary>
-/// Saves cleaned copies of songs from worn records (#275): a FLAC beside each song, named and
-/// titled "… (cleaned)", with its tags and cover. The song itself is only read. A copy takes its
-/// name when it's whole, never over a file that's there; Undo takes the copies away again.
+/// Saves cleaned copies of songs from worn records (#275), or a song's trimmed copy (#526): a FLAC
+/// beside each song, named and titled "… (cleaned)", with its tags and cover. The song itself is
+/// only read. A copy takes its name when it's whole, never over a file that's there; Undo takes
+/// the copies away again.
 /// </summary>
-internal sealed class CleanJob
+internal sealed class CopyJob
 {
-    internal const string Mark = " (cleaned)";
-
     private readonly LibraryDatabase _database;
+    private readonly LibraryDatabase _library;
     private readonly List<(string Path, long Size, DateTime Written)> _made = [];
+    private readonly List<(CopyOrder Order, string Copy)> _orders = [];
     private readonly List<(string Path, string Why)> _failed = [];
 
-    private CleanJob(LibraryDatabase database) => _database = database;
+    private CopyJob(LibraryDatabase database, LibraryDatabase library, string kind) => (_database, _library, Kind) = (database, library, kind);
+
+    /// <summary>What the copies are: "cleaned" or "trimmed".</summary>
+    public string Kind { get; }
 
     /// <summary>The copies made.</summary>
     public IReadOnlyList<string> Made => _made.Select(m => m.Path).ToList();
 
-    /// <summary>The songs that couldn't be cleaned, and why.</summary>
+    /// <summary>The songs with no copy, and why.</summary>
     public IReadOnlyList<(string Path, string Why)> Failed => _failed;
+
+    /// <summary>The copies are in the library, with what they should have of their songs'. False when GZJam opened first.</summary>
+    public bool IsAdded { get; private set; }
 
     /// <summary>Stopped before the last song (Stop, or GZJam opening).</summary>
     public bool Stopped { get; private set; }
 
-    /// <summary>Cleans each song, until <paramref name="stop"/>. Run off the window's thread: a few seconds a song.</summary>
+    /// <summary>Makes each copy, until <paramref name="stop"/>. Run off the window's thread: a few seconds a song.</summary>
+    /// <param name="database">Where the songs are listed: GZJam's library, or the folder that's open.</param>
     /// <param name="mayAdd">Whether the copies can go into the library now: not once GZJam is open, which finds them itself.</param>
-    public static CleanJob Run(LibraryDatabase database, IReadOnlyList<CleanOrder> orders, IProgress<int>? progress = null,
-        CancellationToken stop = default, Func<bool>? mayAdd = null)
+    /// <param name="library">GZJam's library, with the cues and the rest it keeps for songs, when <paramref name="database"/> is a folder's.</param>
+    public static CopyJob Run(LibraryDatabase database, IReadOnlyList<CopyOrder> orders, IProgress<int>? progress = null,
+        CancellationToken stop = default, Func<bool>? mayAdd = null, LibraryDatabase? library = null)
     {
-        var job = new CleanJob(database);
+        var job = new CopyJob(database, library ?? database, orders.Count > 0 ? orders[0].Kind : "");
         int done = 0;
         foreach (var order in orders)
         {
@@ -47,25 +74,31 @@ internal sealed class CleanJob
             progress?.Report(++done);
         }
         if (job._made.Count > 0 && mayAdd?.Invoke() != false)
+        {
             new LibraryScanner(database).AddFiles(job.Made);
+            foreach (var (order, copy) in job._orders)
+                order.Added(job._library, copy);
+            job.IsAdded = true;
+        }
         return job;
     }
 
     /// <summary>One song. False when the rest needn't be tried: stopped, or there's no room.</summary>
-    private bool One(CleanOrder order, CancellationToken stop)
+    private bool One(CopyOrder order, CancellationToken stop)
     {
         string? partial = null;
         try
         {
-            var clean = SongCleaner.Listen(SongReader.Read(order.Path, stop), stop).Clean(order.Strength, stop);
-            string to = NameFor(order.Path);
+            var sound = order.Make(stop);
+            string to = NameFor(order.Path, order.Kind);
             partial = to + ".partial";
-            Encode(clean, partial, stop);
-            Tag(order.Path, partial);
+            Encode(sound, partial, stop);
+            Tag(order.Path, partial, $" ({order.Kind})");
             BusyFile.Move(partial, to);
             partial = null;
             var file = new FileInfo(to);
             _made.Add((to, file.Length, file.LastWriteTimeUtc));
+            _orders.Add((order, to));
             return true;
         }
         catch (OperationCanceledException)
@@ -97,25 +130,30 @@ internal sealed class CleanJob
     }
 
     /// <summary>"Song (cleaned).flac" beside the song, or "Song (cleaned 2).flac" when that's taken.</summary>
-    internal static string NameFor(string song)
+    internal static string NameFor(string song, string kind)
     {
+        string mark = $" ({kind})";
         string name = Path.GetFileNameWithoutExtension(song), folder = Path.GetDirectoryName(song)!;
-        if (name.EndsWith(Mark, StringComparison.OrdinalIgnoreCase))
-            name = name[..^Mark.Length];
-        string path = Path.Combine(folder, $"{name}{Mark}.flac");
+        if (name.EndsWith(mark, StringComparison.OrdinalIgnoreCase))
+            name = name[..^mark.Length];
+        string path = Path.Combine(folder, $"{name}{mark}.flac");
         for (int n = 2; File.Exists(path); n++)
-            path = Path.Combine(folder, $"{name} (cleaned {n}).flac");
+            path = Path.Combine(folder, $"{name} ({kind} {n}).flac");
         return path;
     }
 
-    /// <summary>As 16-bit FLAC at the song's own rate, turned down only if a peak wouldn't fit.</summary>
+    /// <summary>
+    /// As 16-bit FLAC at the song's own rate, turned down only if a peak wouldn't fit. Sound that
+    /// was 16-bit and wasn't changed (a FLAC or a WAV that's only cut) comes out exactly as it was.
+    /// </summary>
     private static void Encode(Recording song, string path, CancellationToken stop)
     {
-        float peak = 0;
+        const float Full = 32768;
+        float low = 0, high = 0;
         foreach (var channel in song.Channels)
             foreach (float sample in channel)
-                peak = Math.Max(peak, Math.Abs(sample));
-        float level = 32766 / Math.Max(1, peak);
+                (low, high) = (Math.Min(low, sample), Math.Max(high, sample));
+        float level = low < -1 || high > (Full - 1) / Full ? (Full - 2) / Math.Max(-low, high) : Full;
 
         using var file = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.Read, 1 << 16);
         using var encoder = new SongEncoder(RipFormat.Flac, file, song.Samples, song.Rate, song.Channels.Length);
@@ -130,7 +168,9 @@ internal sealed class CleanJob
             {
                 foreach (var channel in song.Channels)
                 {
-                    double value = channel[i] * level + noise.NextSingle() - noise.NextSingle();
+                    double value = channel[i] * level;
+                    if (value != Math.Round(value))
+                        value += noise.NextSingle() - noise.NextSingle();
                     BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(to), (short)Math.Clamp(Math.Round(value), short.MinValue, short.MaxValue));
                     to += 2;
                 }
@@ -141,8 +181,8 @@ internal sealed class CleanJob
         encoder.Finish();
     }
 
-    /// <summary>The song's tags as GZJam shows them, and its cover; the title says it's the cleaned one.</summary>
-    private void Tag(string song, string copy)
+    /// <summary>The song's tags as GZJam shows them, and its cover; the title says what it is.</summary>
+    private void Tag(string song, string copy, string mark)
     {
         if (_database.FindTrack(song) is not { } track)
             return;
@@ -150,8 +190,8 @@ internal sealed class CleanJob
             .Select(f => (Field: f, Value: SongFields.ValueOf(track, f)))
             .Where(t => !string.IsNullOrEmpty(t.Value))
             .ToDictionary(t => t.Field, t => t.Value, StringComparer.Ordinal);
-        if (tags.TryGetValue(SongFields.Title, out string? title) && !title!.EndsWith(Mark, StringComparison.OrdinalIgnoreCase))
-            tags[SongFields.Title] = title + Mark;
+        if (tags.TryGetValue(SongFields.Title, out string? title) && !title!.EndsWith(mark, StringComparison.OrdinalIgnoreCase))
+            tags[SongFields.Title] = title + mark;
         byte[]? cover = Cover(song);
         BusyFile.Retry(() =>
         {
@@ -199,7 +239,9 @@ internal sealed class CleanJob
                 gone.Add(path);
             progress?.Report(++done);
         }
-        _database.ForgetSongFiles(gone);
+        _library.ForgetSongFiles(gone);
+        if (!ReferenceEquals(_library, _database))
+            _database.ForgetSongFiles(gone);
         _database.RemoveSongFiles(gone);
         return left;
     }

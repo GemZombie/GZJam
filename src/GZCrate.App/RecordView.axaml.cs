@@ -796,7 +796,7 @@ public partial class RecordView : UserControl
 
     private void ShowWaves()
     {
-        Whole.Sound = Close.Sound = _sound;
+        Whole.Sound = Close.Sound = _sound?.Picture;
         Whole.Splits = Close.Splits = IsRecording || _working ? null : _splits;
         Whole.View = (0, Math.Max(IsRecording ? 60 * Second : 1, _sound?.Frames ?? 0));
         Whole.InvalidateVisual();

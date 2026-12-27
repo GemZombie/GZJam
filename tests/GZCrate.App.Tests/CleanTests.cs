@@ -273,7 +273,7 @@ public sealed class CleanTests : IDisposable
         byte[] before = File.ReadAllBytes(song);
         Scanned();
 
-        var job = CleanJob.Run(_database, [new CleanOrder(song, 0.5)], stop: Token);
+        var job = CopyJob.Run(_database, [new CleanOrder(song, 0.5)], stop: Token);
         string copy = Path.Combine(_music, "Jump", "01 Caldonia (cleaned).flac");
         Assert.Empty(job.Failed);
         Assert.Equal([copy], job.Made);
@@ -292,7 +292,7 @@ public sealed class CleanTests : IDisposable
         Assert.True(Off(SongReader.Read(copy, Token).Channels[0], made) < -55);
 
         // Again: a copy of its own, never over the first.
-        Assert.Equal([Path.Combine(_music, "Jump", "01 Caldonia (cleaned 2).flac")], CleanJob.Run(_database, [new CleanOrder(song, 1)], stop: Token).Made);
+        Assert.Equal([Path.Combine(_music, "Jump", "01 Caldonia (cleaned 2).flac")], CopyJob.Run(_database, [new CleanOrder(song, 1)], stop: Token).Made);
 
         Assert.Empty(job.Undo());
         Assert.False(File.Exists(copy));
@@ -305,7 +305,7 @@ public sealed class CleanTests : IDisposable
     {
         string song = Worn("Caldonia.wav", 4);
         Scanned();
-        var job = CleanJob.Run(_database, [new CleanOrder(song, 0.5)], stop: Token);
+        var job = CopyJob.Run(_database, [new CleanOrder(song, 0.5)], stop: Token);
         File.AppendAllText(job.Made[0], "x");
         Assert.Equal([(job.Made[0], "it changed since")], job.Undo());
         Assert.True(File.Exists(job.Made[0]));
@@ -317,13 +317,13 @@ public sealed class CleanTests : IDisposable
     {
         string broken = Path.Combine(_music, "broken.mp3"), song = Worn("Caldonia.wav", 4);
         File.WriteAllText(broken, "no music here");
-        var job = CleanJob.Run(_database, [new CleanOrder(broken, 0.5), new CleanOrder(song, 0.5)], stop: Token);
+        var job = CopyJob.Run(_database, [new CleanOrder(broken, 0.5), new CleanOrder(song, 0.5)], stop: Token);
         Assert.Equal(broken, Assert.Single(job.Failed).Path);
         Assert.Single(job.Made);
 
         using var stop = new CancellationTokenSource();
         stop.Cancel();
-        var stopped = CleanJob.Run(_database, [new CleanOrder(song, 0.5)], stop: stop.Token);
+        var stopped = CopyJob.Run(_database, [new CleanOrder(song, 0.5)], stop: stop.Token);
         Assert.True(stopped.Stopped);
         Assert.Empty(stopped.Made);
         Assert.Empty(Directory.EnumerateFiles(_music, "*.partial"));
@@ -334,7 +334,7 @@ public sealed class CleanTests : IDisposable
     {
         string song = Worn("Caldonia.wav", 4);
         Scanned();
-        var job = CleanJob.Run(_database, [new CleanOrder(song, 0.5)], stop: Token, mayAdd: () => false);
+        var job = CopyJob.Run(_database, [new CleanOrder(song, 0.5)], stop: Token, mayAdd: () => false);
         Assert.True(File.Exists(Assert.Single(job.Made)));
         Assert.Null(_database.FindTrack(job.Made[0]));
     }
