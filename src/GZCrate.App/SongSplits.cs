@@ -31,6 +31,18 @@ internal sealed class SongSplits
         Trim();
     }
 
+    private SongSplits(float[] levels, bool trims)
+    {
+        _levels = Smooth(levels);
+        _marks = [0, levels.Length];
+        _crops = [Crop.None];
+        _trims = trims;
+        Trim();
+    }
+
+    /// <summary>One song, whatever pauses are in it: to trim one the DJ already has.</summary>
+    public static SongSplits One(float[] levels, bool trims) => new(levels, trims);
+
     /// <summary>
     /// The recording went on, from <paramref name="join"/> (the record was turned over): the splits
     /// there are stay as the DJ has them, and the new part's are found.

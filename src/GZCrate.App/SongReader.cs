@@ -4,10 +4,10 @@ using Sound = ManagedBass.Bass;
 
 namespace GZCrate.App;
 
-/// <summary>A song that can't be read, or is no song to clean; the message says why.</summary>
+/// <summary>A song that can't be read, or is no song to clean or trim; the message says why.</summary>
 internal sealed class SongReadException(string message) : Exception(message);
 
-/// <summary>Reads a song file's sound whole, in every format GZJam plays, to clean it (#275).</summary>
+/// <summary>Reads a song file's sound whole, in every format GZJam plays, to clean it (#275) or trim it (#526).</summary>
 internal static class SongReader
 {
     private static readonly Lazy<AudioEngine> s_engine = new(() => new AudioEngine());
@@ -32,7 +32,8 @@ internal static class SongReader
     }
 
     /// <summary>The song's sound, at the file's own rate. Throws <see cref="SongReadException"/>, saying why it can't.</summary>
-    public static Recording Read(string path, CancellationToken stop = default)
+    /// <param name="longest">The longest song to read; <see cref="SongCleaner.Longest"/> if not said.</param>
+    public static Recording Read(string path, CancellationToken stop = default, TimeSpan? longest = null)
     {
         Engine.UseNoSoundDevice();
         int stream;
@@ -52,8 +53,9 @@ internal static class SongReader
             long bytes = Sound.ChannelGetLength(stream);
             if (bytes <= 0)
                 throw new SongReadException("its length can't be told");
-            if (Sound.ChannelBytes2Seconds(stream, bytes) > SongCleaner.Longest.TotalSeconds)
-                throw new SongReadException($"it's longer than {SongCleaner.Longest.TotalMinutes:0} minutes");
+            var most = longest ?? SongCleaner.Longest;
+            if (Sound.ChannelBytes2Seconds(stream, bytes) > most.TotalSeconds)
+                throw new SongReadException($"it's longer than {most.TotalMinutes:0} minutes");
 
             int channels = info.Channels, samples = (int)(bytes / sizeof(float) / channels), read = 0;
             var sound = new float[channels][];

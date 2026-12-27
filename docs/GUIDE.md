@@ -841,7 +841,7 @@ right before they join your collection:
 
 The songs are then in *My music*, and in GZJam (in a moment, if it's open). **Undo** puts them back, with
 GZJam closed. If you marked some of the songs in GZJam, or played them or put them in a playlist, close
-GZJam before moving them, so all that goes along. *Clean up old recordings* needs GZJam closed too.
+GZJam before moving them, so all that goes along. *Clean up old recordings* and *Trim song* need GZJam closed too.
 
 ### Finding duplicates with GZCrate
 
@@ -929,6 +929,27 @@ played: a FLAC made from an MP3 still sounds like the MP3.
 
 **On a Mac,** macOS asks once whether GZCrate may use the microphone: click **OK**. It counts every sound
 input as one. A Mac doesn't offer its own audio to GZCrate yet.
+
+### Trimming a song with GZCrate
+
+For a live song with a minute of applause, talking before the music, or a long silence at the end,
+GZCrate can save a shorter copy to play instead:
+
+1. Close GZJam, open GZCrate, and select the song.
+2. Choose *Tools › Trim song…*. The upper picture is the whole song and the lower one is a few seconds of
+   it. The parts drawn lighter won't be in the copy: at first that's the silence, or what you already set
+   the song to skip in GZJam.
+3. Drag the grips at the bottom of either picture, one at the song's start and one at its end. The arrow
+   keys move the one you touched last a little at a time, and more with Shift.
+4. *Play start* and *Play end* play a few seconds just as they'll be saved. Click anywhere in the picture
+   and press **Space** to hear the song from there. Where the sound can't stop cleanly, in the middle of
+   applause, choose a *Fade out*. *Reset* puts everything back as it was found.
+5. Click **Save copy**. It goes beside the song as `<name> (trimmed).flac`, with the song's tags and cover,
+   and into GZJam's library, where it's another version of the song. *Undo* takes it away again.
+
+The copy keeps the song's heart, labels, EQ and BPM. Its cues and jumps stay at the same places in the
+music; the numbers above the pictures show where the cues are, and one in a part you cut off is left out.
+Your own file never changes. Songs over 20 minutes can't be trimmed.
 
 ### Cleaning up old recordings with GZCrate
 

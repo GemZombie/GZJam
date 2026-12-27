@@ -13,13 +13,11 @@ internal sealed class RecordedSound : IDisposable
     public const int FramesPerSecond = CdTrack.FramesPerSecond;
 
     /// <summary>The quietest there is: 16-bit silence.</summary>
-    public const float Silence = -90;
+    public const float Silence = SoundPicture.Silence;
 
-    private const int Header = 44, Second = FramesPerSecond;
+    private const int Header = 44;
 
-    private readonly Lock _lock = new();
     private readonly FileStream _file, _claim;
-    private readonly List<float> _peaks = [], _levels = [], _seconds = [];   // of each frame: its loudest sample (0 to 1), its level in dB; and the loudest of each second
     private readonly short[] _frame;
     private int _filled;
     private bool _delete;
@@ -43,7 +41,10 @@ internal sealed class RecordedSound : IDisposable
     public int MostFrames => (int)((uint.MaxValue - 1000L) / BytesPerFrame);
 
     /// <summary>How long it is.</summary>
-    public int Frames { get { lock (_lock) return _peaks.Count; } }
+    public int Frames => Picture.Frames;
+
+    /// <summary>How loud each frame is.</summary>
+    public SoundPicture Picture { get; } = new();
 
     public TimeSpan Length => TimeSpan.FromSeconds((double)Frames / FramesPerSecond);
 
@@ -170,16 +171,7 @@ internal sealed class RecordedSound : IDisposable
             loudest = Math.Max(loudest, Math.Abs((int)s));
             sum += (double)s * s;
         }
-        float peak = loudest / 32768f;
-        float level = Math.Max(Silence, (float)(10 * Math.Log10(sum / frame.Length / (32768.0 * 32768) + 1e-20)));
-        lock (_lock)
-        {
-            if (_peaks.Count % Second == 0)
-                _seconds.Add(0);
-            _seconds[^1] = Math.Max(_seconds[^1], peak);
-            _peaks.Add(peak);
-            _levels.Add(level);
-        }
+        Picture.Add(loudest / 32768f, sum / frame.Length / (32768.0 * 32768));
     }
 
     /// <summary>Stopped: a whole file from here on, to play and read, until it's gone on with.</summary>
@@ -216,32 +208,7 @@ internal sealed class RecordedSound : IDisposable
     }
 
     /// <summary>The level of every frame, in dB.</summary>
-    public float[] Levels()
-    {
-        lock (_lock)
-            return [.. _levels];
-    }
-
-    /// <summary>The loudest sample in each of <paramref name="into"/>'s parts of the sound from one frame to another, to draw it.</summary>
-    public void Peaks(double from, double to, Span<float> into)
-    {
-        lock (_lock)
-        {
-            double each = (to - from) / into.Length;
-            var (sound, scale) = each > 2 * Second ? (_seconds, Second) : (_peaks, 1);   // hours of it: by the second
-            for (int i = 0; i < into.Length; i++)
-            {
-                int first = (int)Math.Floor((from + i * each) / scale), last = Math.Max(first + 1, (int)Math.Floor((from + (i + 1) * each) / scale));
-                float peak = 0;
-                for (int at = Math.Max(0, first); at < Math.Min(last, sound.Count); at++)
-                    peak = Math.Max(peak, sound[at]);
-                into[i] = peak;
-            }
-        }
-    }
-
-    /// <summary>The loudest sample in all of it.</summary>
-    public float Peak { get { lock (_lock) return _seconds.Count == 0 ? 0 : _seconds.Max(); } }
+    public float[] Levels() => Picture.Levels();
 
     /// <summary>Its sound from a frame on, <paramref name="frames"/> of it, as a song is saved, with the fades it has.</summary>
     public ICdTrackReader Read(int start, int frames, int fadeIn = 0, int fadeOut = 0) => new Reader(this, start, Math.Min(frames, Frames - start), fadeIn, fadeOut);

@@ -244,6 +244,16 @@ On each system, with GZJam closed.
 - [ ] **macOS:** it asks for the microphone once, and after an update says whether it asks again. With *Don't
       Allow*, GZCrate says there's no sound and why that may be.
 
+## GZCrate: trimming a song
+
+On each system, with GZJam closed and headphones chosen in its settings.
+- [ ] Give a live song two cues in GZJam, one in the applause at its end. In GZCrate, *Tools › Trim song…*: drag
+      both ends, by mouse and by finger. The lower picture follows the grip, and says cue 2 won't go along.
+- [ ] *Play start* and *Play end* play in the headphones, not the speakers, and sound clean, with and without fades.
+- [ ] *Save copy*, then open GZJam: the copy is another version of the song, and its cue is at the same note.
+      *Undo* in GZCrate takes the copy away.
+- [ ] Open GZJam while it plays: it goes silent, and GZJam plays normally.
+
 ## GZCrate: cleaning up old recordings
 
 On each system, with GZJam closed and headphones chosen in its settings.

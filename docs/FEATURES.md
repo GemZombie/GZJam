@@ -2959,6 +2959,23 @@ is what's playing and what's next.
   pressed, or the default output if none are chosen. If they aren't plugged in it says so rather than
   play from the speakers, and it lets go at once if GZJam opens.
 
+### Status: GZCrate trims songs you already have (#526, 2.0)
+
+- **The same picture and grips as a recording's songs** (`TrimWindow`, `SplitWave`), for one song at a time:
+  each has its own start and end, so nothing is gained by doing many at once. Both pictures have grips.
+- **It opens with a suggestion:** the start and end the DJ set in GZJam (and a 5-second fade, if the end fades
+  there), or else without the silence at the ends, found as for a recording. *Save copy* works once
+  something is cut or faded.
+- **A copy, never the file,** saved as a cleaned one is (`CopyJob`, shared by the two): 16-bit FLAC at the
+  song's own rate. Sound that was 16-bit and isn't faded comes out bit for bit. An end that's cut fades for
+  1/75 second, so it doesn't click; one that isn't cut is left alone.
+- **Cues move with the music** (`CopyToTrimmed`): each cue and jump by as much as was cut from the start. One
+  in a part cut off is left out, and the window says so before saving. A cue up to 50 ms before the cut is
+  put at the copy's start, since both were meant for the first note. The heart, energy, labels, EQ and
+  BPM go along. The start and end set in GZJam don't, as the copy is that part, and the version that's
+  played first stays the one the DJ chose.
+- **Songs up to 20 minutes,** since the whole song is held in memory.
+
 ### Status: GZCrate records (#523, 2.0)
 
 - **Where:** *Record* in the toolbar, File › *Record* (Ctrl/Cmd+E), in the place of an album's songs, as
@@ -2987,8 +3004,8 @@ is what's playing and what's next.
   the silence is kept or left out, the songs are found again, another side is recorded or a split is moved
   over it and back; an end the DJ didn't set still follows what's found. Fades are 1 to 10 seconds, off by
   default, and at most half a song. *Play start* and *Play end* play the very sound that will be saved. Not a
-  sound editor: nothing is cut out of the middle, and there are no effects, EQ or volume. Next, the same for
-  songs already in the collection, as copies.
+  sound editor: nothing is cut out of the middle, and there are no effects, EQ or volume. Songs
+  already in the collection are trimmed the same way (below).
 - **Saving** goes the way of a ripped CD (`RecordingDrive` stands in for the drive): the same names, patterns,
   encoders and never writing over a file. A song's first and last 1/75 second fade, so a cut in the
   hiss doesn't click. The comment says what it was recorded from, so it can't pass for a lossless original.

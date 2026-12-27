@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        x:Class="GZCrate.App.TrimWindow"
+        Title="Trim song"
+        Icon="/Assets/gzcrate.png"
+        Width="820" Height="500" MinWidth="680" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- One song's start, end and fades (#526), as a recording's songs have them, saved as a copy -->
+  <DockPanel Margin="14">
+    <TextBlock DockPanel.Dock="Top" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10"
+               Text="Cuts applause, talking or silence off a song’s ends. It’s saved as a FLAC copy beside the song, with “(trimmed)” in its name; the song itself never changes." />
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="SaveButton" Grid.Column="2" Classes="accent" Content="Save copy" Margin="8,0,0,0" MinWidth="100" IsEnabled="False" />
+    </Grid>
+
+    <StackPanel Spacing="8">
+      <DockPanel>
+        <TextBlock x:Name="PlaceText" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" FontFeatures="+tnum" Margin="10,0,0,0" />
+        <TextBlock x:Name="NameText" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+      <!-- All of the song, and a few seconds of it -->
+      <app:SplitWave x:Name="Whole" Height="112" HasEdges="True" HasMarks="False" />
+      <app:SplitWave x:Name="Closer" Height="112" HasEdges="True" HasMarks="False" />
+      <WrapPanel x:Name="Tools" ItemSpacing="6" LineSpacing="6" IsEnabled="False">
+        <Button x:Name="PlayButton" Content="Play" MinWidth="64" HorizontalContentAlignment="Center" ToolTip.Tip="Play the song from the line, or stop (Space)" />
+        <Button x:Name="StartButton" Content="Play start" ToolTip.Tip="Hear how the copy starts, as it will be saved" />
+        <Button x:Name="EndButton" Content="Play end" ToolTip.Tip="Hear how the copy ends, as it will be saved" />
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0">
+          <TextBlock Text="Fade in" VerticalAlignment="Center" />
+          <ComboBox x:Name="FadeInBox" MinWidth="68" AutomationProperties.Name="Fade in" ToolTip.Tip="Start from silence, over this long" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0">
+          <TextBlock Text="Fade out" VerticalAlignment="Center" />
+          <ComboBox x:Name="FadeOutBox" MinWidth="68" AutomationProperties.Name="Fade out" ToolTip.Tip="End in silence, over this long: applause cut short ends better so" />
+        </StackPanel>
+        <CheckBox x:Name="SilenceCheck" Content="Leave out the silence" IsChecked="True" Margin="6,0,0,0"
+                  ToolTip.Tip="Cut the silence before and after the music, unless you set the start or end yourself" />
+        <Button x:Name="ResetButton" Content="Reset" Margin="6,0,0,0" ToolTip.Tip="Put the start and end back as GZCrate found them, without fades" />
+      </WrapPanel>
+      <TextBlock x:Name="CuesText" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+      <TextBlock x:Name="ProblemText" Foreground="{DynamicResource ProblemBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+  </DockPanel>
+</Window>

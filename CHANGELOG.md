@@ -21,6 +21,12 @@ GZCrate (#76):
   much hiss to take out. The cleaned song is saved as a FLAC copy beside your file, with its tags
   and cover and "(cleaned)" in its name, and *Undo* takes the copies away. Your own files never
   change. It works while GZJam is closed, on Windows, Mac and Linux.
+- **Trim a song you already have** (#526): a live track with a minute of applause, or a long silence at
+  the end. Select it and choose *Tools › Trim song…*, drag its start and end in the picture, add a fade in
+  or out, and hear both ends just as they'll be saved. The shorter song is saved as a FLAC copy beside
+  your file, with its tags and cover and "(trimmed)" in its name; its heart, labels, EQ and BPM go along, and
+  its cues and jumps move to the same places in the music. *Undo* takes the copy away, and your own file
+  never changes. It works while GZJam is closed.
 - **Record your records and tapes** (#523): *Record* (Ctrl+E) takes a turntable, a cassette deck or a
   mixer, by USB or the line input, and on Windows and Linux what the computer itself is playing. Check
   the level first, then record a whole side: when you stop, it's split into its songs at the gaps, with
