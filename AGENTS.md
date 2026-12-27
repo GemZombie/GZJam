@@ -78,6 +78,8 @@ dotnet test --project tests/GZJam.App.Tests --no-build -- --filter-class GZJam.A
   change. A full Release workflow run is for releases and for risky changes (packaging, native
   libraries, OS-specific code).
 - A test that fails only in the parallel run: run its class alone before blaming the change.
+- `tools/test.cs` stops a group of tests that says nothing for five minutes and names the test it was on;
+  on a Mac, what its threads were doing is in the `.threads.txt` beside its log (#531).
 - A running GZJam holds the sound output, so about a dozen audio tests fail with "in use by
   another program". Close GZJam before a full run.
 - To try a build without touching your own library, set `GZJAM_DATA_DIR` to an empty folder.
