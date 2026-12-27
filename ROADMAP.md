@@ -242,7 +242,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   copy beside the song
 - [Songs you already have trimmed](https://github.com/GemZombie/GZJam/issues/526) in GZCrate: applause,
   talking or silence cut off the start or end, with a fade if you like, saved as a copy beside the song
-  with its cues moved to match
+  with its cues moved to match, and [its heart and labels](https://github.com/GemZombie/GZJam/issues/533)
+  moved to it if you like
 - [Recording](https://github.com/GemZombie/GZJam/issues/523) in GZCrate: a turntable, a cassette deck
   or a mixer, and on Windows and Linux the computer's own audio, with a side split into its songs, each
   [trimmed and faded](https://github.com/GemZombie/GZJam/issues/526) as you like, then named, tagged and

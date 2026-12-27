@@ -14,6 +14,9 @@ internal abstract record CopyOrder(string Path)
 
     /// <summary>The copy is in the library: gives it what GZJam keeps for the song, if it should have that.</summary>
     public virtual void Added(LibraryDatabase library, string copy) { }
+
+    /// <summary>The copy was taken away again: gives the song back what the copy took from it.</summary>
+    public virtual void Undone(LibraryDatabase library) { }
 }
 
 /// <summary>A song to save a cleaned copy of, and how strongly to clean it (<see cref="SongCleaner.Clean"/>).</summary>
@@ -243,6 +246,11 @@ internal sealed class CopyJob
         if (!ReferenceEquals(_library, _database))
             _database.ForgetSongFiles(gone);
         _database.RemoveSongFiles(gone);
+        foreach (var (order, copy) in _orders)
+        {
+            if (gone.Contains(copy))
+                order.Undone(_library);
+        }
         return left;
     }
 

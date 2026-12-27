@@ -2972,7 +2972,9 @@ is what's playing and what's next.
 - **Cues move with the music** (`CopyToTrimmed`): each cue and jump by as much as was cut from the start. One
   in a part cut off is left out, and the window says so before saving. A cue up to 50 ms before the cut is
   put at the copy's start, since both were meant for the first note. The heart, energy, labels, EQ and
-  BPM go along. The start and end set in GZJam don't, as the copy is that part, and the version that's
+  BPM go along. The heart, energy and labels can move instead (#533; off by default, and offered only if there are
+  some), so a search by them doesn't bring up both; the EQ and BPM say how the song sounds, so it keeps those.
+  *Undo* gives back what moved, but for a mark the DJ has given the song since. The start and end set in GZJam don't, as the copy is that part, and the version that's
   played first stays the one the DJ chose.
 - **Songs up to 20 minutes,** since the whole song is held in memory.
 

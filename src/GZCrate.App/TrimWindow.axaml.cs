@@ -45,8 +45,11 @@ public partial class TrimWindow : Window
 
     /// <param name="cues">The song's cues in GZJam, to show where they are.</param>
     /// <param name="set">Where the DJ set it to start and end in GZJam.</param>
-    internal TrimWindow(SongRow song, IReadOnlyList<SongCue> cues, ManualTrim set, IComparePlayer player, Func<bool> isGZJamOpen) : this()
+    /// <param name="marks">The song's heart, energy and labels, to offer to move to the copy.</param>
+    internal TrimWindow(SongRow song, IReadOnlyList<SongCue> cues, ManualTrim set, SongMarks marks, IComparePlayer player, Func<bool> isGZJamOpen) : this()
     {
+        MoveCheck.IsVisible = !marks.IsEmpty;
+        MoveCheck.Content = $"Move its {DescribeMarks(marks)} to the copy, off this song";
         (_row, _cues, _set, _player, _isGZJamOpen) = (song, cues, set, player, isGZJamOpen);
         NameText.Text = string.Join(" · ", new[] { song.Title ?? song.FileName, song.Artist }.Where(t => !string.IsNullOrEmpty(t)));
         SummaryText.Text = "Reading the song…";
@@ -344,6 +347,19 @@ public partial class TrimWindow : Window
             + (gone.Count < cues.Count ? " The others go along, at the same places in the music." : "");
     }
 
+    /// <summary>What the song is marked with: "heart, energy and labels".</summary>
+    internal static string DescribeMarks(SongMarks marks)
+    {
+        var has = new List<string>();
+        if (marks.Rating != Rating.Unrated)
+            has.Add("heart");
+        if (marks.Energy != Energy.Unset)
+            has.Add("energy");
+        if (marks.Labels.Count > 0)
+            has.Add(marks.Labels.Count == 1 ? "label" : "labels");
+        return has.Count < 2 ? string.Concat(has) : $"{string.Join(", ", has.SkipLast(1))} and {has[^1]}";
+    }
+
     private static string Time(double frames)
     {
         var at = TimeSpan.FromSeconds(frames / Second);
@@ -354,7 +370,7 @@ public partial class TrimWindow : Window
     {
         if (_row is null || Trim is not { IsWhole: false } trim || _isGZJamOpen())
             return;
-        Result = new TrimOrder(_row.Path, trim);
+        Result = new TrimOrder(_row.Path, trim, MoveCheck is { IsVisible: true, IsChecked: true });
         Close(Result);
     }
 
