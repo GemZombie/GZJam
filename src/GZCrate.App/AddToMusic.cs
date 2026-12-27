@@ -151,7 +151,7 @@ internal sealed class AddToMusic
         full = false;
         try
         {
-            MakeFolder(Path.GetDirectoryName(to)!);
+            MakeFolder(Path.GetDirectoryName(to)!, _made);
             Transfer(from, to, _moves, stop);
             var file = new FileInfo(to);
             _done.Add((from, to, file.Length, file.LastWriteTimeUtc));
@@ -172,20 +172,21 @@ internal sealed class AddToMusic
         }
     }
 
-    private void MakeFolder(string folder)
+    /// <summary>Makes a folder, adding the ones made to a list, an outer one before its inner ones.</summary>
+    internal static void MakeFolder(string folder, List<string> all)
     {
         var made = new List<string>();
         for (string? up = folder; up is not null && !Directory.Exists(up); up = Path.GetDirectoryName(up))
             made.Insert(0, up);
         Directory.CreateDirectory(folder);
-        _made.AddRange(made);
+        all.AddRange(made);
     }
 
     /// <summary>
     /// A file moved or copied, never over one that's there. On one drive a move is a rename; else
     /// it's copied whole under another name first, and only then the original goes.
     /// </summary>
-    private static void Transfer(string from, string to, bool move, CancellationToken stop = default)
+    internal static void Transfer(string from, string to, bool move, CancellationToken stop = default)
     {
         if (move && DriveOf(from) == DriveOf(to))
         {
@@ -283,7 +284,7 @@ internal sealed class AddToMusic
         }
     }
 
-    private static bool RemoveIfEmpty(string folder)
+    internal static bool RemoveIfEmpty(string folder)
     {
         try
         {

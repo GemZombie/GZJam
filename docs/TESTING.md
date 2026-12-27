@@ -202,6 +202,16 @@ On each system.
 - [ ] Close GZCrate and open it again: the folders are still listed, and a stick that's gone says so.
 - [ ] **macOS:** if it asks to allow access to Downloads or the stick, allow it: the songs are listed.
 
+## GZCrate: duplicates and missing files
+
+On each system, with GZJam closed.
+- [ ] Copy an album's folder inside your music, and convert one of its songs to another format: *Find duplicates…*
+      lists them all. *Play* sounds in the headphones, and going to the other copy keeps the moment.
+- [ ] Put them aside, open GZJam: the songs kept have the hearts and playlists. Close it, and *Undo* in GZCrate.
+- [ ] Rename a folder and change a song's tags in another program with GZJam closed: *Find missing files…* finds
+      what was in a playlist, and the playlist plays in GZJam again.
+- [ ] Unplug a drive with a music folder on it: its songs are said to be not connected, not missing.
+
 ## GZCrate: ripping a CD
 
 On each system with a CD drive, with GZJam closed.

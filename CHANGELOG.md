@@ -36,6 +36,16 @@ GZCrate (#76):
   moves the songs you select into your music folders, or copies them, as you choose (off a USB stick it
   offers to copy), with the names they have or named from their tags. Every new place is shown first,
   nothing is written over, the album's picture goes along, and *Undo* puts them back.
+- **Find duplicates** (#490): *Tools › Find duplicates…* finds the same recording saved more than once,
+  whatever the format or the file's name, by its sound from start to end, so a live take, another
+  version or a remaster isn't taken for a copy. Each song's copies are listed with the best one ticked;
+  hear any of them in the headphones, at the same moment of the song. A song on two albums stays on
+  both unless you say otherwise. The other copies move to a folder outside your music, nothing is
+  deleted, and their hearts, cues, playlists and plays go to the one you keep. *Undo* puts it all back.
+- **Find missing files** (#490): *Tools › Find missing files…* lists the songs in your playlists and
+  History, and the ones you marked, whose files aren't where they were, and finds where they went: moved,
+  renamed, or saved in another format. Look in another folder or drive too, or choose the file yourself.
+  Their hearts, cues, playlists and plays then go to the file they are now, with *Undo*.
 
 Fixed:
 
