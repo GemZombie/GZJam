@@ -824,6 +824,25 @@ file.
 
 Unless you turn on writing tag edits, the files are only read, never changed.
 
+### Tidying new music with GZCrate
+
+GZCrate can open a folder that isn't in your music yet, such as Downloads or a USB stick, so new songs are
+right before they join your collection:
+
+1. Click **Open a folder…** above the albums (or press Ctrl+O, or drag the folder in). It's listed beside
+   *My music*, and stays there until you close it with its ✕. Closing it leaves its files as they are.
+2. Tidy its songs as you would your own: tags, *Look up*, *Rename files*, covers, recipes. *Save* and *Undo*
+   work as always, and GZJam can stay open, since these songs aren't in its library.
+3. Select the songs and click **Add to my music…** (Ctrl+M). Choose the folder they go into, whether to
+   keep their names or name them from their tags, and whether to move or copy them. From a USB stick or a
+   network drive it offers to copy; from anywhere else, to move.
+4. Look over where each song will be, and click **Add**. A song that's there already isn't added twice, and
+   nothing is written over.
+
+The songs are then in *My music*, and in GZJam (in a moment, if it's open). **Undo** puts them back, with
+GZJam closed. If you marked some of the songs in GZJam, or played them or put them in a playlist, close
+GZJam before moving them, so all that goes along. *Clean up old recordings* needs GZJam closed too.
+
 ### Ripping a CD with GZCrate
 
 GZCrate, the companion app that comes with GZJam 2.0 (in beta), copies your CDs into your music

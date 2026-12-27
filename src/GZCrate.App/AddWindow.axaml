@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        x:Class="GZCrate.App.AddWindow"
+        Title="Add to my music"
+        Icon="/Assets/gzcrate.png"
+        Width="860" Height="580" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- Where the songs go, every new place shown before anything moves (#515) -->
+  <DockPanel Margin="14">
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="Into" VerticalAlignment="Center" Margin="0,0,10,0" />
+        <ComboBox x:Name="IntoBox" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="The folder in your music" />
+        <Button x:Name="FolderButton" Grid.Column="2" Content="Choose…" Margin="6,0,0,0" ToolTip.Tip="Another folder in your music" />
+      </Grid>
+      <RadioButton x:Name="AsTheyAre" GroupName="names" Content="Keep their file names and folders" IsChecked="True" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <RadioButton x:Name="ByTags" GroupName="names" Content="Name them from their tags" Margin="0,0,12,0" />
+        <TextBox x:Name="PatternBox" Grid.Column="1" FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
+                 ToolTip.Tip="As in Rename files. A / makes folders." />
+        <Button x:Name="PatternButton" Grid.Column="2" Content="Patterns ▾" Margin="6,0,0,0">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight" />
+          </Button.Flyout>
+        </Button>
+      </Grid>
+      <WrapPanel ItemSpacing="20" LineSpacing="4">
+        <RadioButton x:Name="MoveThem" GroupName="how" Content="Move them there" />
+        <RadioButton x:Name="CopyThem" GroupName="how" Content="Copy them, and leave these where they are" />
+      </WrapPanel>
+    </StackPanel>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="AddButton" Grid.Column="2" Classes="accent" Content="Add" IsEnabled="False" Margin="8,0,0,0" MinWidth="110" HorizontalContentAlignment="Center" />
+    </Grid>
+
+    <DataGrid x:Name="Preview" x:DataType="app:AddStep" IsReadOnly="True" HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal" CanUserSortColumns="False" SelectionMode="Single"
+              Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Now" Binding="{Binding Before}" Width="*" />
+        <DataGridTextColumn Header="In my music" Binding="{Binding Shown}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+  <Window.Styles>
+    <Style Selector="DataGrid DataGridCell">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="DataGrid DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
+  </Window.Styles>
+</Window>

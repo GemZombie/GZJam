@@ -57,4 +57,22 @@ public sealed partial class LibraryDatabase
         tx.Commit();
         return renamed;
     }
+
+    /// <summary>
+    /// Of these files, the ones GZJam keeps something for that would be missed: a heart, a cue, a
+    /// playlist entry, a play. A song outside the music folders can have those too, from Files or a
+    /// USB stick, and a move has to take them along (#515).
+    /// </summary>
+    public IReadOnlyList<string> KeptFor(IReadOnlyList<string> paths)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT " + string.Join(" OR ", MovedTables.Where(t => t is not "analysis").Select(t => $"EXISTS (SELECT 1 FROM {t} WHERE path = $path)")) + ";";
+        var path = cmd.Parameters.Add("$path", SqliteType.Text);
+        return paths.Where(p =>
+        {
+            path.Value = p;
+            return cmd.ExecuteScalar() is long and not 0;
+        }).ToList();
+    }
 }
