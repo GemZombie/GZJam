@@ -39,8 +39,10 @@ internal sealed record SongTrim(int Start, int End, int FadeIn, int FadeOut, int
 }
 
 /// <summary>A song to save a trimmed copy of (#526).</summary>
-internal sealed record TrimOrder(string Path, SongTrim Trim) : CopyOrder(Path)
+/// <param name="MovesMarks">Its heart, energy and labels go to the copy, rather than both having them.</param>
+internal sealed record TrimOrder(string Path, SongTrim Trim, bool MovesMarks = false) : CopyOrder(Path)
 {
+    private SongMarks? _moved;
     private TimeSpan _cut, _length;
 
     public override string Kind => "trimmed";
@@ -57,5 +59,15 @@ internal sealed record TrimOrder(string Path, SongTrim Trim) : CopyOrder(Path)
     }
 
     /// <summary>Its cues and the rest go along, moved by what was cut from the start.</summary>
-    public override void Added(LibraryDatabase library, string copy) => library.CopyToTrimmed(Path, copy, _cut, _length);
+    public override void Added(LibraryDatabase library, string copy)
+    {
+        _moved = MovesMarks ? library.GetSongMarks(Path) : null;
+        library.CopyToTrimmed(Path, copy, _cut, _length, MovesMarks);
+    }
+
+    public override void Undone(LibraryDatabase library)
+    {
+        if (_moved is not null)
+            library.GiveBackMarks(Path, _moved);
+    }
 }

@@ -64,6 +64,8 @@ public sealed class TrimTests : IDisposable
 
     private SongRow Row(string path) => new(_database.FindTrack(path)!);
 
+    private static readonly SongMarks Unmarked = new(Rating.Unrated, Energy.Unset, []);
+
     private static TimeSpan S(double seconds) => TimeSpan.FromSeconds(seconds);
 
     // ───────────── The copy ─────────────
@@ -150,6 +152,60 @@ public sealed class TrimTests : IDisposable
     }
 
     [Fact]
+    public void The_heart_and_labels_can_move_to_the_copy_and_Undo_gives_them_back()
+    {
+        string song = Song("Caldonia.wav");
+        Scan();
+        _database.SetRating([song], Rating.Loved);
+        _database.SetEnergy([song], Energy.High);
+        _database.AddLabel([song], "Lindy");
+        _database.AddLabel([song], "Late");
+        _database.SetManualBpm([song], 144);
+        var marks = _database.GetSongMarks(song);
+        Assert.Equal("heart, energy and labels", TrimWindow.DescribeMarks(marks));
+
+        var job = CopyJob.Run(_database, [new TrimOrder(song, new SongTrim(Second, 20 * Second, 0, 0, 28 * Second), MovesMarks: true)], stop: Token);
+        Assert.Equivalent(marks, _database.GetSongMarks(job.Made[0]), strict: true);
+        Assert.True(_database.GetSongMarks(song).IsEmpty);
+        Assert.Equal((144, 144), ((int)_database.FindTrack(song)!.Bpm!.Value, (int)_database.FindTrack(job.Made[0])!.Bpm!.Value));   // what it sounds like stays with both
+
+        // What the DJ gave the song since wins over what comes back.
+        _database.SetEnergy([song], Energy.Low);
+        Assert.Empty(job.Undo());
+        Assert.Equivalent(marks with { Energy = Energy.Low }, _database.GetSongMarks(song), strict: true);
+        Assert.True(_database.GetSongMarks(job.Made[0]).IsEmpty);
+
+        // A copy that Undo leaves keeps what it took.
+        job = CopyJob.Run(_database, [new TrimOrder(song, new SongTrim(Second, 20 * Second, 0, 0, 28 * Second), MovesMarks: true)], stop: Token);
+        File.AppendAllText(job.Made[0], "x");
+        Assert.Single(job.Undo());
+        Assert.True(_database.GetSongMarks(song).IsEmpty);
+        Assert.Equal(Rating.Loved, _database.GetSongMarks(job.Made[0]).Rating);
+    }
+
+    [AvaloniaFact]
+    public async Task Moving_them_is_offered_only_when_there_are_some_and_is_off_at_first()
+    {
+        string path = Song("Caldonia.wav");
+        Scan();
+        foreach (bool move in (bool[])[false, true])
+        {
+            var window = new TrimWindow(Row(path), [], default, Unmarked with { Rating = Rating.Loved }, new QuietPlayer(), () => false);
+            window.Show();
+            await window.Loaded;
+            Assert.True(window.MoveCheck.IsVisible);
+            Assert.Equal("Move its heart to the copy, off this song", window.MoveCheck.Content);
+            if (move)
+                window.MoveCheck.IsChecked = true;
+            window.Save();
+            Assert.Equal(move, window.Result!.MovesMarks);
+        }
+        var none = new TrimWindow(Row(path), [], default, Unmarked, new QuietPlayer(), () => false);
+        Assert.False(none.MoveCheck.IsVisible);
+        none.Close();
+    }
+
+    [Fact]
     public void The_version_played_first_stays_the_one_the_DJ_chose()
     {
         string song = Song("Caldonia.wav");
@@ -203,7 +259,7 @@ public sealed class TrimTests : IDisposable
         Scan();
         var player = new QuietPlayer();
         bool gzjam = false;
-        var window = new TrimWindow(Row(path), [new(1, S(10)), new(2, S(22))], default, player, () => gzjam);
+        var window = new TrimWindow(Row(path), [new(1, S(10)), new(2, S(22))], default, Unmarked, player, () => gzjam);
         window.Show();
         await window.Loaded;
 
@@ -264,7 +320,7 @@ public sealed class TrimTests : IDisposable
     {
         string path = Song("Caldonia.wav");
         Scan();
-        var window = new TrimWindow(Row(path), [], new ManualTrim(S(6), S(18), FadeOut: true), new QuietPlayer(), () => false);
+        var window = new TrimWindow(Row(path), [], new ManualTrim(S(6), S(18), FadeOut: true), Unmarked, new QuietPlayer(), () => false);
         window.Show();
         await window.Loaded;
         Assert.Equal(new SongTrim(6 * Second, 18 * Second, 0, 5 * Second, 28 * Second), window.Trim);
@@ -281,7 +337,7 @@ public sealed class TrimTests : IDisposable
         string path = Path.Combine(_music, "broken.mp3");
         File.WriteAllText(path, "no music here");
         Scan();
-        var window = new TrimWindow(Row(path), [], default, new QuietPlayer(), () => false);
+        var window = new TrimWindow(Row(path), [], default, Unmarked, new QuietPlayer(), () => false);
         window.Show();
         await window.Loaded;
         Assert.StartsWith("This song can't be trimmed: ", window.ProblemText.Text);

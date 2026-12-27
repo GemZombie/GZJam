@@ -42,6 +42,8 @@
         <Button x:Name="ResetButton" Content="Reset" Margin="6,0,0,0" ToolTip.Tip="Put the start and end back as GZCrate found them, without fades" />
       </WrapPanel>
       <TextBlock x:Name="CuesText" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+      <CheckBox x:Name="MoveCheck" IsVisible="False"
+                ToolTip.Tip="So only the copy comes up when you look for songs by them in GZJam. Undo gives them back." />
       <TextBlock x:Name="ProblemText" Foreground="{DynamicResource ProblemBrush}" TextWrapping="Wrap" />
     </StackPanel>
   </DockPanel>

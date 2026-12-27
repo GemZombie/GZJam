@@ -1371,12 +1371,12 @@ public partial class MainWindow : Window
         var song = Picked()[0];
         return Working = Run(async () =>
         {
-            var (cues, set) = await Task.Run(() => (library.GetCues(song.Path), library.GetTrim(song.Path)));
-            if (await ShowTrim(new TrimWindow(song, cues, set, NewPlayer(), _isGZJamOpen)) is not { } order)
+            var (cues, set, marks) = await Task.Run(() => (library.GetCues(song.Path), library.GetTrim(song.Path), library.GetSongMarks(song.Path)));
+            if (await ShowTrim(new TrimWindow(song, cues, set, marks, NewPlayer(), _isGZJamOpen)) is not { } order)
                 return;
             var job = await SaveCopiesAsync("Trimming", database, [order]);
             StatusText.Text = (job.Made.Count == 0 ? "No copy was saved." : $"Saved “{Path.GetFileName(job.Made[0])}” beside the song."
-                    + (cues.Count > 0 && !job.IsAdded ? " GZJam opened first, so the copy has no cues." : ""))
+                    + (!job.IsAdded && (cues.Count > 0 || !marks.IsEmpty) ? " GZJam opened first, so the song's cues and marks stayed with it." : ""))
                 + Failed(job.Failed) + StoppedText(job.Stopped);
         });
     }

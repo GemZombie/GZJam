@@ -947,7 +947,8 @@ GZCrate can save a shorter copy to play instead:
 5. Click **Save copy**. It goes beside the song as `<name> (trimmed).flac`, with the song's tags and cover,
    and into GZJam's library, where it's another version of the song. *Undo* takes it away again.
 
-The copy keeps the song's heart, labels, EQ and BPM. Its cues and jumps stay at the same places in the
+The copy has the song's heart, energy, labels, EQ and BPM, and the song keeps its own. To find only the
+copy by its heart or labels from now on, tick *Move its heart… to the copy*; *Undo* gives them back. Its cues and jumps stay at the same places in the
 music; the numbers above the pictures show where the cues are, and one in a part you cut off is left out.
 Your own file never changes. Songs over 20 minutes can't be trimmed.
 
