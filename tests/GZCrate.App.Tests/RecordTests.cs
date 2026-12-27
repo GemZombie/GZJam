@@ -224,6 +224,223 @@ public sealed class RecordTests : IDisposable
         Near(86 + 39, splits.Marks[3], 0.8);
     }
 
+    // ───────────── A song's own start and end (#526) ─────────────
+
+    private static SongEdge StartOf(int song) => new(song, IsEnd: false);
+    private static SongEdge EndOf(int song) => new(song, IsEnd: true);
+
+    [Fact]
+    public void A_song_cropped_stays_so_whatever_is_done_to_the_others()
+    {
+        var first = Side.Of(Rate, (2, false), (40, true), (2, false), (40, true), (2, false), (40, true), (2, false));
+        var splits = new SongSplits(Levels(first));
+        var found = splits.Songs.ToList();
+        int split = splits.Marks[1];
+        splits.MoveEdge(StartOf(1), 0);
+        Assert.Equal(split, splits.Songs[1].Start);   // never into the song before
+        splits.MoveEdge(StartOf(1), 50 * Second);
+        splits.MoveEdge(EndOf(1), 40 * Second);
+        Assert.Equal((50 * Second, 51 * Second), splits.Songs[1]);   // a second is left
+        splits.MoveEdge(EndOf(1), 70 * Second);
+        splits.Fade(EndOf(1), 3 * Second);
+        Assert.Equal([found[0], (50 * Second, 70 * Second), found[2]], splits.Songs);
+        Assert.Equal([(0, 0), (0, 3 * Second), (0, 0)], splits.Fades);
+        Assert.Equal([false, true, false], Enumerable.Range(0, 3).Select(splits.IsCropped));
+
+        // The silence, the search and the record's other side.
+        splits.Trims = false;
+        Assert.Equal((50 * Second, 70 * Second), splits.Songs[1]);
+        Assert.Equal(0, splits.Songs[0].Start);
+        splits.Trims = true;
+        splits.Move(1, split + Second);
+        splits.Split(20 * Second);
+        splits.FindAgain([]);
+        Assert.Equal([0, split + Second, splits.Marks[2], first.Length / 2 / Rate * Second], splits.Marks);
+        Assert.Equal((50 * Second, 70 * Second), splits.Songs[1]);
+        int length = first.Length / 2 / Rate * Second;
+        splits.GoOn(Levels([.. first, .. Side.Of(Rate, (2, false), (35, true), (2, false))]), length);
+        Assert.Equal((4, (50 * Second, 70 * Second), (0, 3 * Second)), (splits.Songs.Count, splits.Songs[1], splits.Fades[1]));
+
+        // Split, each half keeps its own end; joined, the ends are the outer ones.
+        splits.Split(60 * Second);
+        Assert.Equal((50 * Second, 70 * Second), (splits.Songs[1].Start, splits.Songs[2].End));
+        Assert.Equal([(0, 0), (0, 3 * Second)], splits.Fades.Skip(1).Take(2));
+        splits.Join(2);
+        Assert.Equal(((50 * Second, 70 * Second), (0, 3 * Second)), (splits.Songs[1], splits.Fades[1]));
+
+        // A split dragged over its end pushes it, and lets it go again.
+        splits.Move(2, 65 * Second);
+        Assert.Equal(65 * Second, splits.Songs[1].End);
+        splits.Move(2, 85 * Second);
+        Assert.Equal(70 * Second, splits.Songs[1].End);
+        splits.Uncrop(1);
+        Assert.False(splits.IsCropped(1));
+        Near(84.5, splits.Songs[1].End);
+        Assert.Equal((0, 0), splits.Fades[1]);
+    }
+
+    [Fact]
+    public void A_short_song_has_room_for_both_its_fades()
+    {
+        var splits = new SongSplits(Levels(Side.Of(Rate, (12, true))));
+        splits.Fade(StartOf(0), 10 * Second);
+        splits.Fade(EndOf(0), 10 * Second);
+        Assert.Equal((6 * Second, 6 * Second), splits.Fades[0]);
+        Assert.Equal(10 * Second, splits.FadeOf(EndOf(0)));   // as chosen, once there's room
+    }
+
+    [Fact]
+    public void Fades_are_in_the_sound_saved_and_what_is_played_to_check_is_the_same()
+    {
+        var level = new short[Rate * 2 * 10];
+        Array.Fill(level, (short)10000);
+        using var sound = RecordedSound.Create(_file, Rate);
+        sound.Append(level);
+        sound.Finish();
+        var song = new CdTrack(1, 2 * Second, 6 * Second, true) { FadeIn = Second, FadeOut = 2 * Second };
+        var saved = new byte[song.Frames * sound.BytesPerFrame];
+        using (var reader = sound.Read(song.Start, song.Frames, song.FadeIn, song.FadeOut))
+        {
+            // In pieces, as it's encoded.
+            var piece = new byte[sound.BytesPerFrame * 32];
+            int at = 0;
+            for (int read; (read = reader.Read(piece, Token)) > 0; at += read)
+                piece.AsSpan(0, read).CopyTo(saved.AsSpan(at));
+            Assert.Equal(saved.Length, at);
+        }
+        var whole = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, short>(saved).ToArray();
+        short At(double seconds) => whole[(int)(seconds * Rate) * 2];
+        Assert.Equal((0, 0), (whole[0], whole[^1]));
+        Assert.InRange(At(0.5), 4990, 5010);
+        Assert.Equal((10000, 10000), (At(1), At(3.99)));
+        Assert.InRange(At(5), 4990, 5010);
+        for (int i = 2; i < Rate * 2; i += 2)
+            Assert.True(whole[i] >= whole[i - 2], $"steps down at {i}");
+
+        Assert.Equal(whole[..(3 * Rate * 2)], sound.Part(song, last: false, 3 * Second));
+        Assert.Equal(whole[^(3 * Rate * 2)..], sound.Part(song, last: true, 3 * Second));
+        Assert.Equal(whole, sound.Part(song, last: true, 60 * Second));
+        sound.Delete();
+    }
+
+    [Fact]
+    public async Task A_part_played_to_check_ends_by_itself()
+    {
+        SongReader.Engine.UseNoSoundDevice();
+        int stream = SoundPlayer.Open(Side.Of(Rate, (0.5, true)), Rate);
+        Assert.NotEqual(0, stream);
+        try
+        {
+            Assert.True(ManagedBass.Bass.ChannelPlay(stream));
+            Assert.Equal(ManagedBass.PlaybackState.Playing, ManagedBass.Bass.ChannelIsActive(stream));
+            for (int i = 0; i < 100 && ManagedBass.Bass.ChannelIsActive(stream) != ManagedBass.PlaybackState.Stopped; i++)
+                await Task.Delay(50, Token);
+            Assert.Equal(ManagedBass.PlaybackState.Stopped, ManagedBass.Bass.ChannelIsActive(stream));   // never stalled, waiting for more
+        }
+        finally
+        {
+            ManagedBass.Bass.StreamFree(stream);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task A_song_is_cropped_and_faded_in_the_window_heard_and_saved_so()
+    {
+        var window = await WindowAsync();
+        await PickAsync(window);
+        await RecordAsync(window, TwoSongs);
+        await Pane(window).RecordOrStopAsync();
+        var pane = Pane(window);
+        var album = pane.Songs.Album!;
+        (album.Name, album.Artist, album.Songs[0].Title, album.Songs[1].Title) = ("Atomic Sides", "Count Basie", "One", "Two");
+        var close = pane.FindControl<SplitWave>("Close")!;
+        var found = pane.Splits!.Songs.ToList();
+
+        window.UpdateLayout();
+        // Its row chosen, the tools are for it, and its start is in the closer look.
+        pane.Songs.FindControl<DataGrid>("SongGrid")!.SelectedIndex = 1;
+        Assert.Equal("Song 2", pane.FindControl<TextBlock>("SongText")!.Text);
+        Assert.Equal(StartOf(1), close.ChosenEdge);
+        Assert.False(Button(window, "UncropButton").IsEnabled);
+        Button(window, "EndButton").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Assert.Equal(5 * Rate * 2, _player.Part!.Length);
+        Assert.Equal((found[1].End - 5.0 * Second) / Second, _player.Position.TotalSeconds, 0.01);
+        pane.PlayOrStop();
+
+        // Its end dragged by its grip, 6 seconds in; the split and the first song stay.
+        window.UpdateLayout();
+        var grip = close.GripOf(EndOf(1));
+        var at = close.TranslatePoint(grip.Center, window)!.Value;
+        double second = close.XOf(Second) - close.XOf(0);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseMove(at - new Point(3 * second, 0));
+        window.MouseMove(at - new Point(6 * second, 0));
+        window.MouseUp(at - new Point(6 * second, 0), MouseButton.Left);
+        Assert.InRange(pane.Splits.Songs[1].End, found[1].End - 6 * Second - 3, found[1].End - 6 * Second + 3);
+        Assert.Equal((found[0], found[1].Start), (pane.Splits.Songs[0], pane.Splits.Songs[1].Start));
+        int end = pane.Splits.Songs[1].End;
+        window.KeyPress(Key.Left, RawInputModifiers.Shift, PhysicalKey.ArrowLeft, null);
+        Assert.Equal(end - Second, pane.Splits.Songs[1].End);
+        window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+        Assert.NotNull(_player.Part);   // its last seconds, not what comes after it
+        window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+        Assert.False(_player.Playing);
+
+        // Typing another song's name while one is heard doesn't stop it.
+        pane.ChoosePlace(10 * Second);
+        pane.PlayOrStop();
+        pane.Songs.FindControl<DataGrid>("SongGrid")!.SelectedIndex = 1;
+        Assert.True(_player.Playing && _player.Position == TimeSpan.FromSeconds(10));
+        Assert.Equal("Song 2", pane.FindControl<TextBlock>("SongText")!.Text);
+        pane.PlayOrStop();
+
+        pane.FindControl<ComboBox>("FadeOutBox")!.SelectedIndex = 3;
+        Assert.Equal((0, 3 * Second), pane.Splits.Fades[1]);
+        Assert.Equal(EndOf(1), close.ChosenEdge);
+        pane.ChooseEdge(StartOf(0));
+        Assert.Equal(0, pane.FindControl<ComboBox>("FadeOutBox")!.SelectedIndex);   // the first song has none
+        Assert.False(Button(window, "UncropButton").IsEnabled);
+        pane.FindAgain();
+        Dispatcher.UIThread.RunJobs();
+
+        pane.Songs.Rip();
+        await window.Working;
+        var saved = SongReader.Read(Path.Combine(_music, "Count Basie", "Atomic Sides", "02 - Two.flac"), Token);
+        Assert.Equal((end - Second - found[1].Start) * (Rate / Second), saved.Samples);
+        Assert.InRange(saved.Channels[0][^(Rate / 4)..].Max(Math.Abs), 0, 0.02f);   // faded away
+        Assert.True(pane.Sound!.IsSaved);
+
+        pane.ChooseEdge(EndOf(1));
+        pane.Uncrop();
+        Assert.Equal(found, pane.Splits.Songs);
+        Assert.False(pane.Sound.IsSaved);   // what's saved isn't this any more
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Grips_of_songs_that_touch_are_side_by_side_and_leave_the_split_free()
+    {
+        var window = await WindowAsync();
+        await PickAsync(window);
+        await RecordAsync(window, TwoSongs);
+        await Pane(window).RecordOrStopAsync();
+        var pane = Pane(window);
+        pane.FindControl<CheckBox>("SilenceCheck")!.IsChecked = false;   // each song goes to the split
+        pane.ChooseMark(1);
+        window.UpdateLayout();
+        var close = pane.FindControl<SplitWave>("Close")!;
+        double x = close.XOf(pane.Splits!.Marks[1]), low = close.Bounds.Height - 5;
+        Assert.Equal(EndOf(0), close.EdgeAt(new Point(x - 6, low)));
+        Assert.Equal(StartOf(1), close.EdgeAt(new Point(x + 6, low)));
+        Assert.Null(close.EdgeAt(new Point(x + 1, 30)));   // higher up, the split
+        Assert.Equal(1, close.MarkAt(new Point(x + 1, 30)));
+        Assert.Null(close.EdgeAt(new Point(x + 5, 5)));    // and its number
+        Assert.Null(pane.FindControl<SplitWave>("Whole")!.EdgeAt(new Point(0, 70)));
+        pane.Songs.Album!.Songs[1].Rip = false;
+        Assert.NotEqual(StartOf(1), close.EdgeAt(new Point(x + 6, low)));   // left out: nothing to set
+        window.Close();
+    }
+
     // ───────────── In the window ─────────────
 
     private async Task<MainWindow> WindowAsync()
@@ -494,6 +711,9 @@ public sealed class RecordTests : IDisposable
                 album.Songs[i].Title = titles[i % 4];
             Pane(window).ChooseMark(1);
             Shoot(window, $"record-split-{theme}");
+            Pane(window).Fade(EndOf(1), 5 * Second);
+            Pane(window).MoveEdge(EndOf(1), Pane(window).Splits!.Songs[1].End - 3 * Second);
+            Shoot(window, $"record-crop-{theme}");
             (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
             Shoot(window, $"record-small-{theme}");
             var songs = Pane(window).Songs.FindControl<DataGrid>("SongGrid")!;

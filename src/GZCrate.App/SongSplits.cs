@@ -3,7 +3,7 @@ namespace GZCrate.App;
 /// <summary>
 /// Where a recording's songs are (#523): its start, the splits between songs, and its end, found
 /// from its sound and the DJ's to move. Each song is what's between two marks, without the silence
-/// at its ends.
+/// at its ends, or from where to where the DJ set it (#526).
 /// </summary>
 internal sealed class SongSplits
 {
@@ -14,12 +14,20 @@ internal sealed class SongSplits
 
     private float[] _levels;   // smoothed
     private readonly List<int> _marks;
+    private readonly List<Crop> _crops;   // one for each song
     private bool _trims = true;
+
+    /// <summary>What the DJ set of a song: its start and end (null: as found), and how long it fades.</summary>
+    private sealed record Crop(int? Start = null, int? End = null, int FadeIn = 0, int FadeOut = 0)
+    {
+        public static readonly Crop None = new();
+    }
 
     public SongSplits(float[] levels, IReadOnlyList<int>? joins = null)
     {
         _levels = Smooth(levels);
         _marks = [0, .. Find(_levels, (joins ?? []).Where(j => j >= Least && j <= levels.Length - Least).ToList()), levels.Length];
+        _crops = [.. Enumerable.Repeat(Crop.None, _marks.Count - 1)];
         Trim();
     }
 
@@ -33,10 +41,29 @@ internal sealed class SongSplits
         _marks.RemoveAt(_marks.Count - 1);   // where it ended before
         while (_marks.Count > 1 && join - _marks[^1] < Least)
             _marks.RemoveAt(_marks.Count - 1);
+        _crops.RemoveRange(_marks.Count, _crops.Count - _marks.Count);
         if (join - _marks[^1] >= Least && levels.Length - join >= Least)
             _marks.Add(join);
         _marks.AddRange(Find(_levels[join..], []).Select(m => join + m));
         _marks.Add(levels.Length);
+        _crops.AddRange(Enumerable.Repeat(Crop.None, _marks.Count - 1 - _crops.Count));
+        Trim();
+    }
+
+    /// <summary>Finds the splits again, but for those of the songs the DJ cropped: they stay as they are.</summary>
+    public void FindAgain(IReadOnlyList<int> joins)
+    {
+        var kept = _marks.Zip(_marks.Skip(1), _crops).Where(s => s.Third != Crop.None).ToList();
+        var stay = kept.SelectMany(s => (int[])[s.First, s.Second]).Where(m => m > 0 && m < _levels.Length).Distinct().ToList();
+        // The gap beside a song kept is the one it already ends in, wherever the DJ put its split.
+        var sure = joins.Where(j => j >= Least && j <= _levels.Length - Least && !stay.Any(m => Math.Abs(m - j) < ShortestSong)).Concat(stay).Order().ToList();
+        var found = Find(_levels, sure).Where(m => !kept.Any(s => m > s.First && m < s.Second)).ToList();
+        int first = _marks[0] > 0 && kept.Any(s => s.First == _marks[0]) ? _marks[0] : 0;
+        int last = kept.Any(s => s.Second == _marks[^1]) ? _marks[^1] : _levels.Length;
+        _marks.Clear();
+        _marks.AddRange(found.Where(m => m > first && m < last).Prepend(first).Append(last));
+        _crops.Clear();
+        _crops.AddRange(_marks.SkipLast(1).Select(m => kept.FirstOrDefault(s => s.First == m).Third ?? Crop.None));
         Trim();
     }
 
@@ -45,6 +72,9 @@ internal sealed class SongSplits
 
     /// <summary>Each song: from where to where.</summary>
     public IReadOnlyList<(int Start, int End)> Songs { get; private set; } = [];
+
+    /// <summary>How long each song fades in and out, in frames: 0 where it doesn't.</summary>
+    public IReadOnlyList<(int In, int Out)> Fades { get; private set; } = [];
 
     /// <summary>Leave out the silence before and after each song.</summary>
     public bool Trims
@@ -72,6 +102,9 @@ internal sealed class SongSplits
     public int Split(int at)
     {
         int mark = _marks.FindIndex(m => m > at);
+        var crop = _crops[mark - 1];
+        _crops[mark - 1] = crop with { End = null, FadeOut = 0, Start = crop.Start < at ? crop.Start : null };
+        _crops.Insert(mark, crop with { Start = null, FadeIn = 0, End = crop.End > at ? crop.End : null });
         _marks.Insert(mark, at);
         Trim();
         return mark;
@@ -83,11 +116,71 @@ internal sealed class SongSplits
     /// <summary>Takes a split away: the songs on both sides are one.</summary>
     public void Join(int split)
     {
+        var after = _crops[split];
+        _crops[split - 1] = _crops[split - 1] with { End = after.End, FadeOut = after.FadeOut };
+        _crops.RemoveAt(split);
         _marks.RemoveAt(split);
         Trim();
     }
 
-    private void Trim() => Songs = _marks.Zip(_marks.Skip(1), (start, end) => _trims ? TrimOf(_levels, start, end) : (start, end)).ToList();
+    // ───────────── A song's own start and end (#526) ─────────────
+
+    /// <summary>Whether the DJ set a song's start, end or fades.</summary>
+    public bool IsCropped(int song) => _crops[song] != Crop.None;
+
+    /// <summary>Moves a song's start, or its end, as far as the splits around it and its other end let it.</summary>
+    public void MoveEdge(SongEdge edge, int to)
+    {
+        var (start, end) = Songs[edge.Song];
+        _crops[edge.Song] = edge.IsEnd
+            ? _crops[edge.Song] with { End = Math.Clamp(to, Math.Min(start + Least, _marks[edge.Song + 1]), _marks[edge.Song + 1]) }
+            : _crops[edge.Song] with { Start = Math.Clamp(to, _marks[edge.Song], Math.Max(_marks[edge.Song], end - Least)) };
+        Trim();
+    }
+
+    /// <summary>How long a song fades in, or out; 0 for not at all.</summary>
+    public void Fade(SongEdge edge, int frames)
+    {
+        _crops[edge.Song] = edge.IsEnd ? _crops[edge.Song] with { FadeOut = frames } : _crops[edge.Song] with { FadeIn = frames };
+        Trim();
+    }
+
+    /// <summary>The fade the DJ chose, though a short song may have room for less of it.</summary>
+    public int FadeOf(SongEdge edge) => edge.IsEnd ? _crops[edge.Song].FadeOut : _crops[edge.Song].FadeIn;
+
+    /// <summary>A song's start and end as they were found, without fades.</summary>
+    public void Uncrop(int song)
+    {
+        _crops[song] = Crop.None;
+        Trim();
+    }
+
+    /// <summary>Where a song's start, or its end, is.</summary>
+    public int PlaceOf(SongEdge edge) => edge.IsEnd ? Songs[edge.Song].End : Songs[edge.Song].Start;
+
+    private void Trim()
+    {
+        Songs = _marks.Zip(_marks.Skip(1), _crops).Select(s => Cropped(s.First, s.Second, s.Third)).ToList();
+        Fades = Songs.Zip(_crops, (song, crop) => (Math.Min(crop.FadeIn, (song.End - song.Start) / 2), Math.Min(crop.FadeOut, (song.End - song.Start) / 2))).ToList();
+    }
+
+    /// <summary>The song between two marks: what the DJ set, as far as the marks still let it, over what's found.</summary>
+    private (int Start, int End) Cropped(int from, int to, Crop crop)
+    {
+        var (start, end) = _trims ? TrimOf(_levels, from, to) : (from, to);
+        if (crop.Start is { } first)
+            start = Math.Clamp(first, from, Math.Max(from, to - Least));
+        if (crop.End is { } last)
+            end = Math.Clamp(last, Math.Min(from + Least, to), to);
+        if (end - start < Least)
+        {
+            if (crop.End is null)
+                end = Math.Min(to, start + Least);
+            else
+                start = Math.Max(from, end - Least);
+        }
+        return (start, end);
+    }
 
     // ───────────── What the sound says ─────────────
 
@@ -251,5 +344,19 @@ internal sealed class SongSplits
             break;
         }
         return end - start < Second ? (from, to) : (start, end);
+    }
+}
+
+/// <summary>A song's start, or its end, to take hold of.</summary>
+internal readonly record struct SongEdge(int Song, bool IsEnd);
+
+/// <summary>How a song fades at its ends: slowly at first and at last, so neither is heard as a step.</summary>
+internal static class SongFade
+{
+    /// <summary>How much of the sound is left at a place in a song (0 to 1). Places and lengths in the same unit, whatever it is.</summary>
+    public static double At(double place, double length, double fadeIn, double fadeOut)
+    {
+        double part = Math.Min(fadeIn > 0 ? place / fadeIn : 1, fadeOut > 0 ? (length - place) / fadeOut : 1);
+        return part >= 1 ? 1 : part <= 0 ? 0 : part * part * (3 - 2 * part);
     }
 }

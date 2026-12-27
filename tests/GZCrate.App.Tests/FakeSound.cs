@@ -54,7 +54,16 @@ internal sealed class FakePlayer : ISoundPlayer
     {
         // As BASS reads it: while GZCrate still has the file open to write.
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        (Playing, Position) = (true, from);
+        (Playing, Position, Part) = (true, from, null);
+        return null;
+    }
+
+    /// <summary>The seconds of sound it was last given to play; null when it was a file.</summary>
+    public short[]? Part { get; private set; }
+
+    public string? Play(short[] sound, int rate, TimeSpan at)
+    {
+        (Playing, Position, Part) = (true, at, sound);
         return null;
     }
 

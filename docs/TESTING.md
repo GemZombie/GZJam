@@ -211,6 +211,8 @@ On each system, with GZJam closed.
       *Record more* goes on with the other side.
 - [ ] Unplug it while recording: what was recorded before that is there.
 - [ ] *Play* sounds in the headphones chosen in GZJam, from the split chosen.
+- [ ] Drag a song's start and its end by their grips, by mouse and by finger, and give it a fade out: *Play
+      end* stops where the grip is, with the fade, and the saved song ends the same way.
 - [ ] Save the songs: they play in GZJam to their ends, with names, cover and the comment.
 - [ ] Close GZCrate without saving: the recording is there the next time.
 - [ ] Open GZJam while recording: it stops, and what was recorded is kept.

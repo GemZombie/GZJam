@@ -2942,6 +2942,13 @@ is what's playing and what's next.
   under and steady, as a groove's noise is. Songs under 30 seconds are joined to a neighbor, so a break in
   the music isn't a gap. Clicks under a tenth of a second don't fill one. The silence around each song is
   left out, and a fade is kept until it's lost in the noise. Every split is shown first and can be moved.
+- **A song's own start and end** (#526): grips in the closer look, for every song in it, beside each other where
+  two songs touch, so a split and both its songs' ends can each be taken hold of. What the DJ set stays when
+  the silence is kept or left out, the songs are found again, another side is recorded or a split is moved
+  over it and back; an end the DJ didn't set still follows what's found. Fades are 1 to 10 seconds, off by
+  default, and at most half a song. *Play start* and *Play end* play the very sound that will be saved. Not a
+  sound editor: nothing is cut out of the middle, and there are no effects, EQ or volume. Next, the same for
+  songs already in the collection, as copies.
 - **Saving** goes the way of a ripped CD (`RecordingDrive` stands in for the drive): the same names, patterns,
   encoders and never writing over a file. A song's first and last 1/75 second fade, so a cut in the
   hiss doesn't click. The comment says what it was recorded from, so it can't pass for a lossless original.

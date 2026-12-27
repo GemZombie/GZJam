@@ -41,7 +41,7 @@
     <Border x:Name="Waves" DockPanel.Dock="Top" Classes="record-waves" IsVisible="False">
       <StackPanel Spacing="6">
         <app:SplitWave x:Name="Whole" Height="76" />
-        <app:SplitWave x:Name="Close" Height="76" />
+        <app:SplitWave x:Name="Close" Height="76" HasEdges="True" />
         <WrapPanel x:Name="SplitTools" ItemSpacing="6" LineSpacing="4">
           <Button x:Name="PlayButton" Content="Play" MinWidth="64" HorizontalContentAlignment="Center" ToolTip.Tip="Play from the line, or stop (Space)" />
           <Button x:Name="SplitButton" Content="Split here" ToolTip.Tip="A new song starts at the line" />
@@ -50,6 +50,21 @@
           <CheckBox x:Name="SilenceCheck" Content="Leave out the silence" IsChecked="True" Margin="6,0,0,0"
                     ToolTip.Tip="Save each song without the silence before and after it, drawn lighter here" />
           <TextBlock x:Name="PlaceText" Classes="muted" VerticalAlignment="Center" Margin="6,0,0,0" />
+        </WrapPanel>
+        <!-- The song chosen: its own start and end (#526) -->
+        <WrapPanel x:Name="SongTools" ItemSpacing="6" LineSpacing="4">
+          <TextBlock x:Name="SongText" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="58" />
+          <Button x:Name="StartButton" Content="Play start" ToolTip.Tip="Hear how this song starts, as it will be saved" />
+          <Button x:Name="EndButton" Content="Play end" ToolTip.Tip="Hear how this song ends, as it will be saved" />
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0">
+            <TextBlock Text="Fade in" VerticalAlignment="Center" />
+            <ComboBox x:Name="FadeInBox" MinWidth="68" AutomationProperties.Name="Fade in" ToolTip.Tip="Start this song from silence, over this long" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0">
+            <TextBlock Text="Fade out" VerticalAlignment="Center" />
+            <ComboBox x:Name="FadeOutBox" MinWidth="68" AutomationProperties.Name="Fade out" ToolTip.Tip="End this song in silence, over this long: applause cut short ends better so" />
+          </StackPanel>
+          <Button x:Name="UncropButton" Content="Reset song" Margin="6,0,0,0" ToolTip.Tip="Put this song's start and end back where GZCrate found them, without fades" />
         </WrapPanel>
       </StackPanel>
     </Border>
