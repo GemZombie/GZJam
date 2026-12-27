@@ -54,6 +54,14 @@ GZCrate (#76):
   renamed, or saved in another format. Look in another folder or drive too, or choose the file yourself.
   Their hearts, cues, playlists and plays then go to the file they are now, with *Undo*.
 
+GZJam:
+
+- **Covers and lyrics go along when you move songs** (#333), in Organize music and from the queue to a
+  folder. A song takes the lyrics, cue sheet or picture named after it, and the last song out of a folder
+  takes the album's cover. A folder left empty is removed, and *Undo* brings it all back. Nothing is
+  written over, a folder with anything else in it stays, and so does a cover that would show on other
+  albums' songs. Copying a whole album brings its cover too.
+
 Fixed:
 
 - **GZCrate remembers how you rip CDs** (#41): the folder, the file names and FLAC or MP3 were

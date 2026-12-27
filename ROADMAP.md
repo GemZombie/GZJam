@@ -254,6 +254,8 @@ beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is 
 - [Duplicates and missing files](https://github.com/GemZombie/GZJam/issues/490) found across the whole
   collection, in GZCrate: copies of a recording known by their sound and put aside, and songs whose files
   moved pointed to where they are now, hearts and playlists going along, with Undo
+- [Covers and lyrics that go along](https://github.com/GemZombie/GZJam/issues/333) when you move songs in
+  Organize music or from the queue, with no empty folder left behind, and Undo
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
@@ -280,8 +282,6 @@ Still to come in GZJam for 2.0:
 - [Who played](https://github.com/GemZombie/GZJam/issues/458): a DJ's name on each night in History, and on the set lists, when several DJs
   share a laptop
 - [Grouping and Comments from iTunes or Music](https://github.com/GemZombie/GZJam/issues/488), for songs whose files don't have them
-- [Cover art that goes along](https://github.com/GemZombie/GZJam/issues/333) when you move an album in Organize music, with no empty folder
-  left behind
 
 And in GZCrate:
 - [Songs filed into folders by their tags](https://github.com/GemZombie/GZJam/issues/332), a whole collection at once
