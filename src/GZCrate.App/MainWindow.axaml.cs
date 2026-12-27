@@ -42,6 +42,7 @@ public partial class MainWindow : Window
     private bool _busy, _gzjamOpen, _closingAnyway;
     private readonly Func<bool> _isGZJamOpen = () => GZJamPipe.IsRunning(GZJamPaths.DataDirectory);
     private string _recipesFile = RecipeBook.DefaultFile;
+    private readonly ISoundPlayer? _soundPlayer;
     private bool _backedUp;
     private List<Recipe> _recipes = [];
     private readonly ICdDrives? _cdDrives;
@@ -66,6 +67,8 @@ public partial class MainWindow : Window
         ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
         ShowClean = window => window.ShowDialog<IReadOnlyList<CleanOrder>?>(this);
         ShowAdd = window => window.ShowDialog<AddChoice?>(this);
+        ShowDuplicates = window => window.ShowDialog<AsideChoice?>(this);
+        ShowMissing = window => window.ShowDialog<IReadOnlyList<(string From, string To)>?>(this);
         ShowRecipeRun = window => window.ShowDialog<RecipePlan?>(this);
         ShowRecipes = window => window.ShowDialog(this);
         CdPane.ShowLookup = window => ShowLookup(window);
@@ -109,13 +112,16 @@ public partial class MainWindow : Window
         CoversMenu.Click += async (_, _) => await CoversAsync();
         GZJamDataMenu.Click += async (_, _) => await GZJamDataIntoFilesAsync();
         CleanMenu.Click += async (_, _) => await CleanUpAsync();
+        DuplicatesMenu.Click += async (_, _) => await FindDuplicatesAsync();
+        MissingMenu.Click += async (_, _) => await FindMissingAsync();
         RipButton.Click += async (_, _) => await OpenCdAsync();
         RipMenu.Click += async (_, _) => await OpenCdAsync();
         CdList.SelectionChanged += (_, _) => OpenCd(CdList.SelectedItem as CdAlbum);
         CdPane.Albums = () => _albums;
         CdPane.WhyNot = () => _gzjamOpen ? "Close GZJam to rip: GZCrate leaves the computer to the music while it's open." : null;
         CdPane.RipAsked += async order => await RipAsync(order);
-        RecordPane.SetUp(soundSources ?? new SoundSources(), soundPlayer ?? new SoundPlayer(GZJamPaths.SettingsFile));
+        _soundPlayer = soundPlayer ?? new SoundPlayer(GZJamPaths.SettingsFile);
+        RecordPane.SetUp(soundSources ?? new SoundSources(), _soundPlayer);
         RecordButton.Click += async (_, _) => await OpenRecordingAsync();
         RecordMenu.Click += async (_, _) => await OpenRecordingAsync();
         RecordList.ItemsSource = new[] { _recording };
@@ -276,6 +282,12 @@ public partial class MainWindow : Window
 
     /// <summary>Shows Add to my music; tests answer it themselves.</summary>
     internal Func<AddWindow, Task<AddChoice?>> ShowAdd { get; set; }
+
+    /// <summary>Shows Find duplicates; tests answer it themselves.</summary>
+    internal Func<DuplicatesWindow, Task<AsideChoice?>> ShowDuplicates { get; set; }
+
+    /// <summary>Shows Find missing files; tests answer it themselves.</summary>
+    internal Func<MissingWindow, Task<IReadOnlyList<(string From, string To)>?>> ShowMissing { get; set; }
 
     /// <summary>Where the last choices of Add to my music are kept (tests use their own).</summary>
     internal string AddSettingsFile { get; set; } = AddSettings.DefaultFile;
@@ -1347,6 +1359,161 @@ public partial class MainWindow : Window
         });
     }
 
+    // ───────────── The whole library (#490) ─────────────
+
+    /// <summary>Why a job on GZJam's whole library can't run now; null: it can.</summary>
+    private string? WhyNotLibrary(string what) =>
+        _isGZJamOpen() ? $"Close GZJam to {what}: this changes its library."
+        : _music.HasChanges ? "Save or revert the changes first: this reads your music again."
+        : null;
+
+    /// <summary>The music folders as they are now, read into GZJam's library as it does itself. False: stopped.</summary>
+    private async Task<bool> ScanMusicAsync(LibraryDatabase library)
+    {
+        var roots = library.GetRoots();
+        bool whole = await Writing("Looking through", roots.Count, (progress, stop) => InBackground(() =>
+        {
+            var scanner = new LibraryScanner(library);
+            for (int i = 0; i < roots.Count; i++)
+            {
+                try
+                {
+                    scanner.Scan(roots[i], cancellationToken: stop);
+                }
+                catch (OperationCanceledException)
+                {
+                    return false;
+                }
+                progress.Report(i + 1);
+            }
+            return true;
+        }), noun: "music folder", always: true);
+        await ReloadAlbumsAsync(library);
+        return whole;
+    }
+
+    /// <summary>
+    /// Songs GZJam keeps something for whose files are gone (#490): the music folders are looked
+    /// through first, then each is shown with the file it seems to be now. What GZJam keeps for the
+    /// ones ticked goes to that file. No file changes.
+    /// </summary>
+    internal Task FindMissingAsync()
+    {
+        if (_database is not { } library || !_here.IsMusic || !Editor.IsVisible || _busy)
+            return Task.CompletedTask;
+        if (WhyNotLibrary("find missing files") is { } why)
+        {
+            StatusText.Text = why;
+            return Task.CompletedTask;
+        }
+        return Working = Run(async () =>
+        {
+            if (!await ScanMusicAsync(library))
+            {
+                StatusText.Text = "Stopped.";
+                return;
+            }
+            StatusText.Text = "Looking for missing files…";
+            var (missing, away) = await Task.Run(() =>
+            {
+                var lost = MissingFiles.Lost(library);
+                MissingFiles.Match(lost.Missing, library.Search(null));
+                return lost;
+            });
+            string waiting = away == 0 ? "" : $" {Count(away, "song")} in a music folder that isn't connected {(away == 1 ? "wasn't" : "weren't")} looked for.";
+            if (missing.Count == 0)
+            {
+                StatusText.Text = "No files are missing." + waiting;
+                return;
+            }
+            StatusText.Text = "";
+            if (await ShowMissing(new MissingWindow(missing, away)) is not { Count: > 0 } songs)
+                return;
+            if (WhyNotLibrary("find missing files") is { } opened)
+            {
+                StatusText.Text = opened;
+                return;
+            }
+            var job = await Writing("Pointing", songs.Count, (_, _) => PointJob.Run(library, songs), canStop: false, noun: "song");
+            _last = job;
+            await ReloadAlbumsAsync(library, songs.Select(s => s.To).ToHashSet(StringComparer.Ordinal));
+            StatusText.Text = $"Pointed {Count(job.Count, "song")} to {(job.Count == 1 ? "its file" : "their files")}.";
+        });
+    }
+
+    /// <summary>
+    /// The same recordings saved more than once (#490): the music folders are looked through, the
+    /// likely copies compared by their sound, and each song shown with the best copy ticked. The
+    /// others move to a folder outside the music, what GZJam keeps for them going to the one kept.
+    /// </summary>
+    internal Task FindDuplicatesAsync()
+    {
+        if (_database is not { } library || !_here.IsMusic || !Editor.IsVisible || _busy)
+            return Task.CompletedTask;
+        if (WhyNotLibrary("find duplicates") is { } why)
+        {
+            StatusText.Text = why;
+            return Task.CompletedTask;
+        }
+        return Working = Run(async () =>
+        {
+            if (!await ScanMusicAsync(library))
+            {
+                StatusText.Text = "Stopped.";
+                return;
+            }
+            var candidates = await Task.Run(() =>
+            {
+                // Not a server's downloads: GZJam takes those away and brings them back by itself.
+                var downloads = library.GetServers().SelectMany(s => library.GetServerDownloads(s.Id)).Select(d => d.Path).ToHashSet(StringComparer.Ordinal);
+                return Duplicates.Candidates(library.Search(null).Where(t => !downloads.Contains(t.Path)).ToList());
+            });
+            if (candidates.Count == 0)
+            {
+                StatusText.Text = "No duplicates.";
+                return;
+            }
+            (IReadOnlyList<SongCopies> Found, int NotRead)? compared = await Writing("Listening to", candidates.Sum(c => c.Count), (progress, stop) => InBackground(() =>
+            {
+                try
+                {
+                    return Duplicates.Compare(candidates, progress, stop);
+                }
+                catch (OperationCanceledException)
+                {
+                    return ((IReadOnlyList<SongCopies>, int)?)null;
+                }
+            }), noun: "song", always: true);
+            if (compared is not var (found, notRead))
+            {
+                StatusText.Text = _stoppedForGZJam ? "Stopped: GZJam opened." : "Stopped.";
+                return;
+            }
+            string unread = notRead == 0 ? "" : $" {Count(notRead, "song")} couldn't be read.";
+            if (found.Count == 0)
+            {
+                StatusText.Text = "No duplicates." + unread;
+                return;
+            }
+            StatusText.Text = unread.Trim();
+            var roots = library.GetRoots();
+            if (await ShowDuplicates(new DuplicatesWindow(found, roots, _soundPlayer!, _isGZJamOpen)) is not { } choice)
+                return;
+            if (WhyNotLibrary("put copies aside") is { } opened)
+            {
+                StatusText.Text = opened;
+                return;
+            }
+            var job = await Writing("Putting aside", choice.Songs.Count, (progress, stop) => DuplicateJob.Run(library, choice.Songs, choice.Folder, progress, stop), noun: "file", always: true);
+            if (job.Done.Count > 0)
+                _last = job;
+            foreach (string folder in _rowsByFolder.Keys.ToList())
+                ForgetRows(folder);
+            await ReloadAlbumsAsync(library);
+            StatusText.Text = (job.Done.Count == 0 ? "Nothing was put aside." : $"Put {Count(job.Done.Count, "copy", "copies")} aside in {choice.Folder}.") + Failed(job.NotMoved) + StoppedText(job.Stopped);
+        });
+    }
+
     // ───────────── Recipes ─────────────
 
     /// <summary>Tools › Recipes and the toolbar's Recipes: each recipe, then the window to make them.</summary>
@@ -1583,6 +1750,22 @@ public partial class MainWindow : Window
                     StatusText.Text = Said(cleaned.Made.Count - left.Count, "Took away", left, "cleaned copy", "cleaned copies");
                     break;
                 }
+                case DuplicateJob aside:
+                {
+                    var failed = await Writing("Putting back", aside.Done.Count, (progress, _) => aside.Undo(progress), canStop: false);
+                    _last = null;
+                    foreach (string folder in _rowsByFolder.Keys.ToList())
+                        ForgetRows(folder);
+                    await ReloadAlbumsAsync(database);
+                    StatusText.Text = Said(aside.Done.Count - failed.Count, "Put back", failed, "copy", "copies");
+                    break;
+                }
+                case PointJob pointed:
+                    await Writing("Putting back", pointed.Count, (_, _) => { pointed.Undo(); return true; }, canStop: false, noun: "song");
+                    _last = null;
+                    await ReloadAlbumsAsync(database);
+                    StatusText.Text = $"Put back {Count(pointed.Count, "song")} as {(pointed.Count == 1 ? "it was" : "they were")}.";
+                    break;
                 case TagJob data:
                 {
                     var failed = await Writing("Putting back", data.Changed, (progress, _) => data.Undo(progress), canStop: false);
@@ -1747,6 +1930,7 @@ public partial class MainWindow : Window
             GZJamDataMenu.IsEnabled = false;   // GZJam knows no BPM or hearts for them
         PlaceList.IsEnabled = OpenFolderButton.IsEnabled = OpenFolderMenu.IsEnabled = !_busy && _database is not null;
         AddMenu.IsVisible = !_here.IsMusic;
+        DuplicatesMenu.IsEnabled = MissingMenu.IsEnabled = !_busy && _here.IsMusic && _database is not null;
         AddMenu.IsEnabled = AddButton.IsEnabled = !_here.IsMusic && open && _selected.Count > 0;
         AddButton.Content = _selected.Count > 0 ? $"Add {Count(_selected.Count, "song")} to my music…" : "Add to my music…";
         RevertMenu.IsEnabled = _changed.Count > 0 || _newCovers.Count > 0;
@@ -1934,5 +2118,5 @@ public partial class MainWindow : Window
         : $" {failed.Count} couldn't be: " + string.Join("; ", failed.Take(3).Select(f => $"{Path.GetFileName(f.Path)} ({f.Why})"))
             + (failed.Count > 3 ? $"; and {failed.Count - 3} more" : "") + ".";
 
-    private static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n:N0} {what}s";
+    private static string Count(int n, string what, string? many = null) => n == 1 ? $"1 {what}" : $"{n:N0} {many ?? what + "s"}";
 }

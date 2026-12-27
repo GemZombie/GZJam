@@ -247,6 +247,9 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [Folders outside your library](https://github.com/GemZombie/GZJam/issues/515) opened in GZCrate, such as
   Downloads or a USB stick: tidied there with every tool, then moved or copied into your music, every new
   place shown first, with Undo
+- [Duplicates and missing files](https://github.com/GemZombie/GZJam/issues/490) found across the whole
+  collection, in GZCrate: copies of a recording known by their sound and put aside, and songs whose files
+  moved pointed to where they are now, hearts and playlists going along, with Undo
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
@@ -278,8 +281,6 @@ out of beta once GZCrate has grown up.
   still to come (filing) will be in its Tools menu
 - [Trimming songs you already have](https://github.com/GemZombie/GZJam/issues/526) in GZCrate, as copies: a
   live song with a minute of applause, say
-- [Duplicates and missing files](https://github.com/GemZombie/GZJam/issues/490) found across the whole
-  collection, in GZCrate
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in GZCrate's
   *Record*, which has it on Windows and Linux (above)
 

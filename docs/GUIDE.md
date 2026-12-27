@@ -843,6 +843,36 @@ The songs are then in *My music*, and in GZJam (in a moment, if it's open). **Un
 GZJam closed. If you marked some of the songs in GZJam, or played them or put them in a playlist, close
 GZJam before moving them, so all that goes along. *Clean up old recordings* needs GZJam closed too.
 
+### Finding duplicates with GZCrate
+
+With GZJam closed and *My music* chosen, **Tools › Find duplicates…** looks through your whole collection
+for the same recording saved more than once. It compares songs with the same title and artist, file name
+or size by their sound, from start to end, so alternate takes, live versions and remasters aren't taken for
+copies. A few thousand likely copies take some minutes; *Stop* ends it, and nothing has changed by then.
+
+- **Keep** is ticked for the best copy: the better format or bitrate, then the one GZJam knows more about.
+  Tick another to keep it too, or untick one to put it aside. One copy always stays.
+- Songs on several albums stay on each. Untick *Keep a song on every album it's on* to keep just one.
+- **Play** (or Space) plays the selected copy in the headphones chosen in GZJam. Select another copy while it
+  plays, and that one goes on from the same moment.
+- **Put aside** moves the other copies to a folder outside your music, *Duplicates from GZCrate* beside your
+  music folder unless you choose another. Their hearts, cues, playlists and plays go to the copy you keep.
+  *Undo* puts everything back. Delete the folder yourself, once you're happy.
+
+### Finding missing files with GZCrate
+
+If you moved or renamed music while GZJam wasn't looking, or a drive changed its letter, songs in your
+playlists may be gray. With GZJam closed, **Tools › Find missing files…** lists them, with what GZJam has for
+each and the file it seems to be now.
+
+- The sure ones are ticked. Look over the others: the same song in another format, say.
+- **Look in another folder…** searches a folder or drive outside your music. **Choose its file…** lets you say
+  which file the selected song is.
+- **Point them there** gives each song's hearts, cues, playlists and plays to the file it is now. No file
+  changes, and *Undo* puts it back.
+
+Songs on a music folder that isn't connected aren't missing: plug the drive in first.
+
 ### Ripping a CD with GZCrate
 
 GZCrate, the companion app that comes with GZJam 2.0 (in beta), copies your CDs into your music

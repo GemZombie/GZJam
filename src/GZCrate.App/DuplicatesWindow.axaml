@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        x:Class="GZCrate.App.DuplicatesWindow"
+        Title="Find duplicates"
+        Icon="/Assets/gzcrate.png"
+        Width="980" Height="620" MinWidth="680" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- The same recording saved more than once: which copy to keep, the others put aside (#490) -->
+  <DockPanel Margin="14">
+    <TextBlock x:Name="IntroText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
+               Text="The same recordings, saved more than once. The ticked copies stay, with the hearts, cues, playlists and plays of the others, which move to a folder outside your music. Nothing is deleted: that's up to you, once you're happy." />
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="AsideButton" Grid.Column="2" Classes="accent" Content="Put aside" IsEnabled="False" Margin="8,0,0,0" MinWidth="150" HorizontalContentAlignment="Center" />
+    </Grid>
+    <CheckBox x:Name="AlbumsCheck" DockPanel.Dock="Bottom" IsChecked="True" Margin="0,8,0,0"
+              Content="Keep a song on every album it's on, so no album loses one" />
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,10,0,0">
+      <Button x:Name="PlayButton" Content="Play" MinWidth="76" HorizontalContentAlignment="Center" IsEnabled="False" Margin="0,0,18,0"
+              ToolTip.Tip="Hear the selected copy in the headphones. Select another while it plays to compare them at the same moment (Space)" />
+      <TextBlock Grid.Column="1" Text="Move the others to" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <TextBlock x:Name="FolderText" Grid.Column="2" VerticalAlignment="Center" TextTrimming="PrefixCharacterEllipsis" />
+      <Button x:Name="FolderButton" Grid.Column="3" Content="Choose…" Margin="8,0,0,0" ToolTip.Tip="Another folder, outside your music" />
+    </Grid>
+
+    <DataGrid x:Name="Preview" x:DataType="app:SongCopy" HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal" CanUserSortColumns="False" SelectionMode="Single"
+              Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="Keep" Width="72" IsReadOnly="True">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="app:SongCopy">
+              <CheckBox IsChecked="{Binding Keep}" HorizontalAlignment="Center" MinWidth="0" AutomationProperties.Name="Keep this copy" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="File" Binding="{Binding Path}" Width="*" IsReadOnly="True" />
+        <DataGridTextColumn Header="Album" Binding="{Binding Track.Album}" Width="180" IsReadOnly="True" />
+        <DataGridTextColumn Header="Sound" Binding="{Binding Format}" Width="190" IsReadOnly="True" />
+        <DataGridTextColumn Header="GZJam has" Binding="{Binding Has}" Width="140" IsReadOnly="True" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+  <Window.Styles>
+    <Style Selector="DataGrid DataGridCell">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
+    <Style Selector="DataGrid DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
+  </Window.Styles>
+</Window>

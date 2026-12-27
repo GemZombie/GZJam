@@ -2915,6 +2915,27 @@ is what's playing and what's next.
 - **GZJam's library** reads the songs at once when it's closed. Open, its folder watcher finds them, so GZCrate doesn't
   write to a library in use.
 
+### Status: GZCrate finds duplicates and missing files (#490, 2.0)
+
+- **Cheap checks first, then the sound:** only songs with the same title and artist, file name or size, and within
+  2.5 seconds of each other, are compared. The very same file is known byte by byte. A copy with other
+  tags, another name and another size isn't found: that would mean listening to the whole collection.
+- **By sound** (`SoundPrint`): after Haitsma and Kalker, whether each of 16 bands grew against its neighbor, twenty times
+  a second, over the whole song. Not Chromaprint (AcoustID): one more library for each
+  system, and it usually listens to the first two minutes only.
+  Measured on 20 real songs: copies at 96 kbps, in AAC at 48 kHz, in mono or starting later differ by at most 0.18 in
+  their worst five seconds, two songs by at least 0.53; the line is 0.3. A remaster's print is the same, so the
+  bands' levels are compared too, and 1.5 dB apart is another version.
+- **Time:** 247 candidates took 16 seconds on a laptop, on half its processors. A collection of 12,800 songs had
+  2,187.
+- **Put aside, not in the Recycle Bin:** Undo can take a file back from a folder on every system, and a copy on a
+  network drive has no bin. A server's downloads are left out: GZJam manages those itself.
+- **Missing** is anything GZJam keeps by path (marks, cues, playlists, plays) for a file that isn't there. The music
+  folders are scanned first. A match is sure by size with date or name, or by name and length; the same title,
+  artist and length alone is offered, not ticked.
+- **Joining** (`JoinSongs`): the song kept has its own marks, and takes those it hasn't got; cues and jumps come whole or not
+  at all. Undo puts both songs' rows back as they were, and leaves plays since then alone.
+
 ### Status: GZCrate cleans up old recordings (#275, 2.0)
 
 - **No AI.** In a listening test on a worn 78, a neural network trained on 78s sounded worst
