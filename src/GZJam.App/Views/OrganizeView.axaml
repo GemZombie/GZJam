@@ -48,7 +48,7 @@
           <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
             <TextBlock Classes="label" Text="ORGANIZE MUSIC" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-              <TextBlock x:Name="StatusText" Classes="muted" Text="{Binding Status}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="360" />
+              <TextBlock x:Name="StatusText" Classes="muted" Text="{Binding Status}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" MaxWidth="360" ToolTip.Tip="{Binding Status}" />
               <Button x:Name="UndoButton" Classes="link" Content="Undo" IsVisible="{Binding CanUndo}" />
             </StackPanel>
             <TextBlock x:Name="HintText" Grid.Column="2" Classes="muted" Text="{Binding Hint}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="340" />

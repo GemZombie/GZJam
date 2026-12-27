@@ -226,6 +226,7 @@ public sealed partial class OrganizeViewModel : ObservableObject
     private OrganizePane? _from;
     private CancellationTokenSource? _stop;
     private List<(string From, string To)> _lastMoves = [];
+    private GoingAlong _wentAlong = GoingAlong.Nothing;   // with the last move: covers, lyrics
     private bool _starting;
 
     public OrganizeViewModel(MainWindowViewModel owner, LibraryDatabase database, AppSettings settings)
@@ -480,10 +481,11 @@ public sealed partial class OrganizeViewModel : ObservableObject
     {
         var done = await RunAsync(songs.Select(s => (s, Path.Combine(folder, Path.GetFileName(s)))).ToList(), move: true, numbered: true);
         TellWhenDone = false;
-        Report($"Moved {SongCount(done.Finished.Count)} to {Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))}.", done);
+        Report(DoneText("Moved", done, folder), done);
         _lastMoves = done.Finished;
+        _wentAlong = done.Along;
         CanUndo = _lastMoves.Count > 0;
-        await AfterAsync(done.Finished, move: true);
+        await AfterAsync(done, move: true);
         _owner.ShowNotice(Status!, 8, undo: CanUndo ? () =>
         {
             TellWhenDone = true;   // Organize may not be open to say it
@@ -497,11 +499,28 @@ public sealed partial class OrganizeViewModel : ObservableObject
             return;
         var songs = from.Selected.Where(s => !move || !s.IsLocked).Select(s => s.Path).ToList();
         var done = await RunAsync(songs.Select(s => (s, Path.Combine(folder, Path.GetFileName(s)))).ToList(), move, numbered: true);
-        string verb = move ? "Moved" : "Copied";
-        Report($"{verb} {SongCount(done.Finished.Count)} to {Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))}.", done);
+        Report(DoneText(move ? "Moved" : "Copied", done, folder), done);
         _lastMoves = move ? done.Finished : [];
+        _wentAlong = move ? done.Along : GoingAlong.Nothing;
         CanUndo = _lastMoves.Count > 0;
-        await AfterAsync(done.Finished, move);
+        await AfterAsync(done, move);
+    }
+
+    /// <summary>"Moved 12 songs and their cover to Lindy. Removed the empty folder Basie."</summary>
+    private static string DoneText(string verb, Outcome done, string folder)
+    {
+        static string Name(string path) => Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
+        GoingAlong along = done.Along;
+        string cover = !along.TookCover ? "" : done.Finished.Count == 1 ? " and its cover" : " and their cover";
+        string text = $"{verb} {SongCount(done.Finished.Count)}{cover} to {Name(folder)}.";
+        if (along.RemovedFolders.Count > 0)
+            text += along.RemovedFolders.Count == 1 ? $" Removed the empty folder {Name(along.RemovedFolders[0])}."
+                : $" Removed {Format.Count(along.RemovedFolders.Count)} empty folders.";
+        if (along.CoversLeft.Count > 0)
+            text += $" {Name(along.CoversLeft[0])} stays in {Name(Path.GetDirectoryName(along.CoversLeft[0])!)}: {Name(folder)} has other albums' songs too.";
+        if (along.Failed.Count > 0)
+            text += $" {Name(along.Failed[0])} couldn't go along.";
+        return text;
     }
 
     /// <summary>Puts the last move back, and what GZJam knows of the songs with it.</summary>
@@ -510,14 +529,17 @@ public sealed partial class OrganizeViewModel : ObservableObject
         if (!CanUndo || IsBusy)
             return;
         var back = _lastMoves.Select(m => (m.To, m.From)).ToList();
+        GoingAlong along = _wentAlong;
         _lastMoves = [];
+        _wentAlong = GoingAlong.Nothing;
         CanUndo = false;
-        var done = await RunAsync(back, move: true, numbered: false);
+        var done = await RunAsync(back, move: true, numbered: false, undoing: along);
         Report($"Put {SongCount(done.Finished.Count)} back.", done);
-        await AfterAsync(done.Finished, true);
+        await AfterAsync(done, true);
     }
 
-    private sealed record Outcome(List<(string From, string To)> Finished, string? Failed, bool Stopped);
+    /// <summary>How a move or copy ended: the songs that got there, and what went along with them (#333).</summary>
+    private sealed record Outcome(List<(string From, string To)> Finished, GoingAlong Along, string? Failed, bool Stopped);
 
     private void Report(string text, Outcome done)
     {
@@ -529,13 +551,15 @@ public sealed partial class OrganizeViewModel : ObservableObject
 
     private static string SongCount(int n) => n == 1 ? "1 song" : $"{Format.Count(n)} songs";
 
-    private async Task<Outcome> RunAsync(List<(string From, string To)> steps, bool move, bool numbered)
+    private async Task<Outcome> RunAsync(List<(string From, string To)> steps, bool move, bool numbered, GoingAlong? undoing = null)
     {
         IsBusy = true;
         _stop = new CancellationTokenSource();
         var finished = new List<(string From, string To)>();
+        var along = GoingAlong.Nothing;
         string? failed = null;
         bool stopped = false;
+        var musicFolders = _owner.Library.MusicFolders.ToList();
         var locked = OnDecks();
         if (move && _owner.Preview?.Track is { } heard && steps.Any(s => s.From == heard.Path))
             _owner.Preview.Stop();
@@ -565,6 +589,15 @@ public sealed partial class OrganizeViewModel : ObservableObject
                         failed ??= $"Couldn't {(move ? "move" : "copy")} {Path.GetFileName(source)}: {e.Message}";
                     }
                 }
+                if (undoing is not null)
+                {
+                    if (await Task.Run(() => undoing.Undo((from, to) => TransferFile(from, to, move: true))) is [var left, ..])
+                        failed ??= $"Couldn't move {Path.GetFileName(left)} back.";
+                }
+                else if (finished.Count > 0)
+                    along = await Task.Run(() => GoingAlong.After(finished, move, (from, to) => TransferFile(from, to, move),
+                        [.. musicFolders, .. _owner.Files.Places().Concat(_owner.Files.Drives()).Concat(_owner.Files.Sticks()).Select(p => p.Path)],
+                        songs => _database.TracksForFiles(songs).Select(t => t.Album).ToList()));
                 return true;
             });
         }
@@ -574,7 +607,9 @@ public sealed partial class OrganizeViewModel : ObservableObject
             IsBusy = false;
         }
         Log.Info($"Organize: {(move ? "moved" : "copied")} {finished.Count} of {steps.Count} songs");
-        return new Outcome(finished, failed, stopped);
+        if (along.Files.Count + along.RemovedFolders.Count + along.CoversLeft.Count + along.Failed.Count > 0)
+            Log.Info($"Organize: {along.Files.Count} files went along ({along.Failed.Count} couldn't), {along.CoversLeft.Count} covers stay, removed the empty folders: {string.Join(", ", along.RemovedFolders)}");
+        return new Outcome(finished, along, failed, stopped);
     }
 
     /// <summary>One song, on its way: whole in one place or the other, however it ends. Returns where it went.</summary>
@@ -583,17 +618,25 @@ public sealed partial class OrganizeViewModel : ObservableObject
         string to = numbered ? FreePath(wanted) : wanted;
         if (!numbered && File.Exists(to))
             throw new IOException($"There's a file at {to} now.");
+        TransferFile(from, to, move);
+        if (!move)
+            _database.CopySongFiles([(from, to)]);
+        else if (InMyMusic(from) && !InMyMusic(to))
+            _database.MoveSongFilesOut([(from, to)]);
+        else
+            _database.MoveSongFiles([(from, to)]);
+        return to;
+    }
+
+    /// <summary>A file moved or copied, a song or what goes along with one: whole in one place or the other, however it ends.</summary>
+    private void TransferFile(string from, string to, bool move)
+    {
         Directory.CreateDirectory(Path.GetDirectoryName(to)!);
         if (move && SameDrive(from, to))
             BusyFile.Move(from, to);   // never over a file: one there stops it
         else
             CopyWhole(from, to);
-        if (!move)
-        {
-            _database.CopySongFiles([(from, to)]);
-            return to;
-        }
-        if (File.Exists(from))
+        if (move && File.Exists(from))
         {
             try
             {
@@ -605,11 +648,6 @@ public sealed partial class OrganizeViewModel : ObservableObject
                 throw;
             }
         }
-        if (InMyMusic(from) && !InMyMusic(to))
-            _database.MoveSongFilesOut([(from, to)]);
-        else
-            _database.MoveSongFiles([(from, to)]);
-        return to;
     }
 
     private void CopyWhole(string from, string to)
@@ -639,8 +677,9 @@ public sealed partial class OrganizeViewModel : ObservableObject
     }
 
     /// <summary>The library shows where the files ended up; both sides show them too, the new ones lit.</summary>
-    private async Task AfterAsync(List<(string From, string To)> finished, bool move)
+    private async Task AfterAsync(Outcome done, bool move)
     {
+        var finished = done.Finished;
         var roots = finished.SelectMany(f => new[] { f.From, f.To })
             .Where(InMyMusic).Select(p => _owner.Servers.RootOf(p)?.Id).OfType<long>().Distinct().ToList();
         foreach (long root in roots)
@@ -653,7 +692,16 @@ public sealed partial class OrganizeViewModel : ObservableObject
         var fresh = finished.Select(f => f.To).ToList();
         Left.MarkFresh(fresh);
         Right.MarkFresh(fresh);
-        await Left.ListAsync();
-        await Right.ListAsync();
+        await ShowAgainAsync(Left);
+        await ShowAgainAsync(Right);
+
+        // A side whose folder was left empty and removed goes up to the first one that's still there.
+        Task ShowAgainAsync(OrganizePane pane)
+        {
+            string? folder = pane.Folder;
+            while (folder is not null && done.Along.RemovedFolders.Any(r => SamePath(r, folder)))
+                folder = Path.GetDirectoryName(folder);
+            return folder == pane.Folder ? pane.ListAsync() : pane.GoToAsync(folder);
+        }
     }
 }

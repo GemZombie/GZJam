@@ -1467,6 +1467,23 @@ Kept in step with GZJam's library, not a one-time import: Settings › Library �
   at once; its songs are the top of the queue, read ahead already, so only the opening is left
   there. The MP4 check (#224) reads a song from memory when it's been read, not the disk again.
 
+### Status: covers and lyrics go along with moved songs (2026-12-27, issue #333)
+
+- **One rule, in `GZJam.Library`** (`GoingAlong`), run after the songs of a move or copy have arrived:
+  Organize music and the queue's move to a folder use it now, and GZCrate's filing by tags (#332) will.
+- **With a song:** `.lrc`, `.txt`, `.cue` and pictures with its name (`Song.lrc` or `Song.mp3.lrc`), even
+  while other songs stay. If the song got a number there, so do they.
+- **With the last song out of a folder:** pictures named `cover`, `folder` or `front`, and Windows Media
+  Player's (`AlbumArtSmall`, `AlbumArt_{…}`). Any other picture could be anything (a photo on the Desktop
+  beside a song), so it stays.
+- **Not among other albums:** a folder's cover shows on every song in it with no picture of its own, so
+  it goes only if the other songs there are of the same album. Otherwise it stays, its folder too, and
+  the status line says so.
+- **Empty folders** go, and the ones above them left empty by that, but never a music folder, a drive, a
+  USB stick, a link, or the computer's own places (Desktop, Downloads…). `desktop.ini`, `Thumbs.db` and
+  `.DS_Store` count as nothing. A side of Organize that was in one goes up to the first folder still there.
+- **Undo** moves the songs back first, which makes their folders again, then the files whose songs are back.
+
 ### Status: extra protection against crackles (2026-10-23, issue #25)
 
 - **Settings › Sound › Extra protection against crackles** (off by default): every output's buffers

@@ -677,6 +677,117 @@ public sealed class OrganizeAppTests
         Assert.Contains("Copied 1 song", s.App.ViewModel.Notice);
     }
 
+    /// <summary>An album in My music, two songs with a cover and one's lyrics, open on the left; Desktop's Edits on the right.</summary>
+    private static string WithAlbum(Setup s)
+    {
+        string album = Path.Combine(s.App.MusicPath, "Basie", "April in Paris");
+        TestMp3.Write(Path.Combine(album, "April.mp3"), new TestMp3.Tags(Title: "April", Album: "April in Paris"));
+        TestMp3.Write(Path.Combine(album, "Corner Pocket.mp3"), new TestMp3.Tags(Title: "Corner Pocket", Album: "April in Paris"));
+        File.WriteAllBytes(Path.Combine(album, "folder.jpg"), [1, 2, 3]);
+        File.WriteAllText(Path.Combine(album, "April.lrc"), "words");
+        Go(s.Vm.Left, album);
+        Go(s.Vm.Right, s.Edits);
+        return album;
+    }
+
+    [AvaloniaFact]
+    public void A_whole_album_moved_takes_its_cover_leaves_no_folder_and_comes_back_with_undo()
+    {
+        using var s = WithPanes();
+        string album = WithAlbum(s);
+        Pick(s.Vm.Left, "April");
+        Pick(s.Vm.Left, "Corner Pocket");
+
+        Finish(s.Vm.MoveAsync());
+
+        Assert.Equal(["April.lrc", "April.mp3", "Corner Pocket.mp3", "folder.jpg"], Names(s.Edits));
+        Assert.False(Directory.Exists(Path.Combine(s.App.MusicPath, "Basie")));
+        Assert.True(Directory.Exists(s.App.MusicPath));
+        Assert.Equal("Moved 2 songs and their cover to Edits. Removed 2 empty folders.", s.Vm.Status);
+        Assert.Equal(s.App.MusicPath, s.Vm.Left.Folder);   // up to the first folder that's still there
+
+        Finish(s.Vm.UndoAsync());
+
+        Assert.Equal(["April.lrc", "April.mp3", "Corner Pocket.mp3", "folder.jpg"], Names(album));
+        Assert.Empty(Names(s.Edits));
+        Assert.True(Directory.Exists(s.Edits));   // it was there before
+        Assert.Equal("Put 2 songs back.", s.Vm.Status);
+    }
+
+    [AvaloniaFact]
+    public void Part_of_an_album_moved_leaves_the_cover_and_the_folder()
+    {
+        using var s = WithPanes();
+        string album = WithAlbum(s);
+        Pick(s.Vm.Left, "April");
+
+        Finish(s.Vm.MoveAsync());
+
+        Assert.Equal(["April.lrc", "April.mp3"], Names(s.Edits));
+        Assert.Equal(["Corner Pocket.mp3", "folder.jpg"], Names(album));
+        Assert.Equal("Moved 1 song to Edits.", s.Vm.Status);
+        Assert.Equal(album, s.Vm.Left.Folder);
+    }
+
+    [AvaloniaFact]
+    public void A_cover_stays_when_it_would_show_on_other_albums()
+    {
+        using var s = WithPanes();
+        string album = WithAlbum(s);
+        TestMp3.Write(Path.Combine(s.Edits, "Other.mp3"), new TestMp3.Tags(Title: "Other", Album: "Something else"));
+        Pick(s.Vm.Left, "April");
+        Pick(s.Vm.Left, "Corner Pocket");
+
+        Finish(s.Vm.MoveAsync());
+
+        Assert.Equal(["folder.jpg"], Names(album));
+        Assert.Contains("folder.jpg stays in April in Paris", s.Vm.Status);
+        var view = Open(s);
+        s.App.Window.Width = 1024;
+        s.App.Window.Height = 680;
+        AppHarness.Settle(200);
+        s.App.Window.UpdateLayout();
+        var status = view.FindControl<TextBlock>("StatusText")!;
+        Assert.DoesNotContain(status.TextLayout.TextLines, l => l.HasCollapsed);   // all of it can be read, without a mouse to hover
+        Shot(s, "organize-cover-stays.png");
+    }
+
+    [AvaloniaFact]
+    public void A_whole_album_moved_to_another_drive_takes_its_cover_and_leaves_no_folder()
+    {
+        using var s = WithPanes();
+        string album = WithAlbum(s);
+        s.Vm.SameDrive = (_, _) => false;
+        Pick(s.Vm.Left, "April");
+        Pick(s.Vm.Left, "Corner Pocket");
+
+        Finish(s.Vm.MoveAsync());
+
+        Assert.Equal(["April.lrc", "April.mp3", "Corner Pocket.mp3", "folder.jpg"], Names(s.Edits));
+        Assert.False(Directory.Exists(album));
+    }
+
+    [AvaloniaFact]
+    public void A_place_of_the_computers_is_never_removed()
+    {
+        using var s = WithPanes();
+        string empty = Path.Combine(s.App.WorkDirectory, "Place");
+        TestMp3.Write(Path.Combine(empty, "One.mp3"), new TestMp3.Tags(Title: "One"));
+        s.App.ViewModel.Files.Places = () => [new FilePlace("Desktop", s.Desktop, FilesKind.Place), new FilePlace("Place", empty, FilesKind.Place)];
+        Source(s.Vm.Left, OrganizePane.Files);
+        Go(s.Vm.Left, empty);
+        Go(s.Vm.Right, s.Edits);
+        Pick(s.Vm.Left, "One");
+
+        Finish(s.Vm.MoveAsync());
+
+        Assert.True(File.Exists(Path.Combine(s.Edits, "One.mp3")));
+        Assert.True(Directory.Exists(empty));
+    }
+
+    private static List<string> Names(string folder) =>
+        Directory.EnumerateFiles(folder).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal).ToList();
+
     private static void Click(Setup s, Point at)
     {
         s.App.Window.MouseMove(at);

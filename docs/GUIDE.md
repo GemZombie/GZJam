@@ -496,7 +496,13 @@ GZJam does what your file manager would, and the library shows where the files e
 - **A move never loses what you gave a song.** Hearts, cues, labels, BPM, EQ and plays go with it,
   its playlists and its place in the queue follow it, and **Undo** puts it back. Moved out of My
   music, they also stay at the old place, so a file put back in your file manager finds them.
-- A copy has what the original has. A song never replaces another: it gets a number instead.
+- **Covers and lyrics go along.** Lyrics, a cue sheet or a picture with a song's name go with that song.
+  The album's cover (`cover`, `folder` or `front`, as a picture) goes with the last song out of its
+  folder, and the folder is removed if nothing's left in it. Undo brings both back. A file GZJam doesn't
+  recognize stays, with its folder, and a cover stays where it is if the new folder has other albums'
+  songs, since it would show on those too. A music folder or a drive is never removed.
+- A copy has what the original has, and copying every song in a folder brings its cover. A song never
+  replaces another: it gets a number instead.
 - A song on a deck can be copied, and moved once it's off the deck. The servers' downloads can be
   copied from, but they're GZJam's to look after, so they can't be moved or sent to.
 
@@ -516,6 +522,7 @@ says what will happen and lets you change the folder, and one more press does it
   downloaded first if it isn't here yet, and the server's song isn't touched.
 - Its hearts, cues, labels and playlists go with it, and its place in the queue follows. A move has
   an **Undo**. A song on a deck stays where it is until it's off the deck.
+- Covers and lyrics go along with a moved song, as in *Organize music*, and a folder left empty is removed.
 
 ### Choosing the folder
 
