@@ -862,7 +862,11 @@ them into your music:
    a few seconds of it. Drag a split to move it, or choose it and use the arrow keys. **Play** (or
    Space) plays from the line, in the headphones you chose in GZJam. *Split here* starts a new song at
    the line, and *Remove split* joins two songs. The parts drawn lighter are silence, and aren't saved.
-6. Type in the names, or use *Search by name…* to find the album on MusicBrainz. Untick anything you
+6. Trim a song that starts or ends in the wrong place (applause, talking, a count-in): click its row, and
+   drag the small grips at the bottom of the lower picture, one at its start and one at its end. *Play start*
+   and *Play end* play a few seconds just as they'll be saved. *Fade in* and *Fade out* help where the
+   sound can't stop cleanly, in the middle of applause, say. *Reset song* puts it back as GZCrate found it.
+7. Type in the names, or use *Search by name…* to find the album on MusicBrainz. Untick anything you
    don't want, and click **Save**. Each song's comment says it's a recording, and what from.
 
 A recording isn't lost if you close GZCrate, or open GZJam, before saving it: it's there the next time you

@@ -15,6 +15,11 @@ internal sealed record CdTrack(int Number, int Start, int Frames, bool IsAudio)
     public const int FramesPerSecond = 75;
     public const int BytesPerFrame = 2352;
 
+    /// <summary>How long a recording's song fades in and out (#526); a CD's never does.</summary>
+    public int FadeIn { get; init; }
+
+    public int FadeOut { get; init; }
+
     public TimeSpan Length => TimeSpan.FromSeconds((double)Frames / FramesPerSecond);
 }
 

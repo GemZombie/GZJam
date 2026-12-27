@@ -13,7 +13,7 @@ namespace GZCrate.App;
 /// Records a turntable, a cassette deck or what the computer plays (#523), where an album's songs
 /// are: a source and its level first, then Record. Stopped, the recording is split into songs at
 /// the gaps, the splits shown to be moved, and its songs are named and saved as a CD's are
-/// (<see cref="CdView"/>). It makes no sound and records nothing while GZJam is open; a recording
+/// (<see cref="CdView"/>). A song's own start, end and fades can be set too (#526). It makes no sound and records nothing while GZJam is open; a recording
 /// GZJam's opening stops is kept, as is one not saved when GZCrate closes.
 /// </summary>
 public partial class RecordView : UserControl
@@ -22,6 +22,12 @@ public partial class RecordView : UserControl
 
     /// <summary>What the closer look shows, in frames.</summary>
     private const double CloseUp = 20 * Second;
+
+    /// <summary>How much of a song's start or end is played to check it, past its fade.</summary>
+    private const int Check = 5 * Second;
+
+    /// <summary>The fades to choose from, in seconds.</summary>
+    private static readonly int[] FadeTimes = [0, 1, 2, 3, 5, 10];
 
     private SoundRecorder? _recorder;
     private ISoundSources? _sources;
@@ -32,7 +38,9 @@ public partial class RecordView : UserControl
     private CdAlbum? _album;
     private SoundSource? _source;
     private bool _shown, _working, _starting, _saving, _showing, _gzjamOpen, _finding, _refreshing, _closed, _draggingClose;
+    private bool _low;
     private bool _sourceFailed;   // it isn't opened again until the DJ, or plugging it in, says so
+    private int _song;   // the one chosen, for its own tools
     private int _from;   // where the part now being recorded starts, in frames
     private string? _problem;
 
@@ -51,6 +59,28 @@ public partial class RecordView : UserControl
         JoinButton.Click += (_, _) => Join();
         FindButton.Click += (_, _) => FindAgain();
         SilenceCheck.IsCheckedChanged += (_, _) => ShowSilence();
+        StartButton.Click += (_, _) => PlayEdge(new SongEdge(_song, IsEnd: false));
+        EndButton.Click += (_, _) => PlayEdge(new SongEdge(_song, IsEnd: true));
+        UncropButton.Click += (_, _) => Uncrop();
+        foreach (var box in (ComboBox[])[FadeInBox, FadeOutBox])
+        {
+            box.ItemsSource = FadeTimes.Select(t => t == 0 ? "Off" : $"{t} s").ToList();
+            box.SelectedIndex = 0;
+            box.SelectionChanged += (_, _) =>
+            {
+                if (!_showing && box.SelectedIndex >= 0)
+                    Fade(new SongEdge(_song, ReferenceEquals(box, FadeOutBox)), FadeTimes[box.SelectedIndex] * Second);
+            };
+        }
+        SongsPane.SongChosen += song =>
+        {
+            if (_refreshing || song == _song)
+                return;
+            if (_player?.Playing == true)
+                TakeSong(song);   // named while another is heard: that goes on
+            else
+                ChooseEdge(new SongEdge(song, IsEnd: false));
+        };
         foreach (var wave in (SplitWave[])[Whole, Close])
         {
             wave.IsLeftOut = song => _album is { } album && song < album.Songs.Count && !album.Songs[song].Rip;
@@ -60,15 +90,27 @@ public partial class RecordView : UserControl
                 ChooseMark(mark, look: !_draggingClose);
             };
             wave.MarkMoved += (mark, to) => MoveMark(mark, to, look: !_draggingClose);
+            wave.EdgeChosen += edge =>
+            {
+                _draggingClose = true;
+                ChooseEdge(edge, look: false);
+            };
+            wave.EdgeMoved += (edge, to) => MoveEdge(edge, to);
             wave.PlaceChosen += at => ChoosePlace(at, look: !ReferenceEquals(wave, Close));
             wave.Dropped += () =>
             {
                 _draggingClose = false;
-                LookAt(Whole.At);
+                if (Close.ChosenEdge is null)
+                    LookAt(Whole.At);   // an end is dragged a little at a time: the picture stays put
             };
         }
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
-        SizeChanged += (_, e) => Whole.Height = Close.Height = e.NewSize.Height < 620 ? 42 : 76;   // room for the songs in a low window
+        SizeChanged += (_, e) =>
+        {
+            _low = e.NewSize.Height < 620;   // room for the songs in a low window
+            Whole.Height = Close.Height = _low ? 38 : 76;
+            ShowState();
+        };
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
         timer.Tick += (_, _) => Tick();
@@ -393,6 +435,7 @@ public partial class RecordView : UserControl
         if (_album is not null)
             _album.PropertyChanged -= OnAlbumChanged;
         (_sound, _splits, _album, _problem, _from) = (null, null, null, null, 0);
+        (_song, Close.ChosenEdge) = (0, null);
     }
 
     // ───────────── The splits ─────────────
@@ -401,7 +444,8 @@ public partial class RecordView : UserControl
     private CdContents ContentsOf(SongSplits splits, IReadOnlyList<bool> saved)
     {
         int number = 0;
-        return new CdContents(splits.Songs.Select((s, i) => new CdTrack(i >= saved.Count || saved[i] ? ++number : 0, s.Start, s.End - s.Start, true)).ToList()) { Rate = _sound!.Rate };
+        return new CdContents(splits.Songs.Select((s, i) => new CdTrack(i >= saved.Count || saved[i] ? ++number : 0, s.Start, s.End - s.Start, true)
+            { FadeIn = splits.Fades[i].In, FadeOut = splits.Fades[i].Out }).ToList()) { Rate = _sound!.Rate };
     }
 
     private void TakeSplits(int? added = null, int? removed = null)
@@ -447,6 +491,8 @@ public partial class RecordView : UserControl
             return;
         mark = Math.Clamp(mark, 0, splits.Marks.Count - 1);
         Whole.Chosen = Close.Chosen = mark;
+        Close.ChosenEdge = null;
+        TakeSong(Math.Min(mark, splits.Songs.Count - 1));
         GoTo(splits.Marks[mark], look);
     }
 
@@ -462,7 +508,99 @@ public partial class RecordView : UserControl
     internal void ChoosePlace(int at, bool look = true)
     {
         Whole.Chosen = Close.Chosen = -1;
+        Close.ChosenEdge = null;
+        if (_splits is { } splits)
+            TakeSong(Math.Clamp(splits.Marks.Count(m => m <= at) - 1, 0, splits.Songs.Count - 1));
         GoTo(at, look);
+    }
+
+    // ───────────── One song's start, end and fades (#526) ─────────────
+
+    /// <summary>The song the tools under the pictures are for, and its row.</summary>
+    private void TakeSong(int song)
+    {
+        _song = song;
+        SongsPane.ChooseSong(song);
+        ShowWaves();
+    }
+
+    /// <summary>Goes to a song's start or end, and takes hold of it for the arrow keys.</summary>
+    internal void ChooseEdge(SongEdge edge, bool look = true)
+    {
+        if (_splits is not { } splits || edge.Song >= splits.Songs.Count)
+            return;
+        Whole.Chosen = Close.Chosen = -1;
+        Close.ChosenEdge = edge;
+        TakeSong(edge.Song);
+        if (look)
+            LookAt(edge);
+        GoTo(splits.PlaceOf(edge), look: false);
+    }
+
+    internal void MoveEdge(SongEdge edge, int to)
+    {
+        if (!CanChange || edge.Song >= _splits!.Songs.Count)
+            return;
+        _player?.Stop();
+        _splits.MoveEdge(edge, to);
+        SplitsChanged();
+        GoTo(_splits.PlaceOf(edge), look: false);
+    }
+
+    internal void Fade(SongEdge edge, int frames)
+    {
+        if (!CanChange || edge.Song >= _splits!.Songs.Count)
+            return;
+        _player?.Stop();
+        _splits.Fade(edge, frames);
+        SplitsChanged();
+        ChooseEdge(edge);
+    }
+
+    /// <summary>The song as it was found.</summary>
+    internal void Uncrop()
+    {
+        if (!CanChange || _song >= _splits!.Songs.Count || !_splits.IsCropped(_song))
+            return;
+        _player?.Stop();
+        _splits.Uncrop(_song);
+        SplitsChanged();
+        ChooseEdge(new SongEdge(_song, Close.ChosenEdge is { IsEnd: true }));
+    }
+
+    /// <summary>Plays a song's first seconds, or its last, just as they'll be saved, and stops there.</summary>
+    internal void PlayEdge(SongEdge edge)
+    {
+        if (_player is not { } player || _sound is not { } sound || _splits is not { } splits || edge.Song >= splits.Songs.Count || IsRecording || _working || _saving)
+            return;
+        player.Stop();
+        ChooseEdge(edge);
+        if (_gzjamOpen)
+            _problem = NotWhileOpen;
+        else
+        {
+            var (start, end) = splits.Songs[edge.Song];
+            var (fadeIn, fadeOut) = splits.Fades[edge.Song];
+            var song = new CdTrack(0, start, end - start, true) { FadeIn = fadeIn, FadeOut = fadeOut };
+            int most = Math.Min(song.Frames, Check + (edge.IsEnd ? fadeOut : fadeIn));
+            try
+            {
+                _problem = player.Play(sound.Part(song, edge.IsEnd, most), sound.Rate, TimeSpan.FromSeconds((double)(edge.IsEnd ? end - most : start) / Second));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                _problem = $"The recording can't be read: {e.Message.TrimEnd('.')}.";
+            }
+        }
+        ShowState();
+    }
+
+    /// <summary>The closer look at a song's start or end: more of the song than of what's beside it.</summary>
+    private void LookAt(SongEdge edge)
+    {
+        double at = _splits!.PlaceOf(edge), from = at - CloseUp * (edge.IsEnd ? 0.8 : 0.2);
+        Close.View = (from, from + CloseUp);
+        ShowWaves();
     }
 
     /// <summary>Goes to a place: it's played from there, at once if it's playing.</summary>
@@ -507,7 +645,7 @@ public partial class RecordView : UserControl
     {
         if (!CanChange || _sound is not { } sound)
             return;
-        _splits = new SongSplits(sound.Levels(), sound.Joins) { Trims = SilenceCheck.IsChecked == true };
+        _splits!.FindAgain(sound.Joins);
         SplitsChanged();
         ChooseMark(0);
     }
@@ -524,6 +662,8 @@ public partial class RecordView : UserControl
         SplitsChanged();
     }
 
+    private const string NotWhileOpen = "Close GZJam to listen here: while it's open, the sound is its own.";
+
     internal void PlayOrStop()
     {
         if (_player is not { } player || _sound is not { } sound || IsRecording || _working)
@@ -531,8 +671,13 @@ public partial class RecordView : UserControl
         _problem = null;
         if (player.Playing)
             player.Stop();
+        else if (Close.ChosenEdge is { IsEnd: true } end)
+        {
+            PlayEdge(end);   // from there on is what isn't saved
+            return;
+        }
         else if (_gzjamOpen)
-            _problem = "Close GZJam to listen here: while it's open, the sound is its own.";
+            _problem = NotWhileOpen;
         else
         {
             if (Whole.At >= sound.Frames - Second / 2)
@@ -555,6 +700,13 @@ public partial class RecordView : UserControl
             case Key.Space when e.Source is SplitWave or Button { Name: nameof(PlayButton) }: PlayOrStop(); break;
             case Key.Left or Key.Right when wave:
                 step = e.Key == Key.Left ? -step : step;
+                if (Close.ChosenEdge is { } edge)
+                {
+                    MoveEdge(edge, _splits!.PlaceOf(edge) + step);
+                    if (Whole.At < Close.View.From || Whole.At > Close.View.To)
+                        LookAt(edge);
+                    break;
+                }
                 if (Whole.Chosen >= 0)
                     MoveMark(Whole.Chosen, _splits!.Marks[Whole.Chosen] + step);
                 else
@@ -653,12 +805,30 @@ public partial class RecordView : UserControl
         SplitButton.IsEnabled = CanChange && _splits!.CanSplit((int)Whole.At);
         JoinButton.IsEnabled = CanChange && _splits!.IsSplit(Whole.Chosen);
         FindButton.IsEnabled = SilenceCheck.IsEnabled = CanChange;
+        ShowSong();
 
         static string At(double frames)
         {
             var at = TimeSpan.FromSeconds(frames / Second);
             return string.Create(CultureInfo.CurrentCulture, $"{(int)at.TotalMinutes}:{at.Seconds:00}{CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator}{at.Milliseconds / 100}");
         }
+    }
+
+    /// <summary>The tools of the song chosen; one left out has nothing to set.</summary>
+    private void ShowSong()
+    {
+        if (_splits is not { } splits || _song >= splits.Songs.Count)
+            return;
+        SongText.Text = $"Song {_song + 1}";
+        bool saved = _album is not { } album || _song >= album.Songs.Count || album.Songs[_song].Rip;
+        StartButton.IsEnabled = EndButton.IsEnabled = saved && !_working && !_saving;
+        FadeInBox.IsEnabled = FadeOutBox.IsEnabled = saved && CanChange;
+        UncropButton.IsEnabled = saved && CanChange && splits.IsCropped(_song);
+        bool showing = _showing;
+        _showing = true;
+        FadeInBox.SelectedIndex = Array.IndexOf(FadeTimes, splits.FadeOf(new SongEdge(_song, IsEnd: false)) / Second);
+        FadeOutBox.SelectedIndex = Array.IndexOf(FadeTimes, splits.FadeOf(new SongEdge(_song, IsEnd: true)) / Second);
+        _showing = showing;
     }
 
     private void ShowState()
@@ -677,7 +847,7 @@ public partial class RecordView : UserControl
         NewButton.IsVisible = done;
         NewButton.IsEnabled = !_working && !_saving;
         Waves.IsVisible = _sound is not null;
-        Close.IsVisible = SplitTools.IsVisible = done && _splits is not null;
+        Close.IsVisible = SplitTools.IsVisible = SongTools.IsVisible = done && _splits is not null;
         PlayButton.Content = _player?.Playing == true ? "Stop" : "Play";
         PlayButton.IsEnabled = !_working && !_saving;
         SongsPane.IsVisible = done && _album is not null;
@@ -686,6 +856,7 @@ public partial class RecordView : UserControl
         HelpText.Text = HelpFor(recording);
         var (said, trouble) = Say(recording, done);
         StateText.Text = said;
+        StateText.IsVisible = trouble || !_low || !done || _working || _sound!.IsSaved;
         StateText.Foreground = this.TryFindResource(trouble ? "ProblemBrush" : "MutedBrush", ActualThemeVariant, out var brush) ? brush as IBrush : null;
         ShowWaves();
     }
@@ -709,7 +880,7 @@ public partial class RecordView : UserControl
             return (GZJamIsOpen, true);
         if (done)
             return (_sound!.IsSaved ? "Saved. Record more, or start a new recording."
-                : "Drag a split to move it and press Play to hear it, then name the songs and save them.", false);
+                : "Drag a split, or a song's start or end below, and play it to check. Then name the songs and save them.", false);
         if (_recorder?.Source is not { } source)
             return (SourceBox.ItemsSource is IReadOnlyList<SoundSource> { Count: 0 } ? "There's nothing to record from: plug in a turntable, a cassette deck or a mixer, by USB or into the line input."
                 : "Choose what to record.", false);

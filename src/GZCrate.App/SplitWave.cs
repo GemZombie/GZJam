@@ -9,8 +9,9 @@ namespace GZCrate.App;
 
 /// <summary>
 /// A recording drawn (#523), with a line for each mark: its start, each split, numbered with the
-/// song after it, and its end. All of it, or a few seconds of it to put a split just right. A mark
-/// is dragged by the mouse or a finger; anywhere else moves the place to play from.
+/// song after it, and its end. All of it, or a few seconds of it to put a split just right, where
+/// each song's own start and end have a grip at the bottom too (#526). A mark or a grip is dragged
+/// by the mouse or a finger; anywhere else moves the place to play from.
 /// </summary>
 internal sealed class SplitWave : Control
 {
@@ -20,7 +21,11 @@ internal sealed class SplitWave : Control
     private const double Flag = 15;   // the strip above the wave, with the marks' numbers
 
     private readonly Lazy<Cursor> _moves = new(() => new Cursor(StandardCursorType.SizeWestEast));
+    /// <summary>The grips on a song's start and end: into the song, so those of two songs that touch are side by side.</summary>
+    private const double GripWide = 11, GripTall = 18;
+
     private int _dragged = -1;
+    private SongEdge? _draggedEdge;
     private double _grabbedAt;
 
     public SplitWave()
@@ -47,11 +52,23 @@ internal sealed class SplitWave : Control
     /// <summary>The mark chosen; -1 for none.</summary>
     public int Chosen { get; set; } = -1;
 
+    /// <summary>Each song's start and end can be taken hold of: in the closer look.</summary>
+    public bool HasEdges { get; set; }
+
+    /// <summary>The song's start or end chosen; null for none.</summary>
+    public SongEdge? ChosenEdge { get; set; }
+
     /// <summary>A mark was taken hold of.</summary>
     public event Action<int>? MarkChosen;
 
     /// <summary>A mark is dragged to a frame.</summary>
     public event Action<int, int>? MarkMoved;
+
+    /// <summary>A song's start or end was taken hold of.</summary>
+    public event Action<SongEdge>? EdgeChosen;
+
+    /// <summary>A song's start or end is dragged to a frame.</summary>
+    public event Action<SongEdge, int>? EdgeMoved;
 
     /// <summary>Somewhere else was clicked.</summary>
     public event Action<int>? PlaceChosen;
@@ -85,14 +102,24 @@ internal sealed class SplitWave : Control
             if (frame < 0 || frame > sound.Frames)
                 continue;
             bool saved = true;
+            double fade = 1;
             if (Splits is { } splits)
             {
                 while (song < splits.Songs.Count && splits.Songs[song].End <= frame)
                     song++;
                 saved = song < splits.Songs.Count && splits.Songs[song].Start <= frame && !IsLeftOut(song);
+                if (saved)
+                {
+                    var (start, end) = splits.Songs[song];
+                    var (fadeIn, fadeOut) = splits.Fades[song];
+                    fade = SongFade.At(frame - start, end - start, fadeIn, fadeOut);
+                }
             }
             double half = Math.Max(0.5, peaks[x] / top * tall);
-            context.FillRectangle(saved ? kept : left, new Rect(x, middle - half, 1, half * 2));
+            if (!saved || fade < 1)
+                context.FillRectangle(left, new Rect(x, middle - half, 1, half * 2));   // under a fade: what it takes away
+            if (saved)
+                context.FillRectangle(kept, new Rect(x, middle - Math.Max(0.5, half * fade), 1, Math.Max(1, half * fade * 2)));
         }
 
         if (Splits is not { } marks)
@@ -117,6 +144,60 @@ internal sealed class SplitWave : Control
             context.FillRectangle(line, flag);
             context.DrawText(words, new Point(flag.X + 4, (Flag - 1 - words.Height) / 2));
         }
+        if (!HasEdges)
+            return;
+        for (int i = 0; i < marks.Songs.Count; i++)
+        {
+            if (IsLeftOut(i))
+                continue;
+            foreach (bool isEnd in (bool[])[false, true])
+            {
+                var edge = new SongEdge(i, isEnd);
+                var grip = GripOf(edge);
+                if (grip.Right < 0 || grip.X > Bounds.Width)
+                    continue;
+                var color = edge == ChosenEdge ? changed : text;
+                double wide = edge == ChosenEdge ? 2 : 1;
+                context.FillRectangle(color, new Rect(isEnd ? grip.Right - wide : grip.X, Flag, wide, Bounds.Height - Flag));
+                context.FillRectangle(color, grip);
+                foreach (double line in (double[])[4, 7])   // ridges, as on a thing to pull
+                    context.FillRectangle(Brush("FieldBrush"), new Rect(grip.X + line - (isEnd ? 0.5 : 0), grip.Y + 5, 1, GripTall - 10));
+            }
+        }
+    }
+
+    /// <summary>Where a song's start or end is taken hold of.</summary>
+    internal Rect GripOf(SongEdge edge)
+    {
+        double x = Math.Round(XOf(Splits!.PlaceOf(edge)));
+        return new Rect(edge.IsEnd ? x - GripWide : x, Bounds.Height - GripTall, GripWide, GripTall);
+    }
+
+    /// <summary>
+    /// The song's start or end within reach of a place, the nearest; null for none. Its grip counts
+    /// before a split, and its line above that only where no split is as near.
+    /// </summary>
+    internal SongEdge? EdgeAt(Point point)
+    {
+        if (!HasEdges || Splits is not { } splits || point.Y < Flag)
+            return null;
+        bool low = point.Y >= Bounds.Height - GripTall - 6;
+        SongEdge? nearest = null;
+        double best = low ? Near : Near / 2;
+        for (int i = 0; i < splits.Songs.Count; i++)
+        {
+            if (IsLeftOut(i))
+                continue;
+            foreach (bool isEnd in (bool[])[false, true])
+            {
+                var edge = new SongEdge(i, isEnd);
+                var grip = GripOf(edge);
+                double away = low ? Math.Max(0, Math.Max(grip.X - point.X, point.X - grip.Right)) : Math.Abs(point.X - XOf(splits.PlaceOf(edge)));
+                if (away < best)
+                    (nearest, best) = (edge, away);
+            }
+        }
+        return nearest is null || low || MarkAt(point) is not (>= 0 and var mark) || Math.Abs(point.X - XOf(splits.Marks[mark])) > best ? nearest : null;
     }
 
     /// <summary>The mark within reach of a place, the nearest; -1 for none. Its number counts as it.</summary>
@@ -147,7 +228,13 @@ internal sealed class SplitWave : Control
         e.Pointer.Capture(this);
         e.Handled = true;
         int mark = MarkAt(point);
-        if (mark >= 0)
+        if (EdgeAt(point) is { } edge)
+        {
+            _draggedEdge = edge;
+            _grabbedAt = point.X - XOf(Splits.PlaceOf(edge));
+            EdgeChosen?.Invoke(edge);
+        }
+        else if (mark >= 0)
         {
             _dragged = mark;
             _grabbedAt = point.X - XOf(Splits.Marks[mark]);   // it moves with the pointer, never to it
@@ -168,7 +255,14 @@ internal sealed class SplitWave : Control
                 MarkMoved?.Invoke(_dragged, (int)Math.Round(FrameOf(x)));
             return;
         }
-        Cursor = MarkAt(point) >= 0 ? _moves.Value : null;
+        if (_draggedEdge is { } edge && e.Pointer.Captured == this)
+        {
+            double x = point.X - _grabbedAt;
+            if (Splits is { } splits && edge.Song < splits.Songs.Count && Math.Abs(x - XOf(splits.PlaceOf(edge))) >= 1)
+                EdgeMoved?.Invoke(edge, (int)Math.Round(FrameOf(x)));
+            return;
+        }
+        Cursor = MarkAt(point) >= 0 || EdgeAt(point) is not null ? _moves.Value : null;
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -180,9 +274,9 @@ internal sealed class SplitWave : Control
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        if (_dragged < 0)
+        if (_dragged < 0 && _draggedEdge is null)
             return;
-        _dragged = -1;
+        (_dragged, _draggedEdge) = (-1, null);
         Dropped?.Invoke();
     }
 }

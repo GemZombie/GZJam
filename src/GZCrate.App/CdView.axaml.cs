@@ -62,6 +62,16 @@ public partial class CdView : UserControl
         CoverCheck.IsCheckedChanged += (_, _) => ShowPlan();
         FolderButton.Click += async (_, _) => await ChooseFolderAsync();
         RipButton.Click += (_, _) => Rip();
+        SongGrid.SelectionChanged += (_, _) =>
+        {
+            if (!_showing && SongGrid.SelectedIndex >= 0)
+                SongChosen?.Invoke(SongGrid.SelectedIndex);
+        };
+        SongGrid.AddHandler(GotFocusEvent, (_, e) =>
+        {
+            if (e.Source is TextBox { DataContext: CdSong song })
+                SongGrid.SelectedItem = song;   // typing its name chooses it
+        }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         // In a column's header, so not a field of this class.
         _all = SongGrid.Columns[0].Header as CheckBox;
         if (_all is not null)
@@ -87,6 +97,18 @@ public partial class CdView : UserControl
 
     /// <summary>Shows the search window; the main window sets it, tests answer it.</summary>
     internal Func<LookupWindow, Task<LookupChoice?>> ShowLookup { get; set; } = _ => Task.FromResult<LookupChoice?>(null);
+
+    /// <summary>The DJ went to a song's row.</summary>
+    internal event Action<int>? SongChosen;
+
+    /// <summary>Marks a song's row as the one chosen, without saying so.</summary>
+    internal void ChooseSong(int song)
+    {
+        bool showing = _showing;
+        _showing = true;
+        SongGrid.SelectedIndex = song;
+        _showing = showing;
+    }
 
     /// <summary>Rip was pressed.</summary>
     internal event Action<RipOrder>? RipAsked;

@@ -243,8 +243,18 @@ internal sealed class RecordedSound : IDisposable
     /// <summary>The loudest sample in all of it.</summary>
     public float Peak { get { lock (_lock) return _seconds.Count == 0 ? 0 : _seconds.Max(); } }
 
-    /// <summary>Its sound from a frame on, <paramref name="frames"/> of it, as a song is saved.</summary>
-    public ICdTrackReader Read(int start, int frames) => new Reader(this, start, Math.Min(frames, Frames - start));
+    /// <summary>Its sound from a frame on, <paramref name="frames"/> of it, as a song is saved, with the fades it has.</summary>
+    public ICdTrackReader Read(int start, int frames, int fadeIn = 0, int fadeOut = 0) => new Reader(this, start, Math.Min(frames, Frames - start), fadeIn, fadeOut);
+
+    /// <summary>The first <paramref name="most"/> frames of a song, or its last, just as they're saved: to hear them.</summary>
+    public short[] Part(CdTrack song, bool last, int most)
+    {
+        int skip = last ? Math.Max(0, song.Frames - most) : 0;
+        using var reader = new Reader(this, song.Start, Math.Min(song.Frames, Frames - song.Start), song.FadeIn, song.FadeOut, skip);
+        var sound = new byte[Math.Max(0, Math.Min(song.Frames - skip, most)) * BytesPerFrame];
+        int read = reader.Read(sound, CancellationToken.None);
+        return MemoryMarshal.Cast<byte, short>(sound.AsSpan(0, read)).ToArray();
+    }
 
     /// <summary>It goes when it's closed: its songs are saved, or the DJ doesn't want it.</summary>
     public void Delete() => _delete = true;
@@ -269,19 +279,20 @@ internal sealed class RecordedSound : IDisposable
     }
 
     /// <summary>
-    /// A song's sound. Its first and last frame fade, so one cut in the hiss between songs, or in
-    /// the middle of the music, doesn't start or end with a click.
+    /// A song's sound. Its first and last frame always fade, so one cut in the hiss between songs, or in
+    /// the middle of the music, doesn't start or end with a click; longer where the DJ says so.
     /// </summary>
     private sealed class Reader : ICdTrackReader
     {
         private readonly FileStream _from;
-        private readonly int _bytes, _frames;
+        private readonly int _bytes, _frames, _fadeIn, _fadeOut;
         private int _read;
 
-        public Reader(RecordedSound sound, int start, int frames)
+        public Reader(RecordedSound sound, int start, int frames, int fadeIn, int fadeOut, int skip = 0)
         {
-            (_bytes, _frames) = (sound.BytesPerFrame, frames);
-            _from = new FileStream(sound.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16) { Position = Header + (long)start * _bytes };
+            (_bytes, _frames, _read) = (sound.BytesPerFrame, frames, skip);
+            (_fadeIn, _fadeOut) = (Math.Max(1, fadeIn), Math.Max(1, fadeOut));
+            _from = new FileStream(sound.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16) { Position = Header + (long)(start + skip) * _bytes };
         }
 
         public int Unreadable => 0;
@@ -292,22 +303,19 @@ internal sealed class RecordedSound : IDisposable
             stop.ThrowIfCancellationRequested();
             int frames = Math.Min(_frames - _read, buffer.Length / _bytes);
             _from.ReadExactly(buffer, 0, frames * _bytes);
-            if (_read == 0 && frames > 0)
-                Fade(buffer.AsSpan(0, _bytes), up: true);
-            _read += frames;
-            if (_read == _frames && frames > 0)
-                Fade(buffer.AsSpan((frames - 1) * _bytes, _bytes), up: false);
+            for (int i = 0; i < frames; i++, _read++)
+            {
+                if (_read < _fadeIn || _read >= _frames - _fadeOut)
+                    Fade(MemoryMarshal.Cast<byte, short>(buffer.AsSpan(i * _bytes, _bytes)), _read);
+            }
             return frames * _bytes;
         }
 
-        private static void Fade(Span<byte> frame, bool up)
+        private void Fade(Span<short> frame, int at)
         {
-            var sound = MemoryMarshal.Cast<byte, short>(frame);
-            for (int i = 0; i < sound.Length; i++)
-            {
-                double part = (i / 2 + 0.5) / (sound.Length / 2);
-                sound[i] = (short)Math.Round(sound[i] * (up ? part : 1 - part));
-            }
+            double samples = frame.Length / 2;
+            for (int i = 0; i < frame.Length; i++)
+                frame[i] = (short)Math.Round(frame[i] * SongFade.At(at + (i / 2 + 0.5) / samples, _frames, _fadeIn, _fadeOut));
         }
 
         public void Dispose() => _from.Dispose();
@@ -324,7 +332,7 @@ internal sealed class RecordingDrive(RecordedSound sound) : ICdDrive
 
     public string Name => "Recording";
     public CdContents? Read() => Contents;
-    public ICdTrackReader Open(CdTrack track) => Sound.Read(track.Start, track.Frames);
+    public ICdTrackReader Open(CdTrack track) => Sound.Read(track.Start, track.Frames, track.FadeIn, track.FadeOut);
     public void Release() { }
     public void Eject() { }
 }
