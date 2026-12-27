@@ -788,6 +788,14 @@ public sealed partial class LibraryDatabase
             ALTER TABLE itunes_songs ADD COLUMN year INTEGER;
             ALTER TABLE itunes_songs ADD COLUMN named INTEGER NOT NULL DEFAULT 0;
             """,
+
+        // 41: Where a night was played (#457), the name of a venue in Settings, and who played each
+        // song (#458): on the song, since the DJ can change partway through a night. Null: not said.
+        // Only adds.
+        """
+            ALTER TABLE sessions ADD COLUMN venue TEXT;
+            ALTER TABLE plays ADD COLUMN dj TEXT;
+            """,
     ];
 
     /// <summary>
@@ -1176,12 +1184,14 @@ public sealed partial class LibraryDatabase
     /// <paramref name="nearBpm"/> is how far <c>~bpm:</c> reaches either side (a fraction), unless
     /// the search says (<c>~bpm:140/5</c>). <paramref name="notInRoots"/>: music folders left out
     /// (the servers' downloads folder, searching My music, #318). <paramref name="onlyITunes"/>: only
-    /// the songs iTunes or Music has (#97).
+    /// the songs iTunes or Music has (#97). <paramref name="venue"/>: the venue the DJ is at, for
+    /// <c>played-here:</c> (#457).
     /// </summary>
     public IReadOnlyList<Track> Search(string? text, FolderScope? scope = null, CancellationToken cancellationToken = default,
-        double nearBpm = DefaultNearBpm, long? playlist = null, IReadOnlyCollection<long>? notInRoots = null, bool onlyITunes = false)
+        double nearBpm = DefaultNearBpm, long? playlist = null, IReadOnlyCollection<long>? notInRoots = null, bool onlyITunes = false,
+        string? venue = null)
     {
-        var query = SearchQuery.Parse(text, nearBpm: nearBpm, tagKeys: TagKeys(text));
+        var query = SearchQuery.Parse(text, nearBpm: nearBpm, tagKeys: TagKeys(text), venue: venue);
 
         // Within a playlist: its songs in its order, one row per entry (a song can be in it twice).
         var sql = new StringBuilder(playlist is null

@@ -83,11 +83,19 @@ public sealed partial class RoomEqViewModel : ObservableObject
         }
     }
 
-    /// <summary>Says which venue is loaded as GZJam starts, so last week's room doesn't follow you unnoticed.</summary>
+    /// <summary>
+    /// Says which venue is loaded as GZJam starts, and whose name the songs get (#458), so last
+    /// week's room or DJ doesn't follow you unnoticed.
+    /// </summary>
     internal void Announce()
     {
+        var says = new List<string>();
         if (Current is { } venue)
-            _owner.ShowNotice(venue.Eq.IsFlat ? $"Venue: {venue.Name}" : $"Venue: {venue.Name}, its room EQ on the speakers", seconds: 6);
+            says.Add(venue.Eq.IsFlat ? $"Venue: {venue.Name}" : $"Venue: {venue.Name}, its room EQ on the speakers");
+        if (_settings.Dj is { } dj)
+            says.Add($"DJ: {dj}");
+        if (says.Count > 0)
+            _owner.ShowNotice(string.Join(" · ", says), seconds: 6);
     }
 
     /// <summary>A new venue, flat to start, and loaded. Null if the name is empty or taken.</summary>
@@ -117,8 +125,10 @@ public sealed partial class RoomEqViewModel : ObservableObject
             return false;
         }
         Log.Info($"Room EQ: venue \"{venue.Name}\" renamed \"{name}\"");
+        string before = venue.Name;
         venue.Name = name;
         _settings.Venue = name;
+        _owner.VenueRenamed(before, name);
         Apply();
         return true;
     }
@@ -144,6 +154,7 @@ public sealed partial class RoomEqViewModel : ObservableObject
         ShownView = Eq.View;
         Apply();
         _owner.SoundSettingsChanged(targetBefore);
+        _owner.VenueChosen();
     }
 
     // ───────────── The venue's mono and loudness target (#440) ─────────────

@@ -6,9 +6,13 @@ using GZJam.Library;
 namespace GZJam.App.ViewModels;
 
 /// <summary>A song in the history list.</summary>
-public sealed class PlayItem(PlayRecord record, Track track, int number)
+public sealed partial class PlayItem(PlayRecord record, Track track, int number) : ObservableObject
 {
-    public PlayRecord Record { get; } = record;
+    public PlayRecord Record { get; internal set; } = record;
+
+    /// <summary>Whose songs start here (#458): their name, above the row; null within a DJ's set.</summary>
+    [ObservableProperty]
+    public partial string? DjHeading { get; set; }
 
     /// <summary>The library's track if it's still there (so it can be shown in the folder tree), else one rebuilt from the record.</summary>
     public Track Track { get; } = track;
@@ -39,9 +43,12 @@ public sealed partial class HistoryViewModel : ObservableObject
     private readonly LibraryDatabase _database;
     private PlaySession? _current;
 
-    public HistoryViewModel(LibraryDatabase database)
+    private readonly AppSettings _settings;
+
+    public HistoryViewModel(LibraryDatabase database, AppSettings? settings = null)
     {
         _database = database;
+        _settings = settings ?? new AppSettings();
         Reload();
         LoadTonight();
     }
@@ -109,7 +116,155 @@ public sealed partial class HistoryViewModel : ObservableObject
         if (SelectedSession?.Session is not { } session)
             return null;
         var plays = _database.GetPlays(session.Id);
-        return (SetList.FileName(session, plays), SetList.Text(session, plays, CultureInfo.CurrentCulture), SetList.Csv(plays));
+        return (SetList.FileName(session, plays), SetList.Text(session, plays, CultureInfo.CurrentCulture), SetList.Csv(session, plays));
+    }
+
+    // ───────────── Where: the session's venue (#457) ─────────────
+
+    /// <summary>The DJ chose a venue since the last song was recorded: the night is there, whatever it said before.</summary>
+    private bool _venueChosen;
+
+    /// <summary>The DJ said in History where tonight is: it stays, until they choose another venue.</summary>
+    private bool _venueSetHere;
+
+    /// <summary>The DJ chose a venue (or none) in the room EQ: tonight's is that one, from the next song the room hears.</summary>
+    internal void VenueChosen() => (_venueChosen, _venueSetHere) = (true, false);
+
+    /// <summary>
+    /// Tonight's venue is the one loaded as its latest song was played, for the whole night: a DJ
+    /// who finds last week's venue still loaded, three songs in, puts them all right by choosing.
+    /// </summary>
+    private void KeepVenue()
+    {
+        string? venue = _settings.LoadedVenue?.Name;
+        bool follow = _venueChosen || (_current!.Venue is null && !_venueSetHere);
+        _venueChosen = false;
+        if (!follow || _current!.Venue == venue)
+            return;
+        _database.SetSessionVenue(_current.Id, venue);
+        _current = _current with { Venue = venue };
+        Log.Info($"History: session {_current.Id} is at {(venue is null ? "no venue" : $"\"{venue}\"")}");
+        VenueNightsChanged?.Invoke();
+    }
+
+    /// <summary>Which nights were at which venue changed: a search for songs played here may find others.</summary>
+    public event Action? VenueNightsChanged;
+
+    /// <summary>The selected session's venue, or null.</summary>
+    public string? SelectedVenue => SelectedSession?.Session?.Venue;
+
+    /// <summary>Whether the venue has a line of its own: a past night with no name has it in the drop-down already.</summary>
+    public bool ShowsVenue => SelectedVenue is not null && (SelectedName is not null || ShowingCurrent);
+
+    /// <summary>The venues a night can be put at: the DJ's own, and any History has.</summary>
+    public IReadOnlyList<string> Venues => _settings.Venues.Select(v => v.Name).Concat(_database.GetSessionVenues())
+        .Distinct(StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    /// <summary>The venues with nights in History, to show one's alone.</summary>
+    public IReadOnlyList<string> VenuesWithNights => _database.GetSessionVenues();
+
+    /// <summary>Says where the selected session was (null: no venue).</summary>
+    public void SetSelectedVenue(string? venue)
+    {
+        if (SelectedSession?.Session is not { } session)
+            return;
+        _database.SetSessionVenue(session.Id, venue);
+        if (session.Id == _current?.Id)
+        {
+            _current = _current with { Venue = venue };
+            (_venueChosen, _venueSetHere) = (false, true);
+        }
+        Log.Info($"History: session {session.Id} set to {(venue is null ? "no venue" : $"\"{venue}\"")}");
+        Reload(keepCurrentSelected: false);
+        VenueNightsChanged?.Invoke();
+    }
+
+    /// <summary>A venue has a new name: its nights go by it too.</summary>
+    internal void VenueRenamed(string from, string to)
+    {
+        _database.RenameSessionVenue(from, to);
+        if (string.Equals(_current?.Venue, from, StringComparison.OrdinalIgnoreCase))
+            _current = _current! with { Venue = to };
+        if (string.Equals(OnlyVenue, from, StringComparison.OrdinalIgnoreCase))
+            OnlyVenue = to;   // reads the sessions again
+        else
+            Reload();
+    }
+
+    /// <summary>Only this venue's nights are listed (tonight's session always is); null for all of them.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOneVenue))]
+    [NotifyPropertyChangedFor(nameof(OnlyVenueText))]
+    public partial string? OnlyVenue { get; set; }
+
+    public bool IsOneVenue => OnlyVenue is not null;
+
+    public string OnlyVenueText => $"Only nights at {OnlyVenue}";
+
+    partial void OnOnlyVenueChanged(string? value)
+    {
+        Reload();
+        // The night on screen isn't one of the venue's: its latest one instead.
+        if (value is not null && !IsAt(SelectedSession?.Session, value)
+            && Sessions.FirstOrDefault(s => IsAt(s.Session, value)) is { } latest)
+            SelectedSession = latest;
+    }
+
+    private static bool IsAt(PlaySession? session, string venue) => string.Equals(session?.Venue, venue, StringComparison.OrdinalIgnoreCase);
+
+    // ───────────── Who: a DJ's name on each song (#458) ─────────────
+
+    /// <summary>Who's playing now, or null: the songs the room hears from here on have this name.</summary>
+    public string? Dj => _settings.Dj;
+
+    public string DjText => $"DJ: {Dj}";
+
+    /// <summary>Whether to show who's playing: once a name is used, beside tonight's session.</summary>
+    public bool ShowsDj => Dj is not null && ShowingCurrent;
+
+    /// <summary>The names used before, to choose from.</summary>
+    public IReadOnlyList<string> Djs => _database.GetDjs().Concat(Dj is { } now ? [now] : [])
+        .Distinct(StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    /// <summary>A name typed again in other capitals is the same DJ: the name as used before.</summary>
+    private string? AsUsedBefore(string? name) => string.IsNullOrWhiteSpace(name) ? null
+        : Djs.FirstOrDefault(d => d.Equals(name.Trim(), StringComparison.CurrentCultureIgnoreCase)) ?? name.Trim();
+
+    /// <summary>Another DJ takes over (null: no name). The songs already in History keep the name they have.</summary>
+    public void SetDj(string? name)
+    {
+        _settings.Dj = AsUsedBefore(name);
+        Log.Info($"History: DJ {(Dj is null ? "not named" : $"\"{Dj}\"")}");
+        DjChanged();
+    }
+
+    private void DjChanged()
+    {
+        OnPropertyChanged(nameof(Dj));
+        OnPropertyChanged(nameof(DjText));
+        OnPropertyChanged(nameof(ShowsDj));
+    }
+
+    /// <summary>Who played these songs of the session on screen (null: no name).</summary>
+    public void SetPlayedBy(IReadOnlyList<PlayItem> plays, string? name)
+    {
+        name = AsUsedBefore(name);
+        _database.SetPlaysDj(plays.Select(p => p.Record.Id), name);
+        foreach (PlayItem play in plays)
+            play.Record = play.Record with { Dj = name };
+        Log.Info($"History: {plays.Count} songs played by {name ?? "no name"}");
+        ShowDjs();
+    }
+
+    /// <summary>Each DJ's name above their first song. A night with no names has none.</summary>
+    private void ShowDjs()
+    {
+        bool named = Plays.Any(p => p.Record.Dj is not null);
+        for (int i = 0; i < Plays.Count; i++)
+        {
+            string? dj = Plays[i].Record.Dj;
+            Plays[i].DjHeading = named && (i == 0 || dj != Plays[i - 1].Record.Dj) ? dj ?? SetList.NoDj : null;
+        }
     }
 
     /// <summary>A session was deleted; true if it was tonight's.</summary>
@@ -136,6 +291,8 @@ public sealed partial class HistoryViewModel : ObservableObject
     }
 
     /// <summary>Whether the selected session is the one being recorded into now.</summary>
+    public bool IsShowingTonight => ShowingCurrent;
+
     private bool ShowingCurrent => SelectedSession is { } s && (s.Session is null || s.Session.Id == _current?.Id);
 
     /// <summary>Records a song the room heard. Starts (or continues) the session on the first one.</summary>
@@ -144,7 +301,8 @@ public sealed partial class HistoryViewModel : ObservableObject
         bool wasShowingCurrent = ShowingCurrent;
         long? showing = wasShowingCurrent ? _current?.Id : null;
         _current ??= _database.StartOrContinueSession(playedUtc, ContinueWithin);
-        PlayRecord record = _database.AddPlay(_current.Id, track, playedUtc, deck, tempoPercent, duration);
+        KeepVenue();
+        PlayRecord record = _database.AddPlay(_current.Id, track, playedUtc, deck, tempoPercent, duration, Dj);
         Log.Info($"History: \"{record.DisplayTitle}\" ({track.Path})");
         if (_tonightSession == _current.Id && (Tonight.Count == 0 || Tonight[^1].Record.PlayedUtc <= record.PlayedUtc))
             Tonight.Add(new PlayItem(record, _database.FindTrack(record.Path) ?? record.ToTrack(), Tonight.Count + 1));
@@ -166,6 +324,7 @@ public sealed partial class HistoryViewModel : ObservableObject
                 _keepPlays = false;
             }
             Plays.Add(new PlayItem(record, _database.FindTrack(record.Path) ?? record.ToTrack(), Plays.Count + 1));
+            ShowDjs();
             OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(Summary));
             return;
@@ -194,7 +353,8 @@ public sealed partial class HistoryViewModel : ObservableObject
         Sessions.Clear();
         if (_current is null)
             Sessions.Add(new SessionChoice(null, "This session"));
-        foreach (PlaySession session in sessions.Where(s => s.PlayCount > 0))
+        foreach (PlaySession session in sessions.Where(s => s.PlayCount > 0
+                     && (OnlyVenue is not { } only || s.Id == _current?.Id || IsAt(s, only))))
             Sessions.Add(new SessionChoice(session, Label(session)));
 
         int loaded = _playsLoaded;
@@ -211,7 +371,7 @@ public sealed partial class HistoryViewModel : ObservableObject
         string songs = $"{session.PlayCount} {(session.PlayCount == 1 ? "song" : "songs")}";
         if (session.Name is { } name)
             return $"{name} · {local.ToString("MMM d", CultureInfo.CurrentCulture)} · {songs}";
-        string when = session.Id == _current?.Id ? "This session" : $"{local.ToString("ddd MMM d, yyyy", CultureInfo.CurrentCulture)} · {local.ToString("t", CultureInfo.CurrentCulture)}";
+        string when = session.Id == _current?.Id ? "This session" : $"{local.ToString("ddd MMM d, yyyy", CultureInfo.CurrentCulture)} · {session.Venue ?? local.ToString("t", CultureInfo.CurrentCulture)}";
         return $"{when} · {songs}";
     }
 
@@ -220,6 +380,10 @@ public sealed partial class HistoryViewModel : ObservableObject
         LoadPlays();
         OnPropertyChanged(nameof(SelectedName));
         OnPropertyChanged(nameof(CanRename));
+        OnPropertyChanged(nameof(SelectedVenue));
+        OnPropertyChanged(nameof(ShowsVenue));
+        OnPropertyChanged(nameof(ShowsDj));
+        OnPropertyChanged(nameof(IsShowingTonight));
     }
 
     private void LoadPlays()
@@ -235,6 +399,7 @@ public sealed partial class HistoryViewModel : ObservableObject
             int n = 0;
             foreach (PlayRecord record in records)
                 Plays.Add(new PlayItem(record, tracks.GetValueOrDefault(record.Path) ?? record.ToTrack(), ++n));
+            ShowDjs();
         }
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(Summary));

@@ -150,6 +150,8 @@ public sealed class HistoryTests : IDisposable
                 DROP TABLE itunes_songs;                      -- added by upgrade 39
                 DROP TABLE itunes_playlists;
                 DROP TABLE itunes_library;
+                ALTER TABLE sessions DROP COLUMN venue;       -- added by upgrade 41
+                ALTER TABLE plays DROP COLUMN dj;
                 PRAGMA user_version = 12;
                 """;
             cmd.ExecuteNonQuery();

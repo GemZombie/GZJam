@@ -46,14 +46,33 @@ public sealed class SetListTests
     }
 
     [Fact]
+    public void The_text_set_list_says_where_it_was_and_who_played()
+    {
+        var session = new PlaySession(7, Local(19, 40), Local(19, 48), 3, TimeSpan.Zero) { Venue = "The Grand Hall" };
+
+        string[] one = SetList.Text(session, [.. Plays.Select(p => p with { Dj = "Ann" })], Us).Split(Environment.NewLine);
+        Assert.Contains(" · The Grand Hall · 3 songs", one[1]);
+        Assert.Equal(["DJ: Ann", ""], one[2..4]);
+        Assert.StartsWith(" 1 ", one[4]);
+
+        // A handover: each DJ's name above their songs, the numbers going on.
+        string[] two = SetList.Text(session, [Plays[0] with { Dj = "Ann" }, Plays[1] with { Dj = "Bob" }, Plays[2] with { Dj = "Bob" }], Us).Split(Environment.NewLine);
+        Assert.Equal(["DJs: Ann, Bob", "", "Ann"], two[2..5]);
+        Assert.StartsWith(" 1 ", two[5]);
+        Assert.Equal(["", "Bob"], two[6..8]);
+        Assert.StartsWith(" 2 ", two[8]);
+        Assert.StartsWith(" 3 ", two[9]);
+    }
+
+    [Fact]
     public void The_csv_has_a_row_per_song_quoting_what_needs_it()
     {
-        string[] rows = SetList.Csv(Plays).Split(Environment.NewLine);
+        string[] rows = SetList.Csv(new PlaySession(7, Local(19, 40), null, 3, TimeSpan.Zero) { Venue = "The Grand Hall" }, [Plays[0] with { Dj = "Ann" }, .. Plays[1..]]).Split(Environment.NewLine);
 
-        Assert.Equal("#,Date,Time,Title,Artist,Album,BPM,Tempo,Length,Deck,File", rows[0]);
-        Assert.Equal("1,2026-10-17,19:42:00,Jumpin' at the Woodside,Count Basie,Count Basie Story,236.4,-1.5%,3:10,1," + Song("Basie", "Woodside.mp3"), rows[1]);
-        Assert.Equal("2,2026-10-17,19:45:00,Track,,,,,3:05,2," + Song("Misc", "03 Track.mp3"), rows[2]);
-        Assert.Equal(@"3,2026-10-17,19:48:00,""Stompin' at the Savoy, """"live"""""",Chick Webb,,191.8,+2.0%,1:02:05,1," + Song("Webb", "Stompin.mp3"), rows[3]);
+        Assert.Equal("#,Date,Time,Title,Artist,Album,BPM,Tempo,Length,Deck,File,DJ,Venue", rows[0]);
+        Assert.Equal("1,2026-10-17,19:42:00,Jumpin' at the Woodside,Count Basie,Count Basie Story,236.4,-1.5%,3:10,1," + Song("Basie", "Woodside.mp3") + ",Ann,The Grand Hall", rows[1]);
+        Assert.Equal("2,2026-10-17,19:45:00,Track,,,,,3:05,2," + Song("Misc", "03 Track.mp3") + ",,The Grand Hall", rows[2]);
+        Assert.Equal(@"3,2026-10-17,19:48:00,""Stompin' at the Savoy, """"live"""""",Chick Webb,,191.8,+2.0%,1:02:05,1," + Song("Webb", "Stompin.mp3") + ",,The Grand Hall", rows[3]);
     }
 
     [Fact]

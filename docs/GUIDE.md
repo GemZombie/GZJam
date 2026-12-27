@@ -551,6 +551,7 @@ they're in as well. *+ New folder* makes one inside the folder selected.
   | `energy:high`, `energy:2-3` | energy |
   | `label:lindy`, `label:none` | labels |
   | `played:7`, `played:never`, `-played:7` | played in the last 7 days, never, or not this week |
+  | `played-here:30`, `played-here:never`, `-played-here:30` | the same, at the venue chosen in the room EQ: what its regulars have heard |
   | `-live` | leave out a word or a filter |
   | `label:balboa OR label:charleston` | either one, words or filters (`OR` in capitals; `jump label:balboa OR label:charleston` is *jump*, and either label) |
 
@@ -1272,6 +1273,15 @@ The **History** tab beside the Queue is the record of every night.
 - **A session is a night:** restarting GZJam within three hours carries on the same one.
 - Pick a night from the drop-down. Its ⋯ menu: *Name this session…* ("Friday Night, Oct 14"),
   *Export set list…* (as text, or a spreadsheet), *Save as playlist…*, *Delete this session…*.
+- **Where it was.** With a venue chosen in the [room EQ](#room-eq-for-each-venue), the night goes into
+  History with its name. Found last week's venue still chosen? Choose the right one, and the next song puts the
+  whole night right. ⋯ › *Venue* changes it for any night, and ⋯ › *Only nights at* lists one
+  venue's nights alone.
+- **Who played,** when several DJs share a laptop. ⋯ › *Who's playing now* › *New name…*, and the songs from
+  there on have that name. The **DJ** key then stays at the top of History: tap it at the handover and choose
+  the next DJ. GZJam remembers the name, and says it when it opens. Each DJ's songs have their name
+  above them, in History and on the set list. To put songs right, select them, then right-click ›
+  *Played by*; for a past night, ⋯ › *Played by* names them all.
 - Songs in History can be previewed, dragged onto a deck or into the queue, or shown in the folder
   tree.
 

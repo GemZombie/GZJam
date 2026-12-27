@@ -546,6 +546,28 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         }
     }
 
+    private string? _venue;
+
+    /// <summary>The venue the DJ is at, where <c>played-here:</c> looks (#457); null for none.</summary>
+    public string? Venue
+    {
+        get => _venue;
+        set
+        {
+            if (value == _venue)
+                return;
+            _venue = value;
+            VenueNightsChanged();
+        }
+    }
+
+    /// <summary>What was played here may have changed: a search for it runs again.</summary>
+    internal void VenueNightsChanged()
+    {
+        if (FieldFilter("played-here") is not null)
+            RunSearch();
+    }
+
     /// <summary>
     /// Songs' tags were edited (#129): the songs change in place in the list, staying where they are
     /// (and selected) until the next search; the suggestions are found again. Retitled as a
@@ -983,6 +1005,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
             onlyITunes = playlist is null;
         }
         double near = NearBpm;
+        string? venue = Venue;
         // All of My music: not the servers' downloads, which are theirs (#318), nor iTunes' own folder (#97).
         IReadOnlyCollection<long>? notIn = playlist is null && scope is null && !onlyITunes ? NotMyMusic : null;
 
@@ -990,9 +1013,9 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         (string Text, int Count)? didYouMean = null;
         Task.Run(() =>
         {
-            var found = _database.Search(text, scope, cancel.Token, near, playlist, notIn, onlyITunes);
+            var found = _database.Search(text, scope, cancel.Token, near, playlist, notIn, onlyITunes, venue);
             if (found.Count == 0)
-                didYouMean = DidYouMeanFor(text, scope, cancel.Token, near, playlist, notIn, onlyITunes);
+                didYouMean = DidYouMeanFor(text, scope, cancel.Token, near, playlist, notIn, onlyITunes, venue);
             return Ready(found, Order, cancel.Token);   // the order now: the DJ may have sorted meanwhile
         }, cancel.Token).ContinueWith(t =>
         {

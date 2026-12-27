@@ -18,7 +18,7 @@ public sealed partial class LibraryViewModel
     ];
 
     /// <summary>The filters the Filter button writes; it shows "on" while one is in the search.</summary>
-    private static readonly string[] MenuFilters = ["energy", "rating", "played", "year"];
+    private static readonly string[] MenuFilters = ["energy", "rating", "played", "played-here", "year"];
 
     private readonly Dictionary<string, IReadOnlyList<ValueCount>> _suggestionValues = new(StringComparer.OrdinalIgnoreCase);
 
@@ -81,7 +81,7 @@ public sealed partial class LibraryViewModel
     /// misspelled, or the corrected search finds nothing either.
     /// </summary>
     private (string Text, int Count)? DidYouMeanFor(string text, FolderScope? scope, CancellationToken cancel, double near, long? playlist,
-        IReadOnlyCollection<long>? notInRoots, bool onlyITunes = false)
+        IReadOnlyCollection<long>? notInRoots, bool onlyITunes = false, string? venue = null)
     {
         if (!HasWords(text))
             return null;
@@ -89,7 +89,7 @@ public sealed partial class LibraryViewModel
         cancel.ThrowIfCancellationRequested();
         if (SearchSpelling.Suggest(text, words) is not { } better)
             return null;
-        int count = _database.Search(better, scope, cancel, near, playlist, notInRoots, onlyITunes).Count;
+        int count = _database.Search(better, scope, cancel, near, playlist, notInRoots, onlyITunes, venue).Count;
         return count > 0 ? (better, count) : null;
     }
 

@@ -40,6 +40,7 @@ public static class SearchSuggestions
         new("rating", "hearts"),
         new("energy", "energy"),
         new("played", "when the room heard it"),
+        new("played-here", "when it was played at your venue"),
     ];
 
     private static readonly Dictionary<string, SearchSuggestion[]> Choices = new(StringComparer.OrdinalIgnoreCase)
@@ -47,6 +48,7 @@ public static class SearchSuggestions
         ["energy"] = [new("high"), new("medium"), new("low"), new("none", "not marked")],
         ["rating"] = [new("yes", "♥"), new("no", "broken heart"), new("none", "not rated")],
         ["played"] = [new("7", "in the last 7 days"), new("30", "in the last 30 days"), new("never"), new("yes", "ever")],
+        ["played-here"] = [new("7", "here in the last 7 days"), new("30", "here in the last 30 days"), new("never", "never here"), new("yes", "ever here")],
     };
 
     private static readonly Dictionary<string, string> Hints = new(StringComparer.OrdinalIgnoreCase)

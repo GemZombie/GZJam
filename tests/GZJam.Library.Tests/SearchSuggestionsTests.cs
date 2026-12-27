@@ -24,9 +24,9 @@ public sealed class SearchSuggestionsTests
     [InlineData("fi", "file:")]
     [InlineData("fo", "folder:")]
     [InlineData("LA", "label:")]
-    [InlineData("-pl", "played:")]
-    public void Filter_names_are_offered_from_two_letters(string typed, string offered) =>
-        Assert.Equal([offered], Texts(typed));
+    [InlineData("-pl", "played:", "played-here:")]
+    public void Filter_names_are_offered_from_two_letters(string typed, params string[] offered) =>
+        Assert.Equal(offered, Texts(typed));
 
     [Theory]
     [InlineData("a")]          // one letter: nearly every word would pop the list up
