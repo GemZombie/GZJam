@@ -217,7 +217,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 **In 2.0,** to try now in
 [2.0.0-beta.3](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.3). 2.0 stays in
-beta until GZCrate has grown up; 1.12 is the release for your nights until then.
+beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is in; 1.12 is the release for your nights until then.
 
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
   a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
@@ -269,22 +269,31 @@ on. Found something? Say so in
 [Discussions](https://github.com/GemZombie/GZJam/discussions) or
 [the Facebook group](https://www.facebook.com/groups/2178840716051629/).
 
-**Next is 2.0**, a big one: GZJam with GZCrate beside it (above, and below), in beta now, and
-out of beta once GZCrate has grown up.
+**Next is 2.0**, a big one, in beta now: GZCrate beside GZJam (above), and more in GZJam itself.
 
-**After that:**
-- [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a
-  laptop plugged straight into a PA with no mixer
-- [Hints for new DJs](https://github.com/GemZombie/GZJam/issues/123), quiet and optional: the same
-  tempo for too long, a repeat, the limiter held on
-- [GZCrate](https://github.com/GemZombie/GZJam/issues/76), a companion app for your collection,
-  beside GZJam, in 2.0: tags, covers and file names fixed an album at a time, CDs ripped straight
-  into your music, then jobs on many songs, and
-  [old recordings cleaned up](https://github.com/GemZombie/GZJam/issues/275).
-  The tag editor, ripping, cleaned and trimmed copies and recording are done (above), for a beta. The jobs on many songs
-  still to come (filing) will be in its Tools menu
-- [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in GZCrate's
-  *Record*, which has it on Windows and Linux (above)
+Still to come in GZJam for 2.0:
+- [Playlists straight from MediaMonkey 5](https://github.com/GemZombie/GZJam/issues/328), with no export, and new ones picked up at the press
+  of a button
+- [Saved searches as smart playlists](https://github.com/GemZombie/GZJam/issues/455): "hearts, 120–140 BPM, not played in 3 months", kept by
+  name and up to date by itself
+- [History by venue](https://github.com/GemZombie/GZJam/issues/457): not played *here* lately, for DJs who play several venues
+- [Who played](https://github.com/GemZombie/GZJam/issues/458): a DJ's name on each night in History, and on the set lists, when several DJs
+  share a laptop
+- [Grouping and Comments from iTunes or Music](https://github.com/GemZombie/GZJam/issues/488), for songs whose files don't have them
+- [Cover art that goes along](https://github.com/GemZombie/GZJam/issues/333) when you move an album in Organize music, with no empty folder
+  left behind
+
+And in GZCrate:
+- [Songs filed into folders by their tags](https://github.com/GemZombie/GZJam/issues/332), a whole collection at once
+- [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)
+
+**After that, 2.1:**
+- [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a laptop plugged straight into a PA with no
+  mixer
+- [One sound card with four outputs](https://github.com/GemZombie/GZJam/issues/536) for both the room and your headphones
+- [The night ahead in the queue](https://github.com/GemZombie/GZJam/issues/269): a tempo curve, and quiet marks for the same artist twice, a
+  big tempo jump, or the same tempo for too long
+- [Songs colored by rules](https://github.com/GemZombie/GZJam/issues/124): BPM ranges, energy, a label, or any search
 
 ## Being considered
 
@@ -292,33 +301,20 @@ Requests and ideas, in no particular order. Each links to its discussion; add a 
 to one you'd use.
 
 **Library**
-- [Saved searches as smart playlists](https://github.com/GemZombie/GZJam/issues/455): "hearts,
-  120–140 BPM, not played in 3 months", kept by name and up to date by itself
-- [Compact library](https://github.com/GemZombie/GZJam/issues/75): see what's still kept for songs
-  that are gone, and clean it up
+- [Compact library](https://github.com/GemZombie/GZJam/issues/75), in GZCrate: see what's still kept for songs that are gone, and clean it up
+- [Folders in Organize music](https://github.com/GemZombie/GZJam/issues/325): made, renamed and moved there, and lists that notice a USB
+  stick by themselves
 - [A recording's condition at a glance](https://github.com/GemZombie/GZJam/issues/274): a grade
   from worn to clean, to choose between versions of a song
 
 **Playing**
-- [History by venue](https://github.com/GemZombie/GZJam/issues/457): not played *here* lately, for
-  DJs who play several venues
-- [Who played](https://github.com/GemZombie/GZJam/issues/458): a DJ's name on each night in History,
-  and on the set lists, when several DJs share a laptop
-- [Color songs by rules](https://github.com/GemZombie/GZJam/issues/124): BPM ranges, energy, a
-  label, or any search
 - [Dance types on songs, for ballroom](https://github.com/GemZombie/GZJam/issues/103): playlists by
   a sequence of dances, or so many of each
-- [The night ahead in the queue](https://github.com/GemZombie/GZJam/issues/269): a tempo curve,
-  and gentle marks for the same artist twice or a big tempo jump
 
 **Elsewhere**
-- [Now playing for the room](https://github.com/GemZombie/GZJam/issues/456): a page dancers open
-  from a QR code, for "what was that song?"
 - [A visiting or remote DJ](https://github.com/GemZombie/GZJam/issues/204): sign in to your own
   library on a borrowed laptop and leave nothing behind, or play a dance from somewhere else, the
   songs sent ahead to a laptop in the room
-- [Two rooms](https://github.com/GemZombie/GZJam/issues/120): two GZJams on the same network, for
-  schools with two floors, either one controlling the other
 - [GZJam in other languages](https://github.com/GemZombie/GZJam/issues/102)
 - [A tablet version](https://github.com/GemZombie/GZJam/issues/16), iPad first
 
@@ -331,6 +327,10 @@ to one you'd use.
   and GZJam aims to stay simple: choosing the right song and playing it well. A controller's own sound card
   works as an output already. If you'd use one with GZJam, say so in
   [Ideas](https://github.com/GemZombie/GZJam/discussions/categories/ideas).
+- **[A now-playing page on dancers' phones](https://github.com/GemZombie/GZJam/issues/456):** venue Wi-Fi often keeps phones and laptops
+  apart. The now-playing screen, on a second monitor or projector, shows the song and the last few.
+- **[Two rooms, one controlling the other](https://github.com/GemZombie/GZJam/issues/120):** too big for how few need it. Playing a dance
+  from somewhere else is still [being considered](https://github.com/GemZombie/GZJam/issues/204).
 
 Everything is tracked in [GitHub issues](https://github.com/GemZombie/GZJam/issues); the reasoning
 behind each decision is in [docs/FEATURES.md](docs/FEATURES.md).
