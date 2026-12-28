@@ -796,6 +796,15 @@ public sealed partial class LibraryDatabase
             ALTER TABLE sessions ADD COLUMN venue TEXT;
             ALTER TABLE plays ADD COLUMN dj TEXT;
             """,
+
+        // 42: iTunes' Grouping and Comments for its songs (#488), given like its names (upgrade 40);
+        // `named`'s bits for them: 32 grouping, 64 comment. The library read before didn't keep them:
+        // its time is forgotten, so GZJam's next start reads it again even unchanged. Only adds.
+        """
+            ALTER TABLE itunes_songs ADD COLUMN grouping TEXT;
+            ALTER TABLE itunes_songs ADD COLUMN comment TEXT;
+            UPDATE itunes_library SET modified_utc = 0;
+            """,
     ];
 
     /// <summary>
@@ -932,6 +941,7 @@ public sealed partial class LibraryDatabase
             p[name] = cmd.Parameters.Add(new SqliteParameter { ParameterName = name });
         cmd.Prepare();
         using var edits = EditsReader.For(c);
+        var written = new List<string>();
 
         foreach (Track t in tracks)
         {
@@ -959,7 +969,9 @@ public sealed partial class LibraryDatabase
             p["$tag_text"].Value = Db(SongTags.SearchText(t.Tags));
             p["$version_key"].Value = Db(SongVersions.Key(t.Title, t.Artist, t.FileName));
             cmd.ExecuteNonQuery();
+            written.Add(t.Path);
         }
+        GiveITunesNames(c, justRead: written);   // these have their files' own tags again: iTunes' where those have none
         tx.Commit();
         ForgetTagNames();
     }

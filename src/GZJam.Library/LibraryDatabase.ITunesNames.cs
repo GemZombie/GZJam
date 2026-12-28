@@ -3,24 +3,45 @@ using Microsoft.Data.Sqlite;
 namespace GZJam.Library;
 
 /// <summary>
-/// iTunes' names for its songs (#97): a file with no tags of its own (a WAV, usually) takes the
-/// title, artist, album, genre and year iTunes or Music keeps for it, into its own row, so it
-/// shows, sorts and is found by them as by tags. Only where the file has none: its own tags win.
+/// iTunes' names for its songs (#97), and its Grouping and Comments (#488): a file with no tags of
+/// its own (a WAV, usually) takes the title, artist, album, genre, year, Grouping and Comments
+/// iTunes or Music keeps for it, into its own row, so it shows, sorts and is found by them as by
+/// tags. Only where the file has none, field by field: its own tags win, and so do the DJ's edits.
 /// </summary>
 public sealed partial class LibraryDatabase
 {
-    private static readonly string[] NameFields = ["title", "artist", "album", "genre", "year"];
+    /// <summary>
+    /// The fields, as <c>tracks</c>, <c>itunes_songs</c> and <see cref="SongFields"/> all name them. <c>named</c> has a
+    /// bit for each, in this order: only ever add at the end.
+    /// </summary>
+    private static readonly string[] NameFields = ["title", "artist", "album", "genre", "year", "grouping", "comment"];
+
+    private static string NameColumns(string table) => string.Join(", ", NameFields.Select(f => $"{table}.{f}"));
+
+    private static object?[] NamesAt(SqliteDataReader r, int first) =>
+        Enumerable.Range(first, NameFields.Length).Select(i => NameAt(r, i)).ToArray();
 
     /// <summary>What iTunes gave each song, as last read: which fields (<c>named</c>'s bits) and what.</summary>
     private static Dictionary<string, (int Named, object?[] Values)> ReadGivenNames(SqliteConnection c)
     {
         var given = new Dictionary<string, (int, object?[])>(StringComparer.Ordinal);
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT path, named, title, artist, album, genre, year FROM itunes_songs WHERE named <> 0;";
+        cmd.CommandText = $"SELECT its.path, its.named, {NameColumns("its")} FROM itunes_songs its WHERE its.named <> 0;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
-            given[r.GetString(0)] = (r.GetInt32(1), [NameAt(r, 2), NameAt(r, 3), NameAt(r, 4), NameAt(r, 5), NameAt(r, 6)]);
+            given[r.GetString(0)] = (r.GetInt32(1), NamesAt(r, 2));
         return given;
+    }
+
+    /// <summary>The fields iTunes has something in for a song, by <see cref="SongFields"/> name.</summary>
+    private static HashSet<string> FieldsITunesHas(SqliteConnection c, string path)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = $"SELECT {NameColumns("its")} FROM itunes_songs its WHERE its.path = $path;";
+        cmd.Parameters.AddWithValue("$path", path);
+        using var r = cmd.ExecuteReader();
+        object?[] its = r.Read() ? NamesAt(r, 0) : [];
+        return NameFields.Zip(its).Where(f => f.Second is not null).Select(f => f.First).ToHashSet(StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -36,64 +57,80 @@ public sealed partial class LibraryDatabase
     }
 
     /// <summary>
-    /// Fills in iTunes' names where a song's file has none (after a scan, which reads the file's own
-    /// again). Returns how many songs changed.
-    /// </summary>
-    public int GiveITunesNames()
-    {
-        using var c = Open();
-        using var tx = c.BeginTransaction();
-        int changed = GiveITunesNames(c, null);
-        tx.Commit();
-        return changed;
-    }
-
-    /// <summary>
     /// Each song iTunes has a name for: a field the file leaves empty takes iTunes' name, and one
     /// iTunes gave before (<paramref name="before"/>, as last read; null: as kept now) follows
-    /// iTunes, while it's still what iTunes gave (a tag edited in GZJam, or read from the file since,
-    /// stands). <paramref name="forget"/>: iTunes turned off, its names taken back.
+    /// iTunes, while it's still what iTunes gave (one read from the file since stands). A field the DJ
+    /// edited in GZJam is theirs, even one they emptied.
     /// </summary>
-    private static int GiveITunesNames(SqliteConnection c, Dictionary<string, (int Named, object?[] Values)>? before, bool forget = false)
+    /// <param name="forget">iTunes turned off, its names taken back.</param>
+    /// <param name="justRead">
+    /// Only these songs, whose tags have just been read from their files: nothing in them is iTunes' yet,
+    /// so a tag that says the same as iTunes is the file's own, and stays when iTunes is turned off.
+    /// </param>
+    private static void GiveITunesNames(SqliteConnection c, Dictionary<string, (int Named, object?[] Values)>? before = null,
+        bool forget = false, IReadOnlyList<string>? justRead = null)
     {
-        var changes = new List<(string Path, object?[] Values, string FileName, int Named)>();
+        if (Scalar(c, "SELECT EXISTS (SELECT 1 FROM itunes_songs);") is not (long and not 0))
+            return;   // iTunes isn't on, as for most
+
+        var changes = new List<(string Path, object?[] Values, string FileName)>();
         var named = new List<(string Path, int Named)>();
+        using (var edits = EditsReader.For(c))
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = """
-                SELECT t.path, t.title, t.artist, t.album, t.genre, t.year, t.file_name,
-                       its.title, its.artist, its.album, its.genre, its.year, its.named
+            cmd.CommandText = $"""
+                SELECT t.path, t.file_name, its.named, {NameColumns("t")}, {NameColumns("its")}
                 FROM tracks t JOIN itunes_songs its ON its.path = t.path
-                WHERE its.named <> 0 OR its.title IS NOT NULL OR its.artist IS NOT NULL OR its.album IS NOT NULL
-                   OR its.genre IS NOT NULL OR its.year IS NOT NULL;
+                WHERE (its.named <> 0 OR coalesce({NameColumns("its")}) IS NOT NULL)
                 """;
-            using var r = cmd.ExecuteReader();
-            while (r.Read())
+            if (justRead is null)
             {
-                string path = r.GetString(0);
-                int wasNamed = r.GetInt32(12);
-                object?[] prev = [NameAt(r, 7), NameAt(r, 8), NameAt(r, 9), NameAt(r, 10), NameAt(r, 11)];
-                if (before is not null)
-                    (wasNamed, prev) = before.TryGetValue(path, out var had) ? had : (0, prev);
-                var values = new object?[NameFields.Length];
-                int nowNamed = 0;
-                bool differs = false;
-                for (int i = 0; i < NameFields.Length; i++)
+                Look(cmd);
+            }
+            else
+            {
+                cmd.CommandText += " AND t.path = $path";
+                var one = cmd.Parameters.Add("$path", SqliteType.Text);
+                foreach (string path in justRead)
                 {
-                    object? current = NameAt(r, 1 + i), mine = forget ? null : NameAt(r, 7 + i);
-                    bool ours = (wasNamed & (1 << i)) != 0 && Equals(current, prev[i]);
-                    values[i] = current;
-                    if (current is not null && !ours)
-                        continue;   // the file's own: it stands
-                    values[i] = mine;
-                    differs |= !Equals(current, mine);
-                    if (mine is not null)
-                        nowNamed |= 1 << i;
+                    one.Value = path;
+                    Look(cmd);
                 }
-                if (differs)
-                    changes.Add((path, values, r.GetString(6), nowNamed));
-                if (nowNamed != r.GetInt32(12))
-                    named.Add((path, nowNamed));
+            }
+
+            void Look(SqliteCommand songs)
+            {
+                using var r = songs.ExecuteReader();
+                while (r.Read())
+                {
+                    string path = r.GetString(0);
+                    int kept = r.GetInt32(2), wasNamed = justRead is null ? kept : 0;
+                    object?[] values = NamesAt(r, 3), its = NamesAt(r, 3 + NameFields.Length), prev = its;
+                    if (before is not null)
+                        (wasNamed, prev) = before.TryGetValue(path, out var had) ? had : (0, its);
+                    Dictionary<string, string?>? edited = null;
+                    int nowNamed = 0;
+                    bool differs = false;
+                    for (int i = 0; i < NameFields.Length; i++)
+                    {
+                        bool ours = (wasNamed & (1 << i)) != 0 && Equals(values[i], prev[i]);
+                        if (values[i] is not null && !ours)
+                            continue;   // the file's own: it stands
+                        object? mine = forget ? null : its[i];
+                        if (values[i] is null && mine is null)
+                            continue;
+                        if (edits is not null && (edited ??= edits.Read(path)).ContainsKey(NameFields[i]))
+                            continue;   // the DJ's edit, even to nothing
+                        differs |= !Equals(values[i], mine);
+                        values[i] = mine;
+                        if (mine is not null)
+                            nowNamed |= 1 << i;
+                    }
+                    if (differs)
+                        changes.Add((path, values, r.GetString(1)));
+                    if (nowNamed != kept)
+                        named.Add((path, nowNamed));
+                }
             }
         }
 
@@ -101,13 +138,12 @@ public sealed partial class LibraryDatabase
         {
             using var update = c.CreateCommand();
             update.CommandText = $"""
-                UPDATE tracks SET title = $title, artist = $artist, album = $album, genre = $genre, year = $year,
-                    version_key = {VersionKeyOf("$path", "$key")}
+                UPDATE tracks SET {string.Join(", ", NameFields.Select(f => $"{f} = ${f}"))}, version_key = {VersionKeyOf("$path", "$key")}
                 WHERE path = $path;
                 """;
-            foreach (string name in new[] { "$path", "$key", "$title", "$artist", "$album", "$genre", "$year" })
+            foreach (string name in NameFields.Select(f => "$" + f).Append("$path").Append("$key"))
                 update.Parameters.Add(new SqliteParameter(name, null));
-            foreach (var (path, values, fileName, _) in changes)
+            foreach (var (path, values, fileName) in changes)
             {
                 update.Parameters["$path"].Value = path;
                 update.Parameters["$key"].Value = (object?)SongVersions.Key(values[0] as string, values[1] as string, fileName) ?? DBNull.Value;
@@ -129,7 +165,6 @@ public sealed partial class LibraryDatabase
                 mark.ExecuteNonQuery();
             }
         }
-        return changes.Count;
     }
 
     /// <summary>A name as kept, or null for none: an empty one, or a year of 0, is none.</summary>

@@ -263,6 +263,8 @@ beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is 
   moved pointed to where they are now, hearts and playlists going along, with Undo
 - [Covers and lyrics that go along](https://github.com/GemZombie/GZJam/issues/333) when you move songs in
   Organize music or from the queue, with no empty folder left behind, and Undo
+- [Grouping and Comments from iTunes or Music](https://github.com/GemZombie/GZJam/issues/488), for songs
+  whose files don't have them, shown, sorted and searched like the files' own
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
@@ -285,7 +287,6 @@ Still to come in GZJam for 2.0:
   of a button
 - [Saved searches as smart playlists](https://github.com/GemZombie/GZJam/issues/455): "hearts, 120–140 BPM, not played in 3 months", kept by
   name and up to date by itself
-- [Grouping and Comments from iTunes or Music](https://github.com/GemZombie/GZJam/issues/488), for songs whose files don't have them
 
 And in GZCrate:
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)

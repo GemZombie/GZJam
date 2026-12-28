@@ -1375,8 +1375,16 @@ Kept in step with GZJam's library, not a one-time import: Settings â€º Library â
   `Artist`, `Album`, `Genre`, `Year`; the framework's `title`, `artist.name`, `album.title`,
   `genre`, `year`. `GiveITunesNames` writes them into `tracks` (so search, filters, sort and
   versions see them) only where the file's field is empty, or still what iTunes gave last time
-  (`named`'s bits: then it follows iTunes). Run in each sync, after a scan that read songs again,
-  and with `forget` when it's turned off, which empties what it gave.
+  (`named`'s bits: then it follows iTunes). Run in each sync, wherever
+  songs are read from their files again (`UpsertTracks`: a scan, a tag saved), and with
+  `forget` when it's turned off, which empties what it gave.
+- **Its Grouping and Comments** (#488; upgrade 42, only adds: `itunes_songs.grouping`, `comment`): XML
+  `Grouping`, `Comments`; the framework's `grouping`, `comments`. Two more of `NameFields`, given the same
+  way, less the comments GZJam takes for junk in files too (`IsJunkComment`). The upgrade forgets the
+  read library's time (`modified_utc = 0`), so the next start reads it again even unchanged.
+- **The DJ's edits win over all of these,** an emptied one too: `GiveITunesNames` skips a field in
+  `tag_edits`. Emptied and written into the file, it stays an edit if iTunes has something there
+  (`EditsWritten`), or iTunes' would come straight back; *Use the files' tags* lets it.
 - Not done: the Music app on Windows (it may not share an XML file at all); writing anything back.
 
 ### Status: About built (2026-10-22)

@@ -740,7 +740,12 @@ and never changes iTunes or Music.
 - **Its names for songs with no tags:** a file with no title, artist, album, genre or year of
   its own (WAV files usually have none) shows the ones iTunes keeps, and is found by them, rather
   than a guess from its file name in italics. A file's own tags always win.
-- **Grouping and Comments** are in the song files already, and GZJam reads them anyway (see below).
+- **Grouping and Comments** are usually in the song files already, and GZJam reads them there. A file
+  without them shows the ones iTunes keeps, and they follow what you change in iTunes. Show the
+  *Grouping* and *Comment* columns (right-click a column's header), and search them
+  (`grouping:balboa`).
+- **A tag you edit in GZJam stays yours,** even one you empty: iTunes' doesn't come back over it. To
+  have iTunes' again, use *Use the files' tags* in Song info.
 
 Where GZJam reads it from:
 
@@ -784,7 +789,7 @@ file.
   Music keeps its ratings in its own library rather than the files: see
   [Your iTunes library](#your-itunes-library).
   WMA files' ratings are read too.
-- **Grouping and Comments,** as iTunes, Music and many other players keep them, are in the song
+- **Grouping and Comments,** as iTunes, Music and many other players keep them, are usually in the song
   files themselves, so GZJam reads them without any import: show the *Grouping* and *Comment*
   columns, and search them (`grouping:balboa`). Handy if you sort your music by dance, feel or era
   in those fields. (iTunes ratings and play counts aren't in the files: see

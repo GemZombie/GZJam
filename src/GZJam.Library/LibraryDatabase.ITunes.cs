@@ -91,11 +91,12 @@ public sealed partial class LibraryDatabase
         using var insert = c.CreateCommand();
         insert.CommandText = """
             INSERT OR IGNORE INTO itunes_songs (path, song_id, stars, play_count, last_played, bpm, protected, given_rating, given_bpm,
-                title, artist, album, genre, year)
-            VALUES ($path, $id, $stars, $plays, $last, $bpm, $protected, $givenRating, $givenBpm, $title, $artist, $album, $genre, $year);
+                title, artist, album, genre, year, grouping, comment)
+            VALUES ($path, $id, $stars, $plays, $last, $bpm, $protected, $givenRating, $givenBpm, $title, $artist, $album, $genre, $year,
+                $grouping, $comment);
             """;
         string[] names = ["$path", "$id", "$stars", "$plays", "$last", "$bpm", "$protected", "$givenRating", "$givenBpm",
-            "$title", "$artist", "$album", "$genre", "$year"];
+            "$title", "$artist", "$album", "$genre", "$year", "$grouping", "$comment"];
         foreach (string name in names)
             insert.Parameters.Add(new SqliteParameter(name, null));
         using var rate = c.CreateCommand();
@@ -166,7 +167,8 @@ public sealed partial class LibraryDatabase
 
             ITunesNames? n = song.Names;
             object?[] values = [path, song.Id, song.Stars, song.PlayCount, song.LastPlayedUtc?.Ticks, song.Bpm,
-                song.Protected ? 1 : 0, givenRating, givenBpm, Named(n?.Title), Named(n?.Artist), Named(n?.Album), Named(n?.Genre), n?.Year];
+                song.Protected ? 1 : 0, givenRating, givenBpm, Named(n?.Title), Named(n?.Artist), Named(n?.Album), Named(n?.Genre), n?.Year,
+                Named(n?.Grouping), Named(n?.Comment) is { } comment && !TagReader.IsJunkComment(comment) ? comment : null];
             for (int i = 0; i < names.Length; i++)
                 insert.Parameters[names[i]].Value = values[i] ?? DBNull.Value;
             insert.ExecuteNonQuery();
@@ -178,7 +180,7 @@ public sealed partial class LibraryDatabase
             cmd.CommandText = "SELECT folder_id FROM itunes_library WHERE id = 1;";
             root = cmd.ExecuteScalar() as long?;
         }
-        GiveITunesNames(c, givenNames);   // its names for files with none of their own
+        GiveITunesNames(c, before: givenNames);   // its names for files with none of their own
         root = SyncITunesPlaylists(c, library.Playlists, paths, root);
         int playlists = library.Playlists.Count(p => p.Kind != ITunesPlaylistKind.Folder);
 
@@ -218,7 +220,7 @@ public sealed partial class LibraryDatabase
             root = cmd.ExecuteScalar() as long?;
         }
         SyncITunesPlaylists(c, [], new Dictionary<int, string>(), root, keepRoot: false);
-        GiveITunesNames(c, null, forget: true);   // its names go: the files' own, or none, again
+        GiveITunesNames(c, forget: true);   // its names go: the files' own, or none, again
         Execute(c, "DELETE FROM itunes_songs; DELETE FROM itunes_playlists; DELETE FROM itunes_library;");
         tx.Commit();
     }

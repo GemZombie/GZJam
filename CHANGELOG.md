@@ -22,6 +22,10 @@ GZJam, new:
 - **Who played** (#458): when DJs share a laptop, choose who's playing in History's ⋯ menu, and tap
   the DJ key at each handover. History and the set lists, as text or a spreadsheet, show each DJ's songs under
   their name. Right-click songs › *Played by* puts them right.
+- **Grouping and Comments from iTunes** (#488): with your iTunes or Music library on, a song whose file
+  has no Grouping or comment (a WAV, say) shows the ones iTunes or Music keeps, in the *Grouping* and
+  *Comment* columns and in searches such as `grouping:balboa`. They follow what you change there. A
+  file's own tags win, and so does anything you type or empty in GZJam.
 
 GZCrate (#76):
 
@@ -79,6 +83,8 @@ GZJam:
 
 Fixed:
 
+- **Editing a song's tags no longer hides the names iTunes gave it** (#488): with your iTunes library on,
+  a song with few tags of its own could lose the rest of its names until iTunes was next read.
 - **GZCrate remembers how you rip CDs** (#41): the folder, the file names and FLAC or MP3 were
   forgotten each time it was closed.
 - **The log no longer shows a dropout that never happened** when GZJam opens the speakers: a sound

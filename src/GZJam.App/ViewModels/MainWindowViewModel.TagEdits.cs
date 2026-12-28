@@ -95,7 +95,7 @@ public sealed partial class MainWindowViewModel
                         if (why is null)
                         {
                             fileBefore[song.Path] = old!;
-                            _database.ClearTagEdits([song.Path], changes.Keys);   // the file says it now; read it again
+                            _database.EditsWritten(song.Path, changes);   // the file says it now; read it again
                             continue;
                         }
                         kept.Add((song, why));
@@ -249,7 +249,7 @@ public sealed partial class MainWindowViewModel
                         var changes = _database.GetEditsForFile(path);
                         string? failed = changes.Count == 0 ? null : WriteTags(path, changes);
                         if (failed is null)
-                            _database.ClearTagEdits([path], changes.Keys);
+                            _database.EditsWritten(path, changes);
                         return failed;
                     }
                 });

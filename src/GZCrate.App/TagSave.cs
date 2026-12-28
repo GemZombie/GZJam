@@ -82,7 +82,7 @@ internal sealed class TagSave : IDisposable
             database.TagsWritten(path, version);
             save._fileBefore[path] = old;
             save._editsBefore[path] = (edits, forFile);
-            database.ClearTagEdits([path], fields.Keys);   // reads the file again
+            database.EditsWritten(path, fields);   // reads the file again
             save._paths.Add(path);
         }
         // The covers after the tags, so Undo (in the other order) finds each file as it left it.

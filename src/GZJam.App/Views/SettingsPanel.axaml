@@ -404,7 +404,7 @@
                   <StackPanel Spacing="2">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <TextBlock Classes="setting" Text="iTunes library" />
-                      <Border Classes="help-dot" ToolTip.Tip="iTunes on Windows, or the Music app on a Mac (which asks first whether GZJam may see your Music library). Its songs, playlists and Media folder are a source of their own in the library; its stars become hearts (4 or 5 a ♥, 1 or 2 a broken heart), its plays count in the Played column, and a BPM or names typed into it are used. Kept up to date as you change them there. A heart, BPM or tag you set in GZJam stands, and iTunes isn't changed.">
+                      <Border Classes="help-dot" ToolTip.Tip="iTunes on Windows, or the Music app on a Mac (which asks first whether GZJam may see your Music library). Its songs, playlists and Media folder are a source of their own in the library; its stars become hearts (4 or 5 a ♥, 1 or 2 a broken heart), its plays count in the Played column, and a BPM typed into it is used, as are its names, Grouping and Comments for songs whose files have none. Kept up to date as you change them there. A heart, BPM or tag you set in GZJam stands, and iTunes isn't changed.">
                         <TextBlock Text="?" />
                       </Border>
                     </StackPanel>
