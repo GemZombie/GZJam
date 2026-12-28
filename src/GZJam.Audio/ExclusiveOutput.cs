@@ -137,7 +137,7 @@ internal sealed class ExclusiveOutput : IDisposable
     }
 
     /// <summary>BASSWASAPI's device for a BASS output, matched by the endpoint ID both report.</summary>
-    private static int? FindDevice(string endpointId)
+    internal static int? FindDevice(string endpointId)
     {
         for (int i = 0; BassWasapi.GetDeviceInfo(i, out WasapiDeviceInfo info); i++)
         {

@@ -200,6 +200,11 @@ public sealed partial class MixerViewModel : ObservableObject
     {
         var (taken, takenRight, takenLimited) = mix.Main.TakeLevels();
         var (left, right, limited) = _meterDelay.Pass(taken, takenRight, takenLimited, mix.SpeakerLatency);
+        // The microphone's dip and its voice (#121) come after the mix, and are heard at once.
+        float music = mix.Microphone.MusicGain;
+        var (voice, voiceLimited) = mix.Microphone.TakeRoomLevel();
+        (left, right, limited) = (Math.Max(left * music, voice), Math.Max(right * music, voice), limited || voiceLimited);
+        Microphone?.Update();
         LevelLeft = Math.Max(Controls.LevelMeter.FromPeak(left), LevelLeft - Controls.LevelMeter.Fall);
         LevelRight = Math.Max(Controls.LevelMeter.FromPeak(right), LevelRight - Controls.LevelMeter.Fall);
         if (limited)
@@ -277,6 +282,9 @@ public sealed partial class MixerViewModel : ObservableObject
 
     /// <summary>Decks 3 and 4 are on screen, so the side buttons show them too.</summary>
     public bool IsFourDecks => owner.FourDecks;
+
+    /// <summary>The MIC key and its level (#121).</summary>
+    public MicrophoneViewModel? Microphone => owner.Microphone;
 
     /// <summary>The room EQ's key under MAIN (#272).</summary>
     public RoomEqViewModel? RoomEq => owner.RoomEq;

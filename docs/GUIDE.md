@@ -120,6 +120,33 @@ says so, and how to avoid it (choose another output as Windows' default).
 
 (Before 0.9.8 it was on by default. Settings saved by an older GZJam keep what they had.)
 
+### A microphone or line input
+
+For announcements when the laptop is plugged straight into the PA. If there's a mixer in between, plug
+the microphone into that instead: it's simpler, and there's no delay at all.
+
+1. Plug the microphone in: a USB microphone, or one into a sound card. The laptop's own works too, for a
+   quick try.
+2. In Settings › Sound, choose it under *Microphone or line input*. Speak, and set its level so that the bar
+   reaches about three quarters. *Music while you talk* is how far the music dips.
+3. On the mixer, press **MIC** (or **Ctrl+T**, Cmd+T on a Mac). Its light is red while the room hears you.
+   Press it again when you're done, and the music comes back.
+
+The microphone goes to the speakers and the booth, never to your headphones, and through a limiter, so a
+shout can't distort. It follows **MAIN**, as the music does. MIC is always off when GZJam starts, and goes off
+if the microphone is unplugged. With compact decks MIC is at the end of MAIN, and with hidden decks it's
+in the top bar.
+
+- **It howls:** that's feedback, the microphone hearing the speakers. Stand behind the speakers, hold the
+  microphone close, and turn its level down.
+- **You hear yourself late:** Settings says by how much, usually under a tenth of a second. Talk without
+  listening to the room. On Windows, choose the main output by name rather than *Default*: it's quicker.
+- **Exclusive mode** (Windows) is off while a microphone is chosen, as your voice would be late with it. Choose
+  *None* on nights without one.
+- **Nothing comes in:** on Windows, see Windows' own Settings › Privacy & security › Microphone, and let
+  desktop apps use it. A Mac asks once whether GZJam may use the microphone: click **OK**. It counts every sound
+  input as one, and it may ask again after an update.
+
 ### When something is unplugged
 
 - **The speakers' sound card:** within a couple of seconds GZJam says so and plays through the
@@ -364,6 +391,8 @@ out are GZJam's stop. Linux desktops have no such place, so there's nothing ther
   or the main volume down. Nothing GZJam plays can distort.
 - **MAIN** and **PHONES** are the speakers' and headphones' volumes. From the keyboard: **Ctrl+↑/↓**
   (Cmd on Mac) turns MAIN up or down a little, and with **Shift**, PHONES.
+- **MIC,** once a microphone is chosen in Settings: on, the room hears you and the music dips. The fader beside it
+  is its level. See [A microphone or line input](#a-microphone-or-line-input).
 - **PHONES MIX:** what the headphones hear. At **CUE** (the left), the decks you've cued and the
   preview; at **MAIN** (the right), what the room hears; in the middle, both.
 - **The crossfader** fades the room between the decks: left is Deck 1 (and 3), right is Deck 2 (and
@@ -1347,7 +1376,8 @@ The gear in the top bar. Music keeps playing while it's open; DONE, Escape or a 
 no title bar (and so no close button), or a touch screen. It asks first while the room hears music.
 
 - **Sound:** under *Outputs*, *Main output*, *Cue output*, *Split output*, *Booth output* and *Booth
-  volume* (*Refresh device list* for one plugged in since GZJam opened). Under *Playback*, **Auto
+  volume* (*Refresh device list* for one plugged in since GZJam opened). Under *Microphone*, *Microphone or line
+  input*, its *Level* and *Music while you talk*. Under *Playback*, **Auto
   gain** (on: songs are turned toward the same loudness, so a quiet 1938 transfer and a loud
   remaster play at about the same level), **Target level** (how loud songs come out with it:
   *Usual*, or 2, 4 or 7 dB lower for more headroom on a mixer or PA that clips easily, so turn its
@@ -1447,7 +1477,8 @@ or a channel set up for something quieter): choose a lower **Target level** in S
 **No mixer: straight into a powered speaker or PA.** Then MAIN is the room's volume. Start with
 MAIN low and the speaker's own volume at about its middle, play a song, and set the speaker so that
 MAIN at about three quarters is as loud as the room will need. That leaves room to turn up as the
-floor fills, without the speaker distorting.
+floor fills, without the speaker distorting. For announcements, see
+[A microphone or line input](#a-microphone-or-line-input).
 
 **Hum or buzz.** A laptop on its charger, plugged into a different outlet from the sound system,
 often hums through the speakers (a ground loop). Try these in order:
@@ -1572,6 +1603,7 @@ it's where you are, with a blue bar at its edge and its name in blue.
 | **Ctrl+P** | auto-play on or off |
 | **Ctrl+↑ / Ctrl+↓** | MAIN volume up or down, a little each press |
 | **Ctrl+Shift+↑ / ↓** | PHONES volume up or down |
+| **Ctrl+T** (Cmd+T) | MIC (the microphone) on or off |
 | **Ctrl+F** (Cmd+F) | search |
 | **Ctrl+I** (Cmd+I) | the selected songs' info, to see or edit: in the song list, the queue or History |
 | **Ctrl+D** (Cmd+D) | compact decks, and back |
@@ -1589,7 +1621,7 @@ it's where you are, with a blue bar at its edge and its name in blue.
 ### Choosing your own keys
 
 **Settings › Keys** lists everything with a key that works from anywhere: each deck's play, CUE,
-load, preview and fade out, the crossfader, auto-play, MAIN and PHONES, and the screen's keys.
+load, preview and fade out, the crossfader, auto-play, MAIN and PHONES, MIC, and the screen's keys.
 Click an action's key, then press the new one. If another action had that key, it moves, and the
 page says which lost it. **Delete** leaves an action with no key; **Escape** keeps the one it had.
 **RESET TO THE DEFAULTS** puts every key back.

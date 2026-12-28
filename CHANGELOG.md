@@ -31,6 +31,11 @@ GZJam, new:
   months, then choose Filter › *Save as smart playlist…*. It's listed with your playlists, with a magnifier.
   Open it, play it or add it to the queue, shuffled or not, and it holds whatever matches right then. Sort its
   list by any column and it's played in that order.
+- **A microphone or line input** (#121), for a laptop plugged straight into a PA with no mixer. Choose it in
+  Settings › Sound, and the mixer gets a **MIC** key (Ctrl+T, Cmd+T on a Mac) and a level. While it's on, the
+  room and the booth hear you and the music dips; switch it off and the music comes back. It's never in your
+  headphones, the limiter keeps a shout from distorting, and it's always off when GZJam starts. On Windows,
+  exclusive mode is off while a microphone is chosen.
 
 GZJam, fixed:
 

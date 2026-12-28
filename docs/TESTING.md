@@ -202,6 +202,21 @@ On each system.
 - [ ] Close GZCrate and open it again: the folders are still listed, and a stick that's gone says so.
 - [ ] **macOS:** if it asks to allow access to Downloads or the stick, allow it: the songs are listed.
 
+## A microphone or line input
+
+On each system, with the speakers turned low at first.
+- [ ] Choose a USB microphone in Settings › Sound: the bar moves as you speak, and nothing is heard until MIC is on.
+- [ ] MIC on while a song plays: the music dips as you start, and comes back when you switch it off, with no click.
+      Nothing in the headphones.
+- [ ] Talk over a song: is the delay easy to live with? Note what Settings says it is.
+- [ ] Leave it on for ten minutes: no crackles in the voice or the music, and no more delay than at first.
+- [ ] Unplug it while it's on: the music comes back, and GZJam says so. Plug it in: MIC works again, and is off.
+- [ ] Unplug the speakers' sound card with MIC on: the music and the voice move to the other output.
+- [ ] With the booth, and with split output: the voice is in the room's side only.
+- [ ] **Windows:** with exclusive mode on, choosing a microphone shares the output, and *None* takes it back.
+- [ ] **macOS:** it asks for the microphone once, and after an update says whether it asks again.
+- [ ] **Linux:** the card's own input, and *The desktop's usual input*.
+
 ## GZCrate: duplicates and missing files
 
 On each system, with GZJam closed.

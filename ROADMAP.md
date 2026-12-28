@@ -217,7 +217,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 
 **In 2.0,** to try now in
 [2.0.0-beta.3](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.3). 2.0 stays in
-beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is in; 1.12 is the release for your nights until then.
+beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 
 - [History by venue](https://github.com/GemZombie/GZJam/issues/457): each night saved with where it was, and songs
   not played *here* lately a search away
@@ -225,6 +225,8 @@ beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is 
   lists, when several DJs share a laptop
 - [Saved searches as smart playlists](https://github.com/GemZombie/GZJam/issues/455): "hearts, 120–140 BPM, not
   played in 3 months", kept by name and up to date by itself
+- [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a laptop plugged
+  straight into a PA with no mixer: a MIC key, and the music dips while you talk
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
   a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
   albums with what's wrong with their tags, the selected songs' tags edited together, track
@@ -284,16 +286,10 @@ on. Found something? Say so in
 
 **Next is 2.0**, a big one, in beta now: GZCrate beside GZJam (above), and more in GZJam itself.
 
-Still to come in GZJam for 2.0:
-- [Playlists straight from MediaMonkey 5](https://github.com/GemZombie/GZJam/issues/328), with no export, and new ones picked up at the press
-  of a button
-
-And in GZCrate:
+Still to come, in GZCrate:
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)
 
 **After that, 2.1:**
-- [A microphone or line input, with talkover](https://github.com/GemZombie/GZJam/issues/121), for a laptop plugged straight into a PA with no
-  mixer
 - [One sound card with four outputs](https://github.com/GemZombie/GZJam/issues/536) for both the room and your headphones
 - [The night ahead in the queue](https://github.com/GemZombie/GZJam/issues/269): a tempo curve, and quiet marks for the same artist twice, a
   big tempo jump, or the same tempo for too long
@@ -305,6 +301,8 @@ Requests and ideas, in no particular order. Each links to its discussion; add a 
 to one you'd use.
 
 **Library**
+- [Playlists straight from MediaMonkey 5](https://github.com/GemZombie/GZJam/issues/328), with no export, and new ones picked up at the press
+  of a button
 - [Compact library](https://github.com/GemZombie/GZJam/issues/75), in GZCrate: see what's still kept for songs that are gone, and clean it up
 - [Folders in Organize music](https://github.com/GemZombie/GZJam/issues/325): made, renamed and moved there, and lists that notice a USB
   stick by themselves

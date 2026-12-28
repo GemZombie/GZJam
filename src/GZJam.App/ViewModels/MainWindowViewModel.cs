@@ -100,6 +100,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             Decks = mix.Decks.Select(d => new DeckViewModel(this, d, settings)).ToList();
             _deckCount = settings.DeckCount == 4 && Decks.Count >= 4 ? 4 : Math.Min(2, Decks.Count);
             _single = settings.DeckCount == 1 && Decks.Count >= 2;
+            Microphone = new MicrophoneViewModel(this, mix, settings);
             Mixer = new MixerViewModel(this, mix, settings);
             RoomEq = new RoomEqViewModel(this, mix, settings);
             AirLine = new AirLineViewModel(this, mix, Queue);
@@ -1292,6 +1293,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         d != deck && d.IsOnAir && Crossfade.Side(d.Deck.Index) == Crossfade.Side(deck.Deck.Index));
     public MixerViewModel? Mixer { get; }
 
+    /// <summary>The microphone or line input (#121); null without audio.</summary>
+    public MicrophoneViewModel? Microphone { get; }
+
     /// <summary>The venue and its room EQ on the speakers (#272); null without audio.</summary>
     public RoomEqViewModel? RoomEq { get; }
 
@@ -1385,6 +1389,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public void Start()
     {
         _clock.Start();
+        Microphone?.Start();   // before the speakers: they're shared if there's one
         if (Mix is { IsOffline: false } && Audio is not null)
             ConnectSavedOutputs();
         if (Mix is not null)
@@ -1543,6 +1548,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         if (Mix is null)
             return;
         Mix.ExclusiveSpeakers = value;
+        Microphone?.ExclusiveChanged();
+        if (Microphone is { IsChosen: true })
+            return;   // shared either way, while there's a microphone
         if (!Mix.IsOffline && Mix.Main.Device is not null)
             SetOutputs(Mix.Main.Device, Mix.Cue.Device, Mix.Booth.Device, remember: false);
     }

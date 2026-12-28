@@ -25,6 +25,7 @@ public enum KeyCommand
     FullScreen,
     Settings,
     NowPlayingScreen,
+    Microphone,
 }
 
 /// <summary>A key's action: a command, and for the deck ones, which deck (1 to 4).</summary>
@@ -50,6 +51,7 @@ public readonly record struct KeyAction(KeyCommand Command, int Deck = 0)
         KeyCommand.MainDown => "MAIN volume down",
         KeyCommand.PhonesUp => "PHONES volume up",
         KeyCommand.PhonesDown => "PHONES volume down",
+        KeyCommand.Microphone => "MIC (microphone) on or off",
         KeyCommand.Search => "Search",
         KeyCommand.SongInfo => "The selected songs' info",
         KeyCommand.CompactDecks => "Compact decks, and back",
@@ -323,6 +325,7 @@ public sealed class KeyMap
             .Select(c => new KeyAction(c, deck))),
         new(KeyCommand.CrossfadeTo1), new(KeyCommand.CrossfadeTo2), new(KeyCommand.AutoPlay),
         new(KeyCommand.MainUp), new(KeyCommand.MainDown), new(KeyCommand.PhonesUp), new(KeyCommand.PhonesDown),
+        new(KeyCommand.Microphone),
         new(KeyCommand.Search), new(KeyCommand.SongInfo), new(KeyCommand.CompactDecks), new(KeyCommand.HideDecks),
         new(KeyCommand.QueueWide), new(KeyCommand.FullScreen), new(KeyCommand.Settings), new(KeyCommand.NowPlayingScreen),
     ];
@@ -345,6 +348,7 @@ public sealed class KeyMap
             KeyCommand.MainDown => [KeyChord.Command(Key.Down)],
             KeyCommand.PhonesUp => [KeyChord.Command(Key.Up, ChordModifiers.Shift)],
             KeyCommand.PhonesDown => [KeyChord.Command(Key.Down, ChordModifiers.Shift)],
+            KeyCommand.Microphone => [KeyChord.Command(Key.T)],   // talk: on a Mac, Cmd+M is the system's
             KeyCommand.Search => [KeyChord.Command(Key.F)],
             KeyCommand.SongInfo => [KeyChord.Command(Key.I)],
             KeyCommand.CompactDecks => [KeyChord.Command(Key.D)],

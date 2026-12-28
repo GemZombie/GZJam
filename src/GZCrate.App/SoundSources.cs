@@ -64,13 +64,13 @@ internal sealed class SoundSources : ISoundSources
                 Sound.Configure(Configuration.LoopbackRecording, true);
                 playing = SongReader.Engine.GetDefaultDevice()?.Driver;
             }
-            foreach (var (_, info) in Devices())
+            foreach (var (_, info) in InputDevices.Enabled())
             {
                 string driver = info.Driver ?? "";
                 if (info.IsLoopback)
                     computer.Add((new SoundSource(driver, info.Name, true), driver == playing));
                 // "Default" with no driver is one of the others, by another name.
-                else if ((OperatingSystem.IsLinux() ? LinuxName(info.Name, driver) : driver.Length > 0 ? info.Name : null) is { } name)
+                else if (InputDevices.Name(info.Name, driver) is { } name)
                     inputs.Add((new SoundSource(driver, name, false), info.IsDefault));
             }
         }
@@ -83,27 +83,6 @@ internal sealed class SoundSources : ISoundSources
         return [.. computer.OrderByDescending(s => s.First).Select(s => s.Source), .. inputs.OrderByDescending(s => s.First).Select(s => s.Source)];
     }
 
-    private static IEnumerable<(int Index, DeviceInfo Info)> Devices()
-    {
-        for (int i = 0; Sound.RecordGetDeviceInfo(i, out var info); i++)
-        {
-            if (info.IsEnabled)
-                yield return (i, info);
-        }
-    }
-
-    /// <summary>ALSA's cryptic names said plainly, by the card; null for an entry that's another one again.</summary>
-    internal static string? LinuxName(string systemName, string driver)
-    {
-        if (driver is "pipewire" or "pulse")
-            return null;   // the sound server's own, where "Default" goes
-        if (!driver.StartsWith("hw:", StringComparison.Ordinal))
-            return driver.Length == 0 || driver == "default" ? "The desktop's usual input" : systemName;
-        string card = LinuxOutputNames.CardOf(driver) ?? "";
-        string input = systemName[(systemName.IndexOf(": ", StringComparison.Ordinal) is var at and >= 0 ? at + 2 : 0)..].Trim();
-        return card.Length == 0 ? systemName : input.Length == 0 || input == "USB Audio" ? card : $"{card}: {input}";
-    }
-
     public ISoundInput Open(SoundSource source, SoundTaken taken)
     {
         try
@@ -112,7 +91,7 @@ internal sealed class SoundSources : ISoundSources
                 return new PulseMonitor(taken);
             if (OperatingSystem.IsWindows())
                 Sound.Configure(Configuration.LoopbackRecording, true);
-            foreach (var (index, info) in Devices())
+            foreach (var (index, info) in InputDevices.Enabled())
             {
                 if ((info.Driver ?? "") == source.Key && info.IsLoopback == source.IsComputer)
                     return new BassInput(index, source.IsComputer ? source.Key : null, taken);
@@ -124,9 +103,6 @@ internal sealed class SoundSources : ISoundSources
         }
         throw new SoundSourceException("it isn't plugged in");
     }
-
-    /// <summary>The rate to record at: the device's own if it's one of the usual two, else the one it divides into.</summary>
-    internal static int RateFor(int device) => device == 0 || device % 11025 == 0 ? 44100 : 48000;
 
     /// <summary>
     /// An input, or what an output is playing, through BASS. Windows gives nothing at all of an
@@ -155,9 +131,9 @@ internal sealed class SoundSources : ISoundSources
             try
             {
                 if (!Sound.RecordInit(device) && Sound.LastError != Errors.Already)
-                    throw new SoundSourceException(Why(Sound.LastError));
+                    throw new SoundSourceException(InputDevices.Why(Sound.LastError));
                 Sound.CurrentRecordingDevice = device;
-                Rate = RateFor(Sound.RecordGetInfo(out var info) ? info.Frequency : 0);
+                Rate = InputDevices.RateFor(Sound.RecordGetInfo(out var info) ? info.Frequency : 0);
                 _channels = 2;
                 _recording = Sound.RecordStart(Rate, 2, BassFlags.Default, EveryMs, _record);
                 if (_recording == 0 && Sound.LastError == Errors.SampleFormat)   // one channel only: both sides get it
@@ -166,7 +142,7 @@ internal sealed class SoundSources : ISoundSources
                     _recording = Sound.RecordStart(Rate, 1, BassFlags.Default, EveryMs, _record);
                 }
                 if (_recording == 0)
-                    throw new SoundSourceException(Why(Sound.LastError));
+                    throw new SoundSourceException(InputDevices.Why(Sound.LastError));
             }
             catch
             {
@@ -192,11 +168,11 @@ internal sealed class SoundSources : ISoundSources
                 Sound.CurrentDevice = output.Index;
                 _silent = Sound.CreateStream(44100, 2, BassFlags.Default, _silence);
                 if (_silent == 0 || !Sound.ChannelPlay(_silent))
-                    throw new SoundSourceException(Why(Sound.LastError));
+                    throw new SoundSourceException(InputDevices.Why(Sound.LastError));
             }
             catch (AudioException e)
             {
-                throw new SoundSourceException(Why(e.Error));
+                throw new SoundSourceException(InputDevices.Why(e.Error));
             }
             catch
             {
@@ -214,15 +190,6 @@ internal sealed class SoundSources : ISoundSources
             new Span<byte>((void*)buffer, length).Clear();
             return length;
         }
-
-        private static string Why(Errors error) => error switch
-        {
-            Errors.Busy or Errors.Already => "another program is using it",
-            Errors.Device or Errors.Driver => "it isn't plugged in",
-            Errors.NotAvailable or Errors.Unknown when OperatingSystem.IsWindows() =>
-                "Windows may not let programs use it: see Settings › Privacy & security › Microphone",
-            _ => $"it didn't start (BASS error: {error})",
-        };
 
         // On BASS's own thread.
         private unsafe bool OnRecorded(int handle, IntPtr buffer, int length, IntPtr user)

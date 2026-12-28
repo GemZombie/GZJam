@@ -50,6 +50,7 @@ public sealed class MixEngine : IDisposable
         Booth = CreateBus(null);
         Decks = Enumerable.Range(0, deckCount).Select(i => new Deck(this, i)).ToList();
         Preview = new PreviewPlayer(this);
+        Microphone = new Microphone(this);
         Reconnect = TryReconnect;
         ApplyRouting();
     }
@@ -177,6 +178,9 @@ public sealed class MixEngine : IDisposable
     public IReadOnlyList<Deck> Decks { get; }
     public PreviewPlayer Preview { get; }
 
+    /// <summary>A microphone or line input over the music (#121), none until one is chosen.</summary>
+    public Microphone Microphone { get; }
+
     /// <summary>Crossfader position: 0 = all the left side (Decks 1 and 3), 1 = all the right (2 and 4).</summary>
     public double Crossfader
     {
@@ -254,6 +258,7 @@ public sealed class MixEngine : IDisposable
         foreach (Deck deck in Decks)
             deck.Detach();
         Preview.Detach();
+        Microphone.Detach();
 
         // Let go of the old outputs before opening the new ones. A Linux sound card opens only
         // once, and GZJam's own "Default" (through PipeWire) may be playing on the very card chosen.
@@ -339,6 +344,7 @@ public sealed class MixEngine : IDisposable
             deck.Attach();
         Preview.Attach();
         ApplyRouting();
+        Microphone.Attach();
     }
 
     /// <summary>Runs time-based work: fade-outs, end-of-track detection. Raises events on the calling thread.</summary>
@@ -367,6 +373,7 @@ public sealed class MixEngine : IDisposable
             MainOutputLost?.Invoke(this, EventArgs.Empty);
         }
         WatchTableOutputs(now);
+        Microphone.Update(now);
     }
 
     /// <summary>Each output's latency (#417): the speakers and headphones split onto one output take that output's.</summary>
@@ -490,7 +497,11 @@ public sealed class MixEngine : IDisposable
         {
             Bass.CurrentDevice = device.Index;
             if (Bass.Start() && Bass.ChannelIsActive(bus.Handle) == PlaybackState.Playing)
+            {
+                if (output == TableOutput.Booth)
+                    Microphone.AttachBooth();
                 return true;
+            }
         }
         try
         {
@@ -515,6 +526,8 @@ public sealed class MixEngine : IDisposable
             deck.Detach(output);
         if (output == TableOutput.Headphones)
             Preview.Detach();
+        else
+            Microphone.DetachBooth();
         old.Dispose();
         if (old.Device is { } was)
             Engine.ReleaseDevice(was.Index);
@@ -538,6 +551,8 @@ public sealed class MixEngine : IDisposable
             deck.Attach(output);
         if (output == TableOutput.Headphones)
             Preview.Attach();
+        else
+            Microphone.AttachBooth();
         if (failed is not null)
             throw failed;
     }
@@ -585,9 +600,13 @@ public sealed class MixEngine : IDisposable
         }
     }
 
-    /// <summary>The speakers are to be GZJam's alone (split with the headphones or not).</summary>
-    private bool WantsExclusive(AudioDevice? device) =>
-        ExclusiveSpeakers && OperatingSystem.IsWindows() && device is { FollowsSystemDefault: false };
+    /// <summary>
+    /// The speakers are to be GZJam's alone (split with the headphones or not). Not with a
+    /// microphone (#121): what's mixed for them alone is mixed well ahead, and nothing can be
+    /// added to it late, as a voice has to be.
+    /// </summary>
+    internal bool WantsExclusive(AudioDevice? device) =>
+        ExclusiveSpeakers && Microphone.Chosen is null && OperatingSystem.IsWindows() && device is { FollowsSystemDefault: false };
 
     /// <summary>The speakers' output: GZJam's alone if wanted and possible, else shared (saying why).</summary>
     private OutputBus CreateMainBus(AudioDevice? device)
@@ -700,6 +719,7 @@ public sealed class MixEngine : IDisposable
         foreach (Deck deck in Decks)
             deck.Dispose();
         Preview.Dispose();
+        Microphone.Dispose();
         Songs.Dispose();
         _carrier?.Dispose();
         Main.Dispose();

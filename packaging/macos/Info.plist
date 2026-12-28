@@ -31,6 +31,9 @@
   <!-- Asked when the DJ turns on Settings › Library › iTunes or Music library (#97): without it, macOS stops the app -->
   <key>NSAppleMusicUsageDescription</key>
   <string>GZJam reads your Music library for its playlists, stars, plays and BPMs. Nothing in it is changed.</string>
+  <!-- Asked when the DJ chooses one in Settings › Sound (#121): macOS counts every sound input as a microphone -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>GZJam plays your microphone or line input through the speakers when you switch MIC on. Nothing is recorded.</string>
   <!-- Song files open with GZJam (#336), in Finder's Open With; Alternate: never the default unasked -->
   <key>CFBundleDocumentTypes</key>
   <array>
