@@ -14,6 +14,9 @@ public sealed class GoingAlong
 
     private static readonly string[] Images = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"];
 
+    /// <summary>A picture, rather than lyrics or a cue sheet.</summary>
+    public static bool IsPicture(string file) => Images.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase);
+
     /// <summary>What a file with a song's name is, to belong to it.</summary>
     private static readonly HashSet<string> WithASong = new([".lrc", ".txt", ".cue", .. Images], StringComparer.OrdinalIgnoreCase);
 
@@ -85,6 +88,7 @@ public sealed class GoingAlong
         if (!Directory.Exists(folder))
             return;
         var gone = songs.Select(s => s.From).ToHashSet(PathComparer);
+        gone.ExceptWith(songs.Select(s => s.To));   // two songs that swapped names are both still here
         var files = Directory.EnumerateFiles(folder).ToList();
         var staying = files.Where(f => LibraryScanner.IsAudioFile(f) && !gone.Contains(f)).ToList();
         var stayingNames = staying.Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -124,7 +128,7 @@ public sealed class GoingAlong
     private static bool IsCover(string file)
     {
         string name = Path.GetFileNameWithoutExtension(file);
-        return Images.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)
+        return IsPicture(file)
             && (CoverNames.Contains(name, StringComparer.OrdinalIgnoreCase)
                 || name.Equals("AlbumArtSmall", StringComparison.OrdinalIgnoreCase)
                 || name.StartsWith("AlbumArt_{", StringComparison.OrdinalIgnoreCase));

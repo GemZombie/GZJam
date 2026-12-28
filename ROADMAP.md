@@ -255,6 +255,9 @@ beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is 
 - [Folders outside your library](https://github.com/GemZombie/GZJam/issues/515) opened in GZCrate, such as
   Downloads or a USB stick: tidied there with every tool, then moved or copied into your music, every new
   place shown first, with Undo
+- [Songs filed into folders by their tags](https://github.com/GemZombie/GZJam/issues/332) in GZCrate, a whole
+  collection at once and into any of your music folders, every new place shown first, covers and lyrics
+  going along, with Undo
 - [Duplicates and missing files](https://github.com/GemZombie/GZJam/issues/490) found across the whole
   collection, in GZCrate: copies of a recording known by their sound and put aside, and songs whose files
   moved pointed to where they are now, hearts and playlists going along, with Undo
@@ -285,7 +288,6 @@ Still to come in GZJam for 2.0:
 - [Grouping and Comments from iTunes or Music](https://github.com/GemZombie/GZJam/issues/488), for songs whose files don't have them
 
 And in GZCrate:
-- [Songs filed into folders by their tags](https://github.com/GemZombie/GZJam/issues/332), a whole collection at once
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)
 
 **After that, 2.1:**

@@ -17,11 +17,14 @@ public partial class RecipesWindow : Window
     private readonly string _file = "";
     private bool _showing;
 
+    private readonly string _renameFile = "";   // the pattern last renamed with, to start from
+
     public RecipesWindow() => InitializeComponent();
 
     /// <summary>The recipes in <paramref name="file"/>; steps are tried on <paramref name="songs"/>.</summary>
-    internal RecipesWindow(List<Recipe> recipes, string file, IReadOnlyList<SongRow> songs, IReadOnlyList<LibraryRoot> roots) : this()
+    internal RecipesWindow(List<Recipe> recipes, string file, IReadOnlyList<SongRow> songs, IReadOnlyList<LibraryRoot> roots, string renameFile = "") : this()
     {
+        _renameFile = renameFile;
         _recipes = recipes;
         _file = file;
         _songs = songs;
@@ -73,16 +76,16 @@ public partial class RecipesWindow : Window
         StepKind.TrackNumbers => new TrackNumbersWindow(_songs, step),
         StepKind.Covers => new CoversWindow(_songs, step),
         StepKind.BpmAndHearts => new GZJamDataWindow(_songs, step),
-        _ => new RenameWindow(_songs, _roots, step),
+        _ => new RenameWindow(_songs, _roots, _renameFile, recipe: step),
     };
 
     /// <summary>A new step's choices to start from: those its tool's window starts with too.</summary>
-    private static RecipeStep Fresh(StepKind kind) => kind switch
+    private RecipeStep Fresh(StepKind kind) => kind switch
     {
         StepKind.FixCase => new() { Kind = kind, Fields = [SongFields.Title, SongFields.Artist, SongFields.Album, SongFields.AlbumArtist] },
         StepKind.Replace => new() { Kind = kind, Fields = [SongFields.Title, SongFields.Artist, SongFields.Album, SongFields.AlbumArtist] },
         StepKind.RemoveJunk => new() { Kind = kind, Fields = [SongFields.Title, SongFields.Artist, SongFields.Album, SongFields.AlbumArtist, SongFields.Genre, SongFields.Comment] },
-        StepKind.Rename => new() { Kind = kind, Pattern = RenameWindow.LastPattern },
+        StepKind.Rename => new() { Kind = kind, Pattern = KeptSettings.Load<RenameSettings>(_renameFile).Pattern },
         _ => new() { Kind = kind },
     };
 

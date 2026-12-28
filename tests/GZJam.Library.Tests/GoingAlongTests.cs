@@ -165,6 +165,19 @@ public sealed class GoingAlongTests : IDisposable
     }
 
     [Fact]
+    public void Songs_that_swapped_names_are_still_there_so_the_cover_stays()
+    {
+        Put("Music/April/a.mp3", "Music/April/b.mp3", "Music/April/c.mp3", "Music/April/cover.jpg");
+        Transfer(At("Music/April/c.mp3"), At("To/c.mp3"), move: true);
+
+        var along = GoingAlong.After([(At("Music/April/a.mp3"), At("Music/April/b.mp3")), (At("Music/April/b.mp3"), At("Music/April/a.mp3")),
+            (At("Music/April/c.mp3"), At("To/c.mp3"))], true, (from, to) => Transfer(from, to, move: true), [At("Music")], p => p.Select(_ => (string?)null).ToList());
+
+        Assert.Empty(along.Files);
+        Assert.Equal("April/a.mp3|April/b.mp3|April/cover.jpg", Everything("Music"));
+    }
+
+    [Fact]
     public void A_cover_that_cant_go_stays_and_so_does_its_folder()
     {
         Put("Music/April/a.mp3", "Music/April/cover.jpg");

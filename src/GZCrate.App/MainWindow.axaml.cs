@@ -297,6 +297,9 @@ public partial class MainWindow : Window
     /// <summary>Where the last choices of Add to my music are kept (tests use their own).</summary>
     internal string AddSettingsFile { get; set; } = AddSettings.DefaultFile;
 
+    /// <summary>The pattern last renamed with; tests set their own.</summary>
+    internal string RenameSettingsFile { get; set; } = RenameSettings.DefaultFile;
+
     /// <summary>Where the folders open are kept (tests use their own); set, they're listed.</summary>
     internal string FoldersFile
     {
@@ -1188,7 +1191,8 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             var roots = database.GetRoots();
-            if (await ShowRename(new RenameWindow(songs, roots)) is not { } plan)
+            var downloads = await Task.Run(() => ServerDownloads(database));
+            if (await ShowRename(new RenameWindow(songs, roots, RenameSettingsFile, downloads)) is not { } plan)
                 return;
             if (await KnownToGZJamAsync(plan.Where(s => s.Moves).Select(s => s.Song.Path).ToList()) is { } known)
             {
@@ -1199,8 +1203,31 @@ public partial class MainWindow : Window
             _last = rename;
             await AfterFilesMovedAsync(database, rename.Done, toNew: true);
             StatusText.Text = Said(rename.Done.Count, "Renamed", rename.NotRenamed)
-                + (rename.CoversCopied > 0 ? $" {Count(rename.CoversCopied, "folder picture")} copied along." : "") + StoppedText(rename.Stopped);
+                + WentAlong(rename) + StoppedText(rename.Stopped);
         });
+    }
+
+    /// <summary>A server's songs GZJam downloaded: it takes those away and brings them back by itself.</summary>
+    private static HashSet<string> ServerDownloads(LibraryDatabase library) =>
+        library.GetServers().SelectMany(s => library.GetServerDownloads(s.Id)).Select(d => d.Path).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>" 12 covers and lyrics went along. Removed 3 empty folders.", or nothing.</summary>
+    private static string WentAlong(FileRename? rename)
+    {
+        if (rename is null)
+            return "";
+        var along = rename.Along;
+        int covers = along.Files.Count(f => GoingAlong.IsPicture(f.To)) + rename.CoversCopied, others = along.Files.Count + rename.CoversCopied - covers;
+        string text = string.Join(" and ", new[] { covers > 0 ? Count(covers, "cover") : "", others > 0 ? Count(others, "lyrics or cue file") : "" }.Where(t => t.Length > 0));
+        if (text.Length > 0)
+            text = $" {text} went along.";
+        if (along.RemovedFolders.Count > 0)
+            text += $" Removed {Count(along.RemovedFolders.Count, "empty folder")}.";
+        if (along.CoversLeft.Count > 0)
+            text += $" {Count(along.CoversLeft.Count, "cover")} stayed: the new folder has other albums' songs too.";
+        if (along.Failed.Count > 0)
+            text += $" {Path.GetFileName(along.Failed[0])} couldn't go along.";
+        return text;
     }
 
     /// <summary>
@@ -1509,7 +1536,7 @@ public partial class MainWindow : Window
             var candidates = await Task.Run(() =>
             {
                 // Not a server's downloads: GZJam takes those away and brings them back by itself.
-                var downloads = library.GetServers().SelectMany(s => library.GetServerDownloads(s.Id)).Select(d => d.Path).ToHashSet(StringComparer.Ordinal);
+                var downloads = ServerDownloads(library);
                 return Duplicates.Candidates(library.Search(null).Where(t => !downloads.Contains(t.Path)).ToList());
             });
             if (candidates.Count == 0)
@@ -1592,7 +1619,7 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             var roots = _here.Database?.GetRoots() ?? [];
-            var window = new RecipesWindow(_recipes, _recipesFile, songs, roots);
+            var window = new RecipesWindow(_recipes, _recipesFile, songs, roots, RenameSettingsFile);
             await ShowRecipes(window);
             ShowRecipeMenus();
             if (window.SaveProblem is { } why)
@@ -1642,7 +1669,7 @@ public partial class MainWindow : Window
                         job.Changed > 0 ? $"changed {Count(job.Changed, "file")}" : "",
                         renamed > 0 ? $"renamed {Count(renamed, "file")}" : "",
                     }.Where(t => t.Length > 0)) + ".")
-                + Failed(job.NotChanged) + StoppedText(job.Stopped);
+                + Failed(job.NotChanged) + WentAlong(job.Rename) + StoppedText(job.Stopped);
         });
     }
 

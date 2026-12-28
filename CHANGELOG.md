@@ -53,6 +53,11 @@ GZCrate (#76):
   moves the songs you select into your music folders, or copies them, as you choose (off a USB stick it
   offers to copy), with the names they have or named from their tags. Every new place is shown first,
   nothing is written over, the album's picture goes along, and *Undo* puts them back.
+- **File your whole collection by its tags** (#332): *Rename files* with a pattern like
+  `%albumartist%/%album%/%track% - %title%` now files songs into folders in any of your music folders, not
+  only the one they're in. Select *Whole collection* to do them all at once. Covers, lyrics and cue sheets
+  go along, folders left empty are removed, and *Undo* brings it all back. It warns you before an album with
+  several artists and no album artist is split up, and remembers your pattern for next time.
 - **Find duplicates** (#490): *Tools › Find duplicates…* finds the same recording saved more than once,
   whatever the format or the file's name, by its sound from start to end, so a live take, another
   version or a remaster isn't taken for a copy. Each song's copies are listed with the best one ticked;
