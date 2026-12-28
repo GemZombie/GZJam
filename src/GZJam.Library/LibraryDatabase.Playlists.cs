@@ -7,16 +7,30 @@ namespace GZJam.Library;
 /// <param name="FolderId">The folder it's in (#354); null at the top.</param>
 /// <param name="Depth">How many folders deep: 0 at the top.</param>
 /// <param name="FollowsITunes">An iTunes or Music playlist (#97): each reading of iTunes makes it iTunes' again.</param>
+/// <param name="Search">A smart playlist's search (#455): its songs are the ones it finds, so it has no <paramref name="Count"/> of its own. Null for one of songs.</param>
+/// <param name="SearchIn">Where a smart playlist looks: a folder by its full path, <see cref="LibraryDatabase.InITunes"/>, or null for all of My music.</param>
 public sealed record PlaylistInfo(long Id, string Name, int Count, TimeSpan Length, string? FollowsServer = null,
-    long? FolderId = null, int Depth = 0, bool FollowsITunes = false)
+    long? FolderId = null, int Depth = 0, bool FollowsITunes = false, string? Search = null, string? SearchIn = null)
 {
+    /// <summary>A search kept by name (#455), rather than songs in an order.</summary>
+    public bool IsSmart => Search is not null;
+
+    /// <summary>The DJ's own, of songs in an order: neither a search nor a server's.</summary>
+    public bool IsOwnSongs => !IsSmart && !IsFromServer;
+
+    /// <summary>Where a smart playlist looks, by name: "My music", "iTunes", or its folder's.</summary>
+    public static string PlaceName(string? searchIn) => searchIn is null ? "My music" : searchIn == LibraryDatabase.InITunes ? "iTunes"
+        : FolderTree.Shown(Path.GetFileName(Path.TrimEndingDirectorySeparator(searchIn)) is { Length: > 0 } name ? name : searchIn);
+
     public bool IsFromServer => FollowsServer is not null;
 
     /// <summary>What it follows, a server or iTunes, by name; null for the DJ's own.</summary>
     public string? Follows => FollowsServer ?? (FollowsITunes ? "iTunes" : null);
 
     /// <summary>Its name, and for a server's or iTunes', that it follows it.</summary>
-    public string Tip => FollowsServer is { } server
+    public string Tip => Search is { } search
+        ? $"{Name}{Environment.NewLine}Smart playlist: {search}{Environment.NewLine}In {PlaceName(SearchIn)}. Its songs are found again each time you open it."
+        : FollowsServer is { } server
         ? $"{Name}{Environment.NewLine}Kept from {server}: each sync makes it the server's again, so change it there (or copy it into a playlist of your own)."
         : FollowsITunes
         ? $"{Name}{Environment.NewLine}From iTunes: it changes as you change it there, so change it there (or copy it into a playlist of your own)."
@@ -46,7 +60,8 @@ public sealed partial class LibraryDatabase
                    (SELECT s.name FROM server_choices sc JOIN servers s ON s.id = sc.server_id
                     WHERE sc.playlist_id = p.id AND sc.kind = 'playlist' LIMIT 1),
                    p.folder_id,
-                   EXISTS (SELECT 1 FROM itunes_playlists ip WHERE ip.gz_id = p.id AND ip.kind <> 1)
+                   EXISTS (SELECT 1 FROM itunes_playlists ip WHERE ip.gz_id = p.id AND ip.kind <> 1),
+                   p.search, p.search_in
             FROM playlists p LEFT JOIN playlist_entries e ON e.playlist_id = p.id LEFT JOIN tracks t ON t.path = e.path
             GROUP BY p.id ORDER BY p.name COLLATE NOCASE;
             """;
@@ -57,7 +72,7 @@ public sealed partial class LibraryDatabase
             long? folder = r.IsDBNull(5) ? null : r.GetInt64(5);
             playlists.Add(new PlaylistInfo(r.GetInt64(0), r.GetString(1), r.GetInt32(2), TimeSpan.FromMilliseconds(r.GetInt64(3)),
                 r.IsDBNull(4) ? null : r.GetString(4), folder, folder is { } f && depths.TryGetValue(f, out int d) ? d + 1 : 0,
-                r.GetInt64(6) != 0));
+                r.GetInt64(6) != 0, r.IsDBNull(7) ? null : r.GetString(7), r.IsDBNull(8) ? null : r.GetString(8)));
         }
         return playlists;
     }

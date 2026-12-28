@@ -104,6 +104,8 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         {
             if (SelectedPlaylist is not { } playlist)
                 return "";
+            if (playlist.IsSmart)
+                return SmartSummary(playlist);
             int count = playlist.Count;
             string songs = count == 1 ? "1 song" : $"{count} songs";
             if (!string.IsNullOrWhiteSpace(SearchText))
@@ -117,7 +119,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Rows can be dragged into a new order: a playlist, shown whole and in its own order.</summary>
-    public bool CanReorderPlaylist => IsPlaylistOpen && string.IsNullOrWhiteSpace(SearchText) && !IsSorted;
+    public bool CanReorderPlaylist => IsSongPlaylistOpen && string.IsNullOrWhiteSpace(SearchText) && !IsSorted;
 
     /// <summary>
     /// Whose sort the song list shows (#376): each playlist its own, and My music, Servers and
@@ -269,6 +271,8 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     private void OnPlaylistShown()
     {
         OnPropertyChanged(nameof(IsPlaylistOpen));
+        OnPropertyChanged(nameof(IsSmartPlaylistOpen));
+        OnPropertyChanged(nameof(IsSongPlaylistOpen));
         OnPropertyChanged(nameof(PlaylistName));
         OnPropertyChanged(nameof(PlaylistSummary));
         OnPropertyChanged(nameof(CanReorderPlaylist));
@@ -322,6 +326,8 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
                 return ServerProblem ?? (string.IsNullOrWhiteSpace(SearchText)
                     ? $"Nothing added to {server.Name} lately."
                     : $"Nothing on {server.Name} matches \"{SearchText.Trim()}\".");
+            if (SelectedPlaylist is { Search: { } search } smart && string.IsNullOrWhiteSpace(SearchText))
+                return $"Nothing in {PlaceName(smart.SearchIn)} matches \"{smart.Name}\" right now: {search}";
             if (SelectedPlaylist is { } playlist && string.IsNullOrWhiteSpace(SearchText))
                 return $"\"{playlist.Name}\" is empty. Drag songs onto its name, or right-click songs › Add to playlist.";
             if (SelectedPlaylist is null && SelectedFolder is null && Source == LibrarySource.Servers)
@@ -541,7 +547,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
             if (value == _nearBpm)
                 return;
             _nearBpm = value;
-            if (FindBpmFilters(SearchText).Any(f => f.StartsWith('~')))
+            if (FindBpmFilters(SearchText + " " + SelectedPlaylist?.Search).Any(f => f.StartsWith('~')))
                 RunSearch();   // the near-BPM search reaches further or less far now
         }
     }
@@ -564,7 +570,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     /// <summary>What was played here may have changed: a search for it runs again.</summary>
     internal void VenueNightsChanged()
     {
-        if (FieldFilter("played-here") is not null)
+        if (FieldFilter("played-here") is not null || OpenSearchHas("played-here"))
             RunSearch();
     }
 
@@ -585,7 +591,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     public void LabelsChanged()
     {
         ForgetSuggestionValues();
-        if (HasLabelFilter)
+        if (HasLabelFilter || OpenSearchHas("label") || OpenSearchHas("labels"))
             RunSearch();
     }
 
@@ -1004,7 +1010,8 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         double near = NearBpm;
         string? venue = Venue;
         // All of My music: not the servers' downloads, which are theirs (#318), nor iTunes' own folder (#97).
-        IReadOnlyCollection<long>? notIn = playlist is null && scope is null && !onlyITunes ? NotMyMusic : null;
+        // A playlist of songs takes no notice of it; a smart one of all My music does (#455).
+        IReadOnlyCollection<long>? notIn = scope is null && !onlyITunes ? NotMyMusic : null;
 
         var started = System.Diagnostics.Stopwatch.StartNew();
         (string Text, int Count)? didYouMean = null;

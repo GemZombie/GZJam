@@ -21,6 +21,27 @@ public partial class MainWindow
 
     private void OnNewPlaylistClick(object? sender, RoutedEventArgs e) => _ = Vm.CreatePlaylistAsync();
 
+    /// <summary>The search kept as a smart playlist (#455). With none yet, the search box is ready for one.</summary>
+    private void OnNewSmartPlaylistClick(object? sender, RoutedEventArgs e)
+    {
+        bool searched = Vm.Library.SearchToSave is not null;
+        _ = Vm.SaveSmartPlaylistAsync();
+        if (!searched)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => SearchBox.Focus());   // once the menu has closed
+    }
+
+    private void OnChangeOpenSearchClick(object? sender, RoutedEventArgs e)
+    {
+        if (Vm.Library.SelectedPlaylist is { } playlist)
+            _ = Vm.ChangePlaylistSearchAsync(playlist);
+    }
+
+    private void OnChangePlaylistSearchClick(object? sender, RoutedEventArgs e)
+    {
+        if (PlaylistOf(sender) is { } playlist)
+            _ = Vm.ChangePlaylistSearchAsync(playlist);
+    }
+
     private void OnPlaylistToQueueClick(object? sender, RoutedEventArgs e)
     {
         if (Vm.Library.SelectedPlaylist is { } playlist)
@@ -152,7 +173,7 @@ public partial class MainWindow
     /// <summary>The songs' menu: "Add to playlist" › each playlist, and "New playlist…"; the open playlist's own items.</summary>
     private void FillPlaylistItems(IReadOnlyList<Track> tracks)
     {
-        bool open = Vm.Library.IsPlaylistOpen;
+        bool open = Vm.Library.IsSongPlaylistOpen;
         TrackFromHereMenuItem.IsVisible = open;
         RemoveFromPlaylistMenuItem.IsVisible = open;
         TrackFromHereMenuItem.IsEnabled = RemoveFromPlaylistMenuItem.IsEnabled = tracks.Count > 0;
@@ -209,7 +230,7 @@ public partial class MainWindow
         UpdateSpringOpen(at);   // held over the Playlists source, it opens (#423)
         ListBoxItem? over = PlaylistItemAt(at);
         foreach (ListBoxItem item in PlaylistList.GetVisualDescendants().OfType<ListBoxItem>())
-            item.Classes.Set("drop-target", item == over);
+            item.Classes.Set("drop-target", item == over && item.DataContext is not PlaylistInfo { IsSmart: true });
         if (PlaylistDropAt(at) is { } drop)
         {
             PlaylistDropLine.Margin = new Thickness(8, drop.LineY - 1, 8, 0);
@@ -313,7 +334,7 @@ public partial class MainWindow
     private (PlaylistInfo Playlist, int? Index)? PlaylistTargetAt(Point at)
     {
         if (PlaylistItemAt(at)?.DataContext is PlaylistInfo playlist)
-            return (playlist, null);
+            return playlist.IsSmart ? null : (playlist, null);
         if (PlaylistDropAt(at) is { } drop && Vm.Library.SelectedPlaylist is { } open)
             return (open, drop.Index);
         return null;
@@ -329,6 +350,12 @@ public partial class MainWindow
     /// </summary>
     private bool DropOnPlaylist(TrackDrag drag, Point at, out string where)
     {
+        if (PlaylistItemAt(at)?.DataContext is PlaylistInfo { IsSmart: true } smart)
+        {
+            where = $"smart playlist \"{smart.Name}\", which takes none";
+            Vm.AddToPlaylist(smart, drag.Tracks);   // says why
+            return true;
+        }
         if (PlaylistTargetAt(at) is not { } target)
         {
             where = "";

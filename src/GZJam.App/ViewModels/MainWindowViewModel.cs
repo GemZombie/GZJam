@@ -599,6 +599,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Log.Info($"Label \"{name}\" renamed \"{stored}\"{(merging ? ", joining the label already called that" : "")}");
         if (merging)
             ShowNotice($"\"{name}\" and \"{stored}\" are one label now.");
+        if (_database.RenameLabelInSmartPlaylists(name, stored) > 0)
+            Library.RefreshPlaylists();   // their searches follow it too (#455)
         Library.LabelRenamed(name, stored);
     }
 
@@ -642,6 +644,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Adds songs to a playlist: at the end, or before its entry number <paramref name="index"/> (from 0).</summary>
     public void AddToPlaylist(PlaylistInfo playlist, IReadOnlyList<Track> songs, int? index = null)
     {
+        if (playlist.IsSmart)
+        {
+            ShowNotice($"\"{playlist.Name}\" is a smart playlist: it holds whatever matches its search, so songs can't be added by hand.", 6);
+            return;
+        }
         if (songs.Any(Files.IsOnStick))
         {
             // From a USB stick (#318): read in first, so the playlist still has them once it's pulled out.
@@ -774,7 +781,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public async Task RenamePlaylistAsync(PlaylistInfo playlist)
     {
-        if (PromptAsync is null || await PromptAsync($"Rename \"{playlist.Name}\"", $"{playlist.Count} {(playlist.Count == 1 ? "song" : "songs")}",
+        if (PromptAsync is null || await PromptAsync($"Rename \"{playlist.Name}\"",
+                playlist.Search is { } search ? $"Smart playlist: {search}" : $"{playlist.Count} {(playlist.Count == 1 ? "song" : "songs")}",
                 "Rename", playlist.Name) is not { } name || string.IsNullOrWhiteSpace(name))
             return;
         string stored = _database.RenamePlaylist(playlist.Id, name);
@@ -785,8 +793,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Deletes a playlist, after asking. Its songs stay in the library.</summary>
     public async Task DeletePlaylistAsync(PlaylistInfo playlist)
     {
-        if (playlist.Count > 0 && (ConfirmAsync is null || !await ConfirmAsync($"Delete the playlist \"{playlist.Name}\"?",
-                $"Its {playlist.Count} {(playlist.Count == 1 ? "song stays" : "songs stay")} in your library; only the list goes.", "Delete")))
+        string message = playlist.Search is { } search ? $"The songs it finds stay in your library; only its search goes: {search}"
+            : $"Its {playlist.Count} {(playlist.Count == 1 ? "song stays" : "songs stay")} in your library; only the list goes.";
+        if ((playlist.Count > 0 || playlist.IsSmart)
+            && (ConfirmAsync is null || !await ConfirmAsync($"Delete the playlist \"{playlist.Name}\"?", message, "Delete")))
             return;
         if (Library.SelectedPlaylist?.Id == playlist.Id)
             Library.OpenPlaylist(null);
@@ -796,16 +806,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Library.RefreshPlaylists();
     }
 
-    /// <summary>
-    /// Adds a playlist's songs to the end of the queue (from row <paramref name="from"/> on, if
-    /// given), never replacing what's there; in a random order if <paramref name="shuffled"/>
-    /// (#254). Songs no longer in the library are skipped.
-    /// </summary>
     /// <summary>A playlist's songs for the queue, from <paramref name="from"/> on, shuffled if asked.</summary>
-    private List<Track> PlaylistSongs(PlaylistInfo playlist, Track? from, bool shuffled)
+    private List<Track> ForQueue(IReadOnlyList<Track> read, Track? from, bool shuffled)
     {
         // A song whose file is missing stays behind: it couldn't play (#237).
-        var songs = _database.Search(null, playlist: playlist.Id).Where(t => !t.IsMissing).ToList();
+        var songs = read.Where(t => !t.IsMissing).ToList();
         if (from?.PlaylistNumber is { } number)
             songs = songs.Where(t => t.PlaylistNumber >= number).ToList();
         // The library's rows where they're showing, so marks and "played tonight" stay in step.
@@ -820,11 +825,27 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         return shown;
     }
 
+    /// <summary>
+    /// Adds a playlist's songs to the end of the queue (from row <paramref name="from"/> on, if
+    /// given), never replacing what's there; in a random order if <paramref name="shuffled"/>
+    /// (#254). Songs no longer in the library are skipped.
+    /// </summary>
     public void AddPlaylistToQueue(PlaylistInfo playlist, Track? from = null, bool shuffled = false)
     {
-        var shown = PlaylistSongs(playlist, from, shuffled);
+        if (playlist.IsSmart)
+            _ = WithSmartSongsAsync(playlist, shuffled, songs => AddPlaylistToQueue(playlist, songs, null, shuffled));
+        else
+            AddPlaylistToQueue(playlist, ForQueue(PlaylistReader(playlist)(), from, shuffled), from, shuffled);
+    }
+
+    private void AddPlaylistToQueue(PlaylistInfo playlist, List<Track> shown, Track? from, bool shuffled)
+    {
         if (shown.Count == 0)
+        {
+            if (playlist.IsSmart)
+                ShowNotice($"No songs match \"{playlist.Name}\" right now");
             return;
+        }
         var earlier = FirstPositions(Queue.Items.Select(i => i.Track.Path));
         var repeats = Queue.Add(shown).Where(i => earlier.ContainsKey(i.Track.Path)).ToList();
         Log.Info($"Playlist \"{playlist.Name}\" added to the queue{(shuffled ? ", shuffled" : "")}: {shown.Count} songs{(from is null ? "" : $" from number {from.PlaylistNumber}")}");
@@ -840,7 +861,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// touched: it finishes, and the playlist follows. Undo puts back the queue and those songs.
     /// Repeat this song turns off: playing a playlist is the opposite of it.
     /// </summary>
-    public void PlayPlaylist(PlaylistInfo playlist, bool shuffled = false) => PlaySongs(playlist.Name, PlaylistSongs(playlist, null, shuffled), shuffled);
+    public void PlayPlaylist(PlaylistInfo playlist, bool shuffled = false)
+    {
+        if (playlist.IsSmart)
+            _ = WithSmartSongsAsync(playlist, shuffled, songs => PlaySongs(playlist.Name, songs, shuffled));
+        else
+            PlaySongs(playlist.Name, ForQueue(PlaylistReader(playlist)(), null, shuffled), shuffled);
+    }
 
     /// <summary>
     /// Plays a playlist's songs, already in their order (shuffled if asked): the DJ's own, or a

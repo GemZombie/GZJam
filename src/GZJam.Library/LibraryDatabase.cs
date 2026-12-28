@@ -805,6 +805,14 @@ public sealed partial class LibraryDatabase
             ALTER TABLE itunes_songs ADD COLUMN comment TEXT;
             UPDATE itunes_library SET modified_utc = 0;
             """,
+
+        // 43: Smart playlists (#455): a playlist that is a search, and where it looks (a folder's
+        // path, "itunes:", or null for all of My music). Null: a playlist of songs. Only adds: an older
+        // GZJam shows a smart one as an empty playlist, and leaves its search as it is.
+        """
+            ALTER TABLE playlists ADD COLUMN search TEXT;
+            ALTER TABLE playlists ADD COLUMN search_in TEXT;
+            """,
     ];
 
     /// <summary>
@@ -1192,10 +1200,12 @@ public sealed partial class LibraryDatabase
     /// see <see cref="SearchQuery"/>), within <paramref name="scope"/> and everything beneath it.
     /// Empty text lists everything in scope. Results are in folder order, as they appear on disk;
     /// with words, the best matches come first (title or artist, then other fields, then comments),
-    /// each in folder order. A playlist keeps its own order.
+    /// each in folder order. A playlist keeps its own order; a smart one (#455) is its own search,
+    /// where it looks, and <paramref name="text"/> with it.
     /// <paramref name="nearBpm"/> is how far <c>~bpm:</c> reaches either side (a fraction), unless
     /// the search says (<c>~bpm:140/5</c>). <paramref name="notInRoots"/>: music folders left out
-    /// (the servers' downloads folder, searching My music, #318). <paramref name="onlyITunes"/>: only
+    /// (the servers' downloads folder, searching My music, #318), which a playlist of songs or a smart
+    /// one of a folder takes no notice of. <paramref name="onlyITunes"/>: only
     /// the songs iTunes or Music has (#97). <paramref name="venue"/>: the venue the DJ is at, for
     /// <c>played-here:</c> (#457).
     /// </summary>
@@ -1203,7 +1213,25 @@ public sealed partial class LibraryDatabase
         double nearBpm = DefaultNearBpm, long? playlist = null, IReadOnlyCollection<long>? notInRoots = null, bool onlyITunes = false,
         string? venue = null)
     {
-        var query = SearchQuery.Parse(text, nearBpm: nearBpm, tagKeys: TagKeys(text), venue: venue);
+        string? within = null;
+        if (playlist is { } listId)
+        {
+            using var look = Open();
+            if (ReadSmartPlaylist(look, listId) is var (search, searchIn))
+            {
+                (within, playlist) = (search, null);
+                onlyITunes = searchIn == InITunes;
+                if (searchIn is not null)
+                    notInRoots = null;
+                if (searchIn is not null && !onlyITunes && (scope = ScopeOf(searchIn)) is null)
+                    return [];   // its folder isn't in a music folder any more
+            }
+            else
+            {
+                notInRoots = null;
+            }
+        }
+        var query = SearchQuery.Parse(text, nearBpm: nearBpm, tagKeys: TagKeys(within + " " + text), venue: venue, within: within);
 
         // Within a playlist: its songs in its order, one row per entry (a song can be in it twice).
         var sql = new StringBuilder(playlist is null
