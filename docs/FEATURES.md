@@ -2887,6 +2887,24 @@ is what's playing and what's next.
   Navidrome; the Downloads window, two-at-a-time downloads and kept playlists' marks came from his
   version, and the freezes he found on a big server were fixed (#302).
 
+### Status: where a night was, and who played it (#457, #458, 2.0)
+
+- **The venue is the session's,** taken from the one loaded in the room EQ as each song is recorded. The latest
+  choice wins for the whole night: the usual mistake is last week's venue still loaded for the first
+  few songs. So two venues in one session (within three hours) go by the second. Choosing a venue
+  changes nothing in History until the next song, so trying a venue's EQ at home doesn't move last night.
+- **Set by hand in History** (⋯ › *Venue*), it stays until another venue is chosen. A venue renamed takes its
+  nights with it; one deleted leaves its name on them.
+- **`played-here:`** takes what `played:` takes (days, `never`, `yes`). With no venue chosen it's left
+  out of the search, like a filter half typed, rather than emptying the list. iTunes' plays don't count: it
+  doesn't know where they were. Nights from before 2.0 have no venue unless it's set by hand.
+- **The DJ is each song's** (`plays.dj`), so a handover needs no new session. A name applies from the next
+  song on and never to songs already recorded: at a handover those are the other DJ's.
+- **Out of the way of a DJ who plays alone:** the DJ key shows only once there's a name, and there are no
+  accounts or sign-ins, only a name.
+- The spreadsheet's new columns, DJ and Venue, come last, so the others stay where they were.
+- Schema upgrade 41 only adds, so an older GZJam still opens the library.
+
 ### Status: GZCrate rips CDs (#41, 2.0)
 
 - **Where:** *Rip CD* in the toolbar, File › *Rip a CD* (Ctrl/Cmd+D), or the CD itself above the

@@ -13,6 +13,16 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+GZJam, new:
+
+- **History knows where you played** (#457): with a venue chosen in the room EQ, the night is saved with its
+  name, and *Only nights at* in History's ⋯ menu lists one venue's nights alone. Search for
+  `-played-here:30` (or Filter › *Played at* your venue) to leave out what its regulars heard in the last month,
+  wherever else you've played since. For nights before this, set the venue from the ⋯ menu.
+- **Who played** (#458): when DJs share a laptop, choose who's playing in History's ⋯ menu, and tap
+  the DJ key at each handover. History and the set lists, as text or a spreadsheet, show each DJ's songs under
+  their name. Right-click songs › *Played by* puts them right.
+
 GZCrate (#76):
 
 - **Clean up old recordings** (#275): takes the clicks and hiss out of songs from worn 78s and LPs.

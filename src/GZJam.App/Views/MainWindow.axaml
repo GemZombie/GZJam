@@ -1205,23 +1205,29 @@
           </Border>
 
           <!-- History: everything the room heard, by session -->
-          <Grid Grid.Row="2" RowDefinitions="Auto,*" IsVisible="{Binding ShowHistory}">
+          <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" IsVisible="{Binding ShowHistory}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="8,8,8,2">
               <ComboBox x:Name="SessionPicker" HorizontalAlignment="Stretch"
                         ItemsSource="{Binding History.Sessions}" SelectedItem="{Binding History.SelectedSession}"
                         ToolTip.Tip="Pick a session (gig) to look back on" />
               <!-- The session's menu: name it ("Friday Night, Oct 14"), export its set list, delete it -->
               <Button x:Name="SessionMenuButton" Grid.Column="1" Classes="hw small" Content="⋯" MinWidth="40" FontSize="15"
-                      IsEnabled="{Binding History.CanRename}" ToolTip.Tip="Name, export or delete this session">
+                      ToolTip.Tip="This session: its name, where it was, who played, export or delete">
                 <Button.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight">
-                    <MenuItem x:Name="NameSessionItem" Header="Name this session…" Click="OnNameSessionClick" />
-                    <MenuItem x:Name="ExportSetListItem" Header="Export set list…" Click="OnExportSetListClick" />
-                    <MenuItem x:Name="SessionToPlaylistItem" Header="Save as playlist…" Click="OnSessionToPlaylistClick" />
-                    <MenuItem x:Name="ExportSessionItem" Header="Export as files…" Click="OnExportSessionClick"
+                    <MenuItem x:Name="NameSessionItem" Header="Name this session…" Click="OnNameSessionClick" IsEnabled="{Binding History.CanRename}" />
+                    <!-- Filled as the menu opens (MainWindow.History): the venues, and the DJs' names -->
+                    <MenuItem x:Name="SessionVenueItem" Header="Venue" IsEnabled="{Binding History.CanRename}" />
+                    <MenuItem x:Name="SessionDjItem" Header="Who's playing now" />
+                    <Separator />
+                    <MenuItem x:Name="OnlyVenueItem" Header="Only nights at" />
+                    <Separator />
+                    <MenuItem x:Name="ExportSetListItem" Header="Export set list…" Click="OnExportSetListClick" IsEnabled="{Binding History.CanRename}" />
+                    <MenuItem x:Name="SessionToPlaylistItem" Header="Save as playlist…" Click="OnSessionToPlaylistClick" IsEnabled="{Binding History.CanRename}" />
+                    <MenuItem x:Name="ExportSessionItem" Header="Export as files…" Click="OnExportSessionClick" IsEnabled="{Binding History.CanRename}"
                               ToolTip.Tip="Copy the night's songs, in the order played, into a new folder with a playlist beside them" />
                     <Separator />
-                    <MenuItem x:Name="DeleteSessionItem" Header="Delete this session…" Click="OnDeleteSessionClick" />
+                    <MenuItem x:Name="DeleteSessionItem" Header="Delete this session…" Click="OnDeleteSessionClick" IsEnabled="{Binding History.CanRename}" />
                   </MenuFlyout>
                 </Button.Flyout>
                 <FlyoutBase.AttachedFlyout>
@@ -1239,9 +1245,32 @@
                 </FlyoutBase.AttachedFlyout>
               </Button>
             </Grid>
-            <ListBox x:Name="HistoryList" Grid.Row="1" Classes="queue history" ItemsSource="{Binding History.Plays}">
+            <!-- Who's playing, a tap from the next DJ (#458), and where the night was (#457): only once there's something to say -->
+            <StackPanel Grid.Row="1" Margin="8,2,8,2" Spacing="4">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Button x:Name="DjButton" Classes="hw small" Content="{Binding History.DjText}" IsVisible="{Binding History.ShowsDj}"
+                        MaxWidth="190" ToolTip.Tip="Who's playing now: the songs from here on go into History with this name. Tap when another DJ takes over.">
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft" />
+                  </Button.Flyout>
+                </Button>
+                <TextBlock x:Name="SessionVenueText" Grid.Column="1" Classes="muted" FontSize="11.5" VerticalAlignment="Center"
+                           Text="{Binding History.SelectedVenue}" IsVisible="{Binding History.ShowsVenue}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+              <Button x:Name="OnlyVenueButton" Classes="hw small" IsVisible="{Binding History.IsOneVenue}" HorizontalAlignment="Stretch"
+                      Click="OnAllNightsClick" ToolTip.Tip="Show every night again">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="✕" Margin="8,0,0,0" />
+                  <TextBlock Text="{Binding History.OnlyVenueText}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Button>
+            </StackPanel>
+            <ListBox x:Name="HistoryList" Grid.Row="2" Classes="queue history" ItemsSource="{Binding History.Plays}">
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="vm:PlayItem">
+                  <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding DjHeading}" Margin="10,8,8,2" TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding DjHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Margin="10,0,2,0" Background="Transparent">
                     <TextBlock Classes="dim mono" Text="{Binding TimeText}" FontSize="11" VerticalAlignment="Center" MinWidth="58" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,7">
@@ -1261,6 +1290,7 @@
                             StrokeThickness="2.2" Width="14" Height="13" />
                     </Button>
                   </Grid>
+                  </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
               <ListBox.ContextMenu>
@@ -1275,12 +1305,13 @@
                   <MenuItem x:Name="HistoryLoad3" Header="Load to Deck 3" Tag="2" Click="OnHistoryLoadToDeckClick" />
                   <MenuItem x:Name="HistoryLoad4" Header="Load to Deck 4" Tag="3" Click="OnHistoryLoadToDeckClick" />
                   <Separator />
+                  <MenuItem x:Name="HistoryDjItem" Header="Played by" />
                   <MenuItem x:Name="HistoryInfoItem" Header="Song info…" Click="OnHistoryInfoClick" />
                   <MenuItem Header="Show in folder tree" Click="OnHistoryShowInTreeClick" />
                 </ContextMenu>
               </ListBox.ContextMenu>
             </ListBox>
-            <TextBlock Grid.Row="1" Classes="muted" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+            <TextBlock Grid.Row="2" Classes="muted" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
                        TextAlignment="Center" TextWrapping="Wrap" Margin="24,0" IsHitTestVisible="False"
                        IsVisible="{Binding History.IsEmpty}"
                        Text="Songs appear here once the room has heard them for 30 seconds." />

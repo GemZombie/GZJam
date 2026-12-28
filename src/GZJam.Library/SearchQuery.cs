@@ -19,6 +19,8 @@ namespace GZJam.Library;
 /// <item><c>label:lindy</c> (a label starting with that), <c>label:"female vocals"</c>, <c>label:none</c></item>
 /// <item><c>played:7</c> (the room heard it in the last 7 days), <c>played:never</c>, <c>played:yes</c>;
 /// <c>-played:7</c> leaves out last week's songs</item>
+/// <item><c>played-here:30</c>, <c>played-here:never</c>, <c>played-here:yes</c>: the same, but only at the
+/// venue the DJ is at (#457); ignored with no venue chosen</item>
 /// <item>any other tag the library's songs have, by its name's letters and digits (#119):
 /// <c>composer:ellington</c>, <c>dance:waltz</c>, <c>bandleader:basie</c> for "Band leader"</item>
 /// </list>
@@ -59,8 +61,10 @@ internal sealed class SearchQuery
     private readonly double _nearBpm;
     private readonly IReadOnlySet<string> _tagKeys;
 
-    private SearchQuery(DateTime nowUtc, double nearBpm, IReadOnlySet<string>? tagKeys) =>
-        (_nowUtc, _nearBpm, _tagKeys) = (nowUtc, nearBpm, tagKeys ?? new HashSet<string>());
+    private readonly string? _venue;
+
+    private SearchQuery(DateTime nowUtc, double nearBpm, IReadOnlySet<string>? tagKeys, string? venue) =>
+        (_nowUtc, _nearBpm, _tagKeys, _venue) = (nowUtc, nearBpm, tagKeys ?? new HashSet<string>(), venue);
 
     /// <summary>SQL conditions to AND together; they refer to the tracks (t), analysis (a), BPM range (r) and manual BPM (mb).</summary>
     public IReadOnlyList<string> Conditions => _conditions;
@@ -77,10 +81,11 @@ internal sealed class SearchQuery
     /// <param name="nowUtc">For <c>played:</c> filters; defaults to now.</param>
     /// <param name="nearBpm">How far <c>~bpm:</c> reaches either side, as a fraction.</param>
     /// <param name="tagKeys">The other tags the library's songs have (<see cref="SongTag.Key"/>), which can be filters too.</param>
+    /// <param name="venue">Where the DJ is, for <c>played-here:</c> filters.</param>
     public static SearchQuery Parse(string? text, DateTime? nowUtc = null, double nearBpm = LibraryDatabase.DefaultNearBpm,
-        IReadOnlySet<string>? tagKeys = null)
+        IReadOnlySet<string>? tagKeys = null, string? venue = null)
     {
-        var query = new SearchQuery(nowUtc ?? DateTime.UtcNow, nearBpm, tagKeys);
+        var query = new SearchQuery(nowUtc ?? DateTime.UtcNow, nearBpm, tagKeys, venue);
         foreach (var group in OrGroups(Tokenize(text ?? "")))
         {
             if (group.Count == 1)
@@ -186,6 +191,7 @@ internal sealed class SearchQuery
             "rating" => RatingCondition(value),
             "energy" => EnergyCondition(value),
             "played" => PlayedCondition(value),
+            "played-here" => PlayedHereCondition(value),
             "label" or "labels" => LabelCondition(value),
             var f when TextColumns.TryGetValue(f, out string? column) => TextCondition(column, value, phrase: typed.StartsWith('"'), negated),
             var f when _tagKeys.Contains(f) => TagCondition(f, value, phrase: typed.StartsWith('"')),
@@ -206,7 +212,7 @@ internal sealed class SearchQuery
     internal static bool IsTextField(string field) => TextColumns.ContainsKey(field);
 
     private static bool IsKnownField(string field) =>
-        TextColumns.ContainsKey(field) || field.ToLowerInvariant() is "bpm" or "year" or "rating" or "energy" or "played" or "label" or "labels";
+        TextColumns.ContainsKey(field) || field.ToLowerInvariant() is "bpm" or "year" or "rating" or "energy" or "played" or "played-here" or "label" or "labels";
 
     /// <summary>Plain words, or a phrase in quotes (<c>"duke ellington"</c>, its closing quote maybe still to come).</summary>
     private void AddWords(string token, bool negated)
@@ -385,6 +391,23 @@ internal sealed class SearchQuery
             return null;
         string since = Parameter((_nowUtc - TimeSpan.FromDays(days)).Ticks);
         return $"(t.path IN (SELECT path FROM plays WHERE played_utc >= {since}) OR t.path IN (SELECT path FROM itunes_songs WHERE last_played >= {since}))";
+    }
+
+    /// <summary>As <c>played:</c>, from the nights at the DJ's venue alone (iTunes doesn't know where it played a song).</summary>
+    private string? PlayedHereCondition(string value)
+    {
+        if (_venue is null)
+            return null;
+        string word = value.ToLowerInvariant();
+        bool never = word is "never" or "no" or "none";
+        double days = 0;
+        if (!never && word is not ("yes" or "ever" or "y") && (!TryNumber(value, out days) || days <= 0))
+            return null;
+        string here = "SELECT p.path FROM plays p JOIN sessions s ON s.id = p.session_id " +
+                      $"WHERE s.venue = {Parameter(_venue)} COLLATE NOCASE";
+        if (days > 0)
+            here += $" AND p.played_utc >= {Parameter((_nowUtc - TimeSpan.FromDays(days)).Ticks)}";
+        return $"t.path {(never ? "NOT IN" : "IN")} ({here})";
     }
 
     private string Parameter(object value)

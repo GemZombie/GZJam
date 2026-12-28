@@ -72,6 +72,13 @@ public partial class MainWindow
         items.Add(Submenu("Played", "played",
             ("In the last week", "played:7"), ("In the last month", "played:30"), ("Ever", "played:yes"),
             ("Never", "played:never"), ("Not in the last week", "-played:7"), ("Not in the last month", "-played:30")));
+        // At the DJ's venue alone (#457). With none chosen there's no "here": the menu says where to choose it.
+        if (library.Venue is { } venue)
+            items.Add(Submenu($"Played at {venue}", "played-here",
+                ("In the last week", "played-here:7"), ("In the last month", "played-here:30"), ("Ever", "played-here:yes"),
+                ("Never", "played-here:never"), ("Not in the last week", "-played-here:7"), ("Not in the last month", "-played-here:30")));
+        else
+            items.Add(new MenuItem { Header = "Played here: choose your venue in the room EQ", IsEnabled = false });
         items.Add(Submenu("Year", "year", library.Decades()
             .Select(d => ($"{d.Value}s  ({Format.Count(d.Count)})", $"year:{d.Value}-{int.Parse(d.Value, System.Globalization.CultureInfo.InvariantCulture) + 9}"))
             .ToArray()));
@@ -91,7 +98,7 @@ public partial class MainWindow
             if (choices.Length == 0)
                 menu.Items.Add(new MenuItem { Header = "No years in the songs' tags", IsEnabled = false });
             menu.Items.Add(new Separator());
-            var any = new MenuItem { Header = $"Any {header.ToLowerInvariant()}", IsEnabled = current is not null };
+            var any = new MenuItem { Header = field == "played-here" ? "Any time, or never" : $"Any {header.ToLowerInvariant()}", IsEnabled = current is not null };
             any.Click += (_, _) => library.SetFieldFilter(field, null);
             menu.Items.Add(any);
             return menu;
@@ -158,6 +165,7 @@ public partial class MainWindow
         sheet.Children.Add(Line("energy:high", "energy: high, medium, low, none"));
         sheet.Children.Add(Line("rating:yes", "hearts: yes, no, none"));
         sheet.Children.Add(Line("played:7", "heard in the last 7 days; played:never"));
+        sheet.Children.Add(Line("-played-here:30", "not at your venue in the last 30 days"));
         sheet.Children.Add(Line("year:1935-1940", "the year, or a range"));
         // The song files' other tags (#119), with the one most songs have as the example.
         if (DataContext is not null && Vm.Library.TagNames().FirstOrDefault() is { } tag)
@@ -223,7 +231,7 @@ public partial class MainWindow
     internal void TryFilter(string filter)
     {
         var library = Vm.Library;
-        string field = filter[..filter.IndexOf(':')];
+        string field = filter[..filter.IndexOf(':')].TrimStart('-');
         if (field == "bpm")
             library.SetBpmFilter(filter);
         else if (field == "label")

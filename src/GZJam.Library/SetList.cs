@@ -18,6 +18,8 @@ public static class SetList
     ///
     ///  1  7:42 PM  Jumpin' at the Woodside · Count Basie · 236 BPM · 3:10
     /// </code>
+    /// The venue goes with the times, if the session has one (#457), and the DJs on a line of their
+    /// own (#458); when there were several, each one's songs have their name above them.
     /// </summary>
     public static string Text(PlaySession session, IReadOnlyList<PlayRecord> plays, CultureInfo culture)
     {
@@ -33,10 +35,17 @@ public static class SetList
             DateTime ended = (plays[^1].PlayedUtc + plays[^1].Duration).ToLocalTime();
             summary.Add($"{started.ToString("t", culture)} to {ended.ToString("t", culture)}");
         }
+        if (session.Venue is not null)
+            summary.Add(session.Venue);
         summary.Add(plays.Count == 1 ? "1 song" : $"{plays.Count} songs");
         summary.Add(Length(TimeSpan.FromTicks(plays.Sum(p => p.Duration.Ticks))));
         text.AppendLine(string.Join(" · ", summary));
-        text.AppendLine();
+        var djs = plays.Select(p => p.Dj).OfType<string>().Distinct().ToList();
+        if (djs.Count > 0)
+            text.AppendLine($"{(djs.Count == 1 ? "DJ" : "DJs")}: {string.Join(", ", djs)}");
+        bool handovers = djs.Count > 1;
+        if (!handovers)
+            text.AppendLine();
 
         int width = plays.Count.ToString(CultureInfo.InvariantCulture).Length;
         string[] times = plays.Select(p => p.PlayedUtc.ToLocalTime().ToString("t", culture)).ToArray();
@@ -44,6 +53,8 @@ public static class SetList
         for (int i = 0; i < plays.Count; i++)
         {
             PlayRecord play = plays[i];
+            if (handovers && (i == 0 || play.Dj != plays[i - 1].Dj))
+                text.AppendLine().AppendLine(play.Dj ?? NoDj);
             var parts = new List<string> { play.DisplayTitle };
             if (play.DisplayArtist.Length > 0)
                 parts.Add(play.DisplayArtist);
@@ -57,11 +68,14 @@ public static class SetList
         return text.ToString();
     }
 
+    /// <summary>What stands for a DJ's name where nobody said who played, among songs that have one.</summary>
+    public const string NoDj = "No name";
+
     /// <summary>The same songs as CSV, one row each, for a spreadsheet. Numbers and dates are culture-neutral.</summary>
-    public static string Csv(IReadOnlyList<PlayRecord> plays)
+    public static string Csv(PlaySession session, IReadOnlyList<PlayRecord> plays)
     {
         var csv = new StringBuilder();
-        csv.AppendLine("#,Date,Time,Title,Artist,Album,BPM,Tempo,Length,Deck,File");
+        csv.AppendLine("#,Date,Time,Title,Artist,Album,BPM,Tempo,Length,Deck,File,DJ,Venue");
         for (int i = 0; i < plays.Count; i++)
         {
             PlayRecord play = plays[i];
@@ -79,6 +93,8 @@ public static class SetList
                 Length(play.Duration),
                 play.Deck ?? "",
                 play.Path,
+                play.Dj ?? "",
+                session.Venue ?? "",
             ];
             csv.AppendLine(string.Join(",", fields.Select(Quote)));
         }

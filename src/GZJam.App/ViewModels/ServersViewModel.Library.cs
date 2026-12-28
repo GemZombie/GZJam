@@ -33,7 +33,7 @@ public sealed partial class ServersViewModel
     private ServerItemViewModel? ItemFor(long serverId) => Items.FirstOrDefault(i => i.Server.Id == serverId);
 
     /// <summary>A search's own filters (<c>bpm:</c>, <c>label:</c>, <c>-played:7</c>): the server doesn't know them.</summary>
-    private static readonly Regex Filters = new(@"(^|\s)[-~]?[\p{L}_]+:\S*", RegexOptions.CultureInvariant);
+    private static readonly Regex Filters = new(@"(^|\s)[-~]?[\p{L}_][\p{L}_-]*:\S*", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// The server's songs for the song list: what was added lately (the songs of its newest

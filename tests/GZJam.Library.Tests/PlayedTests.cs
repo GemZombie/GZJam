@@ -55,6 +55,59 @@ public sealed class PlayedTests : IDisposable
     }
 
     [Fact]
+    public void Played_here_looks_only_at_the_nights_at_the_djs_venue()
+    {
+        string hall = _lib.AddMp3("Swing/hall.mp3", new GZJam.Testing.TestMp3.Tags(Title: "Hall"));
+        string barn = _lib.AddMp3("Swing/barn.mp3", new GZJam.Testing.TestMp3.Tags(Title: "Barn"));
+        string old = _lib.AddMp3("Swing/old.mp3", new GZJam.Testing.TestMp3.Tags(Title: "Old"));
+        _lib.AddRootAndScan();
+        var db = _lib.Database;
+        void PlayAt(string path, int daysAgo, string? venue)
+        {
+            Play(path, DateTime.UtcNow.AddDays(-daysAgo));
+            db.SetSessionVenue(db.GetSessions().MaxBy(s => s.Id)!.Id, venue);
+        }
+        PlayAt(old, 60, "The Grand Hall");
+        PlayAt(barn, 10, "The Barn");
+        PlayAt(hall, 5, "The Grand Hall");
+
+        string[] Titles(string search, string? venue = "the grand hall") => db.Search(search, venue: venue).Select(t => t.Title!).Order().ToArray();
+
+        Assert.Equal(["Hall"], Titles("played-here:30"));
+        Assert.Equal(["Barn", "Old"], Titles("-played-here:30"));
+        Assert.Equal(["Barn"], Titles("played-here:never"));
+        Assert.Equal(["Hall", "Old"], Titles("played-here:yes"));
+        Assert.Equal(["Barn"], Titles("played-here:30", "The Barn"));
+        Assert.Equal(["Barn"], Titles("played-here:never OR barn"));
+        Assert.Equal(["Barn", "Hall", "Old"], Titles("played-here:"));             // half typed
+        Assert.Equal(["Barn", "Hall", "Old"], Titles("played-here:30", null));     // no venue: there's no here
+        Assert.Equal(["Barn", "Hall"], Titles("played:30"));                       // the room anywhere, as before
+
+        db.RenameSessionVenue("The Barn", "The Red Barn");
+        Assert.Equal(["The Grand Hall", "The Red Barn"], db.GetSessionVenues());
+        Assert.Equal(["Barn"], Titles("played-here:yes", "The Red Barn"));
+    }
+
+    [Fact]
+    public void Songs_keep_who_played_them_and_it_can_be_put_right()
+    {
+        string a = _lib.AddMp3("Swing/a.mp3"), b = _lib.AddMp3("Swing/b.mp3");
+        _lib.AddRootAndScan();
+        var db = _lib.Database;
+        PlaySession night = db.StartOrContinueSession(DateTime.UtcNow, TimeSpan.FromHours(3));
+        db.AddPlay(night.Id, Find(a), DateTime.UtcNow, "1", 0, dj: "Ann");
+        db.AddPlay(night.Id, Find(b), DateTime.UtcNow.AddMinutes(3), "2", 0);
+        Assert.Equal(["Ann", null], db.GetPlays(night.Id).Select(p => p.Dj));
+
+        db.SetPlaysDj([db.GetPlays(night.Id)[1].Id], " Bob ");
+        Assert.Equal(["Ann", "Bob"], db.GetPlays(night.Id).Select(p => p.Dj));
+        Assert.Equal(["Ann", "Bob"], db.GetDjs());
+
+        db.SetPlaysDj(db.GetPlays(night.Id).Select(p => p.Id), null);
+        Assert.Empty(db.GetDjs());
+    }
+
+    [Fact]
     public void A_session_can_be_named_and_unnamed()
     {
         var db = _lib.Database;

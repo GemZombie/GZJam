@@ -196,6 +196,9 @@ public sealed class AppSettings
     public List<Venue> Venues { get; set; } = [];
     public string? Venue { get; set; }
 
+    /// <summary>Who's playing (#458): the name each song goes into History with. Null: nobody's said.</summary>
+    public string? Dj { get; set; }
+
     /// <summary>The venue loaded (<see cref="Venue"/>), if any.</summary>
     [JsonIgnore]
     public Venue? LoadedVenue => Venue is { } name

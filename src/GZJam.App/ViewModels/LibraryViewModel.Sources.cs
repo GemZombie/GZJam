@@ -256,10 +256,11 @@ public sealed partial class LibraryViewModel
     {
         var notIn = NotMyMusic;
         double near = NearBpm;
+        string? venue = Venue;
         int count;
         try
         {
-            count = await Task.Run(() => _database.Search(text, null, cancel, near, notInRoots: notIn).Count, cancel);
+            count = await Task.Run(() => _database.Search(text, null, cancel, near, notInRoots: notIn, venue: venue).Count, cancel);
         }
         catch (OperationCanceledException)
         {

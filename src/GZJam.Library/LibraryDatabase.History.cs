@@ -7,6 +7,9 @@ public sealed record PlaySession(long Id, DateTime StartedUtc, DateTime? LastPla
 {
     /// <summary>What the DJ called it ("Friday Night, Oct 14"), or null.</summary>
     public string? Name { get; init; }
+
+    /// <summary>Where it was played (#457), or null.</summary>
+    public string? Venue { get; init; }
 }
 
 /// <summary>A track played to the room, with its details as they were at the time.</summary>
@@ -14,6 +17,9 @@ public sealed record PlayRecord(
     long Id, long SessionId, DateTime PlayedUtc, string Path, string? Title, string? Artist, string? Album,
     double? Bpm, TimeSpan Duration, string? Deck, double TempoPercent)
 {
+    /// <summary>Who played it (#458), or null.</summary>
+    public string? Dj { get; init; }
+
     public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? NameSays.Title ?? System.IO.Path.GetFileNameWithoutExtension(Path) : Title;
 
     /// <summary>The artist, or what the file name says when the song had none (#273).</summary>
@@ -55,15 +61,17 @@ public sealed partial class LibraryDatabase
         return new PlaySession(id, nowUtc, null, 0, TimeSpan.Zero);
     }
 
+    /// <param name="dj">Who's playing, if they've said (#458).</param>
     /// <param name="duration">The track's real length if known (the deck measures it); defaults to the tagged length.</param>
-    public PlayRecord AddPlay(long sessionId, Track track, DateTime playedUtc, string? deck, double tempoPercent, TimeSpan? duration = null)
+    public PlayRecord AddPlay(long sessionId, Track track, DateTime playedUtc, string? deck, double tempoPercent, TimeSpan? duration = null,
+        string? dj = null)
     {
         TimeSpan length = duration ?? track.Duration;
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO plays (session_id, played_utc, path, title, artist, album, bpm, duration_ms, deck, tempo)
-            VALUES ($session, $played, $path, $title, $artist, $album, $bpm, $duration, $deck, $tempo);
+            INSERT INTO plays (session_id, played_utc, path, title, artist, album, bpm, duration_ms, deck, tempo, dj)
+            VALUES ($session, $played, $path, $title, $artist, $album, $bpm, $duration, $deck, $tempo, $dj);
             SELECT last_insert_rowid();
             """;
         cmd.Parameters.AddWithValue("$session", sessionId);
@@ -76,9 +84,10 @@ public sealed partial class LibraryDatabase
         cmd.Parameters.AddWithValue("$duration", (long)length.TotalMilliseconds);
         cmd.Parameters.AddWithValue("$deck", (object?)deck ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$tempo", tempoPercent);
+        cmd.Parameters.AddWithValue("$dj", Db(dj));
         long id = (long)cmd.ExecuteScalar()!;
         return new PlayRecord(id, sessionId, playedUtc, track.Path, track.Title, track.Artist, track.Album,
-            track.Bpm, length, deck, tempoPercent);
+            track.Bpm, length, deck, tempoPercent) { Dj = dj };
     }
 
     /// <summary>All sessions that have plays (plus the newest, even if empty), newest first.</summary>
@@ -87,7 +96,7 @@ public sealed partial class LibraryDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            SELECT s.id, s.started_utc, MAX(p.played_utc), COUNT(p.id), COALESCE(SUM(p.duration_ms), 0), s.name
+            SELECT s.id, s.started_utc, MAX(p.played_utc), COUNT(p.id), COALESCE(SUM(p.duration_ms), 0), s.name, s.venue
             FROM sessions s LEFT JOIN plays p ON p.session_id = s.id
             GROUP BY s.id
             HAVING COUNT(p.id) > 0 OR s.id = (SELECT MAX(id) FROM sessions)
@@ -105,6 +114,7 @@ public sealed partial class LibraryDatabase
                 TimeSpan.FromMilliseconds(r.GetInt64(4)))
             {
                 Name = r.IsDBNull(5) ? null : r.GetString(5),
+                Venue = r.IsDBNull(6) ? null : r.GetString(6),
             });
         }
         return sessions;
@@ -115,7 +125,7 @@ public sealed partial class LibraryDatabase
         using var c = Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            SELECT id, session_id, played_utc, path, title, artist, album, bpm, duration_ms, deck, tempo
+            SELECT id, session_id, played_utc, path, title, artist, album, bpm, duration_ms, deck, tempo, dj
             FROM plays WHERE session_id = $session ORDER BY played_utc, id;
             """;
         cmd.Parameters.AddWithValue("$session", sessionId);
@@ -134,7 +144,10 @@ public sealed partial class LibraryDatabase
                 r.IsDBNull(7) ? null : r.GetDouble(7),
                 TimeSpan.FromMilliseconds(r.GetInt64(8)),
                 r.IsDBNull(9) ? null : r.GetString(9),
-                r.GetDouble(10)));
+                r.GetDouble(10))
+            {
+                Dj = r.IsDBNull(11) ? null : r.GetString(11),
+            });
         }
         return plays;
     }
@@ -186,6 +199,64 @@ public sealed partial class LibraryDatabase
         cmd.Parameters.AddWithValue("$name", string.IsNullOrWhiteSpace(name) ? DBNull.Value : name.Trim());
         cmd.Parameters.AddWithValue("$id", sessionId);
         cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Says where a session was played (#457); null or empty for no venue.</summary>
+    public void SetSessionVenue(long sessionId, string? venue)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE sessions SET venue = $venue WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$venue", string.IsNullOrWhiteSpace(venue) ? DBNull.Value : venue.Trim());
+        cmd.Parameters.AddWithValue("$id", sessionId);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>A venue was renamed: its nights in History go by the new name.</summary>
+    public void RenameSessionVenue(string from, string to)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE sessions SET venue = $to WHERE venue = $from COLLATE NOCASE;";
+        cmd.Parameters.AddWithValue("$to", to);
+        cmd.Parameters.AddWithValue("$from", from);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Says who played these songs (#458), by their place in History; null or empty for no name.</summary>
+    public void SetPlaysDj(IEnumerable<long> playIds, string? dj)
+    {
+        using var c = Open();
+        using var transaction = c.BeginTransaction();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE plays SET dj = $dj WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$dj", string.IsNullOrWhiteSpace(dj) ? DBNull.Value : dj.Trim());
+        var id = cmd.Parameters.Add("$id", SqliteType.Integer);
+        foreach (long play in playIds)
+        {
+            id.Value = play;
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
+    }
+
+    /// <summary>The DJs' names used in History, by name.</summary>
+    public IReadOnlyList<string> GetDjs() => Names("SELECT DISTINCT dj FROM plays WHERE dj IS NOT NULL ORDER BY dj COLLATE NOCASE;");
+
+    /// <summary>The venues with nights in History, by name.</summary>
+    public IReadOnlyList<string> GetSessionVenues() =>
+        Names("SELECT DISTINCT venue FROM sessions WHERE venue IS NOT NULL AND id IN (SELECT session_id FROM plays) ORDER BY venue COLLATE NOCASE;");
+
+    private List<string> Names(string sql)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        using var r = cmd.ExecuteReader();
+        var names = new List<string>();
+        while (r.Read())
+            names.Add(r.GetString(0));
+        return names;
     }
 
     /// <summary>Whether History has <paramref name="path"/> played within a couple of seconds of <paramref name="playedUtc"/>.</summary>

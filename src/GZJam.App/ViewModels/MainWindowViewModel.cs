@@ -38,6 +38,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         Library = new LibraryViewModel(database)
         {
             NearBpm = settings.NearBpmPercent / 100,
+            Venue = settings.LoadedVenue?.Name,
             OpenPlaylistFolders = settings.OpenPlaylistFolders,
             FoldedServerPlaylists = settings.FoldedServerPlaylists,
             OpenServerPlaylistFolders = settings.OpenServerPlaylistFolders,
@@ -50,7 +51,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             ReadSongPlays();
             UpdateQueueEnd();
         };
-        History = new HistoryViewModel(database);
+        History = new HistoryViewModel(database, settings);
+        History.VenueNightsChanged += Library.VenueNightsChanged;
         Library.TonightSince = () => History.CurrentSessionStartUtc;
         History.SessionDeleted += wasTonight =>
         {
@@ -1281,6 +1283,19 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         foreach (DeckViewModel deck in Decks)
             deck.LoudnessSettingChanged();
         Preview?.LoudnessSettingChanged();
+    }
+
+    /// <summary>The DJ chose a venue (or none): tonight's in History, and where <c>played-here:</c> looks (#457).</summary>
+    internal void VenueChosen()
+    {
+        History.VenueChosen();
+        Library.Venue = _settings.LoadedVenue?.Name;
+    }
+
+    internal void VenueRenamed(string from, string to)
+    {
+        History.VenueRenamed(from, to);
+        Library.Venue = to;
     }
 
     /// <summary>What the room hears and what's next, in place of hidden decks (#164).</summary>

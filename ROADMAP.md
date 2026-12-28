@@ -219,6 +219,10 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 [2.0.0-beta.3](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.3). 2.0 stays in
 beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is in; 1.12 is the release for your nights until then.
 
+- [History by venue](https://github.com/GemZombie/GZJam/issues/457): each night saved with where it was, and songs
+  not played *here* lately a search away
+- [Who played](https://github.com/GemZombie/GZJam/issues/458): a DJ's name on their songs in History and on the set
+  lists, when several DJs share a laptop
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
   a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
   albums with what's wrong with their tags, the selected songs' tags edited together, track
@@ -278,9 +282,6 @@ Still to come in GZJam for 2.0:
   of a button
 - [Saved searches as smart playlists](https://github.com/GemZombie/GZJam/issues/455): "hearts, 120–140 BPM, not played in 3 months", kept by
   name and up to date by itself
-- [History by venue](https://github.com/GemZombie/GZJam/issues/457): not played *here* lately, for DJs who play several venues
-- [Who played](https://github.com/GemZombie/GZJam/issues/458): a DJ's name on each night in History, and on the set lists, when several DJs
-  share a laptop
 - [Grouping and Comments from iTunes or Music](https://github.com/GemZombie/GZJam/issues/488), for songs whose files don't have them
 
 And in GZCrate:

@@ -253,7 +253,7 @@ public sealed partial class LibraryDatabase
         return folders;
     }
 
-    private static readonly Regex CatalogTerm = new("""(-?)(?:([\p{L}_~]+):)?("[^"]*"|\S+)""", RegexOptions.CultureInvariant);
+    private static readonly Regex CatalogTerm = new("""(-?)(?:([\p{L}_~][\p{L}_~-]*):)?("[^"]*"|\S+)""", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// The server's songs in <paramref name="folder"/> and below ("": all), matching
