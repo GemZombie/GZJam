@@ -6,7 +6,7 @@ namespace GZJam.Audio;
 
 /// <summary>
 /// GZJam's own sound processing in native code (native/gzjam_dsp.c, #344): the output stage
-/// (volume, mono, limiter, meter), the decks' meters and their jumps. BASS calls these on its
+/// (volume, mono, limiter, meter), the decks' meters and jumps, and the microphone (#121). BASS calls these on its
 /// audio thread, many times a second. They used to be .NET code, and when .NET stopped GZJam to
 /// tidy its memory (a garbage collection) the audio thread waited too: at Hot Jam on 2026-11-09
 /// the room heard gaps (#343). Native code can't be stopped by .NET, so nothing GZJam does can
@@ -19,7 +19,7 @@ internal static unsafe class NativeDsp
     private const string Library = "gzjam_dsp";
 
     /// <summary>The library's GZ_VERSION: the layouts below match it.</summary>
-    private const int Version = 3;
+    private const int Version = 4;
 
     private static readonly Lazy<Exports> Loaded = new(Load);
 
@@ -28,7 +28,8 @@ internal static unsafe class NativeDsp
     /// </summary>
     private static Exports Functions => Loaded.Value;
 
-    private sealed record Exports(IntPtr BusDsp, IntPtr MeterDsp, IntPtr JumpSync, IntPtr SetPosition, IntPtr FadeDsp, IntPtr FadeSync);
+    private sealed record Exports(IntPtr BusDsp, IntPtr MeterDsp, IntPtr JumpSync, IntPtr SetPosition, IntPtr FadeDsp, IntPtr FadeSync,
+        IntPtr MicRecord, IntPtr MicStream);
 
     private static Exports Load()
     {
@@ -45,7 +46,9 @@ internal static unsafe class NativeDsp
             NativeLibrary.GetExport(library, "gz_jump_sync"),
             NativeLibrary.GetExport(bass, "BASS_ChannelSetPosition"),
             NativeLibrary.GetExport(library, "gz_fade_dsp"),
-            NativeLibrary.GetExport(library, "gz_fade_sync"));
+            NativeLibrary.GetExport(library, "gz_fade_sync"),
+            NativeLibrary.GetExport(library, "gz_mic_record"),
+            NativeLibrary.GetExport(library, "gz_mic_stream"));
     }
 
     // BASS's own calls, taking a native callback where ManagedBass takes a .NET one.
@@ -54,6 +57,12 @@ internal static unsafe class NativeDsp
 
     [DllImport("bass", EntryPoint = "BASS_ChannelSetSync")]
     private static extern int ChannelSetSync(int handle, SyncFlags type, long parameter, IntPtr proc, IntPtr user);
+
+    [DllImport("bass", EntryPoint = "BASS_RecordStart")]
+    private static extern int RecordStart(int rate, int channels, uint flags, IntPtr proc, IntPtr user);
+
+    [DllImport("bass", EntryPoint = "BASS_StreamCreate")]
+    private static extern int StreamCreate(int rate, int channels, uint flags, IntPtr proc, IntPtr user);
 
     private static T* Allocate<T>() where T : unmanaged => (T*)NativeMemory.AllocZeroed((nuint)sizeof(T));
 
@@ -226,4 +235,92 @@ internal static unsafe class NativeDsp
     /// <summary>When <paramref name="handle"/> reaches <paramref name="at"/> bytes, the fade <paramref name="fadeAt"/> describes starts, as the audio is mixed. 0 if BASS refused.</summary>
     internal static int SetFadeSync(int handle, long at, FadeAt* fadeAt) =>
         ChannelSetSync(handle, SyncFlags.Position | SyncFlags.Mixtime, at, Functions.FadeSync, (IntPtr)fadeAt);
+
+    // ── A microphone or line input (#121) ────────────────────────────────────────────────────
+
+    private const int MicRing = 32768;
+
+    /// <summary>As gz_mic in the C file.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct Mic
+    {
+        public int Written;
+        public int Channels;
+        public float Level;
+        public int Open;
+        public float Peak;
+        public fixed float Ring[MicRing];
+    }
+
+    /// <summary>As gz_mic_out in the C file.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct MicOut
+    {
+        public Mic* Mic;
+        public float Volume;
+        public float Ceiling;
+        public int LeftOnly;
+        public float Release;
+        public float GateStep;
+        public float Settle;
+        public int Rate;
+        public int Target;
+        public int Most;
+        public int Running;
+        public uint Read;
+        public float Fraction;
+        public float Speed;
+        public float Gate;
+        public float Edge;
+        public float Loudness;
+        public float Gain;
+        public float Last;
+        public int Lowest;
+        public int Counted;
+        public float Peak;
+        public int Limited;
+        public int Waiting;
+        public int Gaps;
+    }
+
+    internal static Mic* NewMic(int channels)
+    {
+        _ = Functions;
+        Mic* mic = Allocate<Mic>();
+        mic->Channels = channels;
+        mic->Level = 1;
+        return mic;
+    }
+
+    /// <summary>One output's reading of <paramref name="mic"/>, off until the MIC key opens it.</summary>
+    internal static MicOut* NewMicOut(Mic* mic, int rate, bool leftOnly)
+    {
+        MicOut* output = Allocate<MicOut>();
+        output->Mic = mic;
+        output->Volume = 1;
+        output->Ceiling = OutputBus.Ceiling;
+        output->LeftOnly = leftOnly ? 1 : 0;
+        output->Release = MathF.Exp(-1f / (0.3f * rate));    // as the speakers' own limiter
+        output->GateStep = 1f / (0.1f * rate);               // 100 ms to open or close: no click
+        output->Settle = 1 - MathF.Exp(-1f / (0.015f * rate));
+        output->Rate = rate;
+        output->Target = rate / 100;                         // 10 ms, and up to 60 if deliveries are late
+        output->Most = rate * 6 / 100;
+        output->Speed = 1;
+        output->Gain = 1;
+        output->Read = (uint)Volatile.Read(ref mic->Written);
+        return output;
+    }
+
+    /// <summary>Starts recording from this thread's recording device into <paramref name="mic"/>. 0 if BASS refused.</summary>
+    internal static int RecordMic(int rate, int channels, int everyMs, Mic* mic) =>
+        RecordStart(rate, channels, (uint)BassFlags.Float | ((uint)everyMs << 16), Functions.MicRecord, (IntPtr)mic);
+
+    /// <summary>A stream of the microphone on this thread's output device. 0 if BASS refused.</summary>
+    internal static int StreamMic(int rate, BassFlags flags, MicOut* output) =>
+        StreamCreate(rate, 2, (uint)(BassFlags.Float | flags), Functions.MicStream, (IntPtr)output);
+
+    /// <summary>Tests: samples into <paramref name="mic"/>, as BASS hands them over.</summary>
+    internal static void FeedMic(float* samples, int bytes, Mic* mic) =>
+        ((delegate* unmanaged[Stdcall]<int, void*, int, void*, int>)Functions.MicRecord)(0, samples, bytes, mic);
 }

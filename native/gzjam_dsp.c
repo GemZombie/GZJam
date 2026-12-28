@@ -38,8 +38,9 @@ int _fltused = 0;   /* floating point without the runtime */
 
 /* Bumped whenever a layout below changes, so the app can tell an old library from a new one.
    2: a deck's fade-out (gz_fade), started by the app or at a point in the song (#359).
-   3: an output's mixing thread joins Windows' pro audio class, and its longest wait (#381). */
-#define GZ_VERSION 3
+   3: an output's mixing thread joins Windows' pro audio class, and its longest wait (#381).
+   4: a microphone or line input, on its own short way to the speakers (#121). */
+#define GZ_VERSION 4
 
 typedef union { float f; int32_t i; } bits;
 
@@ -314,6 +315,187 @@ EXPORT void CALLBACK gz_fade_sync(uint32_t handle, uint32_t channel, uint32_t da
     at->fade->frames = at->frames;
     at->fade->reason = at->reason;
     publish(&at->fade->command, GZ_FADE_START);
+}
+
+/*
+ * A microphone or line input (#121). It doesn't go through the mix, which is kept ready a third of
+ * a second ahead: a voice that late can't be talked over. It has its own way to each output: BASS
+ * hands over what it records a few milliseconds at a time (gz_mic_record), and a stream of its own
+ * on the speakers, and one on the booth, asks for it just as the output is mixed (gz_mic_stream).
+ * Between them is this ring, one side (mono), written by the one and read by the others, no locks.
+ */
+#define GZ_MIC_RING 32768   /* frames, a power of two: over half a second at 48 kHz */
+
+typedef struct
+{
+    volatile int32_t written;   /* frames ever written (it wraps round): the recording thread's */
+    int32_t channels;           /* 1 or 2; set by the app before it starts */
+    volatile float level;       /* its own level; set by the app */
+    volatile int32_t open;      /* the MIC key: in the room, or not */
+    volatile float peak;        /* the loudest since the app last took it, at its level, open or not */
+    float ring[GZ_MIC_RING];
+} gz_mic;
+
+/* One output's reading of it. The numbers of frames are at the input's rate, which the stream has. */
+typedef struct
+{
+    gz_mic *mic;
+    volatile float volume;      /* the output's own volume; set by the app */
+    volatile float ceiling;     /* its limiter's: what the dipped music leaves room for */
+    volatile int32_t left_only; /* the output is split: the room is its left side (the headphones its right) */
+    float release;              /* as gz_bus */
+    float gate_step;            /* how fast it opens and closes, a frame */
+    float settle;               /* how fast it follows a change of level or volume, a frame */
+    int32_t rate;
+    int32_t target;             /* frames kept waiting, so that a late delivery isn't heard */
+    int32_t most;               /* how far target may grow */
+
+    /* The audio thread's alone. */
+    int32_t running;
+    uint32_t read;              /* frames ever read, as written */
+    float fraction;             /* how far on to the next */
+    float speed;                /* 1, or a hair off it: the input and the output each have their own clock */
+    float gate;                 /* 0 closed to 1 open */
+    float edge;                 /* 0 to 1 over a few ms when the sound starts or picks up again */
+    float loudness;             /* level and volume, followed smoothly */
+    float gain;                 /* the limiter's */
+    float last;                 /* the last sample, let die away when there are no more */
+    int32_t lowest;             /* the fewest frames left waiting, in the time counted */
+    int32_t counted;
+
+    volatile float peak;        /* the loudest that went out since the app last took it */
+    volatile int32_t limited;
+    volatile int32_t waiting;   /* frames waiting now, for the app: how late it is */
+    volatile int32_t gaps;      /* times it ran out */
+} gz_mic_out;
+
+/* *at, with everything the other thread wrote before it. */
+static int32_t acquire(volatile int32_t *at)
+{
+    return compare_exchange(at, 0, 0);
+}
+
+/* BASS's RECORDPROC, float samples. */
+EXPORT int32_t CALLBACK gz_mic_record(uint32_t handle, const void *buffer, uint32_t length, void *user)
+{
+    gz_mic *mic = (gz_mic *)user;
+    const float *samples = (const float *)buffer;
+    uint32_t channels = mic->channels == 2 ? 2 : 1;
+    uint32_t frames = length / sizeof(float) / channels, at = (uint32_t)mic->written;
+    float peak = 0;
+    (void)handle;
+    for (uint32_t i = 0; i < frames; i++)
+    {
+        float x = channels == 2 ? (samples[i * 2] + samples[i * 2 + 1]) / 2 : samples[i];
+        mic->ring[(at + i) & (GZ_MIC_RING - 1)] = x;
+        if (magnitude(x) > peak)
+            peak = magnitude(x);
+    }
+    publish(&mic->written, (int32_t)(at + frames));
+    raise_peak(&mic->peak, peak * mic->level);
+    return 1;   /* carry on */
+}
+
+/* BASS's STREAMPROC: float samples, left and right, at the input's rate. */
+EXPORT uint32_t CALLBACK gz_mic_stream(uint32_t handle, void *buffer, uint32_t length, void *user)
+{
+    gz_mic_out *out = (gz_mic_out *)user;
+    gz_mic *mic = out->mic;
+    volatile float *samples = (volatile float *)buffer;   /* volatile: no memset in a library without one */
+    int32_t frames = (int32_t)(length / (2 * sizeof(float))), i = 0;
+    uint32_t written = (uint32_t)acquire(&mic->written);
+    int32_t waiting = (int32_t)(written - out->read);
+    float open = mic->open ? 1.0f : 0.0f, wanted = mic->level * out->volume;
+    float ceiling = out->ceiling, peak = 0;
+    int left_only = out->left_only != 0, limited = 0;
+    (void)handle;
+
+    /* Starts (or starts again) once enough is waiting, from the newest: a wait is never made up
+       later. The same when far more is waiting than should be, after the output was held up. */
+    if (!out->running ? waiting < 0 || waiting >= frames + out->target
+                      : waiting < 0 || waiting > frames + out->target + out->rate / 10)
+    {
+        out->read = written - (uint32_t)(frames + out->target);
+        out->running = (int32_t)written < 0 || (int32_t)written >= frames + out->target;
+        out->fraction = 0;
+        out->speed = 1;
+        out->edge = 0;
+        out->lowest = GZ_MIC_RING;
+        out->counted = 0;
+    }
+
+    for (; out->running && i < frames; i++)
+    {
+        float x, step = out->gate_step;
+        if ((int32_t)(written - out->read) < 2)
+        {
+            /* Run out: quiet until there's enough again, and a little more kept from now on. */
+            out->running = 0;
+            out->gaps++;
+            out->target += out->rate / 200;
+            if (out->target > out->most)
+                out->target = out->most;
+            break;
+        }
+        x = mic->ring[out->read & (GZ_MIC_RING - 1)];
+        x += (mic->ring[(out->read + 1) & (GZ_MIC_RING - 1)] - x) * out->fraction;
+        out->fraction += out->speed;
+        while (out->fraction >= 1)
+        {
+            out->fraction -= 1;
+            out->read++;
+        }
+
+        if (out->gate < open)
+            out->gate = out->gate + step < open ? out->gate + step : open;
+        else if (out->gate > open)
+            out->gate = out->gate - step > open ? out->gate - step : open;
+        if (out->edge < 1)
+            out->edge = out->edge + 0.005f < 1 ? out->edge + 0.005f : 1;
+        out->loudness += (wanted - out->loudness) * out->settle;
+        x *= out->gate * out->edge * out->loudness;
+
+        /* The limiter: as gz_bus_dsp's. */
+        out->gain = 1 - (1 - out->gain) * out->release;
+        if (magnitude(x) * out->gain > ceiling)
+        {
+            out->gain = ceiling / magnitude(x);
+            limited = 1;
+        }
+        x *= out->gain;
+        out->last = x;
+        if (magnitude(x) > peak)
+            peak = magnitude(x);
+        samples[i * 2] = x;
+        samples[i * 2 + 1] = left_only ? 0 : x;
+    }
+    for (; i < frames; i++)
+    {
+        out->last = magnitude(out->last) > 0.00001f ? out->last * 0.98f : 0;
+        samples[i * 2] = out->last;
+        samples[i * 2 + 1] = left_only ? 0 : out->last;
+    }
+
+    if (out->running)
+    {
+        /* The two clocks never quite agree. Every half second: more always left waiting than
+           needed, a hair faster (0.2%, too little to hear in a voice); almost none, a hair slower. */
+        waiting = (int32_t)(written - out->read);
+        out->waiting = waiting;
+        if (waiting < out->lowest)
+            out->lowest = waiting;
+        out->counted += frames;
+        if (out->counted >= out->rate / 2)
+        {
+            out->speed = out->lowest > out->target ? 1.002f : out->lowest < out->target / 4 ? 0.998f : 1.0f;
+            out->lowest = GZ_MIC_RING;
+            out->counted = 0;
+        }
+    }
+    raise_peak(&out->peak, peak);
+    if (limited)
+        out->limited = 1;
+    return length;
 }
 
 EXPORT int32_t gz_version(void)

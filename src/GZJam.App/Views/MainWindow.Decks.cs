@@ -104,6 +104,12 @@ public partial class MainWindow
                 };
                 ColorAirLine(airLine.Now);
             }
+            if (vm.Microphone is { } microphone)
+                microphone.PropertyChanged += (_, e) =>
+                {
+                    if (string.IsNullOrEmpty(e.PropertyName))
+                        ShowMicrophoneKeys();
+                };
             ApplyDeckLayout();
             ApplyTouchMode();
         };
@@ -148,6 +154,7 @@ public partial class MainWindow
         ApplySingleDeck(single);
         Deck3View.IsVisible = Deck4View.IsVisible = four;
         DecksRow.IsVisible = !Vm.DecksHidden;   // the air line stands in (#164)
+        ShowMicrophoneKeys();
         foreach (Grid side in new[] { LeftDecks, RightDecks })
         {
             side.RowDefinitions[1].Height = four ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
@@ -185,6 +192,20 @@ public partial class MainWindow
             MixerPanel.Resources["CrossfaderHeight"] = Vm.Settings.TouchMode ? 40.0 : 30.0;
         else
             MixerPanel.Resources.Remove("CrossfaderHeight");
+    }
+
+    /// <summary>
+    /// The MIC key is always in reach (#121): on the mixer, or in the top bar while that's hidden
+    /// with the decks. Beside compact decks it's at the end of MAIN, where the limit light was, and
+    /// its level is left to the full size and Settings.
+    /// </summary>
+    private void ShowMicrophoneKeys()
+    {
+        bool chosen = Vm.Microphone is { IsChosen: true };
+        MicrophoneTopKey.IsVisible = chosen && Vm.DecksHidden;
+        MicrophoneRow.IsVisible = chosen && !Vm.CompactDecks;
+        MicrophoneCompactKey.IsVisible = chosen && Vm.CompactDecks;
+        Grid.SetRow(CompactLimitLed, chosen ? 1 : 0);
     }
 
     /// <summary>

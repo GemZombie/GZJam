@@ -120,16 +120,28 @@
           </StackPanel>
         </Button>
 
-        <!-- The booth, only once one is chosen -->
-        <Button x:Name="BoothChip" Grid.Column="6" Classes="output-chip" Click="OnOutputChipClick" Tag="{x:Static v:SettingsOutput.Booth}" ToolTip.Tip="Booth output (click to change)"
-                IsVisible="{Binding ShowsBoothOutput}">
-          <StackPanel Orientation="Horizontal" Spacing="7">
-            <Border Classes="led green on" IsVisible="{Binding HasBoothOutput}" />
-            <Border Classes="led amber on" IsVisible="{Binding !HasBoothOutput}" />
-            <TextBlock Classes="fader-label" Text="BOOTH" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding BoothOutputName}" FontSize="12" FontWeight="SemiBold" MaxWidth="200" TextTrimming="CharacterEllipsis" />
-          </StackPanel>
-        </Button>
+        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <!-- The booth, only once one is chosen -->
+          <Button x:Name="BoothChip" Classes="output-chip" Click="OnOutputChipClick" Tag="{x:Static v:SettingsOutput.Booth}" ToolTip.Tip="Booth output (click to change)"
+                  IsVisible="{Binding ShowsBoothOutput}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Border Classes="led green on" IsVisible="{Binding HasBoothOutput}" />
+              <Border Classes="led amber on" IsVisible="{Binding !HasBoothOutput}" />
+              <TextBlock Classes="fader-label" Text="BOOTH" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding BoothOutputName}" FontSize="12" FontWeight="SemiBold" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Button>
+
+          <!-- The microphone (#121) while the decks, and the mixer with its key, are hidden -->
+          <ToggleButton x:Name="MicrophoneTopKey" Classes="hw" MinHeight="{DynamicResource MicrophoneKeyHeight}" Padding="9,0" VerticalAlignment="Center"
+                        DataContext="{Binding Microphone}" x:DataType="vm:MicrophoneViewModel" IsVisible="False"
+                        IsChecked="{Binding IsOn}" IsEnabled="{Binding IsReady}" ToolTip.Tip="{Binding KeyTip}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Border Classes="led red" Classes.on="{Binding IsOn}" VerticalAlignment="Center" />
+              <TextBlock Text="MIC" VerticalAlignment="Center" />
+            </StackPanel>
+          </ToggleButton>
+        </StackPanel>
 
         <!-- The decks' size: full, compact (Ctrl/Cmd+D) or hidden behind one line (Ctrl/Cmd+Shift+D),
              the lit key the size now (#171). Also Settings › Decks and the grip under the decks. -->
@@ -233,7 +245,7 @@
       <!-- The mixer strip: the speakers' meter and limit light, main and phones faders, the phones
            mix, the crossfader -->
       <Border x:Name="MixerPanel" Grid.Column="1" Classes="panel" Padding="14,12">
-        <Grid RowDefinitions="*,Auto,Auto" RowSpacing="6" DataContext="{Binding Mixer}" x:DataType="vm:MixerViewModel">
+        <Grid RowDefinitions="*,Auto,Auto,Auto" RowSpacing="6" DataContext="{Binding Mixer}" x:DataType="vm:MixerViewModel">
           <Grid x:Name="UprightFaders" ColumnDefinitions="44,*,*" RowDefinitions="*,Auto" RowSpacing="5">
             <c:LevelMeter x:Name="MainMeter" IsMono="{Binding IsMono}" Left="{Binding LevelLeft}" Right="{Binding LevelRight}"
                           Margin="0,6,0,6"
@@ -263,6 +275,16 @@
             <Border x:Name="CompactLimitLed" Grid.Column="2" Classes="led red" Classes.on="{Binding IsLimiting}" Width="6" Height="6"
                     VerticalAlignment="Center" HorizontalAlignment="Center"
                     ToolTip.Tip="LIMIT: lights when the speakers are too loud and the limiter is holding them down. Turn down a deck or the main volume." />
+            <!-- The microphone's key (#121), once one is chosen; the limit light then goes under it.
+                 Its level is on the full-size mixer, and in Settings. -->
+            <ToggleButton x:Name="MicrophoneCompactKey" Grid.Column="2" Classes="hw" MinHeight="{DynamicResource CompactFaderHeight}" MinWidth="0" Padding="5,2"
+                          VerticalAlignment="Center" DataContext="{Binding Microphone}" x:DataType="vm:MicrophoneViewModel" IsVisible="False"
+                          IsChecked="{Binding IsOn}" IsEnabled="{Binding IsReady}" ToolTip.Tip="{Binding KeyTip}" ToolTip.ShowOnDisabled="True">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Border Classes="led red" Classes.on="{Binding IsOn}" Width="5" Height="5" VerticalAlignment="Center" />
+                <TextBlock Text="MIC" FontSize="10" VerticalAlignment="Center" />
+              </StackPanel>
+            </ToggleButton>
             <c:LevelMeter x:Name="CompactMeter" Grid.Row="1" Grid.Column="1" IsHorizontal="True" IsMono="{Binding IsMono}"
                           Left="{Binding LevelLeft}" Right="{Binding LevelRight}" Height="5" Margin="4,0"
                           ToolTip.Tip="What the speakers are playing. One bar: mono (change in Settings)." />
@@ -280,8 +302,25 @@
             </ToggleButton>
           </Grid>
 
+          <!-- The microphone (#121), once one is chosen: its key, red while the room hears it, and its
+               level, with what's coming in under it -->
+          <Grid x:Name="MicrophoneRow" Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="8" DataContext="{Binding Microphone}"
+                x:DataType="vm:MicrophoneViewModel" IsVisible="False">
+            <ToggleButton x:Name="MicrophoneKey" Classes="hw" MinHeight="{DynamicResource MicrophoneKeyHeight}" Padding="9,0"
+                          IsChecked="{Binding IsOn}" IsEnabled="{Binding IsReady}" ToolTip.Tip="{Binding KeyTip}" ToolTip.ShowOnDisabled="True">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Border Classes="led red" Classes.on="{Binding IsOn}" VerticalAlignment="Center" />
+                <TextBlock Text="MIC" VerticalAlignment="Center" />
+              </StackPanel>
+            </ToggleButton>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ToolTip.Tip="{Binding LevelTip}">
+              <c:CrossfaderControl x:Name="MicrophoneFader" TickCount="5" Height="{DynamicResource CompactFaderHeight}" Value="{Binding Fader}" />
+              <c:LevelMeter IsHorizontal="True" IsMono="True" Left="{Binding InputLevel}" Right="{Binding InputLevel}" Height="4" Margin="4,0" />
+            </StackPanel>
+          </Grid>
+
           <!-- The phones mix: what the headphones hear, from what's cued to what the room hears -->
-          <Grid x:Name="PhonesMixRow" Grid.Row="1" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding PhonesMixTip}">
+          <Grid x:Name="PhonesMixRow" Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding PhonesMixTip}">
             <TextBlock Classes="fader-label" Text="CUE" />
             <TextBlock Grid.Column="1" Classes="fader-label" Text="PHONES MIX" HorizontalAlignment="Center" />
             <TextBlock Grid.Column="2" Classes="fader-label" Text="MAIN" />
@@ -292,7 +331,7 @@
 
           <!-- The crossfader, and under it the keys that glide it to a side. Compact decks: all on one
                row, the keys either side of the crossfader (MainWindow.ApplyDeckLayout). -->
-          <Grid x:Name="CrossfaderRows" Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="6">
+          <Grid x:Name="CrossfaderRows" Grid.Row="3" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="6">
             <c:CrossfaderControl x:Name="Crossfader" Grid.ColumnSpan="3" Height="{DynamicResource CrossfaderHeight}" Value="{Binding Crossfader}"
                                  ToolTip.Tip="{Binding CrossfaderTip}" />
             <!-- The side the room hears has its light on. With four decks each carries both of that side's numbers. -->

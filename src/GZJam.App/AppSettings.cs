@@ -76,6 +76,18 @@ public sealed class AppSettings
     public AudioDevicePreference? BoothDevice { get; set; }
 
     /// <summary>
+    /// A microphone or line input for announcements (#121), for a laptop plugged straight into a
+    /// PA. None by default. Whether it's on isn't kept: it's off when GZJam starts.
+    /// </summary>
+    public AudioDevicePreference? MicrophoneDevice { get; set; }
+
+    /// <summary>The microphone's level, 0-100; 50 is as it comes in.</summary>
+    public double MicrophoneLevel { get; set; } = 50;
+
+    /// <summary>How much the music dips while the microphone is on, in dB.</summary>
+    public int MicrophoneDip { get; set; } = GZJam.Audio.Microphone.DefaultDip;
+
+    /// <summary>
     /// Speakers, booth and headphones play mono, so the whole floor hears instruments recorded on
     /// one side, and the DJ hears what the room hears, with either ear. On by default.
     /// </summary>

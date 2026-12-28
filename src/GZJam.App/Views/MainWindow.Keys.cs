@@ -86,6 +86,9 @@ public partial class MainWindow
             case KeyCommand.PhonesUp or KeyCommand.PhonesDown when Vm.Mixer is { } mixer:
                 mixer.CueVolume += action.Command == KeyCommand.PhonesUp ? VolumeKeyStep : -VolumeKeyStep;
                 return true;
+            case KeyCommand.Microphone when Vm.Microphone is { } microphone:
+                microphone.Toggle();   // #121
+                return true;
             case KeyCommand.Search when Vm.IsOrganizeOpen:
                 _organize?.FocusFind();
                 return true;

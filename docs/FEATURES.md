@@ -2099,6 +2099,33 @@ rest of it.
   song from outside the music folders, or not scanned yet, is left out, saying so ("a playlist
   holds songs from your music folders"). The usual "already in this playlist" notice, with Undo.
 
+### Status: a microphone or line input (#121, 2.0)
+
+- **For a laptop plugged straight into a PA.** Off unless one is chosen (Settings › Sound). Then the mixer has a
+  latching MIC key with a red light and a level, and Ctrl/Cmd+T does the same (Cmd+M is the Mac's own).
+  Beside compact decks the key is at the end of MAIN, where the limit light was (that goes under it); with
+  hidden decks it's in the top bar, so a live microphone is never out of sight. MIC isn't remembered: it's off when GZJam
+  starts, and when the input goes. One that comes back is ready, and off.
+- **Not through the mix.** That's kept 350 ms ahead at Normal, 1 s at Highest, so that nothing the computer does is
+  heard. A voice that late can't be talked over. It has a stream of its own on each output, with no buffer but the
+  device's: on Windows straight to WASAPI (shared, event driven, 20 ms), as BASS's device buffer is 80 ms at
+  Normal; elsewhere through BASS with `BASS_ATTRIB_BUFFER` 0. Measured on a Windows laptop from what Windows
+  plays: 157 ms through BASS at Normal, about 95 straight to WASAPI, whatever the buffer size, of which some
+  20 are the measuring. The microphone's own side adds about 10.
+- **Native all the way** (`gz_mic_record`, `gz_mic_stream`, library version 4): BASS's recording thread writes a ring, and
+  each output reads it, with no locks and no .NET (#344). 10 ms are kept waiting, and 5 more each time it runs
+  out, up to 60. The input's clock and the output's are never quite the same, so it's read 0.2% faster or slower
+  when too much or too little is left over. After a hold-up it goes on from the newest sound.
+- **The music's dip** (−6, −12 or −18 dB) is on the mixes' playback volume, which BASS applies as they're played, so
+  it's as quick as the voice: down in 120 ms, back in 800. With the speakers and headphones split from one output, the
+  speakers' side is itself mixed ahead, so there the dip comes a buffer later.
+- **Never over full scale:** the microphone's limiter allows only what the dipped music at its loudest leaves.
+- **Exclusive mode is held off** while an input is chosen: nothing can be added to that output late. Settings says so.
+- **Mono, no EQ and never in the headphones.** Both sides of a stereo input are averaged, so a microphone on
+  input 1 of a sound card is 6 dB down: the level goes to +12 dB.
+- The input is open all the time it's chosen, so MIC works at once and the bar shows it's alive. Opening is off the
+  window's thread, and one that isn't there is tried every 2 seconds.
+
 ### Status: starting over, and a library that says what it's doing (2026-10-24)
 
 - **Seen on the first real Mac** (Intel, macOS 15.7, 12,850 songs on the Desktop): after a folder

@@ -152,7 +152,7 @@ public sealed class AudioEngine : IDisposable
     }
 
     /// <summary>"Built-in: HDMI", then "Built-in: HDMI (2)", so two alike can be told apart.</summary>
-    private static string Unique(string name, List<AudioDevice> listed)
+    internal static string Unique(string name, List<AudioDevice> listed)
     {
         string unique = name;
         for (int n = 2; listed.Any(d => d.Name == unique); n++)
@@ -167,10 +167,15 @@ public sealed class AudioEngine : IDisposable
     /// </summary>
     public AudioDevice? FindDevice(AudioDevicePreference? preference)
     {
-        if (preference is null)
-            return null;
+        return preference is null ? null : Find(GetOutputDevices(), preference);
+    }
 
-        var devices = GetOutputDevices();
+    /// <summary>The microphones and line inputs there are (#121). Their numbers are their own, not the outputs'.</summary>
+    public static IReadOnlyList<AudioDevice> GetInputDevices() => InputDevices.List();
+
+    /// <summary>The one meant by <paramref name="preference"/>, as <see cref="FindDevice"/> looks.</summary>
+    public static AudioDevice? Find(IReadOnlyList<AudioDevice> devices, AudioDevicePreference preference)
+    {
         return devices.FirstOrDefault(d => d.Name == preference.Name && d.Driver == preference.Driver)
             ?? devices.FirstOrDefault(d => d.Name == preference.Name)
             ?? devices.FirstOrDefault(d => d.Driver.Length > 0 && d.Driver == preference.Driver);
@@ -308,6 +313,12 @@ public sealed class AudioException : Exception
     private AudioException(Errors error, string message) : base(message) => Error = error;
 
     public Errors Error { get; }
+
+    /// <summary>What it was, in the DJ's words and nothing else ("it isn't plugged in"), where that's known.</summary>
+    internal string? Reason { get; private init; }
+
+    /// <summary>A failure said plainly: <paramref name="reason"/> finishes "The microphone isn't on: …".</summary>
+    internal static AudioException Because(Errors error, string reason) => new(error, reason) { Reason = reason };
 
     /// <summary>Kinds of file that hold AAC, which needs the computer's own decoder.</summary>
     private static readonly HashSet<string> AacExtensions = new([".m4a", ".aac", ".mp4"], StringComparer.OrdinalIgnoreCase);

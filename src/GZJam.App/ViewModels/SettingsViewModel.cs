@@ -151,6 +151,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>The microphone or line input (#121).</summary>
+    public MicrophoneViewModel? Microphone => _owner.Microphone;
+
     /// <summary>Speakers for GZJam alone (see <see cref="AppSettings.ExclusiveSpeakers"/>).</summary>
     public bool ExclusiveSpeakers
     {
@@ -679,6 +682,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         CueDevice = SplitOutput ? NoDevice : devices.FirstOrDefault(d => d.Index == _owner.Mix?.Cue.Device?.Index) ?? NoDevice;
         BoothDevice = devices.FirstOrDefault(d => d.Index == _owner.Mix?.Booth.Device?.Index) ?? NoDevice;
         _loading = false;
+        Microphone?.RefreshDevices();
         OnPropertyChanged(nameof(SplitOutput));
         OnPropertyChanged(nameof(CanSplitOutput));
     }
