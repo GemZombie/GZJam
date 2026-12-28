@@ -851,6 +851,28 @@ The songs are then in *My music*, and in GZJam (in a moment, if it's open). **Un
 GZJam closed. If you marked some of the songs in GZJam, or played them or put them in a playlist, close
 GZJam before moving them, so all that goes along. *Clean up old recordings* and *Trim song* need GZJam closed too.
 
+### Filing songs into folders with GZCrate
+
+GZCrate can name your files from their tags and file them into folders, one album or your whole collection:
+
+1. Close GZJam and open GZCrate. Fix the tags first, since the names come from them: *Only albums to fix*
+   shows what's missing.
+2. Select the songs, or **Whole collection** above the albums, and click **Rename files** (Ctrl+R).
+3. Choose a pattern. `%albumartist%/%album%/%track% - %title%` gives *Count Basie / April in Paris /
+   01 - April in Paris.mp3*. Each `/` makes a folder. Without one, the songs keep their folder and only
+   their names change.
+4. With folders in the pattern, **Into** says where they're made: the music folder each song is in, another
+   of your music folders, or a folder inside one (*Choose…*).
+5. Look over every new name, then click **Rename**. *Stop* ends it between two songs.
+
+- Hearts, cues, labels, playlists and plays go along. So do covers, lyrics and cue sheets, and folders left
+  empty are removed. **Undo** puts everything back.
+- A song without a tag its name needs stays where it is, and nothing is ever written over.
+- An album with several artists needs an **album artist** to stay together, *Various Artists*, say. Without one, each
+  song goes to its own artist's folder. GZCrate warns you if that would happen.
+- Songs GZJam downloaded from your server stay in its downloads folder.
+- GZCrate remembers the pattern for next time.
+
 ### Finding duplicates with GZCrate
 
 With GZJam closed and *My music* chosen, **Tools › Find duplicates…** looks through your whole collection

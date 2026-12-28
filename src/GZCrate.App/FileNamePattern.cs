@@ -163,6 +163,39 @@ internal static partial class FileNamePattern
         return name;
     }
 
+    /// <summary>
+    /// Paths with their folders named as they are on disk, where the system takes "count basie" and
+    /// "Count Basie" for one folder (Windows, macOS): GZJam's library keeps paths as a scan finds them.
+    /// A folder still to be made is named as the first song to go there names it.
+    /// </summary>
+    internal sealed class FoldersThere(string musicFolder)
+    {
+        private readonly Dictionary<string, string> _known = new(StringComparer.OrdinalIgnoreCase);
+
+        public string Name(string path) =>
+            OperatingSystem.IsLinux() ? path : Path.Combine(Folder(Path.GetDirectoryName(path)!), Path.GetFileName(path));
+
+        private string Folder(string folder)
+        {
+            if (!LibraryScanner.IsInside(folder, musicFolder) || SongPlace.SameFolder(folder, musicFolder) || Path.GetDirectoryName(folder) is not { } up)
+                return folder;
+            if (_known.TryGetValue(folder, out string? known))
+                return known;
+            string above = Folder(up), name = Path.GetFileName(folder);
+            try
+            {
+                if (Directory.Exists(above))
+                    name = Directory.EnumerateDirectories(above, name).Select(Path.GetFileName)
+                        .FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase)) ?? name;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Named by the tags, then.
+            }
+            return _known[folder] = Path.Combine(above, name);
+        }
+    }
+
     [GeneratedRegex("%[A-Za-z]+%")]
     private static partial Regex Placeholder();
 

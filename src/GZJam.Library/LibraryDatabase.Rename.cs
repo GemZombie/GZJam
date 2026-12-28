@@ -3,44 +3,44 @@ using Microsoft.Data.Sqlite;
 namespace GZJam.Library;
 
 /// <summary>
-/// Songs renamed or moved within their music folder by GZCrate (#332): the index follows at once,
+/// Songs renamed or moved within the music folders by GZCrate (#332): the index follows at once,
 /// with no scan, and so does everything kept by a song's path.
 /// </summary>
 public sealed partial class LibraryDatabase
 {
     /// <summary>
-    /// Each song at <c>From</c> is now the file at <c>To</c>, in the same music folder: its row in
+    /// Each song at <c>From</c> is now the file at <c>To</c>, in the same music folder or another: its row in
     /// the index takes the new path, folder and file name, and its hearts, cues, labels, EQ,
     /// analysis, playlist entries, plays and the rest go with it. A song that isn't in the index,
-    /// or whose new path is outside its music folder, is left out. Returns how many followed.
+    /// or whose new path is outside the music folders, is left out. Returns how many followed.
     /// </summary>
     public int RenameSongFiles(IReadOnlyList<(string From, string To)> renames)
     {
-        var roots = GetRoots().ToDictionary(r => r.Id, r => r.Path);
+        var roots = GetRoots();
         using var c = Open();
         using var tx = c.BeginTransaction();
         int renamed = 0;
         foreach (var (from, to) in renames)
         {
-            long rootId;
             using (var find = c.CreateCommand())
             {
-                find.CommandText = "SELECT root_id FROM tracks WHERE path = $from;";
+                find.CommandText = "SELECT 1 FROM tracks WHERE path = $from;";
                 find.Parameters.AddWithValue("$from", from);
-                if (find.ExecuteScalar() is not long id)
+                if (find.ExecuteScalar() is null)
                     continue;
-                rootId = id;
             }
-            if (!roots.TryGetValue(rootId, out string? rootPath) || !LibraryScanner.IsInside(to, rootPath))
+            // The music folder it's in now: the inner one, where one is inside another, as a scan has it.
+            if (roots.Where(r => LibraryScanner.IsInside(to, r.Path)).MaxBy(r => r.Path.Length) is not { } root)
                 continue;
 
             using var cmd = c.CreateCommand();
             cmd.Parameters.AddWithValue("$from", from);
             cmd.Parameters.AddWithValue("$to", to);
-            cmd.Parameters.AddWithValue("$folder", TagReader.RelativeFolder(rootPath, Path.GetDirectoryName(to)!));
+            cmd.Parameters.AddWithValue("$root", root.Id);
+            cmd.Parameters.AddWithValue("$folder", TagReader.RelativeFolder(root.Path, Path.GetDirectoryName(to)!));
             cmd.Parameters.AddWithValue("$name", Path.GetFileName(to));
             cmd.CommandText = "DELETE FROM tracks WHERE path = $to AND path <> $from;"
-                + " UPDATE tracks SET path = $to, folder = $folder, file_name = $name WHERE path = $from;";
+                + " UPDATE tracks SET path = $to, root_id = $root, folder = $folder, file_name = $name WHERE path = $from;";
             cmd.ExecuteNonQuery();
             foreach (string table in SongDataTables)
             {

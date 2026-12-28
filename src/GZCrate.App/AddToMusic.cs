@@ -61,6 +61,7 @@ internal sealed class AddToMusic
     {
         var steps = new List<AddStep>();
         var taken = new HashSet<string>(PathComparer);
+        var folders = new FileNamePattern.FoldersThere(into);
         foreach (var song in songs)
         {
             string before = Path.GetRelativePath(from, song.Path);
@@ -78,6 +79,7 @@ internal sealed class AddToMusic
                 steps.Add(new AddStep(song, null, why) { Before = before, Shown = $"Stays: {why}" });
                 continue;
             }
+            to = folders.Name(to);
             bool there = !taken.Contains(to) && IsSame(song.Path, to);
             if (!there)
             {

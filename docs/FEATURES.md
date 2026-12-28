@@ -1470,7 +1470,7 @@ Kept in step with GZJam's library, not a one-time import: Settings â€º Library â
 ### Status: covers and lyrics go along with moved songs (2026-12-27, issue #333)
 
 - **One rule, in `GZJam.Library`** (`GoingAlong`), run after the songs of a move or copy have arrived:
-  Organize music and the queue's move to a folder use it now, and GZCrate's filing by tags (#332) will.
+  Organize music, the queue's move to a folder and GZCrate's filing by tags (#332) use it.
 - **With a song:** `.lrc`, `.txt`, `.cue` and pictures with its name (`Song.lrc` or `Song.mp3.lrc`), even
   while other songs stay. If the song got a number there, so do they.
 - **With the last song out of a folder:** pictures named `cover`, `folder` or `front`, and Windows Media
@@ -2949,6 +2949,22 @@ is what's playing and what's next.
   it, and folders left empty go, never the one opened.
 - **GZJam's library** reads the songs at once when it's closed. Open, its folder watcher finds them, so GZCrate doesn't
   write to a library in use.
+
+### Status: GZCrate files songs into folders by their tags (#332, 2.0)
+
+- **Rename files** (`FileRename`, `FileNamePattern`), with a pattern that has a `/`. The folders are made in the music folder
+  each song is in, or *Into* another, or a folder inside one, never outside the music: GZJam wouldn't show the
+  songs. The pattern and the folder are kept in `gzcrate-rename.json`. A recipe's rename always uses each song's own music folder.
+- **The library follows song by song** (`RenameSongFiles`), so stopping, or a crash, leaves each file and its place
+  in the library together. A song keeps its row in another music folder too, with nothing to scan again. 6,000 songs took 5 seconds
+  on a laptop, and as long to undo. To another drive, each is copied whole before the original goes.
+- **What goes along** is Organize music's rule (`GoingAlong`, #333). Besides that, when one album goes to several folders,
+  or only part of it goes, its cover is copied to each new folder that has none and only that album's songs.
+- **Album artist** falls back to the artist, which takes a compilation without one apart. That's easy to miss among
+  thousands of new names, so the window says which album, in red, before anything moves.
+- **Capitals:** on Windows and macOS, *count basie* and *Count Basie* are one folder, so songs go by the name it has on disk,
+  as a scan will find them. It isn't renamed.
+- **A server's downloads** aren't moved to another music folder: GZJam manages those itself.
 
 ### Status: GZCrate finds duplicates and missing files (#490, 2.0)
 

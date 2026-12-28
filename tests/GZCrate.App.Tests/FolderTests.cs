@@ -67,6 +67,7 @@ public sealed class FolderTests : IDisposable
         {
             FoldersFile = Path.Combine(_folder, "folders.json"),
             AddSettingsFile = Path.Combine(_folder, "add.json"),
+            RenameSettingsFile = Path.Combine(_folder, "rename.json"),
         };
         window.Show();
         await window.AlbumsLoaded;
