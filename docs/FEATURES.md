@@ -478,6 +478,36 @@ is out of scope until it earns a place.
   - `PlaylistNamesTests`.
   - `ServerLibraryAppTests` expects no *Playlists* in the tree.
 
+### Status: smart playlists (#455, 2.0)
+
+A search kept by name among the playlists. Built from GZJam's own search, so there's no rule editor to
+learn: the search text is the rule.
+
+- **Library (upgrade 43):** `playlists.search` (null: a playlist of songs) and `playlists.search_in` (null: My
+  music; `itunes:`; or a folder's full path, matched to the innermost music folder each time, so a music folder
+  taken out and added again still counts, and moved with a restored backup). Only adds: an older GZJam shows
+  an empty playlist.
+- **Found inside `LibraryDatabase.Search`:** given a smart playlist's id, it searches for the kept search and
+  the typed text together (`SearchQuery.Parse`'s `within`), where the playlist looks. Everything that reads a
+  playlist by id gets its songs, so opening, playing, queueing, exporting, sending and sharing all work.
+  Nothing is stored, so nothing goes stale. Rows have no entry id or number.
+- **Read off the window's thread** wherever it's queued, played, exported or sent: about 50 ms for 8,000 songs out of
+  60,000, 300 ms for all of them.
+- **Order:** the song list's own sort, remembered for each playlist (#376), and carried over from the list as it's
+  saved. Playing, queueing, exporting and sending keep to it. No separate order to choose.
+- **No limit** ("25 songs") yet: *Play shuffled*, or picking from the list, does for now.
+- **Saving:** Filter › *Save as smart playlist…*, or + New › *Smart playlist…*, from My music, iTunes or a folder of
+  either, or from an open smart playlist (its search and the typed one). Not from a server, Files or a
+  playlist of songs. It goes in the folder a new playlist would.
+- **Not by hand:** left out of *Add to playlist*, not lit up under a drag (dropped on it anyway, a notice says why),
+  no *Remove* or reordering.
+- **Run again** when a label it filters on changes (a renamed one is renamed in it), the venue or `~bpm:`'s reach
+  changes, or a scan ends. Hearts and plays count the next time it's opened, as for a search: the list
+  doesn't move under the DJ mid-set.
+- **Fixed on the way:** words after an either-or (`basie OR hootie blues`) made a full-text query SQLite refused.
+  Songs go into the queue as one change (`QueueRows.InsertRange`): 8,000 took 9.6 s on the window's thread, one at
+  a time, and take 33 ms.
+
 ### Status: playlist folders (#354, 1.8)
 
 - **Library (upgrade 34):** a `playlist_folders` table (`id`, `parent_id` cascading, `name`), and

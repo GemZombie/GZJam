@@ -36,9 +36,36 @@ public sealed partial class LibraryDatabase
                 MovePaths(c, table, from, to, keepOne: true);
             foreach (string table in SongListTables)
                 MovePaths(c, table, from, to, keepOne: false);
+            MoveSmartPlaylists(c, from, to);
         }
         tx.Commit();
         return songs;
+    }
+
+    /// <summary>Smart playlists of a folder (#455) look in it where it is now. A backup from before them has none.</summary>
+    private static void MoveSmartPlaylists(SqliteConnection c, string from, string to)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM pragma_table_info('playlists') WHERE name = 'search_in';";
+        if ((long)cmd.ExecuteScalar()! == 0)
+            return;
+        var folders = new List<(long Id, string In)>();
+        cmd.CommandText = "SELECT id, search_in FROM playlists WHERE search_in IS NOT NULL;";
+        using (var r = cmd.ExecuteReader())
+        {
+            while (r.Read())
+                folders.Add((r.GetInt64(0), r.GetString(1)));
+        }
+        cmd.CommandText = "UPDATE playlists SET search_in = $in WHERE id = $id;";
+        foreach (var (id, folder) in folders)
+        {
+            if (MovedPath(folder, from, to) is not { } moved)
+                continue;
+            cmd.Parameters.Clear();
+            cmd.Parameters.AddWithValue("$in", moved);
+            cmd.Parameters.AddWithValue("$id", id);
+            cmd.ExecuteNonQuery();
+        }
     }
 
     /// <summary>

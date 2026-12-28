@@ -515,10 +515,12 @@
                 <TextBlock Classes="label" Text="PLAYLISTS" />
                 <!-- A playlist, or a folder for them (#354) -->
                 <Button x:Name="NewPlaylistButton" Grid.Column="1" Classes="link" Content="+ New"
-                        ToolTip.Tip="Plan a set (a playlist of songs in order), or make a folder for playlists">
+                        ToolTip.Tip="Plan a set (a playlist of songs in order), keep a search as a smart playlist, or make a folder for playlists">
                   <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedRight">
                       <MenuItem x:Name="NewPlaylistItem" Header="Playlist…" Click="OnNewPlaylistClick" />
+                      <MenuItem x:Name="NewSmartPlaylistItem" Header="Smart playlist…" Click="OnNewSmartPlaylistClick"
+                                ToolTip.Tip="Keep the search in the search box by name: its songs are found again each time you open it" />
                       <MenuItem x:Name="NewPlaylistFolderItem" Header="Folder…" Click="OnNewPlaylistFolderClick" />
                     </MenuFlyout>
                   </Button.Flyout>
@@ -640,6 +642,7 @@
                         <MenuItem Tag="send" ToolTip.Tip="Make this playlist on the server, in its order, or bring the one made before up to date. Songs the server doesn't have are left out" />
                         <MenuItem Tag="share" ToolTip.Tip="Make a link anyone can open and listen to, and copy it, ready to paste into a post" />
                         <Separator />
+                        <MenuItem Header="Change its search…" Click="OnChangePlaylistSearchClick" IsVisible="{Binding IsSmart}" />
                         <MenuItem Header="Rename…" Click="OnRenamePlaylistItemClick" />
                         <!-- Filled as the menu opens: the top, and every folder (#354) -->
                         <MenuItem Tag="move" Header="Move to" ToolTip.Tip="Put this playlist in a folder, or at the top" />
@@ -650,14 +653,18 @@
                     </Grid.ContextMenu>
                     <Panel>
                       <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="#8F9BB0" StrokeThickness="2" StrokeLineCap="Round"
-                            Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding !IsFromServer}" />
+                            Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsOwnSongs}" />
+                      <!-- A smart playlist (#455): a search kept by name -->
+                      <c:ShapeIcon Classes="smart-playlist-mark" Data="{StaticResource IconSearch}" Stroke="#8F9BB0" StrokeThickness="2.2" StrokeLineCap="Round"
+                            Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding IsSmart}" />
                       <!-- A server's playlist kept on the computer (#290): it follows the server -->
                       <c:ShapeIcon x:Name="FollowsServerMark" Data="{StaticResource IconServer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
                             Width="14" Height="10" VerticalAlignment="Center" IsVisible="{Binding IsFromServer}" />
                     </Panel>
                     <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                                ToolTip.Tip="{Binding Tip}" />
-                    <TextBlock Grid.Column="2" Classes="dim" Text="{Binding Count}" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBlock Grid.Column="2" Classes="dim" Text="{Binding Count}" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0"
+                               IsVisible="{Binding !IsSmart}" />
                   </Grid>
                   </DockPanel>
                 </DataTemplate>
@@ -764,13 +771,17 @@
           <!-- A playlist open in the song list: its name, how long, playing it (#259) and adding it to the queue -->
           <Border x:Name="PlaylistBar" Grid.Row="1" Classes="playlist-bar" IsVisible="{Binding Library.IsPlaylistOpen}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
-              <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{StaticResource AccentBrush}" StrokeThickness="2"
-                    StrokeLineCap="Round" Width="15" Height="13" VerticalAlignment="Center" />
+              <Panel>
+                <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{StaticResource AccentBrush}" StrokeThickness="2"
+                      StrokeLineCap="Round" Width="15" Height="13" VerticalAlignment="Center" IsVisible="{Binding !Library.IsSmartPlaylistOpen}" />
+                <c:ShapeIcon Data="{StaticResource IconSearch}" Stroke="{StaticResource AccentBrush}" StrokeThickness="2.2"
+                      StrokeLineCap="Round" Width="15" Height="15" VerticalAlignment="Center" IsVisible="{Binding Library.IsSmartPlaylistOpen}" />
+              </Panel>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock x:Name="PlaylistNameText" Text="{Binding Library.PlaylistName}" FontSize="14"
                            FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock x:Name="PlaylistSummaryText" Classes="muted" FontSize="11.5" Text="{Binding Library.PlaylistSummary}"
-                           TextTrimming="CharacterEllipsis" />
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Library.PlaylistSummary}" />
               </StackPanel>
               <Button x:Name="PlaylistPlayButton" Grid.Column="2" Classes="eq-action" Click="OnPlaylistPlayClick"
                       ToolTip.Tip="Play this playlist: it takes the queue's place and auto-play plays it. A song playing finishes first" Content="Play" />
@@ -785,6 +796,8 @@
                     <MenuItem x:Name="PlaylistToQueueShuffledItem" Header="Add to queue shuffled" Click="OnPlaylistToQueueShuffledClick"
                               ToolTip.Tip="Add every song in this playlist to the end of the queue, in a random order" />
                     <Separator />
+                    <MenuItem x:Name="PlaylistChangeSearchItem" Header="Change its search…" Click="OnChangeOpenSearchClick"
+                              IsVisible="{Binding Library.IsSmartPlaylistOpen}" />
                     <MenuItem Header="Rename…" Click="OnRenameOpenPlaylistClick" />
                     <MenuItem Header="Delete…" Click="OnDeleteOpenPlaylistClick" />
                   </MenuFlyout>
@@ -793,7 +806,7 @@
             </Grid>
           </Border>
 
-          <DataGrid x:Name="TrackGrid" Grid.Row="2" Classes="tracks" Classes.playlist="{Binding Library.IsPlaylistOpen}"
+          <DataGrid x:Name="TrackGrid" Grid.Row="2" Classes="tracks" Classes.playlist="{Binding Library.IsSongPlaylistOpen}"
                     ItemsSource="{Binding Library.ResultRows}"
                     IsReadOnly="True" SelectionMode="Extended"
                     CanUserSortColumns="True" CanUserResizeColumns="True" CanUserReorderColumns="False">

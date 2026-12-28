@@ -159,15 +159,17 @@ public sealed partial class ServersViewModel
         (await client.GetPlaylistsAsync()).Any(p => p.Id == playlistId);
 
     /// <summary>A playlist's songs as the server knows them, in its order, and the titles of those it doesn't have.</summary>
-    private Task<(List<string> Ids, List<string> LeftOut)> SongsOnServerAsync(ServerItemViewModel item, PlaylistInfo playlist) =>
-        Task.Run(() =>
+    private Task<(List<string> Ids, List<string> LeftOut)> SongsOnServerAsync(ServerItemViewModel item, PlaylistInfo playlist)
+    {
+        var readSongs = _owner.PlaylistReader(playlist);
+        return Task.Run(() =>
         {
             var idOf = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var (songId, path) in LocalCopies(item))
                 idOf.TryAdd(path, songId);
             var ids = new List<string>();
             var leftOut = new List<string>();
-            foreach (Track song in _owner.PlaylistSongs(playlist))
+            foreach (Track song in readSongs())
             {
                 if (idOf.TryGetValue(song.Path, out string? id))
                     ids.Add(id);
@@ -176,6 +178,7 @@ public sealed partial class ServersViewModel
             }
             return (ids, leftOut);
         });
+    }
 
     private static string LeftOutMessage(ServerItemViewModel item, List<string> leftOut)
     {

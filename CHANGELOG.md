@@ -26,6 +26,17 @@ GZJam, new:
   has no Grouping or comment (a WAV, say) shows the ones iTunes or Music keeps, in the *Grouping* and
   *Comment* columns and in searches such as `grouping:balboa`. They follow what you change there. A
   file's own tags win, and so does anything you type or empty in GZJam.
+- **Smart playlists** (#455): keep a search by name and it updates itself. Search or filter My music, say
+  `rating:yes bpm:120-140 -played:90` for songs you love, at a medium tempo, that you haven't played in three
+  months, then choose Filter › *Save as smart playlist…*. It's listed with your playlists, with a magnifier.
+  Open it, play it or add it to the queue, shuffled or not, and it holds whatever matches right then. Sort its
+  list by any column and it's played in that order.
+
+GZJam, fixed:
+
+- A search with *either one* and another word, such as `basie OR hootie blues`, found nothing new: the list
+  stayed as it was. It works now.
+- Adding thousands of songs to the queue at once held the window up for several seconds. Now it's immediate.
 
 GZCrate (#76):
 

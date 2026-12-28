@@ -19,9 +19,6 @@ public sealed partial class MainWindowViewModel
 
     private double ExportPercent => _export is { Files.Count: > 0 } export ? 100.0 * _exported / export.Files.Count : 0;
 
-    /// <summary>A playlist's songs, in its order.</summary>
-    public IReadOnlyList<Track> PlaylistSongs(PlaylistInfo playlist) => _database.Search(null, playlist: playlist.Id).ToList();
-
     /// <summary>The queue's songs, and a name for them: "Queue, Oct 28".</summary>
     public (string Name, IReadOnlyList<Track> Songs) QueueForExport() =>
         ($"Queue, {DateTime.Now.ToString("MMM d", CultureInfo.CurrentCulture)}", Queue.Items.Select(i => i.Track).ToList());

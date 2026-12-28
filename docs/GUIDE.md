@@ -682,6 +682,25 @@ bar puts back the queue and that song. **Play shuffled** (in the same menus) pla
 order. Playing a playlist turns off *Repeat › This song*; *Repeat › The queue* stays on, so the
 playlist goes round.
 
+**Smart playlists** are searches kept by name, and they update themselves. Search or filter My music
+until the list is what you want, then choose Filter › **Save as smart playlist…** (or Playlists ›
+**+ New › Smart playlist…**) and name it. For songs with a heart, from 120 to 140 BPM, that you haven't
+played in 90 days, search for `rating:yes bpm:120-140 -played:90`. A smart playlist is listed among your
+playlists with a magnifier, and opens, plays and goes into the queue as they do, with the songs that match
+right then: play one and it drops out of a *not played* search the next time you open it.
+
+- **Where it looks:** in all of My music, or only in the folder you had open when you saved it. One saved
+  from iTunes looks in iTunes.
+- **Its order:** sort its list by a column (BPM, say) and it stays that way, and is played, queued and
+  exported in that order. Unsorted, it's in the order a search is. *Play shuffled* mixes it up.
+- **To change it:** the ⋯ in its bar, or its right-click menu › *Change its search…*. Searching while it's
+  open narrows it, and can be saved as another one.
+- Its songs come from the search, so you can't add, remove or reorder them by hand. For a set list, open
+  it, select the songs you want and right-click › *Add to playlist*.
+
+A label you rename is renamed in its search too. An older GZJam shows smart playlists as empty ones, and
+leaves their searches as they are.
+
 **Folders of playlists:** **+ New › Folder…** makes one, for setlists, practice lists or other
 DJs' lists. Right-click a folder for *New playlist here*, *New folder here*, *Rename* and *Delete*;
 folders go inside folders as deep as you like. Click a folder (or its arrow) to open or close it;

@@ -8,7 +8,8 @@ namespace GZJam.App.Views;
 /// The "Add to playlist" submenu for some songs: each playlist, then "New playlist…". Used in
 /// the library and queue menus and on the decks (#207), so a song is added without finding it again.
 /// Folders of playlists (#354) are submenus, as in the Playlists panel: folders first, then
-/// playlists, by name; a folder with no playlist in it, all the way down, is left out.
+/// playlists, by name; a folder with no playlist in it, all the way down, is left out. So are
+/// smart playlists (#455), whose songs come from their search.
 /// </summary>
 internal static class PlaylistsMenu
 {
@@ -17,7 +18,7 @@ internal static class PlaylistsMenu
     {
         menu.Items.Clear();
         var folders = vm.Library.PlaylistFolders.ToLookup(f => f.ParentId);
-        var playlists = vm.Library.Playlists.Where(p => p.Id != except).ToLookup(p => p.FolderId);
+        var playlists = vm.Library.Playlists.Where(p => p.Id != except && !p.IsSmart).ToLookup(p => p.FolderId);
 
         bool AddLevel(ItemsControl into, long? parent)
         {

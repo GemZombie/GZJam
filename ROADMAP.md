@@ -223,6 +223,8 @@ beta until GZCrate has grown up and GZJam's own part (*Planned next*, below) is 
   not played *here* lately a search away
 - [Who played](https://github.com/GemZombie/GZJam/issues/458): a DJ's name on their songs in History and on the set
   lists, when several DJs share a laptop
+- [Saved searches as smart playlists](https://github.com/GemZombie/GZJam/issues/455): "hearts, 120–140 BPM, not
+  played in 3 months", kept by name and up to date by itself
 - [GZCrate](https://github.com/GemZombie/GZJam/issues/76), the companion app for your collection,
   a preview in every download beside GZJam, for 2.0. A tag editor like the ones you may know:
   albums with what's wrong with their tags, the selected songs' tags edited together, track
@@ -285,8 +287,6 @@ on. Found something? Say so in
 Still to come in GZJam for 2.0:
 - [Playlists straight from MediaMonkey 5](https://github.com/GemZombie/GZJam/issues/328), with no export, and new ones picked up at the press
   of a button
-- [Saved searches as smart playlists](https://github.com/GemZombie/GZJam/issues/455): "hearts, 120–140 BPM, not played in 3 months", kept by
-  name and up to date by itself
 
 And in GZCrate:
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)

@@ -82,11 +82,12 @@ internal sealed class SearchQuery
     /// <param name="nearBpm">How far <c>~bpm:</c> reaches either side, as a fraction.</param>
     /// <param name="tagKeys">The other tags the library's songs have (<see cref="SongTag.Key"/>), which can be filters too.</param>
     /// <param name="venue">Where the DJ is, for <c>played-here:</c> filters.</param>
+    /// <param name="within">Another search the songs must match too: a smart playlist's, being searched (#455).</param>
     public static SearchQuery Parse(string? text, DateTime? nowUtc = null, double nearBpm = LibraryDatabase.DefaultNearBpm,
-        IReadOnlySet<string>? tagKeys = null, string? venue = null)
+        IReadOnlySet<string>? tagKeys = null, string? venue = null, string? within = null)
     {
         var query = new SearchQuery(nowUtc ?? DateTime.UtcNow, nearBpm, tagKeys, venue);
-        foreach (var group in OrGroups(Tokenize(text ?? "")))
+        foreach (var group in OrGroups(Tokenize(within ?? "")).Concat(OrGroups(Tokenize(text ?? ""))))
         {
             if (group.Count == 1)
                 query.Add(group[0]);
@@ -95,7 +96,8 @@ internal sealed class SearchQuery
         }
         if (query._terms.Count > 0)
         {
-            string match = string.Join(' ', query._terms);
+            // AND spelled out: beside an either-or in parentheses, FTS5 doesn't take a space for it.
+            string match = string.Join(" AND ", query._terms);
             query.Match(match, negated: false);
             query.Ranking = $"CASE WHEN {query.MatchSql($"{BestColumns} : ({match})")} THEN 0 " +
                             $"WHEN {query.MatchSql($"{AllButCommentColumns} : ({match})")} THEN 1 ELSE 2 END";

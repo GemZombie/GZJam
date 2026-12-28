@@ -13,7 +13,7 @@ public partial class MainWindow
     private async void OnExportPlaylistClick(object? sender, RoutedEventArgs e)
     {
         if (PlaylistOf(sender) is { } playlist)
-            await ExportAsync(playlist.Name, Vm.PlaylistSongs(playlist));
+            await ExportAsync(playlist.Name, await Vm.ReadPlaylistAsync(playlist));
     }
 
     private async void OnExportQueueClick(object? sender, RoutedEventArgs e)

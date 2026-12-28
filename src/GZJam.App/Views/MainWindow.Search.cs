@@ -85,6 +85,10 @@ public partial class MainWindow
         items.Add(new Separator());
         items.Add(SearchOnlyIn());
         items.Add(new Separator());
+        var save = new MenuItem { Header = "Save as smart playlist…", IsEnabled = library.SearchToSave is not null };
+        ToolTip.SetTip(save, "Keep this search by name under Playlists: its songs are found again each time you open it");
+        save.Click += (_, _) => _ = Vm.SaveSmartPlaylistAsync();
+        items.Add(save);
         var help = new MenuItem { Header = "How to search…" };
         help.Click += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => SearchHelp.ShowAt(SearchBox));   // once the menu has closed
         items.Add(help);

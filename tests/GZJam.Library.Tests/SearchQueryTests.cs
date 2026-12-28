@@ -96,6 +96,8 @@ public sealed class SearchQueryTests : IDisposable
 
     [Theory]
     [InlineData("basie OR mcshann", "Basie Blues|Corner Pocket|Hootie Blues|Jumpin' at the Woodside")]
+    [InlineData("basie OR hootie blues", "Basie Blues|Hootie Blues")]   // either, and another word
+    [InlineData("blues basie OR hootie", "Basie Blues|Hootie Blues")]
     [InlineData("rating:no OR energy:high", "Jumpin' at the Woodside|Stompin' at the Savoy")]
     [InlineData("bpm:<100 OR bpm:>200", "Hootie Blues|Jumpin' at the Woodside")]
     [InlineData("artist:webb OR year:1956", "Corner Pocket|Stompin' at the Savoy")]

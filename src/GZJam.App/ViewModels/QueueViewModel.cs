@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GZJam.Library;
 
@@ -80,6 +81,25 @@ public sealed partial class QueueItem : ObservableObject
     }
 }
 
+/// <summary>
+/// The queue's rows. Several songs go in as one change (#455): one at a time, every row was numbered
+/// and every start time worked out again for each, and a playlist of 8,000 songs held the window up
+/// for ten seconds.
+/// </summary>
+public sealed class QueueRows : ObservableCollection<QueueItem>
+{
+    public void InsertRange(int index, List<QueueItem> rows)
+    {
+        if (rows.Count == 0)
+            return;
+        CheckReentrancy();
+        ((List<QueueItem>)Items).InsertRange(index, rows);
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+        OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, rows, index));
+    }
+}
+
 /// <summary>The upcoming tracks, in play order.</summary>
 public sealed partial class QueueViewModel : ObservableObject
 {
@@ -88,7 +108,7 @@ public sealed partial class QueueViewModel : ObservableObject
         Items.CollectionChanged += OnItemsChanged;
     }
 
-    public ObservableCollection<QueueItem> Items { get; } = [];
+    public QueueRows Items { get; } = [];
 
     /// <summary>
     /// Repeat (#255), set from auto-play's options: a song taken from the queue for a deck goes
@@ -113,13 +133,8 @@ public sealed partial class QueueViewModel : ObservableObject
     public IReadOnlyList<QueueItem> Add(IEnumerable<Track> tracks, int? index = null)
     {
         int at = Math.Clamp(index ?? Items.Count, 0, Items.Count);
-        var added = new List<QueueItem>();
-        foreach (Track track in tracks)
-        {
-            var item = new QueueItem(track);
-            Items.Insert(at++, item);
-            added.Add(item);
-        }
+        var added = tracks.Select(track => new QueueItem(track)).ToList();
+        Items.InsertRange(at, added);
         return added;
     }
 
