@@ -77,7 +77,6 @@ public sealed class ITunesLibraryTests : IDisposable
         TestMp3.Write(bare, new TestMp3.Tags(Title: "Tagged Now"));
         File.SetLastWriteTimeUtc(bare, DateTime.UtcNow.AddMinutes(1));
         _lib.Scanner.Scan(_lib.Database.GetRoots().Single());
-        _lib.Database.GiveITunesNames();
         Assert.Equal(("Tagged Now", "Count Basie"), (Find(bare).Title, Find(bare).Artist));
         Sync(itunes);
         Assert.Equal("Tagged Now", Find(bare).Title);
@@ -86,6 +85,92 @@ public sealed class ITunesLibraryTests : IDisposable
         _lib.Database.ForgetITunes();
         Assert.Equal(("Tagged Now", null), (Find(bare).Title, Find(bare).Artist));
         Assert.Equal(("My Own Title", null), (Find(titled).Title, Find(titled).Artist));
+    }
+
+    [Fact]
+    public void Its_Grouping_and_Comments_fill_in_where_the_file_has_none()
+    {
+        string bare = _lib.AddMp3("Swing/bare.mp3");
+        string commented = _lib.AddMp3("Swing/commented.mp3", new TestMp3.Tags(Title: "Mine", Comment: "my own note"));
+        string junk = _lib.AddMp3("Swing/junk.mp3");
+        _lib.AddRootAndScan();
+        var itunes = new FakeITunes();
+        itunes.Song(bare, grouping: "Balboa & Shag", comments: "smooth, 1930s");
+        itunes.Song(commented, grouping: "Lindy", comments: "iTunes' note");
+        itunes.Song(junk, comments: "iTunPGAP 0");
+        Sync(itunes);
+
+        Assert.Equal(("Balboa & Shag", "smooth, 1930s"), (Find(bare).Grouping, Find(bare).Comment));
+        Assert.Equal(("Lindy", "my own note"), (Find(commented).Grouping, Find(commented).Comment));   // the file's own wins, field by field
+        Assert.Null(Find(junk).Comment);
+        Assert.Single(_lib.Database.Search("grouping:balboa"), t => t.Path == bare);
+        Assert.Single(_lib.Database.Search("comment:smooth"), t => t.Path == bare);
+
+        // Changed in iTunes: they follow, and one taken out there goes.
+        itunes = new FakeITunes();
+        itunes.Song(bare, grouping: "Slow Balboa");
+        itunes.Song(commented, grouping: "Lindy");
+        Sync(itunes);
+        Assert.Equal(("Slow Balboa", null), (Find(bare).Grouping, Find(bare).Comment));
+
+        _lib.Database.ForgetITunes();
+        Assert.Null(Find(bare).Grouping);
+        Assert.Equal((null, "my own note"), (Find(commented).Grouping, Find(commented).Comment));
+        Assert.Empty(_lib.Database.Search("grouping:balboa"));
+    }
+
+    [Fact]
+    public void Saving_a_tag_keeps_what_iTunes_gave_the_others_and_one_the_DJ_emptied_stays_empty()
+    {
+        string a = _lib.AddMp3("Swing/a.mp3");
+        string b = _lib.AddMp3("Swing/b.mp3");
+        _lib.AddRootAndScan();
+        var itunes = new FakeITunes();
+        itunes.Song(a, artist: "Basie", grouping: "Balboa", comments: "smooth");
+        itunes.Song(b, grouping: "Shag", comments: "fast");
+        Sync(itunes);
+
+        // Written into the file, which is read again.
+        var genre = new Dictionary<string, string?> { [SongFields.Genre] = "Swing", [SongFields.Comment] = null };
+        Assert.Null(TagWriter.Write(a, genre));
+        _lib.Database.EditsWritten(a, genre);
+        Assert.Equal(("Swing", "Basie", "Balboa", null), (Find(a).Genre, Find(a).Artist, Find(a).Grouping, Find(a).Comment));
+        Assert.Equal([SongFields.Comment], _lib.Database.GetTagEdits(a).Keys);   // or iTunes' would come back
+        Assert.Empty(_lib.Database.GetEditsForFile(a));
+
+        // Kept in GZJam's library.
+        _lib.Database.EditTags([b], new Dictionary<string, string?> { [SongFields.Comment] = null, [SongFields.Grouping] = "Shag" });
+
+        itunes = new FakeITunes();
+        itunes.Song(a, artist: "Basie", grouping: "Balboa", comments: "smooth, 1937");
+        itunes.Song(b, grouping: "Collegiate Shag", comments: "fast");
+        Sync(itunes);
+        Assert.Null(Find(a).Comment);
+        Assert.Equal(("Shag", null), (Find(b).Grouping, Find(b).Comment));   // the DJ's, though iTunes said the same before
+
+        // The DJ's edits taken off: iTunes' again.
+        _lib.Database.ClearTagEdits([a, b]);
+        Assert.Equal("smooth, 1937", Find(a).Comment);
+        Assert.Equal(("Collegiate Shag", "fast"), (Find(b).Grouping, Find(b).Comment));
+    }
+
+    [Fact]
+    public void A_comment_the_file_has_too_stays_when_iTunes_is_turned_off()
+    {
+        string a = _lib.AddMp3("Swing/a.mp3");
+        _lib.AddRootAndScan();
+        var itunes = new FakeITunes();
+        itunes.Song(a, comments: "smooth");
+        Sync(itunes);
+
+        // iTunes writes it into the file as well, and the file is read again.
+        TestMp3.Write(a, new TestMp3.Tags(Comment: "smooth"));
+        File.SetLastWriteTimeUtc(a, DateTime.UtcNow.AddMinutes(1));
+        _lib.Scanner.Scan(_lib.Database.GetRoots().Single());
+        Sync(itunes);
+        _lib.Database.ForgetITunes();
+
+        Assert.Equal("smooth", Find(a).Comment);
     }
 
     [Fact]
@@ -350,8 +435,9 @@ public sealed class ITunesLibraryTests : IDisposable
     }
 
     private static MusicAppItem Item(ulong id, string? path, long kind = 2, long location = 1, long rating = 0, bool computed = false,
-        long plays = 0, DateTime? last = null, long bpm = 0, bool drm = false, string? title = null, string? artist = null, long year = 0) =>
-        new(id, location, kind, path, rating, computed, plays, last, bpm, drm, title, artist, Year: year);
+        long plays = 0, DateTime? last = null, long bpm = 0, bool drm = false, string? title = null, string? artist = null, long year = 0,
+        string? grouping = null, string? comments = null) =>
+        new(id, location, kind, path, rating, computed, plays, last, bpm, drm, title, artist, Year: year, Grouping: grouping, Comments: comments);
 
     private static MusicAppPlaylist List(ulong id, string name, ulong? parent = null, long kind = 0, long distinguished = 0,
         bool visible = true, bool master = false, params ulong[] items) =>
@@ -363,7 +449,8 @@ public sealed class ITunesLibraryTests : IDisposable
         var played = new DateTime(2026, 11, 20, 21, 30, 0, DateTimeKind.Utc);
         ITunesLibrary library = ITunesLibrary.FromMusicApp("/Users/dj/Music/Music/Media.localized/",
         [
-            Item(0xA1, "/Users/dj/Swing/a.mp3", rating: 80, plays: 3, last: played, bpm: 128, title: "Spherical", artist: "Basie", year: 1957),
+            Item(0xA1, "/Users/dj/Swing/a.mp3", rating: 80, plays: 3, last: played, bpm: 128, title: "Spherical", artist: "Basie", year: 1957,
+                grouping: "Balboa", comments: "smooth, late night"),
             Item(0xA2, "/Users/dj/Swing/b.m4a", rating: 40, computed: true),
             Item(0xA3, null, location: 3),                          // Apple Music, not downloaded
             Item(0xA4, "/Users/dj/Movies/film.m4v", kind: 3),       // a movie
@@ -382,7 +469,7 @@ public sealed class ITunesLibraryTests : IDisposable
         Assert.Equal("/Users/dj/Music/Music/Media.localized", library.MusicFolder);
         Assert.Equal(
         [
-            new ITunesSong(1, "/Users/dj/Swing/a.mp3", 4, 3, played, 128, false, new ITunesNames("Spherical", "Basie", null, null, 1957)),
+            new ITunesSong(1, "/Users/dj/Swing/a.mp3", 4, 3, played, 128, false, new ITunesNames("Spherical", "Basie", null, null, 1957, "Balboa", "smooth, late night")),
             new ITunesSong(2, "/Users/dj/Swing/b.m4a", null, 0, null, null, false, new ITunesNames(null, null, null, null, null)),
             new ITunesSong(3, "/Users/dj/Old/c.m4p", 1, 0, null, null, true, new ITunesNames(null, null, null, null, null)),
         ], library.Songs);
@@ -496,5 +583,26 @@ public sealed class ITunesLibraryTests : IDisposable
 
         Assert.Null(db.GetITunesFolder());
         Assert.Null(db.GetITunesStamp());
+    }
+
+    [Fact]
+    public void An_iTunes_library_read_before_Grouping_and_Comments_were_kept_is_read_again()
+    {
+        string path = Path.Combine(_lib.Directory, "from-beta.3.db");
+        LibraryDatabase.CreateAsOf(path, upgrades: 41);
+        var read = new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc);
+        using (var c = new SqliteConnection($"Data Source={path}"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = $"INSERT INTO itunes_library (id, file, file_size, modified_utc, read_utc) VALUES (1, 'x.xml', 10, {read.Ticks}, {read.Ticks});";
+            cmd.ExecuteNonQuery();
+        }
+        SqliteConnection.ClearAllPools();
+
+        ITunesLibraryStamp stamp = new LibraryDatabase(path).GetITunesStamp()!;
+
+        Assert.Equal(("x.xml", 10, read), (stamp.File, stamp.FileSize, stamp.ReadUtc));
+        Assert.NotEqual(read, stamp.ModifiedUtc);   // so it looks changed at the next start
     }
 }

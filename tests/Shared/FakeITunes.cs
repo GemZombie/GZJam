@@ -21,7 +21,7 @@ public sealed class FakeITunes
 
     public int Song(string path, int? rating = null, bool computed = false, int plays = 0, DateTime? last = null, int? bpm = null,
         bool isProtected = false, string? type = "File", string? name = null, string? artist = null, string? album = null,
-        string? genre = null, int? year = null)
+        string? genre = null, int? year = null, string? grouping = null, string? comments = null)
     {
         int id = _next++;
         string Text(string value) => System.Security.SecurityElement.Escape(value);
@@ -32,6 +32,10 @@ public sealed class FakeITunes
             _tracks.Append($"<key>Album</key><string>{Text(album)}</string>");
         if (genre is not null)
             _tracks.Append($"<key>Genre</key><string>{Text(genre)}</string>");
+        if (grouping is not null)
+            _tracks.Append($"<key>Grouping</key><string>{Text(grouping)}</string>");
+        if (comments is not null)
+            _tracks.Append($"<key>Comments</key><string>{Text(comments)}</string>");
         if (year is { } y)
             _tracks.Append($"<key>Year</key><integer>{y}</integer>");
         if (type is not null)

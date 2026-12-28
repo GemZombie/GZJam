@@ -14,8 +14,12 @@ namespace GZJam.Library;
 public sealed record ITunesSong(int Id, string Path, int? Stars, int PlayCount, DateTime? LastPlayedUtc, int? Bpm, bool Protected,
     ITunesNames? Names = null);
 
-/// <summary>A song's names as iTunes or Music keeps them (#97): for a file with no tags of its own (a WAV).</summary>
-public sealed record ITunesNames(string? Title, string? Artist, string? Album, string? Genre, int? Year);
+/// <summary>
+/// A song's names as iTunes or Music keeps them (#97), and its Grouping and Comments (#488): for a
+/// file with no tags of its own (a WAV).
+/// </summary>
+public sealed record ITunesNames(string? Title, string? Artist, string? Album, string? Genre, int? Year,
+    string? Grouping = null, string? Comment = null);
 
 /// <summary>What an iTunes or Music playlist is.</summary>
 public enum ITunesPlaylistKind
@@ -225,7 +229,8 @@ public sealed partial class ITunesLibrary
         bool locked = f.GetValueOrDefault("Protected") is true || path.EndsWith(".m4p", StringComparison.OrdinalIgnoreCase);
         var names = new ITunesNames(f.GetValueOrDefault("Name") as string, f.GetValueOrDefault("Artist") as string,
             f.GetValueOrDefault("Album") as string, f.GetValueOrDefault("Genre") as string,
-            f.GetValueOrDefault("Year") is long year && year is > 0 and < 10000 ? (int)year : null);
+            f.GetValueOrDefault("Year") is long year && year is > 0 and < 10000 ? (int)year : null,
+            f.GetValueOrDefault("Grouping") as string, f.GetValueOrDefault("Comments") as string);
         return new ITunesSong((int)id, path, stars, plays, last, bpm, locked, names);
     }
 

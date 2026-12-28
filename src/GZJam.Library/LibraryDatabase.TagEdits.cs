@@ -143,6 +143,32 @@ public sealed partial class LibraryDatabase
     }
 
     /// <summary>
+    /// These changes are in the song's file now: they needn't be edits any more, and its tags are read
+    /// from it again. One the DJ emptied that iTunes has a value for stays an edit (#488), or iTunes'
+    /// would come straight back.
+    /// </summary>
+    public void EditsWritten(string path, IReadOnlyDictionary<string, string?> written)
+    {
+        using (var c = Open())
+        using (var tx = c.BeginTransaction())
+        using (var edits = EditsReader.For(c))
+        {
+            bool Written(string field) => written.Keys.Any(w => SongFields.Same(w, field));
+            var kept = (edits?.Read(path) ?? []).Where(e => !Written(e.Key)).ToDictionary(StringComparer.Ordinal);
+            var emptied = written.Where(w => string.IsNullOrWhiteSpace(w.Value)).Select(w => w.Key).ToList();
+            if (emptied.Count > 0)
+            {
+                var its = FieldsITunesHas(c, path);
+                foreach (string field in emptied.Where(its.Contains))
+                    kept[field] = null;
+            }
+            WriteEdits(c, path, kept, (edits?.ReadForFile(path) ?? []).Where(f => !Written(f)).ToHashSet(StringComparer.Ordinal));
+            tx.Commit();
+        }
+        ReadTagsAgain([path]);
+    }
+
+    /// <summary>
     /// Reads songs' files again into the index (after GZJam wrote their tags, or an edit was
     /// cleared), with the DJ's edits over what they say. A file that isn't there or can't be
     /// opened now is left as the index has it.

@@ -149,7 +149,9 @@ public sealed class MusicApp : IDisposable
             Artist: Responds(item, "artist") && Send(item, Sel("artist")) is var artist && artist != IntPtr.Zero ? String(Send(artist, Sel("name"))) : null,
             Album: Responds(item, "album") && Send(item, Sel("album")) is var album && album != IntPtr.Zero ? String(Send(album, Sel("title"))) : null,
             Genre: Responds(item, "genre") ? String(Send(item, Sel("genre"))) : null,
-            Year: Responds(item, "year") ? SendLong(item, Sel("year")) : 0);
+            Year: Responds(item, "year") ? SendLong(item, Sel("year")) : 0,
+            Grouping: Responds(item, "grouping") ? String(Send(item, Sel("grouping"))) : null,
+            Comments: Responds(item, "comments") ? String(Send(item, Sel("comments"))) : null);
     }
 
     private static MusicAppPlaylist Playlist(IntPtr playlist)
@@ -190,7 +192,7 @@ public sealed class MusicApp : IDisposable
         [
             ("ITLibrary", ["reloadData", "musicFolderLocation", "allMediaItems", "allPlaylists"]),
             ("ITLibMediaItem", ["persistentID", "location", "locationType", "mediaKind", "rating", "isRatingComputed", "playCount",
-                "lastPlayedDate", "beatsPerMinute", "isDRMProtected", "title", "artist", "album", "genre", "year"]),
+                "lastPlayedDate", "beatsPerMinute", "isDRMProtected", "title", "artist", "album", "genre", "year", "grouping", "comments"]),
             ("ITLibArtist", ["name"]),
             ("ITLibAlbum", ["title"]),
             ("ITLibPlaylist", ["persistentID", "parentID", "name", "kind", "distinguishedKind", "isVisible", "items"]),
