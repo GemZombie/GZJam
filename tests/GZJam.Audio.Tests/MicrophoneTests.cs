@@ -84,6 +84,15 @@ public sealed class MicrophoneTests : IDisposable
     private static float Peak(float[] sound, int? side = null) =>
         sound.Where((_, i) => side is null || i % 2 == side).Max(Math.Abs);
 
+    /// <summary>
+    /// Waits until the speakers' and the booth's music has got there and stopped sliding, so a
+    /// check never reads it halfway on a busy machine (#543).
+    /// </summary>
+    private Task UntilSettled(Func<bool> there) => Until(() =>
+        there()
+        && !Bass.ChannelIsSliding(_mix.Main.Handle, ChannelAttribute.Volume)
+        && !Bass.ChannelIsSliding(_mix.Booth.Handle, ChannelAttribute.Volume));
+
     private float GainOf(OutputBus bus) => (float)Bass.ChannelGetAttribute(bus.Handle, ChannelAttribute.Volume);
 
     [Fact]
@@ -149,7 +158,7 @@ public sealed class MicrophoneTests : IDisposable
     {
         await Choose();
         Mic.IsOn = true;
-        await Until(() => GainOf(_mix.Main) < 0.26 && GainOf(_mix.Booth) < 0.26);
+        await UntilSettled(() => GainOf(_mix.Main) < 0.26 && GainOf(_mix.Booth) < 0.26);
         Assert.Equal(0.251, GainOf(_mix.Main), 0.005);
         Assert.Equal(1, GainOf(_mix.Cue));
         Assert.Equal(GainOf(_mix.Main), Mic.MusicGain);
@@ -160,7 +169,7 @@ public sealed class MicrophoneTests : IDisposable
         Assert.NotNull(Mic.Booth);
 
         Mic.DipDb = -6;
-        await Until(() => GainOf(_mix.Main) > 0.4999);
+        await UntilSettled(() => GainOf(_mix.Main) > 0.4999);
         Assert.Equal(0.501, GainOf(_mix.Main), 0.005);
 
         Mic.IsOn = false;
