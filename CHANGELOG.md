@@ -18,6 +18,8 @@ GZJam, fixed:
 - **Songs on a USB stick are read in first on Windows too** (#557): GZJam listed the stick, but didn't know
   its songs were on it, so they played straight off it, and pulling the stick out stopped the music. A music
   folder that is a whole drive, such as `E:\`, is known by its songs everywhere now, too.
+- **GZJam closes cleanly without its microphone** (#567): with the microphone you'd chosen not plugged in, GZJam ended
+  with an error as you closed it.
 
 GZCrate (#76):
 

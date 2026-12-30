@@ -206,6 +206,15 @@ public sealed class MicrophoneTests : IDisposable
     }
 
     [Fact]
+    public async Task Closing_with_the_input_not_plugged_in_is_no_error()
+    {
+        _pluggedIn = false;
+        Mic.Choose(new AudioDevicePreference("Test", "test"));
+        await Until(() => Mic.State == MicrophoneState.Waiting);
+        Mic.Dispose();   // threw what kept the input from opening (#567)
+    }
+
+    [Fact]
     public async Task Split_with_the_headphones_its_on_the_rooms_side_only()
     {
         await Choose();
