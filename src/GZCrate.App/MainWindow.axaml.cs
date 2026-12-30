@@ -1447,7 +1447,7 @@ public partial class MainWindow : Window
         try
         {
             job = await Writing(doing, orders.Count, (progress, stop) => InBackground(() =>
-                CopyJob.Run(database, orders, progress, stop, () => !_isGZJamOpen(), _database)), noun: "song", always: true);
+                CopyJob.Run(database, orders, progress, stop, () => !_isGZJamOpen())), noun: "song", always: true);
         }
         finally
         {

@@ -13,11 +13,11 @@ namespace GZCrate.App;
 /// </summary>
 internal sealed class TagSave : IDisposable
 {
-    private readonly LibraryDatabase _database;
+    private readonly SongStore _store;
     private readonly Dictionary<string, IReadOnlyDictionary<string, string?>> _fileBefore = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (IReadOnlyDictionary<string, string?> Edits, IReadOnlyCollection<string> ForFile)> _editsBefore = new(StringComparer.Ordinal);
 
-    private TagSave(LibraryDatabase database) => _database = database;
+    private TagSave(SongStore store) => _store = store;
 
     /// <summary>The files that couldn't be, and why ("the file is read-only").</summary>
     public IReadOnlyList<(string Path, string Why)> NotWritten { get; private set; } = [];
@@ -52,10 +52,10 @@ internal sealed class TagSave : IDisposable
     /// Writes <paramref name="changes"/> (by file) and updates the library; with <paramref name="covers"/>,
     /// puts each where its album's cover is (<see cref="AlbumCover"/>). Run off the UI thread.
     /// </summary>
-    public static TagSave Write(LibraryDatabase database, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> changes,
+    public static TagSave Write(SongStore store, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> changes,
         IEnumerable<AlbumCover>? covers = null, IProgress<int>? progress = null, CancellationToken stop = default)
     {
-        var save = new TagSave(database);
+        var save = new TagSave(store);
         var failed = new List<(string, string)>();
         int done = 0;
         foreach (var (path, fields) in changes)
@@ -72,17 +72,16 @@ internal sealed class TagSave : IDisposable
                 failed.Add((path, "the file isn't there"));
                 continue;
             }
-            var edits = database.GetTagEdits(path);
-            var forFile = database.GetEditsForFile(path).Keys.ToList();
+            var kept = store.EditsOf(path);
             if (TagWriter.Write(path, fields) is { } why)
             {
                 failed.Add((path, why));
                 continue;
             }
-            database.TagsWritten(path, version);
+            store.TagsWritten(path, version);
             save._fileBefore[path] = old;
-            save._editsBefore[path] = (edits, forFile);
-            database.EditsWritten(path, fields);   // reads the file again
+            save._editsBefore[path] = kept;
+            store.EditsWritten(path, fields);   // reads the file again
             save._paths.Add(path);
         }
         // The covers after the tags, so Undo (in the other order) finds each file as it left it.
@@ -133,12 +132,12 @@ internal sealed class TagSave : IDisposable
                 failed.Add((song, why));
             if (backup is null)
                 continue;
-            _database.TagsWritten(song, backup.Before);
+            _store.TagsWritten(song, backup.Before);
             _songCovers.Add(backup);
             _paths.Add(song);
             replaced = true;
         }
-        _database.ReadTagsAgain(cover.Songs.Where(_paths.Contains).ToList());
+        _store.ReadTagsAgain(cover.Songs.Where(_paths.Contains).ToList());
         if (replaced)
             CoversReplaced++;
     }
@@ -147,8 +146,8 @@ internal sealed class TagSave : IDisposable
     public IReadOnlyList<(string Path, string Why)> Undo(IProgress<int>? progress = null)
     {
         // The covers first: they were written last.
-        var failed = TagJob.Restore(_database, _songCovers, progress);
-        _database.ReadTagsAgain(_songCovers.All.Select(b => b.Path).ToList());
+        var failed = TagJob.Restore(_store, _songCovers, progress);
+        _store.ReadTagsAgain(_songCovers.All.Select(b => b.Path).ToList());
         foreach (var (path, picture, old, oldPicture) in _folderPictures)
         {
             try
@@ -188,9 +187,9 @@ internal sealed class TagSave : IDisposable
                 failed.Add((path, why));
                 continue;
             }
-            _database.TagsWritten(path, version);
+            _store.TagsWritten(path, version);
             var (edits, forFile) = _editsBefore[path];
-            _database.SetTagEdits(path, edits, forFile);   // reads the file again
+            _store.PutEditsBack(path, edits, forFile);   // reads the file again
         }
         return failed;
     }

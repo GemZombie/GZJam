@@ -119,8 +119,8 @@ internal static class TrackNumberJob
     // ───────────── Doing it ─────────────
 
     /// <summary>Writes every step that changes. Run off the window's thread.</summary>
-    public static TagJob Run(LibraryDatabase database, IReadOnlyList<TrackStep> plan, IProgress<int>? progress = null, CancellationToken stop = default) =>
-        TagJob.Run(database, plan.Where(s => s.Outcome == StepOutcome.Changes).Select(step => (step.Path, (Func<TagLib.File, bool>)(file =>
+    public static TagJob Run(SongStore store, IReadOnlyList<TrackStep> plan, IProgress<int>? progress = null, CancellationToken stop = default) =>
+        TagJob.Run(store, plan.Where(s => s.Outcome == StepOutcome.Changes).Select(step => (step.Path, (Func<TagLib.File, bool>)(file =>
         {
             Write(file, step.Number!.Value);
             return true;
