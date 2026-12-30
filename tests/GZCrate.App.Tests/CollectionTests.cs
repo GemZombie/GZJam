@@ -89,29 +89,35 @@ public sealed class CollectionTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Every_collection_listed_is_marked_and_put_back()
+    public async Task Every_collection_is_listed_with_a_tick_that_marks_it_or_takes_the_mark_off()
     {
         var window = await WindowAsync();
         Assert.Equal(["Basie and Friends"], window.AllAlbums.Where(a => a.HasProblems).Select(a => a.Name));
         Part<ListBox>(window, "WholeList").SelectedIndex = 0;
+        var item = Part<MenuItem>(window, "CollectionMenu");
+        await window.ShowMarkAsync();
+        Assert.Equal("Mar_k collections…", item.Header);
+        Assert.Equal(MenuItemToggleType.None, item.ToggleType);
 
         IReadOnlyList<string>? offered = null;
         window.ShowCollections = marking =>
         {
             offered = marking.Choices.Select(c => $"{c.Name}: {c.Counts}: {c.Artists}").ToList();
-            Assert.Equal("7 files will change", Part<TextBlock>(marking, "SummaryText").Text);
-            Assert.Equal("Mark 2 albums", Part<Button>(marking, "MarkButton").Content);
-            var all = Part<CheckBox>(marking, "AllBox");
-            Assert.True(all.IsChecked);
-            marking.Choices[1].IsChosen = false;
-            Assert.Null(all.IsChecked);
-            Assert.Equal("Mark 1 album", Part<Button>(marking, "MarkButton").Content);
-            all.IsChecked = false;
-            Assert.All(marking.Choices, c => Assert.False(c.IsChosen));
-            Assert.False(Part<Button>(marking, "MarkButton").IsEnabled);
+            var (all, key, summary) = (Part<CheckBox>(marking, "AllBox"), Part<Button>(marking, "MarkButton"), Part<TextBlock>(marking, "SummaryText"));
+            Assert.All(marking.Choices, c => Assert.False(c.IsChosen));   // none is marked
+            Assert.Equal("None marked now", summary.Text);
+            Assert.False(key.IsEnabled);
             marking.Use();
             Assert.Null(marking.Result);
+            marking.Choices[1].IsChosen = true;
+            Assert.Null(all.IsChecked);
+            Assert.Equal("Mark 1 album", key.Content);
+            Assert.Equal("3 files will change", summary.Text);
+            all.IsChecked = false;
+            Assert.False(marking.Choices[1].IsChosen);
             all.IsChecked = true;
+            Assert.Equal("Mark 2 albums", key.Content);
+            Assert.Equal("7 files will change", summary.Text);
             marking.Use();
             return Task.FromResult(marking.Result);
         };
@@ -120,7 +126,7 @@ public sealed class CollectionTests : IDisposable
             "Women of Swing: 3 artists · 3 songs: Ella Fitzgerald, Anita O'Day, Helen Humes"], offered);
         Assert.Equal("Marked 2 albums as collections: 7 files changed.", Status(window));
         Assert.All(new[] { At("Jump", "01.mp3"), At("Jump", "04.mp3"), At("Women of Swing", "03.mp3") }, p => Assert.Equal(("Various Artists", true), InFile(p)));
-        Assert.Equal((null, false), InFile(At("Guests", "01.mp3")));   // not one, so not offered
+        Assert.Equal((null, false), InFile(At("Guests", "01.mp3")));   // not one, so not listed
         Assert.Equal((null, false), InFile(At("Atomic", "01.mp3")));
         var marked = window.AllAlbums.Single(a => a.Name == "Women of Swing");
         Assert.Equal("Various Artists", marked.Artist);
@@ -128,35 +134,87 @@ public sealed class CollectionTests : IDisposable
         Assert.Equal("Anita O'Day", _database.FindTrack(At("Women of Swing", "02.mp3"))!.Artist);   // the songs keep their own
         Assert.True(window.WholeOpen);
 
-        window.ShowCollections = _ => throw new InvalidOperationException("asked again");
-        await window.MarkCollectionsAsync();
-        Assert.Equal("The collections here are all marked already.", Status(window));
-
         await window.UndoAsync();
         Assert.Equal("Put back 7 files.", Status(window));
         Assert.Equal((null, false), InFile(At("Jump", "01.mp3")));
         Assert.Null(_database.FindTrack(At("Jump", "01.mp3"))!.AlbumArtist);
+
+        // One marked, then the other way round: the ticks are what the files say.
+        void Tick(bool jump, bool women, string says, string key) => window.ShowCollections = marking =>
+        {
+            Assert.Equal(says, Part<TextBlock>(marking, "SummaryText").Text);
+            (marking.Choices[0].IsChosen, marking.Choices[1].IsChosen) = (jump, women);
+            Assert.Equal(key, Part<Button>(marking, "MarkButton").Content);
+            marking.Use();
+            return Task.FromResult(marking.Result);
+        };
+        Tick(true, false, "None marked now", "Mark 1 album");
+        await window.MarkCollectionsAsync();
+        Assert.Equal("Marked “Jumpin' Like Mad” as a collection: 4 files changed.", Status(window));
+        Tick(false, true, "1 of 2 marked now", "Mark 1, unmark 1");
+        await window.MarkCollectionsAsync();
+        Assert.Equal("Marked “Women of Swing” as a collection, and took the mark off “Jumpin' Like Mad”: 7 files changed.", Status(window));
+        Assert.Equal((null, false), InFile(At("Jump", "01.mp3")));
+        Assert.Equal(("Various Artists", true), InFile(At("Women of Swing", "01.mp3")));
+        await window.UndoAsync();
+        Assert.Equal(("Various Artists", true), InFile(At("Jump", "01.mp3")));
+        Assert.Equal((null, false), InFile(At("Women of Swing", "01.mp3")));
         window.Close();
     }
 
     [AvaloniaFact]
-    public async Task One_album_is_marked_whole_whatever_GZCrate_thinks_it_is()
+    public async Task One_album_is_a_toggle_whatever_GZCrate_thinks_it_is()
     {
         var window = await WindowAsync();
-        Open(window, "Basie and Friends");
-        SelectOne(window, 0);
-        window.ShowCollections = marking =>
+        var asked = new List<string>();
+        bool answer = false;
+        window.Ask = (title, question, yes) =>
         {
-            Assert.False(Part<CheckBox>(marking, "AllBox").IsVisible);
-            marking.Use();
-            return Task.FromResult(marking.Result);
+            asked.Add($"{title} / {question.Split('\n')[0]} / {yes}");
+            return Task.FromResult(answer);
         };
+        window.ShowCollections = _ => throw new InvalidOperationException("one album needs no list");
+        Open(window, "Basie and Friends");
+        SelectOne(window, 0);   // the album is marked whole all the same
+        MenuItem[] items = [Part<MenuItem>(window, "CollectionMenu"), Part<MenuItem>(window, "AlbumCollectionItem")];
+        async Task Ticked(bool ticked)
+        {
+            await window.ShowMarkAsync();
+            Assert.All(items, i => Assert.Equal((MenuItemToggleType.CheckBox, ticked, "Collection by various _artists…"), (i.ToggleType, i.IsChecked, i.Header)));
+        }
+
+        await Ticked(false);
+        await window.MarkCollectionsAsync();   // Cancel
+        await Ticked(false);
+        answer = true;
         await window.MarkCollectionsAsync();
         Assert.Equal("Marked “Basie and Friends” as a collection: 3 files changed.", Status(window));
         Assert.Equal(("Various Artists", true), InFile(At("Guests", "03.mp3")));
         Assert.False(window.AllAlbums.Single(a => a.Name == "Basie and Friends").HasProblems);
+        await Ticked(true);
+
         await window.MarkCollectionsAsync();
-        Assert.Equal("“Basie and Friends” is marked as a collection already.", Status(window));
+        Assert.Equal("Took the collection mark off “Basie and Friends”: 3 files changed.", Status(window));
+        Assert.All(Directory.GetFiles(At("Guests")), p => Assert.Equal((null, false), InFile(p)));
+        Assert.Null(_database.FindTrack(At("Guests", "01.mp3"))!.AlbumArtist);
+        Assert.True(window.AllAlbums.Single(a => a.Name == "Basie and Friends").HasProblems);   // as it was
+        await Ticked(false);
+        Assert.Equal(["Mark as a collection / Mark “Basie and Friends” as a collection? / Mark", "Mark as a collection / Mark “Basie and Friends” as a collection? / Mark",
+            "Not a collection / Take the collection mark off “Basie and Friends”? / Take it off"], asked);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Taking_the_mark_off_leaves_another_album_artist()
+    {
+        foreach (string song in Directory.GetFiles(At("Guests")))
+            Assert.Null(TagWriter.Write(song, new Dictionary<string, string?> { [SongFields.Compilation] = CompilationTag.Yes, [SongFields.AlbumArtist] = "Count Basie" }));
+        new LibraryScanner(_database).Scan(_root, cancellationToken: Token);
+        var window = await WindowAsync();
+        window.Ask = (_, _, _) => Task.FromResult(true);
+        Open(window, "Basie and Friends");
+        await window.MarkCollectionsAsync();
+        Assert.All(Directory.GetFiles(At("Guests")), p => Assert.Equal(("Count Basie", false), InFile(p)));
         window.Close();
     }
 
@@ -177,7 +235,7 @@ public sealed class CollectionTests : IDisposable
     public async Task Nothing_is_marked_while_GZJam_is_open_or_changes_wait()
     {
         var window = await WindowAsync();
-        window.ShowCollections = _ => throw new InvalidOperationException("asked");
+        window.Ask = (_, _, _) => throw new InvalidOperationException("asked");
         Open(window, "Women of Swing");
         window.Songs[0].Set(SongFields.Genre, "Swing");
         await window.MarkCollectionsAsync();
@@ -204,11 +262,7 @@ public sealed class CollectionTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Part<DataGrid>(window, "SongGrid").SelectAll();
         Dispatcher.UIThread.RunJobs();
-        window.ShowCollections = marking =>
-        {
-            marking.Use();
-            return Task.FromResult(marking.Result);
-        };
+        window.Ask = (_, _, _) => Task.FromResult(true);
         await window.MarkCollectionsAsync();
         Assert.Equal("Marked “Mix” as a collection: 3 files changed.", Status(window));
         Assert.Equal(("Various Artists", true), InFile(Path.Combine(stick, "2.mp3")));
@@ -254,7 +308,14 @@ public sealed class CollectionTests : IDisposable
             (window.Width, window.Height) = (1280, 760);
             Open(window, "Women of Swing");
             Shot(window, $"collections-1-list-{theme}");
-            var marking = new CollectionWindow(window.AllAlbums.Where(a => a.IsCollection).ToList());
+            window.Ask = (_, _, _) => Task.FromResult(true);
+            await window.MarkCollectionsAsync();
+            Part<MenuItem>(window, "ToolsMenu").Open();
+            await window.MarkShown;
+            Assert.True(Part<MenuItem>(window, "CollectionMenu").IsChecked);
+            Shot(window, $"collections-3-menu-{theme}");
+            Part<MenuItem>(window, "ToolsMenu").Close();
+            var marking = new CollectionWindow(window.AllAlbums.Where(a => a.IsCollection).Select((a, i) => (a, i == 0)).ToList());
             marking.Show();
             Shot(marking, $"collections-2-mark-{theme}");
             marking.Close();

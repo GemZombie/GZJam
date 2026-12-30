@@ -24,18 +24,20 @@ internal static class Collections
     /// <summary>Whether a song's file has the compilation tag. Reads the file, once: off the window's thread.</summary>
     public static bool IsMarked(Track song) => s_marked.GetOrAdd((song.Path, song.ModifiedUtc), key => CompilationTag.IsOn(key.Path));
 
-    /// <summary>
-    /// The album's tags say it's a collection already: Various Artists on every song, and the
-    /// compilation tag. Reads its first file, maybe: off the window's thread.
-    /// </summary>
-    public static bool SaysSo(Album album) => album.Songs.All(s => IsVarious(s.AlbumArtist)) && IsMarked(album.Songs[0]);
+    /// <summary>The album is marked as a collection: its first song has the compilation tag. May read that file: off the window's thread.</summary>
+    public static bool IsMarked(Album album) => IsMarked(album.Songs[0]);
 
-    /// <summary>What a song on a collection has in its file.</summary>
-    public static IReadOnlyDictionary<string, string?> Tags { get; } = new Dictionary<string, string?>(StringComparer.Ordinal)
+    /// <summary>
+    /// What marking a song's album changes in its file, or taking the mark off (#578): the compilation
+    /// tag, and the album artist Various Artists. Another album artist stays when the mark goes.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string?> Changes(Track song, bool mark)
     {
-        [SongFields.AlbumArtist] = VariousArtists,
-        [SongFields.Compilation] = CompilationTag.Yes,
-    };
+        var changes = new Dictionary<string, string?>(StringComparer.Ordinal) { [SongFields.Compilation] = mark ? CompilationTag.Yes : null };
+        if (mark || IsVarious(song.AlbumArtist))
+            changes[SongFields.AlbumArtist] = mark ? VariousArtists : null;
+        return changes;
+    }
 
     /// <summary>
     /// Tells each song whether it's on a collection, before names are made from the tags.
