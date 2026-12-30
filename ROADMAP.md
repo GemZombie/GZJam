@@ -275,6 +275,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
   a dropout
+- [Songs on a USB stick](https://github.com/GemZombie/GZJam/issues/557) are read in before they play on Windows too, so
+  pulling the stick out doesn't stop the music
 - [Writing tags](https://github.com/GemZombie/GZJam/issues/504) into a song another program has
   open for a moment waits and tries again, instead of saying it couldn't.
 

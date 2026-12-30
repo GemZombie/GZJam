@@ -182,8 +182,7 @@ public sealed class LibraryScanner(LibraryDatabase database)
 
     /// <summary>Whether <paramref name="folder"/> is inside <paramref name="outer"/> (not the same folder).</summary>
     public static bool IsInside(string folder, string outer) =>
-        (Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar).StartsWith(
-            Path.TrimEndingDirectorySeparator(outer) + Path.DirectorySeparatorChar, PathComparison)
+        FileSources.IsIn(folder, outer)
         && !string.Equals(Path.TrimEndingDirectorySeparator(folder), Path.TrimEndingDirectorySeparator(outer), PathComparison);
 
     /// <summary>
