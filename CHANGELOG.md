@@ -103,7 +103,9 @@ GZCrate (#76):
   goes on with the other side. Trim any song by dragging its start and end, with a fade in or out where
   applause is cut short, and hear both ends just as they'll be saved (#526). Then name the songs, or
   find the album on MusicBrainz, and save them like a ripped CD: as FLAC or MP3, tagged, in your music
-  folder and GZJam's library, with a comment that says what they were recorded from. A recording you
+  folder and GZJam's library, with a comment that says what they were recorded from. One song or side B is
+  fine too (#563): GZCrate finds which of the album's songs they are by their lengths, or you pick the
+  song from the album's list, and it's saved with its number on the album. A recording you
   haven't saved is still there if GZCrate closes, or the computer goes down.
 - **Folders outside your music** (#515): *Open a folder…* (Ctrl+O), or drag one in, to tidy a download or a
   USB stick before it's in your collection. It's listed above the albums, beside *My music*, until you
