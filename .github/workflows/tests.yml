@@ -1,0 +1,77 @@
+# Builds GZJam and runs its tests on one system, shared between three machines at once (#561): one
+# takes 10 to 20 minutes. Each builds for itself, which takes about as long as fetching a build.
+# Used by ci.yml (pull requests) and release.yml.
+
+name: Tests
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: The system, for the names of the kept logs
+        type: string
+        required: true
+      runner:
+        description: The machine to run on
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  part:
+    name: Part ${{ matrix.part }} of 3
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+
+      # Microsoft's download server fails now and then (it did on 2026-10-25, for every job):
+      # wait a minute and try once more before giving up.
+      - uses: actions/setup-dotnet@v6
+        id: dotnet
+        continue-on-error: true
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Wait before trying .NET again
+        if: steps.dotnet.outcome == 'failure'
+        shell: bash
+        run: sleep 60
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.dotnet.outcome == 'failure'
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'lib/bass/Bass.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build
+        # Warnings fail the build here (locally they stay warnings, so they don't get in the way)
+        run: dotnet build GZJam.slnx -c Release -p:TreatWarningsAsErrors=true
+
+      - name: Test
+        # The app's UI tests in a few processes at once (tools/test.cs), rather than one after
+        # another as `dotnet test` runs them.
+        run: dotnet run tools/test.cs -- --part ${{ matrix.part }}/3
+
+      - name: Keep the test logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ inputs.name }}-${{ matrix.part }}
+          path: tests/*/bin/Release/net10.0/TestResults/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -1,10 +1,11 @@
 # Check that GZJam builds and its tests pass on each OS. Day to day, builds and tests run locally;
-# this runs at important times: by hand (Actions › CI › Run workflow) and on pull requests.
+# this runs at important times: by hand (Actions › CI › Run workflow), on pull requests and once merged.
 # No packages here; those come from release.yml.
 #
-# A pull request is checked on all three systems, and must pass before it's merged (the repo's
-# rules for main and for release/* fix branches, see docs/RELEASING.md); a run by hand includes
-# macOS unless unticked. It also runs for pull requests that
+# A pull request is checked on Linux and Windows, and must pass before it's merged (the repo's
+# rules for main and for release/* fix branches, see docs/RELEASING.md). macOS is checked once it's
+# merged (#561): GitHub is short of Macs, and pull requests sat waiting for one. A newer merge takes
+# over from a run that isn't done. A run by hand has all three unless macOS is unticked. It also runs for pull requests that
 # only touch docs: a required check that never runs would leave them waiting for ever.
 
 # macOS is pinned to macos-15 (Apple Silicon): since November 2026 macos-latest is macOS 26, whose
@@ -19,6 +20,9 @@ name: CI
 on:
   pull_request:
     branches: [main, 'release/**']
+  push:
+    branches: [main, 'release/**']
+    paths-ignore: ['**.md', 'site/**', 'docs/**', 'branding/**']
   workflow_dispatch:
     inputs:
       macos:
@@ -35,57 +39,31 @@ permissions:
 
 jobs:
   test:
-    name: Build and test (${{ matrix.os }})
+    name: Test (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name == 'pull_request' || inputs.macos) && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
-    runs-on: ${{ matrix.os == 'macos-15' && vars.MAC_RUNNER || matrix.os }}
-    timeout-minutes: 30
-    env:
-      DOTNET_NOLOGO: true
-      DOTNET_CLI_TELEMETRY_OPTOUT: true
+        os: ${{ fromJSON(github.event_name == 'push' && '["macos-15"]' || inputs.macos && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
+    uses: ./.github/workflows/tests.yml
+    with:
+      name: ${{ matrix.os }}
+      runner: ${{ matrix.os == 'macos-15' && vars.MAC_RUNNER || matrix.os }}
+
+  # The checks the rules for main ask for, by these names: they pass once every part has, on both
+  # systems. Always run, as a check that's skipped counts as passed.
+  passed:
+    name: Build and test (${{ matrix.os }})
+    needs: test
+    if: always() && github.event_name == 'pull_request'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-
-      # Microsoft's download server fails now and then (it did on 2026-10-25, for every job):
-      # wait a minute and try once more before giving up.
-      - uses: actions/setup-dotnet@v6
-        id: dotnet
-        continue-on-error: true
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Wait before trying .NET again
-        if: steps.dotnet.outcome == 'failure'
-        shell: bash
-        run: sleep 60
-
-      - uses: actions/setup-dotnet@v6
-        if: steps.dotnet.outcome == 'failure'
-        with:
-          dotnet-version: 10.0.x
-
-      - uses: actions/cache@v6
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'lib/bass/Bass.targets') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      - name: Build
-        # Warnings fail the build here (locally they stay warnings, so they don't get in the way)
-        run: dotnet build GZJam.slnx -c Release -p:TreatWarningsAsErrors=true
-
-      - name: Test
-        # The app's UI tests in a few processes at once (tools/test.cs), rather than one after
-        # another as `dotnet test` runs them.
-        run: dotnet run tools/test.cs
-
-      - name: Keep the test logs
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results-${{ matrix.os }}
-          path: tests/*/bin/Release/net10.0/TestResults/
-          retention-days: 7
-          if-no-files-found: ignore
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          echo "The tests: $RESULT"
+          [[ "$RESULT" == success ]]

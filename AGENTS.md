@@ -74,8 +74,8 @@ dotnet test --project tests/GZJam.App.Tests --no-build -- --filter-class GZJam.A
 
 - Run both the Release build and `tools/test.cs` before every push: the test run alone doesn't
   catch warnings-as-errors (nullable warnings, xUnit1051 and xUnit1031 analyzers).
-- **Local first.** CI runs on pull requests and by hand; don't trigger GitHub runs after every
-  change. A full Release workflow run is for releases and for risky changes (packaging, native
+- **Local first.** CI runs on pull requests (Linux and Windows), on main once merged (macOS) and by hand; don't trigger GitHub runs after every
+  change. It shares the tests between three machines on each system (`tests.yml`, `--part`). A full Release workflow run is for releases and for risky changes (packaging, native
   libraries, OS-specific code).
 - A test that fails only in the parallel run: run its class alone before blaming the change.
 - `tools/test.cs` stops a group of tests that says nothing for five minutes and names the test it was on;

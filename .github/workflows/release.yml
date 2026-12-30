@@ -1,4 +1,4 @@
-# Builds GZJam's install packages on each OS, after its tests pass there, GZCrate (#76) in each:
+# Builds GZJam's install packages on each OS, GZCrate (#76) in each, with the tests running beside them:
 #   Windows  GZJam-<version>-windows-x64-setup.exe (installer) and a portable .zip
 #   macOS    GZJam-<version>-macos-arm64.dmg (Apple Silicon) and -macos-x64.dmg (Intel)
 #   Linux    GZJam-<version>-linux-x64.deb, .rpm and .pkg.tar.zst (Arch), and a .tar.gz (with install.sh)
@@ -7,6 +7,9 @@
 # release with them attached, its notes taken from the version's section of CHANGELOG.md (a tag
 # without one fails straight away); publish the draft by hand once it looks right. Running the workflow
 # by hand (Actions › Release › Run workflow) builds test packages only, kept as run artifacts.
+#
+# The packages don't wait for the tests (#561): what's released has passed them already, in its pull
+# requests. They run again on the tag all the same, so publish the draft once the whole run is green.
 
 name: Release
 
@@ -31,6 +34,17 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]   # Apple Silicon, though ci.yml may use an Intel Mac
+    uses: ./.github/workflows/tests.yml
+    with:
+      name: ${{ matrix.os }}
+      runner: ${{ matrix.os }}
+
   package:
     name: Package (${{ matrix.name }})
     strategy:
@@ -100,14 +114,6 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "PUBLISH_ARGS=-c Release --self-contained -p:VersionPrefix=$prefix -p:VersionSuffix=$suffix" >> "$GITHUB_ENV"
           echo "Packaging GZJam $version"
-
-      - name: Build
-        run: dotnet build GZJam.slnx -c Release -p:TreatWarningsAsErrors=true
-
-      - name: Test
-        # As in CI: the app's UI tests in a few processes at once (tools/test.cs), about half the
-        # time of `dotnet test`, which runs them one after another.
-        run: dotnet run tools/test.cs
 
       - name: Package for Windows
         if: matrix.name == 'windows'
