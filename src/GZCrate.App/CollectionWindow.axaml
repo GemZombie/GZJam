@@ -3,18 +3,18 @@
         xmlns:app="using:GZCrate.App"
         xmlns:c="https://github.com/GemZombie/GZJam"
         x:Class="GZCrate.App.CollectionWindow"
-        Title="Mark as a collection"
+        Title="Mark collections"
         Icon="/Assets/gzcrate.png"
         Width="640" Height="600" MinWidth="460" MinHeight="380"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-  <!-- The albums to mark as collections, each with its artists, before their files are written (#573) -->
+  <!-- The albums by many artists, ticked if they're marked as collections: tick to mark, untick to take the mark off (#573, #578) -->
   <DockPanel Margin="14">
     <TextBlock x:Name="IntroText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
-               Text="Writes the album artist “Various Artists” and the compilation tag into each song's file, so other players keep the album together too. The songs keep their own artists, and Undo puts the files back." />
+               Text="The ticked albums are marked in their files: the album artist “Various Artists” and the compilation tag, so other players keep them together too. Untick one to take both out again. The songs keep their own artists." />
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
       <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
       <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
-      <Button x:Name="MarkButton" Grid.Column="2" Classes="accent" Content="Mark" Margin="8,0,0,0" MinWidth="150" HorizontalContentAlignment="Center" />
+      <Button x:Name="MarkButton" Grid.Column="2" Classes="accent" Content="Mark" IsEnabled="False" Margin="8,0,0,0" MinWidth="150" HorizontalContentAlignment="Center" />
     </Grid>
     <CheckBox x:Name="AllBox" DockPanel.Dock="Top" Content="All" IsThreeState="False" Margin="9,0,0,4" />
     <Border Classes="panel">

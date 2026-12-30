@@ -55,11 +55,11 @@ GZCrate (#76):
   first, and says how many have a heart or are in your playlists. A file another program has open for a moment is tried again (#576).
   They go to the Recycle Bin (the Trash on a Mac and Linux), never away for
   good, and Undo brings them back with their hearts, cues and playlists.
-- **Collections aren't a problem to fix** (#573): an album by many artists says *Collection · 20 artists* in gray and stays
+- **Collections aren't a problem to fix** (#573, #578): an album by many artists says *Collection · 20 artists* in gray and stays
   out of *Only to fix*. One band's album with a few guests and no album artist is still listed there. *Rename files* keeps a
-  collection together under *Various Artists* instead of giving each artist a folder. *Tools › Mark as a collection…*
+  collection together under *Various Artists* instead of giving each artist a folder. *Tools › Collection by various artists…*
   writes *Various Artists* and the compilation tag into the files, for one album or all of them at once, so other players
-  keep them together too. It shows the albums first, and Undo puts the files back.
+  keep them together too. A tick shows what's marked now; choose it again to take the mark off. Undo puts the files back.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

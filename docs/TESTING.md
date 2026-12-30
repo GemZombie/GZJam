@@ -239,8 +239,9 @@ On each system, with copies of songs:
 ## GZCrate: collections
 
 - [ ] In *Albums*, an album by many artists says *Collection* in gray, and *Only to fix* doesn't list it.
-- [ ] Copy one to a test folder and mark it (*Tools › Mark as a collection…*): iTunes, Music or MediaMonkey shows one
-      album by Various Artists, not one for each artist. *Undo* in GZCrate takes it back.
+- [ ] Copy one to a test folder and mark it (*Tools › Collection by various artists…*): iTunes, Music or MediaMonkey
+      shows one album by Various Artists, not one for each artist. *Undo* in GZCrate takes it back.
+- [ ] Mark it again: *Tools* now has a tick beside it. Choose it once more, and the mark comes off.
 
 ## GZCrate: where a save goes
 

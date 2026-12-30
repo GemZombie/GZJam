@@ -1025,14 +1025,18 @@ GZCrate can name your files from their tags and file them into folders, one albu
 GZCrate knows an album by many artists for a collection by itself, but other players and servers go by the
 tags. Without them, they may show such an album as twenty, one for each artist.
 
-1. Close GZJam. In *Albums*, right-click the album and choose **Mark as a collection…**, or choose it in **Tools**.
-   To do them all, choose **Whole collection** first: only the albums by many artists are offered.
-2. Look over the albums and their artists, and take the tick off any that isn't one.
-3. Click **Mark**. Each song's file gets the album artist *Various Artists* and the compilation tag, the one
-   iTunes calls *Album is a compilation of songs by various artists*. The songs keep their own artists.
-   **Undo** puts the files back.
+1. Close GZJam. In *Albums*, right-click the album, or open **Tools**. **Collection by various artists…** has a tick
+   if the album is marked now.
+2. Choose it, then click **Mark**. Each song's file gets the album artist *Various Artists* and the compilation tag,
+   the one iTunes calls *Album is a compilation of songs by various artists*. The songs keep their own artists.
+3. To take the mark off, choose it again and click **Take it off**. The compilation tag goes, and so does the album
+   artist if it's *Various Artists*. Any other album artist stays.
 
-An album already marked isn't offered again.
+To do many at once, choose **Whole collection** first, then **Tools › Mark collections…**. Every album by many artists
+is listed, with a tick on the ones marked now. Tick the ones to mark, take the tick off the others, and click the
+button: it says how many it marks and unmarks.
+
+**Undo** puts the files back, whichever way you went.
 
 ### Finding duplicates with GZCrate
 

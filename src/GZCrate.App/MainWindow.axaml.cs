@@ -74,7 +74,7 @@ public partial class MainWindow : Window
         ShowChanges = window => window.ShowDialog<IReadOnlyList<TagChange>?>(this);
         ShowTagKinds = window => window.ShowDialog<TagKindChoice?>(this);
         ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
-        ShowCollections = window => window.ShowDialog<IReadOnlyList<Album>?>(this);
+        ShowCollections = window => window.ShowDialog<IReadOnlyList<CollectionChoice>?>(this);
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
         ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
         ShowTrim = window => window.ShowDialog<TrimOrder?>(this);

@@ -3046,6 +3046,8 @@ is what's playing and what's next.
   it's for other players. Album artist *Various Artists*, as most players group by that, and the compilation tag: `TCMP` in ID3
   (iTunes' own, never in the standard, but widely read), `cpil` in M4A, `COMPILATION` in FLAC, Ogg and APE,
   `WM/IsCompilation` in WMA. An album is done whole, whichever of its songs are selected.
+- **It's a toggle** (#578): the menu's tick and the window's ticks are what the files say now, read from each album's first
+  song. Taking the mark off removes the compilation tag, and the album artist only when it's *Various Artists*.
 
 ### Status: GZCrate finds duplicates and missing files (#490, 2.0)
 
