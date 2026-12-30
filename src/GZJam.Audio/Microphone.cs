@@ -345,7 +345,9 @@ public sealed class Microphone : IDisposable
             return;
         Close();
         _disposed = true;
-        _work.Wait(TimeSpan.FromSeconds(3));   // the input let go of before BASS is
+        // The input let go of before BASS is. It may never have opened (it isn't plugged in), and
+        // Wait would throw that again here, as GZJam closes (#567); WaitAny only waits.
+        Task.WaitAny([_work], TimeSpan.FromSeconds(3));
     }
 }
 
