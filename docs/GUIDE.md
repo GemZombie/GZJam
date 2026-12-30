@@ -912,6 +912,21 @@ Two keys beside Save choose where the tags go, and the line at the bottom says w
 *Library only* is for tags. Covers, file names, recipes and the tools that write into the files still do, and
 in *Files* a save always writes the files.
 
+### Giving songs a cover in GZCrate
+
+Select the songs, then drag a picture onto the cover above their tags: from a folder, or straight from a web page. Or press
+the cover, and choose *Choose a picture…* or *Paste a picture*. With no song selected in an open album, it's for the whole album.
+
+- The new cover shows at once, and the line beside it says how many songs it's for. **Save** puts it into the songs' files, and
+  **Undo** brings the old covers back.
+- It takes the place of the front cover. Pictures of the back or the disc stay in the song.
+- A picture bigger than 1000 pixels is made smaller. To keep it as it was, press the cover and choose *Keep it full size*.
+- To change your mind before saving, press the cover and choose *Forget the new cover*.
+- When every song in a folder has the new cover, a picture that was already in the folder (`cover.jpg`, `folder.jpg`) is
+  replaced too, so no player shows the old one. GZCrate doesn't put a new one there.
+
+A cover you take with *Look up* goes into the songs the same way.
+
 ### Any folder, in GZCrate's Files
 
 **Files** shows the folders on your computer: your music folders at the top, then Downloads and the like, your drives,

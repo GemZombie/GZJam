@@ -9,8 +9,8 @@ internal sealed record LookupChoice(Release Release, IReadOnlyList<ReleaseTrack>
 /// <summary>
 /// Looks the selected songs' album up on MusicBrainz (#76): search by album and artist, pick the
 /// release, and its songs (and cover) are read before the window closes with them. The album's
-/// cover shows beside the release's, with their sizes (#514): its cover is taken where the album
-/// has none, and in place of the album's only when the DJ ticks it.
+/// cover shows beside the release's, with their sizes (#514): its cover goes into the songs (#568) where
+/// the album has none, and in place of the album's only when the DJ ticks it.
 /// </summary>
 public partial class LookupWindow : Window
 {

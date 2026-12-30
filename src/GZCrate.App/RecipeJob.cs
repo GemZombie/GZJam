@@ -102,7 +102,7 @@ internal sealed class RecipePlan
             Recipe = recipe,
             Said = said,
             Lines = lines,
-            Tags = rows.Where(r => r.IsChanged).ToDictionary(r => r.Path, r => (IReadOnlyDictionary<string, string?>)r.Pending.ToDictionary(), StringComparer.Ordinal),
+            Tags = rows.Where(r => r.Pending.Count > 0).ToDictionary(r => r.Path, r => (IReadOnlyDictionary<string, string?>)r.Pending.ToDictionary(), StringComparer.Ordinal),
             Jobs = jobs,
             Renames = renames,
         };
@@ -174,7 +174,7 @@ internal sealed class RecipeJob : IDisposable
 
         if (plan.Tags.Count > 0)
         {
-            var save = TagSave.Write(store, plan.Tags, null, From(at), stop);
+            var save = TagSave.Write(store, plan.Tags, progress: From(at), stop: stop);
             job._parts.Add(save);
             job._paths.UnionWith(save.Paths);
             job.NotChanged.AddRange(save.NotWritten);

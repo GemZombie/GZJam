@@ -3210,11 +3210,28 @@ Approved 2026-12-30 as in `docs/mockups/gzcrate-moving.html`, and built so.
   write, and if it can't, the folder goes back. Else it goes file by file. A folder with a link in it, or that can't all be read, stays.
 - **What stays:** the music folders, a folder with one in it, the computer's own folders, and the folder GZJam downloads a server's songs to.
 - **While GZJam is open** nothing moves in, into or out of the music folders. Songs elsewhere do, unless GZJam keeps something for them.
-- **A change not saved goes with its song:** the row is the same row, at its new path. A new cover waiting is for a folder, so
-  it's saved or reverted first.
+- **A change not saved goes with its song:** the row is the same row, at its new path, with its new cover if it has one (#568).
 - **The drag is GZCrate's own,** as GZJam's is, since the system's follows only a mouse. What tells a drag from a scroll or a held finger is shared
   (`GZJam.UI/DragStarter`).
 - **Left out:** deleting songs or folders.
+
+### Status: a picture dropped on the cover, in GZCrate (#568, 2.0)
+
+Asked for 2026-12-30: drop an image on the cover, as pictures in folders seem archaic.
+
+- **A cover belongs to the song,** as its tags do. It's kept on the song's row (`SongRow.Cover`), so it's saved, reverted, marked *Waits*,
+  counted and moved with the song, and a single in a mixed folder can have its own. It was for a whole folder before.
+- **Into the file** (`SongCovers.SetFront`): in place of the front cover, or as the first one. The back and the disc stay. Undo puts back
+  the file's tags as they were, byte for byte. With *Library only* on, covers wait.
+- **The folder's own picture** (`cover.jpg`, `folder.jpg`) is replaced only if there is one and every song in the folder has the new cover
+  now, so no player shows the old one. None is made. *Look up* works this way too; it made a `folder.jpg` before. *Covers…* can
+  still save one, and a ripped CD still gets one, as well as the cover in each song.
+- **What can be dropped** (`DroppedPicture`): a picture file, a picture, or one from a web page. Browsers hand that over as a piece of the
+  page or an address, so GZCrate gets the picture from there itself, with nothing sent but its name. Any other file dropped there opens its folder,
+  as in the rest of the window.
+- **Ready for players** (`CoverImages.ForSongs`): JPEG and PNG stay as they are up to the size covers are kept to (1000 pixels). Bigger ones, WebP and
+  photos lying on their side become a JPEG. *Keep it full size* takes the whole picture.
+- **Not only by dragging:** the cover is a key with a menu, for a finger and the keyboard (Ctrl+V on it pastes).
 
 ### GZCrate's look (#550, 2.0)
 

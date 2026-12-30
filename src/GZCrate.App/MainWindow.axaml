@@ -310,11 +310,26 @@
           </Border>
           <ScrollViewer>
             <StackPanel Margin="12,10,12,8" Spacing="12">
-              <Grid ColumnDefinitions="Auto,*">
-                <Panel Width="104" Height="104">
-                  <c:AlbumArt x:Name="Cover" CornerRadius="4" Accent="{DynamicResource DimBrush}" Well="{DynamicResource CoverWellBrush}" Edge="{DynamicResource LineBrush}" />
-                  <Image x:Name="NewCover" Stretch="UniformToFill" IsVisible="False" />
-                </Panel>
+              <!-- A picture dropped anywhere here is the selected songs' new cover (#568) -->
+              <Grid x:Name="CoverRow" ColumnDefinitions="Auto,*" Background="Transparent">
+                <Button x:Name="CoverButton" Width="104" Height="104" Padding="0" Cursor="Hand" AutomationProperties.Name="Cover">
+                  <Button.Template>
+                    <ControlTemplate><ContentPresenter Background="Transparent" Content="{TemplateBinding Content}" /></ControlTemplate>
+                  </Button.Template>
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                      <MenuItem x:Name="CoverChooseItem" Header="Choose a picture…" />
+                      <MenuItem x:Name="CoverPasteItem" Header="Paste a picture" />
+                      <MenuItem x:Name="CoverFullItem" Header="Keep it full size" />
+                      <MenuItem x:Name="CoverBackItem" Header="Forget the new cover" />
+                    </MenuFlyout>
+                  </Button.Flyout>
+                  <Panel>
+                    <c:AlbumArt x:Name="Cover" CornerRadius="4" Accent="{DynamicResource DimBrush}" Well="{DynamicResource CoverWellBrush}" Edge="{DynamicResource LineBrush}" />
+                    <Image x:Name="NewCover" Stretch="UniformToFill" IsVisible="False" />
+                    <Border x:Name="CoverDrop" IsVisible="False" BorderThickness="3" CornerRadius="4" BorderBrush="{DynamicResource AccentBrush}" />
+                  </Panel>
+                </Button>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Bottom">
                   <TextBlock Classes="field-label" Text="Cover" />
                   <TextBlock x:Name="CoverText" Classes="muted" FontSize="11" TextWrapping="Wrap" />

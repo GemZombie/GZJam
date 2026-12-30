@@ -281,6 +281,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   marked, and wait until it's closed
 - [Songs and folders moved](https://github.com/GemZombie/GZJam/issues/564) in GZCrate: dragged onto a folder, or sent there from any
   list, and folders made and renamed, with hearts, playlists and covers going along, and Undo
+- [A picture dropped on the cover](https://github.com/GemZombie/GZJam/issues/568) in GZCrate, from a folder or a web page, goes
+  into the songs themselves, with Undo
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as

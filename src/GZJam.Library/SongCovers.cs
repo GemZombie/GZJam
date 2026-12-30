@@ -105,6 +105,18 @@ public static class SongCovers
     }
 
     /// <summary>
+    /// Makes <paramref name="data"/> the song's front cover, whether it has one or not: its other
+    /// pictures (the back, the disc) stay. Whether it changed anything.
+    /// </summary>
+    public static bool SetFront(TagLib.File file, byte[] data)
+    {
+        if (Pictures(file).Count > 0)
+            return ReplaceFront(file, data);
+        Put(file, data);
+        return true;
+    }
+
+    /// <summary>
     /// The ID3v2 tag made again with the same frames: TagLib# keeps a smaller tag the size the old
     /// one was (the rest left empty), and smaller pictures should make a smaller file.
     /// </summary>

@@ -219,12 +219,13 @@ public sealed class MusicBrainzTests : IDisposable
         Assert.True(window.FindControl<Avalonia.Controls.Image>("NewCover")!.IsVisible);
 
         await window.SaveAsync();
-        string picture = Path.Combine(album.FullFolder, "folder.jpg");
-        Assert.Equal(FakeMusicBrainz.Cover, File.ReadAllBytes(picture));
-        Assert.Equal("Saved 3 files. 1 cover saved in its folder.", window.FindControl<TextBlock>("StatusText")!.Text);
+        string[] songs = Directory.GetFiles(album.FullFolder, "*.mp3");
+        Assert.All(songs, s => Assert.Equal([FakeMusicBrainz.Cover], Pictures(s)));
+        Assert.Null(AlbumArtFinder.FolderImage(album.FullFolder));   // into the songs, not beside them (#568)
+        Assert.Equal("Saved 3 files. New cover in 3 songs.", window.FindControl<TextBlock>("StatusText")!.Text);
 
         await window.UndoAsync();
-        Assert.False(File.Exists(picture));
+        Assert.All(songs, s => Assert.Empty(Pictures(s)));
         window.Close();
     }
 
@@ -290,21 +291,23 @@ public sealed class MusicBrainzTests : IDisposable
         Assert.Equal("Use its cover in place of the album's False", said[0]);
         Assert.Matches(@"^1[26]×1[26], \d+ bytes$", said[1]);
         Assert.Equal(CoverImages.Describe(FakeMusicBrainz.Cover), said[2]);
-        Assert.Equal($"From MusicBrainz, {CoverImages.Describe(FakeMusicBrainz.Cover)}. Save puts it in place of cover.png and the cover in 1 song.",
+        Assert.Equal($"From MusicBrainz, {CoverImages.Describe(FakeMusicBrainz.Cover)}. Save puts it into 3 songs.",
             window.FindControl<TextBlock>("CoverText")!.Text);
 
         await window.SaveAsync();
         string caldonia = Path.Combine(album.FullFolder, "Caldonia.mp3");
-        Assert.Equal("Saved 3 files. 1 album's cover replaced, in 1 song too.", window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.Equal("Saved 3 files. New cover in 3 songs, and in place of cover.png.", window.FindControl<TextBlock>("StatusText")!.Text);
         Assert.False(File.Exists(Path.Combine(album.FullFolder, "cover.png")));
         Assert.Equal(FakeMusicBrainz.Cover, File.ReadAllBytes(Path.Combine(album.FullFolder, "cover.jpg")));   // a JPEG now
         Assert.Equal([FakeMusicBrainz.Cover, Back], Pictures(caldonia));   // the back stays
-        Assert.Empty(Pictures(Path.Combine(album.FullFolder, "Butcher Pete.mp3")));   // a song with none gets none
+        string butcher = Path.Combine(album.FullFolder, "Butcher Pete.mp3");
+        Assert.Equal([FakeMusicBrainz.Cover], Pictures(butcher));   // it had none
 
         await window.UndoAsync();
         Assert.Equal(OldFolderPicture, File.ReadAllBytes(Path.Combine(album.FullFolder, "cover.png")));
         Assert.False(File.Exists(Path.Combine(album.FullFolder, "cover.jpg")));
         Assert.Equal([OldFront, Back], Pictures(caldonia));
+        Assert.Empty(Pictures(butcher));
         window.Close();
     }
 
@@ -366,20 +369,6 @@ public sealed class MusicBrainzTests : IDisposable
         lookup.Close();
     }
 
-    [Fact]
-    public void An_album_with_the_release_s_cover_everywhere_has_nothing_to_save()
-    {
-        string folder = Path.Combine(_folder, "Same");
-        Directory.CreateDirectory(folder);
-        File.WriteAllBytes(Path.Combine(folder, "folder.jpg"), FakeMusicBrainz.Cover);
-        string song = Path.Combine(folder, "a.mp3");
-        TestMp3.Write(song, new(Title: "A"));
-        Assert.True(AlbumCover.Plan(folder, FakeMusicBrainz.Cover, [song]).Nothing);
-        var other = AlbumCover.Plan(folder, FakeMusicBrainz.Cover500, [song]);
-        Assert.Equal("Save puts it in place of folder.jpg.", other.WillDo);
-        Assert.Equal("Save keeps it in the folder as folder.jpg.", AlbumCover.Plan(Path.Combine(_folder, "Music"), FakeMusicBrainz.Cover, []).WillDo);
-    }
-
     [Theory]
     [InlineData(null, "image/jpeg", "folder.jpg")]
     [InlineData(null, "image/png", "folder.png")]
@@ -387,5 +376,5 @@ public sealed class MusicBrainzTests : IDisposable
     [InlineData("Album - Front.jpeg", "image/jpeg", "Album - Front.jpeg")]
     [InlineData("folder.jpg", "image/png", "folder.png")]
     public void A_new_cover_keeps_the_old_one_s_name_with_its_own_kind(string? old, string kind, string name) =>
-        Assert.Equal(name, AlbumCover.NewName(old, kind == "image/png" ? OldFolderPicture : FakeMusicBrainz.Cover));
+        Assert.Equal(name, NewCover.FileName(old, kind == "image/png" ? OldFolderPicture : FakeMusicBrainz.Cover));
 }

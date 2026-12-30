@@ -48,6 +48,9 @@ GZCrate (#76):
   keys under the folders to make, rename and move them. In *Library*, right-click songs or an album and choose *Move to…* (Ctrl+Shift+M). GZCrate
   says what will happen first, and inside your music you can tell it to stop asking. Hearts, cues, plays and playlists
   go along, so do covers and lyrics, nothing is ever written over, and Undo puts it all back.
+- **Drop a picture on the cover** (#568): select the songs and drag a picture onto their cover, from a folder or a web page, or
+  press the cover to choose or paste one. *Save* puts it into the songs themselves, and Undo brings the old covers back. A single in
+  a mixed folder can have a cover of its own. A cover from *Look up* goes into the songs now too, instead of beside them as `folder.jpg`.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)
