@@ -46,7 +46,8 @@ before everyone gets it.
 - Publish the draft as a prerelease (never as the latest release), and link it from ROADMAP.md's
   *Finished, coming in the next release*.
 - To hand one DJ a build without any release: Actions › Release › Run workflow, with a version
-  such as `1.1.0-test.1`. The packages are attached to the run.
+  such as `1.1.0-test.1`. The packages are attached to the run after about five minutes, before its
+  tests are done.
 
 ## Releasing from main
 
@@ -62,8 +63,8 @@ before everyone gets it.
    (`A_build_made_here_is_ahead_of_the_newest_release` fails until it's raised.)
 6. Commit those to main, then tag and push: `git tag -a v1.1.0 -m "GZJam 1.1.0"`,
    `git push origin v1.1.0`.
-7. When the release workflow is done, check the draft has all eight packages, then publish it as
-   the latest release. Installed GZJams say so at their next start.
+7. The draft is there in about seven minutes: check it has all eight packages. The tests run beside
+   the packaging, so publish it as the latest release once the whole workflow is green. Installed GZJams say so at their next start.
 8. A post for the Facebook group (`branding/social/`).
 9. The website (`site/index.html`, published by itself once merged): a minor release's headline
    features get their line in *What it does*, by pull request. The download button needs nothing.

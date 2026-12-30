@@ -2,6 +2,7 @@
 //
 //   dotnet build GZJam.slnx -c Release
 //   dotnet run tools/test.cs                 (or: dotnet run tools/test.cs -- --shards 6)
+//   dotnet run tools/test.cs -- --part 1/3   (a third of them: GitHub shares them between machines, #561)
 //
 // The app's tests drive one window on Avalonia's single UI thread, so in one process they can only
 // run one at a time; most of their time is each test starting GZJam. Here they're shared out, by
@@ -29,15 +30,19 @@ string configuration = "Release";
 var hangsAfter = TimeSpan.FromSeconds(int.TryParse(Environment.GetEnvironmentVariable("GZJAM_TEST_HANG_SECONDS"), out int hangSeconds) ? hangSeconds : 300);
 int shards = int.TryParse(Environment.GetEnvironmentVariable("GZJAM_TEST_SHARDS"), out int fromEnv) ? fromEnv
     : Math.Clamp(Environment.ProcessorCount >= 8 ? Environment.ProcessorCount - 2 : Environment.ProcessorCount - 1, 2, 6);
+int part = 1, parts = 1;
 for (int i = 0; i < args.Length; i++)
 {
     if (args[i] is "--shards" && i + 1 < args.Length && int.TryParse(args[++i], out int n))
         shards = Math.Max(1, n);
+    else if (args[i] is "--part" && i + 1 < args.Length && args[i + 1].Split('/') is [var which, var of]
+        && int.TryParse(which, out part) && int.TryParse(of, out parts) && part >= 1 && part <= parts)
+        i++;
     else if (args[i] is "-c" or "--configuration" && i + 1 < args.Length)
         configuration = args[++i];
     else
     {
-        Console.Error.WriteLine($"Unknown option {args[i]}. Options: --shards N, -c Configuration");
+        Console.Error.WriteLine($"Unknown option {args[i]}. Options: --shards N, --part N/M, -c Configuration");
         return 2;
     }
 }
@@ -62,7 +67,7 @@ var appClasses = (await Run(Dll("GZJam.App.Tests"), ["-list", "tests", "-noLogo"
     .GroupBy(test => test[..test.LastIndexOf('.')])
     .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)
     .ToList();
-var groups = Enumerable.Range(0, Math.Min(shards, Math.Max(1, appClasses.Count))).Select(_ => new List<string>()).ToList();
+var groups = Enumerable.Range(0, Math.Min(shards * parts, Math.Max(1, appClasses.Count))).Select(_ => new List<string>()).ToList();
 var sizes = new int[groups.Count];
 foreach (var cls in appClasses)
 {
@@ -77,10 +82,13 @@ var runs = new List<(string Name, string Project, string[] Args)>
     ("Audio tests", "GZJam.Audio.Tests", []),
     ("GZCrate tests", "GZCrate.App.Tests", []),
 };
-for (int g = 0; g < groups.Count; g++)
+bool Mine(int index) => index % parts == part - 1;   // of every machine's, this one's
+runs = [.. runs.Where((_, i) => Mine(i))];
+int ours = Enumerable.Range(0, groups.Count).Count(Mine);
+foreach (int g in Enumerable.Range(0, groups.Count).Where(Mine))
     runs.Add(($"App tests {g + 1}/{groups.Count}", "GZJam.App.Tests", [.. groups[g].SelectMany(c => new[] { "-class", c })]));
 
-Console.WriteLine($"Running {runs.Count} test processes at once ({groups.Count} for the app's {appClasses.Count} test classes)...");
+Console.WriteLine($"Running {runs.Count} test processes at once ({ours} for the app's {groups.Where((_, g) => Mine(g)).Sum(g => g.Count)} test classes){(parts > 1 ? $", part {part} of {parts}" : "")}...");
 var clock = Stopwatch.StartNew();
 var results = await Task.WhenAll(runs.Select(async run =>
 {
