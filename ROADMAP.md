@@ -293,6 +293,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   a dropout
 - [Songs on a USB stick](https://github.com/GemZombie/GZJam/issues/557) are read in before they play on Windows too, so
   pulling the stick out doesn't stop the music
+- [Replacing an MP3's cover](https://github.com/GemZombie/GZJam/issues/581) in GZCrate leaves its other tags as they were
 - [GZJam closes cleanly](https://github.com/GemZombie/GZJam/issues/567) when the microphone you chose isn't plugged in
 - [Writing tags](https://github.com/GemZombie/GZJam/issues/504) into a song another program has
   open for a moment waits and tries again, instead of saying it couldn't.

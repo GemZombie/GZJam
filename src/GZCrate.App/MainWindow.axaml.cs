@@ -1978,6 +1978,9 @@ public partial class MainWindow : Window
     {
         if (_store is not { } store)
             return;
+        // A cover may have changed, in the files or beside them.
+        _art?.LookAgain(written);
+        _otherArt?.LookAgain(written);
         var outside = (written ?? new HashSet<string>()).Where(p => _rows.TryGetValue(p, out var row) && !row.InLibrary).ToList();
         _folderSongs.Forget(outside);
         bool library = _database is not null && (written is null || moved is not null || outside.Count < written.Count);   // else none of it is the library's

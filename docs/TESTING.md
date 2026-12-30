@@ -235,6 +235,7 @@ On each system, with copies of songs:
 - [ ] Drag one from a web page, in Chrome or Edge, in Firefox, and in Safari on a Mac.
 - [ ] Copy a picture in a browser, press the cover, *Paste a picture*. By finger: tap the cover and choose one.
 - [ ] *Undo*: the other player shows the old cover again.
+- [ ] *Save*: the new cover still shows, beside the tags and in the album list. *Undo*: the old one is back.
 
 ## GZCrate: collections
 

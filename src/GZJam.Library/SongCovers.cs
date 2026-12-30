@@ -126,6 +126,7 @@ public static class SongCovers
         byte version = id3.Version;
         file.RemoveTags(TagTypes.Id3v2);
         var fresh = (TagLib.Id3v2.Tag)file.GetTag(TagTypes.Id3v2, create: true);
+        fresh.Clear();   // TagLib# starts it with what the ID3v1 tag has, and that would double every field (#581)
         fresh.Version = version;
         foreach (var frame in frames)
             fresh.AddFrame(frame);

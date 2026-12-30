@@ -345,6 +345,103 @@ public sealed class CoverDropTests : IDisposable
         window.Close();
     }
 
+    /// <summary>What the cover shows, once the art thread is done: red, blue, or no picture.</summary>
+    private static async Task<string> ShownAsync(MainWindow window, string expected)
+    {
+        var art = Part<GZJam.UI.Controls.AlbumArt>(window, "Cover");
+        string shown = "";
+        for (int i = 0; i < 60 && shown != expected; i++)
+        {
+            await Task.Delay(50, Token);
+            Settle(window);
+            using var frame = window.CaptureRenderedFrame()!;
+            using var stream = new MemoryStream();
+            frame.Save(stream, new PngBitmapEncoderOptions());
+            using var picture = SKBitmap.Decode(stream.ToArray());
+            var at = art.TranslatePoint(new Point(15, 15), window)!.Value;
+            var color = picture.GetPixel((int)at.X, (int)at.Y);
+            shown = !art.HasPicture && !Part<Image>(window, "NewCover").IsVisible ? "none" : color.Red > color.Blue ? "red" : "blue";
+        }
+        return shown;
+    }
+
+    /// <summary>The picture on screen follows the files (#580), for songs in GZJam's library and outside it.</summary>
+    [AvaloniaTheory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task A_new_cover_still_shows_once_it_s_saved(bool inLibrary, bool hadOne)
+    {
+        string elsewhere = Directory.CreateDirectory(Path.Combine(_folder, "Elsewhere")).FullName;
+        string song = inLibrary ? _apollo : Path.Combine(elsewhere, "apollo.mp3");
+        if (!inLibrary)
+            File.Copy(_apollo, song);
+        if (hadOne)
+            Put(song, Blue);
+        string before = hadOne ? "blue" : "none";
+        var window = await WindowAsync();
+        if (!inLibrary)
+        {
+            await window.OpenFolderAsync(elsewhere);
+            Settle(window);
+        }
+        Select(window, "Apollo Jump");
+        Assert.Equal(before, await ShownAsync(window, before));
+        await window.TakeCoverAsync(DroppedPicture.OfFile(PictureFile("red.bmp", Bmp(200, SKColors.Firebrick))), "");
+        Assert.Equal("red", await ShownAsync(window, "red"));
+        await window.SaveAsync();
+        Assert.NotEqual(Blue, CoverOf(song));
+        Assert.False(Part<Image>(window, "NewCover").IsVisible);   // what shows is the file's
+        Assert.Equal("red", await ShownAsync(window, "red"));
+        await window.UndoAsync();
+        Assert.Equal(before, await ShownAsync(window, before));
+        window.Close();
+    }
+
+    /// <summary>A folder's picture is every song's in it that has none of its own.</summary>
+    [AvaloniaFact]
+    public async Task Another_song_shows_the_folder_s_new_picture_too()
+    {
+        File.WriteAllBytes(Path.Combine(_music, "Incoming", "folder.jpg"), Blue);
+        var window = await WindowAsync();
+        Select(window, "Mason Flyer");
+        Assert.Equal("blue", await ShownAsync(window, "blue"));
+        File.WriteAllBytes(Path.Combine(_music, "Incoming", "folder.new"), Red);
+        File.Move(Path.Combine(_music, "Incoming", "folder.new"), Path.Combine(_music, "Incoming", "folder.jpg"), overwrite: true);
+        Select(window, "Savoy");
+        window.Fields.Single(f => f.Field == SongFields.Genre).Text = "Swing";
+        await window.SaveAsync();
+        Select(window, "Mason Flyer");
+        Assert.Equal("red", await ShownAsync(window, "red"));
+        window.Close();
+    }
+
+    /// <summary>A Windows bitmap: 24 bits a pixel, one color.</summary>
+    private static byte[] Bmp(int side, SKColor color)
+    {
+        int row = (side * 3 + 3) / 4 * 4;
+        using var stream = new MemoryStream();
+        using var to = new BinaryWriter(stream);
+        to.Write("BM"u8);
+        to.Write(54 + row * side);
+        to.Write(0);
+        to.Write(54);
+        to.Write(40);
+        to.Write(side);
+        to.Write(side);
+        to.Write((short)1);
+        to.Write((short)24);
+        for (int i = 0; i < 6; i++)
+            to.Write(0);
+        byte[] line = new byte[row];
+        for (int x = 0; x < side; x++)
+            (line[x * 3], line[x * 3 + 1], line[x * 3 + 2]) = (color.Blue, color.Green, color.Red);
+        for (int y = 0; y < side; y++)
+            to.Write(line);
+        return stream.ToArray();
+    }
+
     [AvaloniaFact]
     public async Task Library_only_saves_the_tags_and_the_cover_waits_for_the_files()
     {
