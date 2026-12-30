@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GZCrate: Library and Files (mockup)</title>
+<style>
+  :root {
+    --bg: #3a3d42; --pane: #34373c; --pane2: #2f3236; --line: #4a4e55; --text: #e8e8e8;
+    --dim: #a8acb3; --faint: #7d828a; --sel: #3d5f82; --sel2: #46505c; --field: #2b2d31;
+    --problem: #f0a030; --green: #5cc46a; --red: #e0504a; --blue: #1a7fd8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #1e2024; color: var(--text); font: 13px "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 36px 0 6px; }
+  p.note { color: var(--dim); max-width: 1100px; margin: 0 0 10px; line-height: 1.45; }
+  .win { width: 1240px; height: 640px; background: var(--bg); border: 1px solid #000; display: flex; flex-direction: column; }
+  .menu { padding: 6px 8px; display: flex; gap: 14px; }
+  .tool { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  .tool .b { white-space: nowrap; padding: 4px 8px; border-radius: 4px; color: var(--text); }
+  .tool .b.off { color: var(--faint); }
+  .tool .sep { width: 1px; height: 20px; background: var(--line); margin: 0 6px; }
+  .tool .grow { flex: 1; }
+  .filter { width: 160px; background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; color: var(--faint); }
+  /* hardware keys with an LED */
+  .keys { display: flex; gap: 0; }
+  .key { white-space: nowrap; position: relative; padding: 5px 12px 5px 22px; background: linear-gradient(#4c5057, #3f4248); border: 1px solid #23252a;
+         color: var(--text); font-weight: 600; }
+  .key + .key { border-left: none; }
+  .key:first-child { border-radius: 5px 0 0 5px; } .key:last-child { border-radius: 0 5px 5px 0; }
+  .key::before { content: ""; position: absolute; left: 8px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+         background: #2a2c30; border: 1px solid #1c1d20; }
+  .key.on { background: linear-gradient(#585d65, #4a4e55); }
+  .key.on::before { background: var(--green); border-color: #2e6b36; }
+  .key.small { padding: 3px 9px 3px 19px; font-weight: 500; font-size: 12px; }
+  .key.small::before { left: 7px; width: 6px; height: 6px; margin-top: -3px; }
+  .body { flex: 1; display: flex; min-height: 0; }
+  .left { width: 280px; background: var(--pane); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .left .src { padding: 10px; border-bottom: 1px solid var(--line); }
+  .left .src .keys { width: 100%; } .left .src .key { flex: 1; text-align: center; }
+  .hdr { display: flex; justify-content: space-between; padding: 8px 10px 6px; font-weight: 600; border-bottom: 1px solid var(--line); background: var(--pane2); }
+  .hdr span { color: var(--dim); font-weight: 400; }
+  .row { padding: 6px 10px; border-bottom: 1px solid #3c3f45; }
+  .row .t { font-weight: 600; } .row .s { color: var(--dim); font-size: 12px; } .row .p { color: var(--problem); font-size: 12px; }
+  .row.sel { background: var(--sel); }
+  .row.big { padding: 9px 10px; }
+  .tree .n { padding: 3px 10px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+  .tree .n .tw { width: 10px; color: var(--dim); }
+  .tree .n.sel { background: var(--sel); }
+  .tree .n .c { color: var(--faint); font-size: 12px; margin-left: auto; }
+  .tree .grp { padding: 9px 10px 3px; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .ic { width: 14px; text-align: center; color: var(--dim); }
+  .tags { width: 300px; background: var(--pane); border-right: 1px solid var(--line); padding: 0 10px; overflow: hidden; }
+  .tags .th { font-weight: 600; padding: 8px 0 4px; } .tags .th span { color: var(--dim); font-weight: 400; }
+  .f { margin: 6px 0 0; } .f label { display: block; color: var(--dim); margin-bottom: 2px; }
+  .f div { background: var(--field); border: 1px solid var(--line); border-radius: 4px; height: 24px; padding: 3px 6px; }
+  .f div.keep { color: var(--faint); font-style: italic; }
+  .f div.chg { border-color: #8a7a52; }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .search { flex: 1; background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; font-family: Consolas, monospace; }
+  .count { color: var(--dim); }
+  .path { color: var(--dim); flex: 1; }
+  .btn { background: var(--blue); color: #fff; padding: 5px 10px; border-radius: 4px; }
+  .banner { padding: 7px 10px; background: var(--pane2); border-bottom: 1px solid var(--line); color: var(--text); }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-weight: 500; padding: 5px 8px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 4px 8px; border-right: 1px solid #44474d; white-space: nowrap; overflow: hidden; }
+  tr.sel td { background: var(--sel2); }
+  td.dim { color: var(--faint); }
+  .lib { color: var(--dim); }
+  .wait { color: var(--faint); font-size: 12px; }
+  .heart { color: var(--red); }
+  .status { display: flex; justify-content: space-between; padding: 4px 8px; border-top: 1px solid var(--line); background: var(--pane2); color: var(--dim); }
+  .status b { color: var(--text); font-weight: 500; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 5px; }
+  .callouts { max-width: 1240px; margin-top: 8px; color: var(--dim); line-height: 1.5; }
+  .callouts b { color: var(--text); }
+  .pop { position: absolute; background: var(--pane2); border: 1px solid #23252a; border-radius: 5px; box-shadow: 0 4px 14px rgba(0,0,0,.45); padding: 4px 0; width: 330px; }
+  .pop div { padding: 6px 12px; } .pop div.on { background: var(--sel); } .pop small { display: block; color: var(--dim); }
+</style>
+</head>
+<body>
+
+<h1>GZCrate: Library and Files</h1>
+<p class="note">Two places to work from. <b>Library</b> is GZJam's library: songs, albums and playlists, with GZJam's search. <b>Files</b> is the
+folders on your computer, as a tree: any folder, inside your music or not. A song in GZJam's library is the same song in either place,
+with its hearts and cues kept. Today's <i>My music</i> and <i>Open a folder…</i> places are replaced by these two.</p>
+
+<!-- ───────────── 1. Library › Songs ───────────── -->
+<h2>1. Library › Songs: GZJam's search, sortable columns, and where a save goes</h2>
+<div class="win" style="position: relative">
+  <div class="menu"><span>File</span><span>Edit</span><span>Tools</span><span>View</span><span>Help</span></div>
+  <div class="tool">
+    <span class="b">💾 Save</span>
+    <div class="keys" style="margin-left: 2px">
+      <span class="key small on">Into the files</span><span class="key small">GZJam's library only</span>
+    </div>
+    <span class="b">↶ Undo</span>
+    <span class="sep"></span>
+    <span class="b">🔍 Look up</span><span class="b">☰ Number tracks</span><span class="b">✎ Rename files</span><span class="b">☷ Recipes</span>
+    <span class="sep"></span>
+    <span class="b">◎ Rip CD</span><span class="b">◉ Record</span>
+    <span class="grow"></span>
+  </div>
+  <div class="body">
+    <div class="left">
+      <div class="src"><div class="keys"><span class="key on">♪ Library</span><span class="key">🗀 Files</span></div></div>
+      <div class="row big sel"><div class="t">Songs</div><div class="s">8,412 songs</div></div>
+      <div class="row big"><div class="t">Albums</div><div class="s">612 albums · 41 to fix</div></div>
+      <div class="hdr">Playlists <span>6</span></div>
+      <div class="row"><div class="t">Tuesday warm-up</div><div class="s">24 songs</div></div>
+      <div class="row"><div class="t">Balboa, fast</div><div class="s">58 songs</div></div>
+      <div class="row"><div class="t">🔍 Loved, medium, not lately</div><div class="s">Smart · 112 songs</div></div>
+      <div class="row"><div class="t">Blues night</div><div class="s">41 songs</div></div>
+    </div>
+    <div class="tags">
+      <div class="th">Tags of 3 songs <span>· all in GZJam's library</span></div>
+      <div class="f"><label>Title</label><div class="keep">&lt; keep &gt;</div></div>
+      <div class="f"><label>Artist</label><div>Count Basie</div></div>
+      <div class="f"><label>Album</label><div class="keep">&lt; keep &gt;</div></div>
+      <div class="f"><label>Album artist</label><div>Count Basie</div></div>
+      <div class="f"><label>Year</label><div class="keep">&lt; keep &gt;</div></div>
+      <div class="f"><label>Genre</label><div class="chg">Lindy hop</div></div>
+      <div class="f"><label>Comment</label><div></div></div>
+    </div>
+    <div class="main">
+      <div class="bar"><div class="search">artist:basie bpm:120-140</div><span class="count">38 songs</span></div>
+      <table>
+        <tr><th style="width:26%">Title</th><th>Artist</th><th>Album</th><th>Year</th><th>Genre</th><th>BPM ▾</th><th>♥</th></tr>
+        <tr class="sel"><td>Shiny Stockings</td><td>Count Basie</td><td>April in Paris</td><td>1956</td><td>Lindy hop</td><td>138</td><td class="heart">♥</td></tr>
+        <tr class="sel"><td>Splanky</td><td>Count Basie</td><td>The Atomic Mr. Basie</td><td>1958</td><td>Lindy hop</td><td>134</td><td></td></tr>
+        <tr class="sel"><td>Li'l Darlin'</td><td>Count Basie</td><td>The Atomic Mr. Basie</td><td>1958</td><td>Lindy hop</td><td>124</td><td></td></tr>
+        <tr><td>Jumpin' at the Woodside</td><td>Count Basie</td><td>Count Basie at Newport</td><td>1957</td><td>Swing</td><td>131</td><td class="heart">♥</td></tr>
+        <tr><td>Corner Pocket</td><td>Count Basie</td><td>April in Paris</td><td>1956</td><td>Swing</td><td>129</td><td></td></tr>
+        <tr><td>Whirly-Bird</td><td>Count Basie</td><td>The Atomic Mr. Basie</td><td>1958</td><td>Swing</td><td>127</td><td></td></tr>
+        <tr><td>Blues in Hoss' Flat</td><td>Count Basie</td><td>Chairman of the Board</td><td>1959</td><td>Swing</td><td>122</td><td class="heart">♥</td></tr>
+        <tr><td>Moten Swing</td><td>Count Basie</td><td>Basie in London</td><td>1956</td><td>Swing</td><td>121</td><td></td></tr>
+      </table>
+      <div style="flex:1"></div>
+    </div>
+  </div>
+  <div class="status"><span><b>38 songs, 3 selected</b> · 3 songs changed, not saved · Save writes them into the files, and GZJam's library follows</span><span>GZJam is closed</span></div>
+</div>
+<div class="callouts">
+  <b>Library</b> lists <i>Songs</i>, <i>Albums</i> and your playlists, smart ones too. <b>Songs</b> is a song list with GZJam's search box and its search
+  words (<code>artist:</code>, <code>bpm:</code>, <code>-played:90</code>, …); click a column to sort. <b>Where a save goes:</b> two keys beside Save.
+  <i>Into the files</i> (the usual one) writes the tags into the files and GZJam's library follows, as today. <i>GZJam's library only</i> keeps the
+  change in GZJam, as GZJam's own tag editing does, and leaves the files as they are. The status bar always says which. Library saves still
+  wait for GZJam to close.
+</div>
+
+<!-- ───────────── 2. Library › Albums ───────────── -->
+<h2>2. Library › Albums: today's album view, one album per folder</h2>
+<div class="win">
+  <div class="menu"><span>File</span><span>Edit</span><span>Tools</span><span>View</span><span>Help</span></div>
+  <div class="tool">
+    <span class="b off">💾 Save</span>
+    <div class="keys" style="margin-left: 2px">
+      <span class="key small on">Into the files</span><span class="key small">GZJam's library only</span>
+    </div>
+    <span class="b off">↶ Undo</span>
+    <span class="sep"></span>
+    <span class="b">🔍 Look up</span><span class="b">☰ Number tracks</span><span class="b">✎ Rename files</span><span class="b">☷ Recipes</span>
+    <span class="sep"></span>
+    <span class="b">◎ Rip CD</span><span class="b">◉ Record</span>
+    <span class="grow"></span>
+    <span class="b">⏷ Only to fix</span><span class="filter">Filter albums</span>
+  </div>
+  <div class="body">
+    <div class="left">
+      <div class="src"><div class="keys"><span class="key on">♪ Library</span><span class="key">🗀 Files</span></div></div>
+      <div class="row big"><div class="t">Songs</div><div class="s">8,412 songs</div></div>
+      <div class="row big sel"><div class="t">Albums</div><div class="s">612 albums · 41 to fix</div></div>
+      <div class="hdr">Albums <span>612 albums, 41 to fix</span></div>
+      <div class="row"><div class="t">Whole collection</div><div class="s">612 albums · 8,412 songs</div></div>
+      <div class="row"><div class="t">April in Paris</div><div class="s">Count Basie · 1956 · 12 songs</div></div>
+      <div class="row sel"><div class="t">The Atomic Mr. Basie</div><div class="s">Count Basie · 1958 · 11 songs</div></div>
+      <div class="row"><div class="t">Swing Vol 1</div><div class="s">Various · 14 songs</div><div class="p">No album artist · <span style="color:var(--faint)">No year</span></div></div>
+      <div class="row"><div class="t">Unsorted</div><div class="s">Mixed folder: songs from 9 albums</div></div>
+    </div>
+    <div class="tags">
+      <div class="th">Tags of 11 songs</div>
+      <div class="f"><label>Title</label><div class="keep">&lt; keep &gt;</div></div>
+      <div class="f"><label>Artist</label><div>Count Basie</div></div>
+      <div class="f"><label>Album</label><div>The Atomic Mr. Basie</div></div>
+      <div class="f"><label>Album artist</label><div>Count Basie</div></div>
+      <div class="f"><label>Year</label><div>1958</div></div>
+      <div class="f"><label>Genre</label><div class="keep">&lt; keep &gt;</div></div>
+    </div>
+    <div class="main">
+      <div class="bar"><span class="path">D:\Music\Count Basie\The Atomic Mr. Basie</span></div>
+      <table>
+        <tr><th>#</th><th style="width:30%">Title</th><th>Artist</th><th>File name</th><th>BPM</th></tr>
+        <tr class="sel"><td>1</td><td>The Kid from Red Bank</td><td>Count Basie</td><td>01 The Kid from Red Bank.flac</td><td>148</td></tr>
+        <tr class="sel"><td>2</td><td>Duet</td><td>Count Basie</td><td>02 Duet.flac</td><td>116</td></tr>
+        <tr class="sel"><td>3</td><td>After Supper</td><td>Count Basie</td><td>03 After Supper.flac</td><td>88</td></tr>
+        <tr class="sel"><td>4</td><td>Flight of the Foo Birds</td><td>Count Basie</td><td>04 Flight of the Foo Birds.flac</td><td>152</td></tr>
+        <tr class="sel"><td>5</td><td>Double-O</td><td>Count Basie</td><td>05 Double-O.flac</td><td>140</td></tr>
+        <tr class="sel"><td>6</td><td>Teddy the Toad</td><td>Count Basie</td><td>06 Teddy the Toad.flac</td><td>126</td></tr>
+      </table>
+      <div style="flex:1"></div>
+    </div>
+  </div>
+  <div class="status"><span><b>11 songs, 11 selected</b></span><span>GZJam is closed</span></div>
+</div>
+<div class="callouts">
+  <b>Albums</b> is today's view, unchanged: an album is a folder, as filing, covers and track numbers need. <i>Only to fix</i> and the album filter
+  show here. For albums by their tags, search <i>Songs</i> for <code>album:</code>.
+</div>
+
+<!-- ───────────── 3. Files ───────────── -->
+<h2>3. Files: a folder tree, songs in the library or not, while GZJam is open</h2>
+<div class="win">
+  <div class="menu"><span>File</span><span>Edit</span><span>Tools</span><span>View</span><span>Help</span></div>
+  <div class="tool">
+    <span class="b">💾 Save</span>
+    <span class="b off">↶ Undo</span>
+    <span class="sep"></span>
+    <span class="b">🔍 Look up</span><span class="b">☰ Number tracks</span><span class="b">✎ Rename files</span><span class="b">☷ Recipes</span>
+    <span class="sep"></span>
+    <span class="b">◎ Rip CD</span><span class="b">◉ Record</span>
+    <span class="grow"></span>
+  </div>
+  <div class="body">
+    <div class="left">
+      <div class="src"><div class="keys"><span class="key">♪ Library</span><span class="key on">🗀 Files</span></div></div>
+      <div class="tree">
+        <div class="grp">Music folders</div>
+        <div class="n"><span class="tw">▾</span><span class="ic">♪</span>D:\Music</div>
+        <div class="n" style="padding-left:28px"><span class="tw">▸</span>Count Basie</div>
+        <div class="n sel" style="padding-left:28px"><span class="tw">▾</span>Incoming<span class="c">6</span></div>
+        <div class="n" style="padding-left:46px"><span class="tw"></span>Ella live</div>
+        <div class="n" style="padding-left:28px"><span class="tw">▸</span>Lucky Millinder</div>
+        <div class="n"><span class="tw">▸</span><span class="ic">♪</span>E:\Swing archive</div>
+        <div class="grp">This computer</div>
+        <div class="n"><span class="tw">▸</span><span class="ic">🗀</span>Downloads</div>
+        <div class="n"><span class="tw">▸</span><span class="ic">🗀</span>Music</div>
+        <div class="n"><span class="tw">▸</span><span class="ic">▭</span>C:</div>
+        <div class="n"><span class="tw">▸</span><span class="ic">▭</span>D:</div>
+        <div class="n"><span class="tw">▸</span><span class="ic">⏏</span>USB stick (F:)</div>
+      </div>
+    </div>
+    <div class="tags">
+      <div class="th">Tags of 2 songs <span>· 1 in GZJam's library</span></div>
+      <div class="f"><label>Title</label><div class="keep">&lt; keep &gt;</div></div>
+      <div class="f"><label>Artist</label><div>Lucky Millinder</div></div>
+      <div class="f"><label>Album</label><div class="chg">Apollo Jump</div></div>
+      <div class="f"><label>Album artist</label><div>Lucky Millinder</div></div>
+      <div class="f"><label>Year</label><div class="keep">&lt; keep &gt;</div></div>
+      <div class="f"><label>Genre</label><div>Swing</div></div>
+    </div>
+    <div class="main">
+      <div class="banner">GZJam is open. Save does the songs that aren't in its library; close GZJam to save the others.</div>
+      <div class="bar"><span class="path">D:\Music\Incoming</span><span class="count">3 of 6 in GZJam's library</span></div>
+      <table>
+        <tr><th style="width:24px">♪</th><th>File name</th><th>Title</th><th>Artist</th><th>Album</th><th></th></tr>
+        <tr class="sel"><td class="lib">♪</td><td>Apollo Jump.mp3</td><td>Apollo Jump</td><td>Lucky Millinder</td><td>Apollo Jump</td><td class="wait">⏸ waits</td></tr>
+        <tr class="sel"><td></td><td>Savoy.mp3</td><td>Savoy</td><td>Lucky Millinder</td><td>Apollo Jump</td><td></td></tr>
+        <tr><td class="lib">♪</td><td>Mason Flyer.flac</td><td>Mason Flyer</td><td>Lucky Millinder</td><td>Big Band 1941</td><td></td></tr>
+        <tr><td></td><td>Sweet Slumber.mp3</td><td>Sweet Slumber</td><td>Lucky Millinder</td><td></td><td></td></tr>
+        <tr><td></td><td>track05.mp3</td><td class="dim">(no title)</td><td class="dim"></td><td class="dim"></td><td></td></tr>
+        <tr><td class="lib">♪</td><td>Shipyard Social Function.flac</td><td>Shipyard Social Function</td><td>Lucky Millinder</td><td>Big Band 1941</td><td></td></tr>
+      </table>
+      <div style="flex:1"></div>
+    </div>
+  </div>
+  <div class="status"><span><b>6 songs, 2 selected</b> · 2 songs changed, not saved · Save writes the files; for songs in GZJam's library, the library follows</span><span>GZJam is open</span></div>
+</div>
+<div class="callouts">
+  <b>Files</b> is a tree: your music folders pinned at the top, then the rest of the computer, drives and USB sticks included. Choose a folder to
+  list its songs, and edit any song's tags. Saving here always writes the files. <b>♪</b> marks a song that's in GZJam's library: its library entry
+  follows the file, so its hearts, cues and playlists stay. <b>While GZJam is open,</b> a library song's change waits, marked on its row, until GZJam
+  is closed and Save is pressed again; Save does the rest. There's no <i>GZJam's library only</i> key here: that's a Library choice. A folder outside your music folders shows <i>Add to my music…</i>, as today.
+</div>
+
+</body>
+</html>
