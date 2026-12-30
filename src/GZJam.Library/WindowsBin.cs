@@ -18,8 +18,14 @@ internal static class WindowsBin
     private const uint ToTheBin = 0x80;   // TSF_DELETE_RECYCLE_IF_POSSIBLE
     private const uint FilePath = 0x8005_8000;   // SIGDN_FILESYSPATH
     private const int Ok = 0, Abort = unchecked((int)0x80004004);
+    private const int FileInUse = unchecked((int)0x80270027), InsideInUse = unchecked((int)0x80270028);   // the shell's words for a sharing violation
+    private const int SharingViolation = unchecked((int)0x80070020);
 
-    /// <summary>Puts a file or folder in the bin. The shell wants a thread of its own kind.</summary>
+    /// <summary>
+    /// Puts a file or folder in the bin. The shell wants a thread of its own kind. It waits about a
+    /// second itself for a file in use, but not for one in a folder (#576): tried again as long as
+    /// <see cref="BusyFile"/> would.
+    /// </summary>
     public static Recycled Recycle(string path)
     {
         Recycled? recycled = null;
@@ -28,7 +34,18 @@ internal static class WindowsBin
         {
             try
             {
-                recycled = RecycleHere(path);
+                long start = Environment.TickCount64;
+                while (recycled is null)
+                {
+                    try
+                    {
+                        recycled = RecycleHere(path);
+                    }
+                    catch (IOException e) when (BusyFile.InUse(e) && Environment.TickCount64 - start < BusyFile.MaxWait.TotalMilliseconds)
+                    {
+                        Thread.Sleep(200);
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -54,8 +71,11 @@ internal static class WindowsBin
             int result = operation.PerformOperations();
             if (watch.ForGood)
                 throw new IOException("There's no Recycle Bin for it.");
-            if (watch.Result < 0 || result < 0)
-                throw new IOException($"Windows couldn't move it to the Recycle Bin (error 0x{(watch.Result < 0 ? watch.Result : result):X}).");
+            int error = watch.Result < 0 ? watch.Result : result;
+            if (error is FileInUse or InsideInUse)
+                throw new IOException("Another program has it open.", SharingViolation);
+            if (error < 0)
+                throw new IOException($"Windows couldn't move it to the Recycle Bin (error 0x{error:X}).");
             // Beside "$RABC123.mp3", the bin keeps where it was in "$IABC123.mp3".
             string? note = watch.Place is { } place && Path.GetFileName(place) is { } name && name.StartsWith("$R", StringComparison.OrdinalIgnoreCase)
                 ? Path.Combine(Path.GetDirectoryName(place)!, "$I" + name[2..]) : null;

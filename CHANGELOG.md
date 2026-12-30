@@ -53,7 +53,8 @@ GZCrate (#76):
   a mixed folder can have a cover of its own. A cover from *Look up* goes into the songs now too, instead of beside them as `folder.jpg`.
 - **Delete songs and folders** (#570): right-click and choose *Delete…*, use the Tools menu, or press Delete. GZCrate asks
   first, and says how many have a heart or are in your playlists. They go to the Recycle Bin (the Trash on a Mac and Linux), never away for
-  good, and Undo brings them back with their hearts, cues and playlists.
+  good, and Undo brings them back with their hearts, cues and playlists. A file another program has open for a moment
+  is tried again (#576).
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)
