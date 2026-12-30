@@ -217,6 +217,15 @@ With a copy of a few albums as the music folder, and GZJam closed:
 - [ ] Rename a folder, changing only its capitals.
 - [ ] In *Library*, search, right-click two songs, *Move to…*, and find the folder by typing. By finger: hold a song, let go, and the menu opens.
 
+## GZCrate: a picture on the cover
+
+On each system, with copies of songs:
+
+- [ ] Drag a picture from a folder onto the cover: it's outlined, then shows the picture. *Save*, and another player shows it.
+- [ ] Drag one from a web page, in Chrome or Edge, in Firefox, and in Safari on a Mac.
+- [ ] Copy a picture in a browser, press the cover, *Paste a picture*. By finger: tap the cover and choose one.
+- [ ] *Undo*: the other player shows the old cover again.
+
 ## GZCrate: where a save goes
 
 - [ ] In *Library*, choose *Library only*, change a genre and *Save*. GZJam shows the new genre, with a dot in the song's

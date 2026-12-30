@@ -151,11 +151,6 @@ public partial class MainWindow
             StatusText.Text = WhyHeld("move songs");
             return Task.CompletedTask;
         }
-        if (songs.Any(s => _newCovers.ContainsKey(s.Folder)))
-        {
-            StatusText.Text = "Save or revert the new cover first: it's for the folder the songs are in.";
-            return Task.CompletedTask;
-        }
         return Working = Run(async () =>
         {
             var whyNot = WhyNotSongs(songs);
@@ -319,8 +314,7 @@ public partial class MainWindow
     {
         var roots = Roots;
         string? why = WhyNotTouch(folder, null, roots, ServerDownloadsFolder())
-            ?? (LibraryCame || _gzjamOpen && InMusic(folder, roots) ? WhyHeld("move or rename a folder in your music") : null)
-            ?? (_newCovers.Keys.Any(c => FileSources.IsIn(c, folder)) ? "Save or revert the new cover first: it's for this folder." : null);
+            ?? (LibraryCame || _gzjamOpen && InMusic(folder, roots) ? WhyHeld("move or rename a folder in your music") : null);
         if (why is not null)
             StatusText.Text = why;
         return why is null;

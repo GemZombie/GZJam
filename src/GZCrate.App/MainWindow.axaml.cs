@@ -31,7 +31,6 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, SongRow> _rows = new(StringComparer.Ordinal);   // by path: a song is one row wherever it's listed, and its changes stay on it
     private readonly HashSet<SongRow> _changed = [];
     private readonly Dictionary<SongRow, string> _problems = [];   // changes that can't be saved, and why
-    private readonly Dictionary<string, AlbumCover> _newCovers = new(StringComparer.Ordinal);
     private AlbumArtCache? _art, _otherArt;   // the library's covers, and those of songs outside it
     private OwnLibrary? _own;
     private object? _lastJob;
@@ -169,6 +168,7 @@ public partial class MainWindow : Window
         SetUpFiles();
         SetUpMoving();
         SetUpDragging();
+        SetUpCover();
         AddButton.Click += async (_, _) => await AddToMusicAsync();
         AddMenu.Click += async (_, _) => await AddToMusicAsync();
         DragDrop.SetAllowDrop(this, true);
@@ -252,13 +252,10 @@ public partial class MainWindow : Window
 
     private bool Held(IReadOnlyList<SongRow> songs) => LibraryCame || _gzjamOpen && songs.Any(s => s.InLibrary);
 
-    /// <summary>A new cover goes to its whole folder.</summary>
-    private bool HeldCover(string folder) => LibraryCame || _gzjamOpen && _rows.Values.Any(r => r.InLibrary && r.Folder == folder);
-
     private string WhyHeld(string what) => LibraryCame ? "GZJam has a library now. Close GZJam and GZCrate, then open GZCrate again."
         : $"Close GZJam to {what}: GZCrate never changes a file GZJam might be playing.";
 
-    private bool HasChanges => _changed.Count > 0 || _newCovers.Count > 0;
+    private bool HasChanges => _changed.Count > 0;
 
     /// <summary>The whole collection is open: every album listed, as one.</summary>
     internal bool WholeOpen => _whole is not null;
@@ -668,7 +665,7 @@ public partial class MainWindow : Window
     {
         if (_database is not { } library || !_files || _folder is not { } from || _folderInMusic || _busy || Outside() is not { Count: > 0 } songs)
             return Task.CompletedTask;
-        if (songs.Any(r => r.IsChanged) || songs.Any(r => _newCovers.ContainsKey(r.Folder)))
+        if (songs.Any(r => r.IsChanged))
         {
             StatusText.Text = "Save or revert the changes first: the songs are added as their files are.";
             return Task.CompletedTask;
@@ -884,43 +881,8 @@ public partial class MainWindow : Window
         Refresh();
     }
 
-    private void ShowCover()
-    {
-        string? folder = AlbumHere?.FullFolder;
-        if (folder is not null && _newCovers.TryGetValue(folder, out var cover) && Picture(cover.Picture) is { } bitmap)
-        {
-            NewCover.Source = bitmap;
-            NewCover.IsVisible = true;
-            CoverText.Text = $"From MusicBrainz, {CoverImages.Describe(cover.Picture)}. {cover.WillDo}";
-        }
-        else
-        {
-            NewCover.IsVisible = false;
-            NewCover.Source = null;
-            CoverText.Text = "";
-        }
-        AlbumArt.SetCache(Cover, _files && _selected.FirstOrDefault() is { InLibrary: false } ? OtherArt : _art);
-        Cover.SongPath = _selected.FirstOrDefault()?.Path ?? _album?.FirstSong;
-    }
-
     /// <summary>The covers of songs GZJam doesn't have, which its library isn't told of.</summary>
     private AlbumArtCache OtherArt => _otherArt ??= new AlbumArtCache((_own ??= new OwnLibrary()).Database, _own.ArtFolder);
-
-    /// <summary>The picture, or null when it isn't one (then it isn't saved either).</summary>
-    private Bitmap? Picture(byte[] picture)
-    {
-        try
-        {
-            using var stream = new MemoryStream(picture);
-            return new Bitmap(stream);
-        }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException or IOException)
-        {
-            if (AlbumHere is { } album)
-                _newCovers.Remove(album.FullFolder);
-            return null;
-        }
-    }
 
     /// <summary>
     /// A row changed: counted as changed (or not) and checked for a value Save can't write, then
@@ -1046,13 +1008,8 @@ public partial class MainWindow : Window
             string sameCover = "";
             if (choice.Cover is { } picture)
             {
-                // Where it'll go: where the album's cover is now, in its folder and its songs.
-                var songs = album.Songs.Select(s => s.Path).ToList();
-                var cover = await Task.Run(() => AlbumCover.Plan(album.FullFolder, picture, songs));
-                if (cover.Nothing)
+                if (await GiveCoverAsync(rows, new NewCover(picture, "From MusicBrainz")) == 0)
                     sameCover = " It has the release's cover already.";
-                else
-                    _newCovers[album.FullFolder] = cover;
             }
             Done($"Took \"{choice.Release.Title}\" from MusicBrainz: {matched} of {Count(rows.Count, "song")} matched by title"
                 + (matched < rows.Count ? " (the others keep their numbers)" : "")
@@ -1683,10 +1640,10 @@ public partial class MainWindow : Window
     {
         if (!HasChanges)
             return "Nothing to save.";
-        if (ToLibraryOnly && !_changed.Any(r => r.InLibrary))
-            return _changed.Count > 0 ? "GZJam's library doesn't have these songs, so their tags go into the files: choose Into the files to save them."
+        if (ToLibraryOnly && !_changed.Any(r => r.InLibrary && r.Pending.Count > 0))
+            return _changed.Any(r => r.Pending.Count > 0) ? "GZJam's library doesn't have these songs, so their tags go into the files: choose Into the files to save them."
                 : "A cover goes into the files: choose Into the files to save it.";
-        if (_changed.All(Held) && _newCovers.Keys.All(HeldCover))
+        if (_changed.All(Held))
             return WhyHeld("save");
         return _problems.Where(p => Saves(p.Key)).Select(p => p.Value).FirstOrDefault();
     }
@@ -1695,7 +1652,7 @@ public partial class MainWindow : Window
     internal bool ToLibraryOnly => _libraryOnly && !_files;
 
     /// <summary>Save would do the song's changes now: GZJam doesn't hold it, and it's one the library can keep them for.</summary>
-    private bool Saves(SongRow song) => !Held(song) && (!ToLibraryOnly || song.InLibrary);
+    private bool Saves(SongRow song) => !Held(song) && (!ToLibraryOnly || song.InLibrary && song.Pending.Count > 0);
 
     /// <summary>What Save does, said before it's pressed.</summary>
     private string SaveDoes => _files ? "Save writes the files. For the songs marked ♪, GZJam's library follows."
@@ -1754,38 +1711,35 @@ public partial class MainWindow : Window
         {
             _ = await WhyNotNowAsync(Changed, "save");
             var songs = Changed.Where(Saves).ToList();
-            var covers = _newCovers.Where(c => !ToLibraryOnly && !HeldCover(c.Key)).ToDictionary();
-            if (songs.Count == 0 && covers.Count == 0)
+            if (songs.Count == 0)
             {
                 StatusText.Text = WhyHeld("save");
                 return;
             }
-            var changes = songs.ToDictionary(r => r.Path, r => (IReadOnlyDictionary<string, string?>)r.Pending.ToDictionary(), StringComparer.Ordinal);
+            var changes = songs.Where(r => r.Pending.Count > 0).ToDictionary(r => r.Path, r => (IReadOnlyDictionary<string, string?>)r.Pending.ToDictionary(), StringComparer.Ordinal);
             if (ToLibraryOnly)
             {
                 var kept = await Writing("Saving", changes.Count, (progress, stop) => LibraryOnlySave.Write(store, changes, progress, stop), noun: "song");
                 _last = kept;
                 await ReloadAsync(kept.Paths.ToHashSet(StringComparer.Ordinal));
                 ShowCover();
-                int others = _changed.Count(r => !r.InLibrary);
+                int others = _changed.Count(r => !r.InLibrary && r.Pending.Count > 0), covers = Covers;
                 StatusText.Text = $"Saved {Count(kept.Paths.Count, "song")} in GZJam's library only. The files are as they were."
-                    + (_newCovers.Count > 0 ? $" {(_newCovers.Count == 1 ? "The new cover isn't" : "The new covers aren't")} saved: covers go into the files." : "")
+                    + (covers > 0 ? $" {(covers == 1 ? "The new cover isn't" : "The new covers aren't")} saved: covers go into the files." : "")
                     + (others > 0 ? $" {Count(others, "song")} GZJam doesn't have {(others == 1 ? "waits" : "wait")}: choose Into the files to save {(others == 1 ? "it" : "them")}." : "")
                     + (kept.Stopped ? StoppedText(true).Replace("do it again", "save again", StringComparison.Ordinal) : "");
                 return;
             }
-            var save = await Writing("Saving", changes.Count, (progress, stop) => TagSave.Write(store, changes, covers.Values.ToList(), progress, stop),
-                onLibrary: InLibrary(songs) || _rows.Values.Any(r => r.InLibrary && covers.ContainsKey(r.Folder)));
+            var pictures = songs.Where(r => r.Cover is not null).ToDictionary(r => r.Path, r => r.Cover!.Picture, StringComparer.Ordinal);
+            var save = await Writing("Saving", songs.Count, (progress, stop) => TagSave.Write(store, changes, pictures, progress, stop), onLibrary: InLibrary(songs));
             _last = save;
-            foreach (string folder in covers.Keys.Where(_ => !save.Stopped))   // stopped, the covers (saved last) wait with the songs not reached
-                _newCovers.Remove(folder);
+            foreach (var row in songs.Where(r => save.Covered.Contains(r.Path)))
+                row.SetCover(null);   // one that couldn't be put in still waits
             await ReloadAsync(save.Paths.ToHashSet(StringComparer.Ordinal));
             ShowCover();
             int waiting = _gzjamOpen ? _changed.Count(Held) : 0;
             StatusText.Text = Said(save.Written, "Saved", save.NotWritten)
-                + (save.CoversSaved > 0 ? $" {Count(save.CoversSaved, "cover")} saved in {(save.CoversSaved == 1 ? "its folder" : "their folders")}." : "")
-                + (save.CoversReplaced > 0 ? $" {(save.CoversReplaced == 1 ? "1 album's cover" : $"{save.CoversReplaced:N0} albums' covers")} replaced"
-                    + (save.SongCoversReplaced > 0 ? $", in {Count(save.SongCoversReplaced, "song")} too." : ".") : "")
+                + (save.CoversPut > 0 ? $" New cover in {Count(save.CoversPut, "song")}{InPlaceOf(save.FolderPictures)}." : "")
                 + (save.Stopped ? StoppedText(true).Replace("do it again", "save again", StringComparison.Ordinal)
                     : waiting > 0 ? $" {Count(waiting, "song")} in GZJam's library {(waiting == 1 ? "waits" : "wait")}: close GZJam, then save again." : "");
         });
@@ -1814,7 +1768,7 @@ public partial class MainWindow : Window
         if (!_gzjamOpen || _database is not { } library)
             return null;
         // A folder's picture is its songs' too, so a cover waits for GZJam to close whoever's it is.
-        bool held = job is AddToMusic or DuplicateJob or PointJob or CoverJob or TagSave { CoversSaved: > 0 } or TagSave { CoversReplaced: > 0 }
+        bool held = job is AddToMusic or DuplicateJob or PointJob or CoverJob or TagSave { FolderPictures.Count: > 0 }
             || CrossesMusic(job) || await Task.Run(() => library.FindTracks(FilesOf(job).ToList()).Count > 0);
         return held ? WhyHeld("undo")
             : job is FileRename or RecipeJob or FolderMove
@@ -1970,7 +1924,6 @@ public partial class MainWindow : Window
     {
         foreach (var row in Changed)
             row.Reset();
-        _newCovers.Clear();
         Done("Changes not saved were forgotten.");
     }
 
@@ -2026,7 +1979,7 @@ public partial class MainWindow : Window
         foreach (string path in written ?? new HashSet<string>())
         {
             if (_rows.TryGetValue(path, out var row))
-                row.Reset(outside.GetValueOrDefault(path) ?? _store?.Library.FindTrack(path));
+                row.Reset(outside.GetValueOrDefault(path) ?? _store?.Library.FindTrack(path), keepCover: true);
         }
     }
 
@@ -2087,7 +2040,8 @@ public partial class MainWindow : Window
         MoveMenu.IsEnabled = MoveSongsButton.IsEnabled = open && _selected.Count > 0;
         NewFolderButton.IsEnabled = !_busy && _files && _folderItem is not null;
         RenameFolderButton.IsEnabled = MoveFolderButton.IsEnabled = NewFolderButton.IsEnabled && _folderItem?.Kind == FilesItemKind.Folder;
-        RevertMenu.IsEnabled = _changed.Count > 0 || _newCovers.Count > 0;
+        RevertMenu.IsEnabled = HasChanges;
+        CoverButton.IsEnabled = CoverSongs.Count > 0 && !_busy;
         foreach (var item in _recipeItems)
             item.IsEnabled = open && _selected.Count > 0;
         RecipesButton.IsEnabled = RecipesMenu.IsEnabled = !_busy;
@@ -2099,8 +2053,7 @@ public partial class MainWindow : Window
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
         int changed = _changed.Count;
         string songs = !IsOpen ? "" : $"{Count(_songs?.Count ?? 0, "song")}, {_selected.Count:N0} selected";
-        string pending = changed == 0 && _newCovers.Count == 0 ? ""
-            : $"{Count(changed, "song")} changed{(_newCovers.Count > 0 ? $", {Count(_newCovers.Count, "cover")}" : "")}, not saved";
+        string pending = changed == 0 ? "" : $"{Count(changed, "song")} changed, not saved";
         SummaryText.Text = songs;
         PendingText.Text = pending;
         PendingText.IsVisible = pending.Length > 0;
@@ -2110,19 +2063,18 @@ public partial class MainWindow : Window
     /// <summary>While GZJam is open: the changed songs that wait for it to close are marked, and a line above the songs says so.</summary>
     private void ShowWaiting()
     {
-        int waiting = 0, covers = _newCovers.Keys.Count(HeldCover);
+        int waiting = 0;
         foreach (var row in _changed)
         {
             row.Waits = Held(row);
             waiting += row.Waits ? 1 : 0;
         }
         Column("Waits").IsVisible = waiting > 0;
-        WaitBar.IsVisible = waiting + covers > 0;
+        WaitBar.IsVisible = waiting > 0;
         if (!WaitBar.IsVisible)
             return;
-        string what = string.Join(" and ", new[] { waiting > 0 ? Count(waiting, "changed song") : "", covers > 0 ? Count(covers, "new cover") : "" }.Where(t => t.Length > 0));
         WaitText.Text = LibraryCame ? WhyHeld("save")
-            : $"GZJam is open, so {what} in its library {(waiting + covers == 1 ? "waits" : "wait")}: close GZJam to save {(waiting + covers == 1 ? "it" : "them")}."
+            : $"GZJam is open, so {Count(waiting, "changed song")} in its library {(waiting == 1 ? "waits" : "wait")}: close GZJam to save {(waiting == 1 ? "it" : "them")}."
                 + (_changed.Any(Saves) ? " The others can be saved now." : "");
     }
 
@@ -2288,12 +2240,11 @@ public partial class MainWindow : Window
     /// <summary>"3 songs changed in GZCrate aren't saved, and 1 of them waits for GZJam to close. Close and forget the changes?"</summary>
     private string NotSaved()
     {
-        int songs = _changed.Count, covers = _newCovers.Count, waiting = _changed.Count(Held);
-        string what = string.Join(" and ", new[] { songs > 0 ? $"{Count(songs, "song")} changed" : "", covers > 0 ? Count(covers, "new cover") : "" }.Where(t => t.Length > 0));
-        return $"{what} in GZCrate {(songs + covers == 1 ? "isn't" : "aren't")} saved"
+        int songs = _changed.Count, waiting = _changed.Count(Held);
+        return $"{Count(songs, "song")} changed in GZCrate {(songs == 1 ? "isn't" : "aren't")} saved"
             + (waiting == 0 || LibraryCame ? "" : waiting == songs ? $", and {(waiting == 1 ? "waits" : "wait")} for GZJam to close"
                 : $", and {waiting:N0} of them {(waiting == 1 ? "waits" : "wait")} for GZJam to close")
-            + $". Close and forget the {(songs + covers == 1 ? "change" : "changes")}?";
+            + $". Close and forget the {(songs == 1 ? "change" : "changes")}?";
     }
 
     protected override void OnClosed(EventArgs e)

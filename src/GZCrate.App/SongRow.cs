@@ -81,8 +81,21 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
     public double? BpmSort => Track.Bpm;
     public TimeSpan TimeSort => Track.Duration;
 
-    /// <summary>Changed and not saved yet.</summary>
-    public bool IsChanged => _pending.Count > 0;
+    /// <summary>Changed and not saved yet: its tags, its cover or both.</summary>
+    public bool IsChanged => _pending.Count > 0 || Cover is not null;
+
+    /// <summary>Its new cover, not saved yet (#568); null: it keeps the one it has.</summary>
+    public NewCover? Cover { get; private set; }
+
+    /// <summary>Gives the song a new cover for Save to put into its file, or takes that back (null).</summary>
+    public void SetCover(NewCover? cover)
+    {
+        if (Cover == cover)
+            return;
+        Cover = cover;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Cover)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChanged)));
+    }
 
     /// <summary>The changes not saved yet: field and new value (null takes the tag off).</summary>
     public IReadOnlyDictionary<string, string?> Pending => _pending;
@@ -119,10 +132,15 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
         return copy;
     }
 
-    /// <summary>Forgets every change (Revert), or takes the song as the library has it now (after Save or Undo).</summary>
-    public void Reset(Track? now = null)
+    /// <summary>
+    /// Forgets every change (Revert), or takes the song as the library has it now (after Save or
+    /// Undo). With <paramref name="keepCover"/>, a new cover that wasn't saved still waits.
+    /// </summary>
+    public void Reset(Track? now = null, bool keepCover = false)
     {
         _pending.Clear();
+        if (!keepCover)
+            Cover = null;
         if (now is not null)
             Track = now;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));

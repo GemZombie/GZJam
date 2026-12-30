@@ -62,6 +62,45 @@ internal static class CoverImages
         }
     }
 
+    /// <summary>
+    /// A picture ready to go into songs: as it is when it's a JPEG or PNG no bigger than
+    /// <paramref name="longest"/> pixels, else a JPEG of good quality (a WebP or a photo lying on
+    /// its side shows in few players). Null when it isn't a picture GZCrate can read, or it's far
+    /// too big to be a cover.
+    /// </summary>
+    public static byte[]? ForSongs(byte[] data, int longest)
+    {
+        try
+        {
+            using (var codec = SKCodec.Create(new SKMemoryStream(data)))
+            {
+                if (codec is null || (long)codec.Info.Width * codec.Info.Height > MostPixels)
+                    return null;
+                if (codec.EncodedFormat is SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png && codec.EncodedOrigin == SKEncodedOrigin.TopLeft
+                    && Math.Max(codec.Info.Width, codec.Info.Height) <= longest)
+                    return data;
+            }
+            using var image = SKImage.FromEncodedData(data);   // the right way up
+            if (image is null)
+                return null;
+            double scale = Math.Min(1, (double)longest / Math.Max(image.Width, image.Height));
+            int w = Math.Max(1, (int)Math.Round(image.Width * scale)), h = Math.Max(1, (int)Math.Round(image.Height * scale));
+            using var surface = SKSurface.Create(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Premul));
+            surface.Canvas.Clear(SKColors.White);
+            surface.Canvas.DrawImage(image, new SKRect(0, 0, w, h), new SKSamplingOptions(SKCubicResampler.Mitchell));
+            using var snapshot = surface.Snapshot();
+            using var encoded = snapshot.Encode(SKEncodedImageFormat.Jpeg, 90);
+            return encoded.ToArray();
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The biggest picture opened: 100 megapixels, more than any scan of a sleeve.</summary>
+    private const long MostPixels = 100_000_000;
+
     /// <summary>"3000×3000, 5.1 MB".</summary>
     public static string Describe(byte[] data) =>
         (Size(data) is var (w, h) ? $"{w}×{h}, " : "") + Bytes(data.Length);

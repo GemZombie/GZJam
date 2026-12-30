@@ -231,7 +231,7 @@ internal sealed class CdRip
             return;
         try
         {
-            using var file = new FileStream(Path.Combine(folder, AlbumCover.NewName(null, cover)), FileMode.CreateNew, FileAccess.Write);
+            using var file = new FileStream(Path.Combine(folder, NewCover.FileName(null, cover)), FileMode.CreateNew, FileAccess.Write);
             file.Write(cover);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
