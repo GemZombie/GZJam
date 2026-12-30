@@ -205,6 +205,18 @@ On each system.
 - [ ] Close GZCrate and open it again: *Files* opens where it was, and a stick that's gone says so.
 - [ ] **macOS:** if it asks to allow access to Downloads or the stick, allow it: the songs are listed.
 
+## GZCrate: moving songs and folders
+
+With a copy of a few albums as the music folder, and GZJam closed:
+
+- [ ] In *Files*, drag two songs onto another folder, by mouse and by finger. A closed folder opens when rested on, and the folders scroll near the
+      top and bottom. Open GZJam: the hearts, cues and playlists are as they were.
+- [ ] Drag a folder with a cover and folders in it onto another, then *Undo*.
+- [ ] Move a big folder to another drive, and press *Stop* halfway: every song is whole, in one place or the other. *Undo*.
+- [ ] Have a song of the folder open in another program, and move the folder: GZCrate says why it stayed.
+- [ ] Rename a folder, changing only its capitals.
+- [ ] In *Library*, search, right-click two songs, *Move to…*, and find the folder by typing. By finger: hold a song, let go, and the menu opens.
+
 ## GZCrate: where a save goes
 
 - [ ] In *Library*, choose *Library only*, change a genre and *Save*. GZJam shows the new genre, with a dot in the song's

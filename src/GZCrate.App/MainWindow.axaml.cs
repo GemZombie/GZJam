@@ -84,6 +84,9 @@ public partial class MainWindow : Window
         ShowMissing = window => window.ShowDialog<IReadOnlyList<(string From, string To)>?>(this);
         ShowRecipeRun = window => window.ShowDialog<RecipePlan?>(this);
         ShowRecipes = window => window.ShowDialog(this);
+        AskMove = question => MoveDialogs.Question(question).ShowDialog<MoveAnswer>(this);
+        ShowMoveTo = window => window.ShowDialog<string?>(this);
+        AskName = window => window.ShowDialog<string?>(this);
         CdPane.ShowLookup = window => ShowLookup(window);
         RecordPane.Songs.ShowLookup = window => ShowLookup(window);
         RecordPane.Ask = (title, question, yes) => Confirm.ShowAsync(this, title, question, yes);
@@ -164,6 +167,8 @@ public partial class MainWindow : Window
         AlbumFilter.TextChanged += (_, _) => ShowAlbums();
         SetUpLibrary();
         SetUpFiles();
+        SetUpMoving();
+        SetUpDragging();
         AddButton.Click += async (_, _) => await AddToMusicAsync();
         AddMenu.Click += async (_, _) => await AddToMusicAsync();
         DragDrop.SetAllowDrop(this, true);
@@ -1625,19 +1630,28 @@ public partial class MainWindow : Window
     /// Files renamed or put back: their songs are read again where they are now, and the album they're
     /// in is opened; a list has the same songs still. Changes not saved on other songs wait as they
     /// were. The rows of other files written (<paramref name="written"/>) take the songs as they are now.
+    /// <paramref name="stay"/>: the album open stays open while it has songs.
     /// </summary>
-    private async Task AfterFilesMovedAsync(IReadOnlyList<(string From, string To)> moved, IReadOnlySet<string>? written = null)
+    private async Task AfterFilesMovedAsync(IReadOnlyList<(string From, string To)> moved, IReadOnlySet<string>? written = null, bool stay = false)
     {
         if (moved.Count == 0)
             return;
-        foreach (var (from, to) in moved)
-        {
-            ForgetRow(from);
-            ForgetRow(to);
-        }
         bool album = _album is not null;
-        await ReloadAsync(written ?? new HashSet<string>(), moved);
-        if (album && AlbumIn(Path.GetDirectoryName(moved[0].To)!) is { } now)
+        if (written is null)
+        {
+            await RowsFollowAsync(moved);
+            await ReloadAsync(new HashSet<string>(), []);   // the rows say where the songs are now
+        }
+        else
+        {
+            foreach (var (from, to) in moved)
+            {
+                ForgetRow(from);
+                ForgetRow(to);
+            }
+            await ReloadAsync(written, moved);
+        }
+        if (album && !(stay && _album is not null) && AlbumIn(Path.GetDirectoryName(moved[0].To)!) is { } now)
         {
             _album = null;
             AlbumList.SelectedItem = null;
@@ -1787,6 +1801,7 @@ public partial class MainWindow : Window
         TagJob data => data.Paths,
         TagKindChange change => change.Paths,
         FileRename rename => rename.Done.Select(d => d.To),
+        FolderMove folder => folder.Done.Select(d => d.To),
         RecipeJob recipe => recipe.Paths.Concat(recipe.Rename?.Done.Select(d => d.To) ?? []),
         _ => [],
     };
@@ -1800,10 +1815,23 @@ public partial class MainWindow : Window
             return null;
         // A folder's picture is its songs' too, so a cover waits for GZJam to close whoever's it is.
         bool held = job is AddToMusic or DuplicateJob or PointJob or CoverJob or TagSave { CoversSaved: > 0 } or TagSave { CoversReplaced: > 0 }
-            || await Task.Run(() => library.FindTracks(FilesOf(job).ToList()).Count > 0);
+            || CrossesMusic(job) || await Task.Run(() => library.FindTracks(FilesOf(job).ToList()).Count > 0);
         return held ? WhyHeld("undo")
-            : job is FileRename or RecipeJob ? await KnownToGZJamAsync(((job as FileRename) ?? ((RecipeJob)job).Rename)?.Done.Select(d => d.To).ToList() ?? [])
+            : job is FileRename or RecipeJob or FolderMove
+                ? await KnownToGZJamAsync((job is FolderMove folder ? folder.Done : ((job as FileRename) ?? ((RecipeJob)job).Rename)?.Done)?.Select(d => d.To).ToList() ?? [])
             : null;
+    }
+
+    /// <summary>Putting it back changes the music folders: songs would leave GZJam's library or join it, or a folder there move.</summary>
+    private bool CrossesMusic(object job)
+    {
+        var roots = Roots;
+        return job switch
+        {
+            FileRename rename => rename.Done.Any(d => InMusic(d.From, roots) != InMusic(d.To, roots)),
+            FolderMove folder => InMusic(folder.From, roots) || InMusic(folder.To, roots),
+            _ => false,
+        };
     }
 
     internal Task UndoAsync()
@@ -1914,6 +1942,23 @@ public partial class MainWindow : Window
                     _last = null;
                     await AfterFilesMovedAsync(renamed.Select(r => (r.To, r.From)).ToList());
                     StatusText.Text = Said(renamed.Count - failed.Count(f => renamed.Any(r => r.To == f.Path)), "Put back", failed);
+                    break;
+                }
+                case FolderMove folder:
+                {
+                    var songs = folder.Done;
+                    await StopListingAsync();
+                    var failed = await Writing("Putting back", folder.Work, (progress, _) => folder.Undo(progress), canStop: false, noun: folder.Work == 1 ? "folder" : "file");
+                    string name = Path.GetFileName(folder.From);
+                    if (failed.Any(f => f.Path == folder.To))
+                    {
+                        await ListAgainAsync();
+                        StatusText.Text = $"The folder {name} stayed where it is: {failed[0].Why}. Undo can try again.";
+                        break;
+                    }
+                    _last = null;
+                    await AfterFolderMovedAsync(folder.To, folder.From, songs.Where(s => !failed.Any(f => f.Path == s.To || f.Path == folder.To)).Select(s => (s.To, s.From)).ToList());
+                    StatusText.Text = $"Put back the folder {name}{(failed.Count == 0 ? "" : ", but for some files")}." + Failed(failed);
                     break;
                 }
             }
@@ -2039,6 +2084,9 @@ public partial class MainWindow : Window
         AddMenu.IsVisible = _files;
         AddMenu.IsEnabled = AddButton.IsEnabled = open && adds > 0;
         AddButton.Content = adds > 0 ? $"Add {Count(adds, "song")} to my music…" : "Add to my music…";
+        MoveMenu.IsEnabled = MoveSongsButton.IsEnabled = open && _selected.Count > 0;
+        NewFolderButton.IsEnabled = !_busy && _files && _folderItem is not null;
+        RenameFolderButton.IsEnabled = MoveFolderButton.IsEnabled = NewFolderButton.IsEnabled && _folderItem?.Kind == FilesItemKind.Folder;
         RevertMenu.IsEnabled = _changed.Count > 0 || _newCovers.Count > 0;
         foreach (var item in _recipeItems)
             item.IsEnabled = open && _selected.Count > 0;
@@ -2166,7 +2214,17 @@ public partial class MainWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.Control && e.Key != Key.F5)
+        if (e.Key == Key.M && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))
+        {
+            _ = MoveToAsync();
+            e.Handled = true;
+        }
+        if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && _files && FolderList.IsKeyboardFocusWithin)
+        {
+            _ = RenameFolderAsync(_folderItem);
+            e.Handled = true;
+        }
+        if (e.Handled || e.KeyModifiers != KeyModifiers.Control && e.Key != Key.F5)
             return;
         switch (e.Key)
         {

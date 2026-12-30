@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Input;
 
-namespace GZJam.App;
+namespace GZJam.UI;
 
 /// <summary>
 /// Decides when a press-and-move becomes a drag. With a mouse, any movement past a few pixels

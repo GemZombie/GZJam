@@ -365,6 +365,23 @@
   <Style Selector="ListBox.places ListBoxItem:selected Viewbox.icon.place > Path">
     <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
   </Style>
+  <!-- What's being dragged would land in this folder (#564) -->
+  <Style Selector="ListBox.tree ListBoxItem.drop /template/ ContentPresenter#PART_ContentPresenter, ListBox.tree ListBoxItem.drop:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="ListBox.tree ListBoxItem.drop">
+    <Setter Property="Padding" Value="2,0,8,0" />
+  </Style>
+  <Style Selector="Border.drag-tag">
+    <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeHoverBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="11,7" />
+    <Setter Property="BoxShadow" Value="0 6 18 0 #66000000" />
+  </Style>
   <Style Selector="ListBox.albums ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />

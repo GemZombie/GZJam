@@ -128,6 +128,14 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }
 
+    /// <summary>Its file is somewhere else now (#564): the same song, with its changes not saved.</summary>
+    public void MovedTo(Track now, bool inLibrary)
+    {
+        Track = now;
+        InLibrary = inLibrary;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
+
     /// <summary>The song as the library has it now, before the table shows it; a row with changes keeps what they were made to.</summary>
     public void Take(Track now)
     {

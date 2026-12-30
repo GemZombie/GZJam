@@ -78,6 +78,13 @@ public partial class MainWindow
             _justChosen = false;
         });
         FolderList.AddHandler(KeyDownEvent, OnFolderKey, RoutingStrategies.Tunnel);   // before the list moves to another line
+        FolderBar.SizeChanged += (_, e) =>
+        {
+            // In a narrow window the count goes under the folder, which would have no room beside it.
+            bool narrow = e.NewSize.Width < 480;
+            DockPanel.SetDock(FolderFound, narrow ? Dock.Bottom : Dock.Right);
+            FolderFound.Margin = new Avalonia.Thickness(narrow ? 0 : 12, 0, 0, 0);
+        };
         BelowKey.Click += (_, _) =>
         {
             if (_files && _folder is not null)

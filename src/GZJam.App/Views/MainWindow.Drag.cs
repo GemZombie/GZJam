@@ -53,6 +53,14 @@ public partial class MainWindow
 
     internal bool IsDragging => _drag is not null;
 
+    /// <summary>Drags from a list. <paramref name="dragFor"/>: what dragging the pressed item drags, the selection if it's in it, else the item alone.</summary>
+    private DragStarter DragsOf(Control list, Func<object, TrackDrag?> dragFor, ContextMenu menu) =>
+        new(list, () => IsDragging, (item, pointer, at, held) =>
+        {
+            if (dragFor(item) is { Tracks.Count: > 0 } drag)
+                StartTrackDrag(drag, pointer, at, held ? (menu, list) : null);
+        });
+
     /// <summary>
     /// Starts dragging <paramref name="drag"/> from <paramref name="at"/> (window coordinates).
     /// The pointer is captured so nothing under it reacts until it's let go. With

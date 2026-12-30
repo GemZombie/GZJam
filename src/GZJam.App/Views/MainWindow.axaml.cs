@@ -26,12 +26,12 @@ public partial class MainWindow : Window
 
         TrackGrid.AddHandler(PointerPressedEvent, OnGridPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         TrackGrid.AddHandler(KeyDownEvent, OnGridKeyDown, RoutingStrategies.Tunnel);
-        _gridDrag = new DragStarter(this, TrackGrid, item => DragFromLibrary((Track)item), TrackMenu);
+        _gridDrag = DragsOf(TrackGrid, item => DragFromLibrary((Track)item), TrackMenu);
 
         QueueList.AddHandler(PointerPressedEvent, OnQueuePointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         QueueList.AddHandler(KeyDownEvent, OnQueueKeyDown, RoutingStrategies.Tunnel);
         QueueList.AddHandler(PointerReleasedEvent, OnQueuePointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
-        _queueDrag = new DragStarter(this, QueueList, item => DragFromQueue((QueueItem)item), QueueMenu);
+        _queueDrag = DragsOf(QueueList, item => DragFromQueue((QueueItem)item), QueueMenu);
         SetUpQueueDeckStop();
 
         SearchBox.AddHandler(KeyDownEvent, OnSearchKeyDown, RoutingStrategies.Tunnel);

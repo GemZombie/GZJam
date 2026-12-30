@@ -42,6 +42,10 @@ GZCrate (#76):
 - **See what waits for GZJam** (#549): while GZJam is open, changed songs in its library are marked *Waits*, and a line above the
   songs says so. Close GZJam and press Save for the rest: nothing is written by itself. Closing GZCrate with songs still
   waiting asks first.
+- **Move songs and folders** (#564): in *Files*, drag songs or a whole folder onto a folder, by mouse or finger, or use the
+  keys under the folders to make, rename and move them. In *Library*, right-click songs or an album and choose *Move to…* (Ctrl+Shift+M). GZCrate
+  says what will happen first, and inside your music you can tell it to stop asking. Hearts, cues, plays and playlists
+  go along, so do covers and lyrics, nothing is ever written over, and Undo puts it all back.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

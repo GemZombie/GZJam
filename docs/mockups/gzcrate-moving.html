@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>GZCrate: moving songs and folders (mockup)</title>
+<style>
+*{box-sizing:border-box}
+h3{font-size:14px;margin:22px 0 3px} h3:first-child{margin-top:0} .say{color:var(--muted-foreground);font-size:13px;line-height:1.45;margin:0 0 9px}
+.w{--ground:#C6CBD3;--panel:#ECEEF1;--head:#E1E4E9;--well:#FAFBFC;--line:#CBD0D8;--edge:#8d939d;--text:#1A1E25;--muted:#545C69;--dim:#7B8390;--acc:#2F5F93;--sel:#BDD0E6;--place:#2F5F931A;--keyA:#FCFCFD;--keyB:#DDE1E7;--keyE:#A9B0BC;--ledoff:#a3a9b3;--ledon:#2F78C4;--changed:#A34700;--sh:#00000022;
+ position:relative;background:var(--ground);color:var(--text);font:12.5px "Segoe UI",system-ui,sans-serif;border:1px solid var(--edge);padding:8px;display:flex;gap:8px;min-width:680px;overflow:hidden}
+.scroll{overflow-x:auto}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:5px;overflow:hidden;display:flex;flex-direction:column}
+.l{width:292px;flex:none}.m{flex:1;min-width:0}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:27px;padding:0 10px;font-size:11px;font-weight:700;letter-spacing:.4px;background:linear-gradient(var(--keyA),var(--keyB));border:1px solid var(--keyE);border-radius:4px;box-shadow:inset 0 1px 0 #fffc,0 1px 2px var(--sh);white-space:nowrap}
+.key.go{background:linear-gradient(#5B6678,#465061);border-color:#3A4352;color:#fff;box-shadow:inset 0 1px 0 #ffffff2e}
+.led{width:7px;height:7px;border-radius:50%;background:var(--ledoff)}.led.on{background:var(--ledon)}
+.bar{display:flex;gap:6px;align-items:center;padding:7px 9px;background:var(--head);border-bottom:1px solid var(--line)}.bar.b{border:0;border-top:1px solid var(--line);margin-top:auto}
+.g{flex:1}.caps{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--muted);padding:9px 11px 3px}
+.f{display:flex;align-items:center;gap:7px;height:26px;padding-right:11px}.f .n{margin-left:auto;color:var(--dim);font-size:11.5px}
+.f.on{background:var(--place);color:var(--acc);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.f.drop{background:var(--sel);box-shadow:inset 0 0 0 2px var(--acc);font-weight:600}
+.f svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;flex:none}.f .tw{width:10px;color:var(--muted);font-size:9px;text-align:center;flex:none}
+.f .edit{background:var(--well);border:1px solid var(--acc);border-radius:3px;height:22px;line-height:20px;padding:0 6px;flex:1}
+.r{display:grid;grid-template-columns:22px 1.5fr 1.2fr 46px;align-items:center;height:27px;padding:0 10px;border-bottom:1px solid #CBD0D88c;white-space:nowrap}.r.h{background:var(--head);color:var(--muted);font-size:11.5px}.r.s{background:var(--sel)}.r span:nth-child(3){color:var(--muted)}
+.ghost{position:absolute;background:#FAFBFC;border:1px solid var(--edge);border-radius:4px;padding:6px 10px;box-shadow:0 3px 10px #0004;font-weight:600;white-space:nowrap}
+.menu{position:absolute;background:#FAFBFC;border:1px solid var(--edge);border-radius:5px;box-shadow:0 4px 14px #0004;padding:4px 0;min-width:200px}.menu div{padding:5px 14px;display:flex;justify-content:space-between;gap:24px}.menu div i{font-style:normal;color:var(--dim)}.menu .hi{background:var(--sel)}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.dlg{background:var(--panel);border:1px solid var(--edge);border-radius:6px;box-shadow:0 5px 18px #0004;padding:13px 15px;flex:1}
+.dlg b.t{font-size:14px}.dlg p{margin:6px 0;color:var(--muted);line-height:1.45}.dlg .path{color:var(--text)}.row{display:flex;gap:7px;align-items:center;margin-top:11px}
+.ck{width:14px;height:14px;border:1px solid var(--keyE);background:var(--well);border-radius:3px;display:inline-block;flex:none}
+.st{color:var(--muted);font-size:12px}.well{background:var(--well);border:1px solid var(--line);border-radius:4px;padding:4px 0;margin-top:8px}
+</style></head><body>
+<h3>1. Files: drag songs or a folder onto a folder</h3>
+<p class="say">The folder it would land in is outlined. Rest on a closed folder and it opens. The new keys under the folders do the same without dragging. (The tag panel is left out of these pictures.)</p>
+<div class="scroll"><div class="w" style="height:372px">
+ <div class="p l"><div class="bar"><span class="key g"><i class="led"></i>LIBRARY</span><span class="key g"><i class="led on"></i>FILES</span></div>
+ <div class="caps">MUSIC FOLDERS</div><div id="t1"></div>
+ <div class="bar b" style="flex-wrap:wrap;row-gap:7px;flex-shrink:0"><span class="key">NEW FOLDER</span><span class="key">RENAME</span><span class="key g">MOVE…</span><span class="key"><i class="led"></i>SUBFOLDERS TOO</span><span class="g"></span><span class="key">GO TO…</span></div></div>
+ <div class="p m"><div class="bar"><span class="g">D:\Music\Incoming</span><span class="st">6 songs, 2 selected</span><span class="key">MOVE TO…</span></div><div id="s1"></div></div>
+ <div class="ghost" style="left:180px;top:187px">2 songs → Lindy › Slow</div>
+</div></div>
+
+<h3>2. It says what will happen, then moves</h3>
+<p class="say">Tick the box and moves inside your music go straight away. Undo puts everything back either way.</p>
+<div class="scroll"><div class="w" style="align-items:flex-start">
+ <div class="dlg"><b class="t">Move 2 songs to Lindy › Slow?</b><p>From <span class="path">D:\Music\Incoming</span><br>Hearts, cues, plays and playlists go with them.</p><div class="row"><span class="ck"></span><span>Don't ask again inside my music</span></div><div class="row"><span class="g"></span><span class="key">CANCEL</span><span class="key go">MOVE</span></div></div>
+ <div class="dlg"><b class="t">Move the folder Basie into Big bands?</b><p>48 songs in 4 folders, with their covers and other files.<br><span style="color:var(--changed)">Big bands has a Basie already: the two become one. 2 songs have names that are taken, and get a (2).</span></p><div class="row"><span class="g"></span><span class="key">CANCEL</span><span class="key go">MOVE</span></div></div>
+</div></div>
+
+<h3>3. Library: move songs or whole albums from any list or search</h3>
+<p class="say">Library shows no folders, so <b>Move to…</b> (right-click, the Tools menu, or Ctrl+Shift+M) brings your music folders to you.</p>
+<div class="scroll"><div class="w" style="height:318px">
+ <div class="p m"><div class="bar"><span class="g">Songs · “count basie”</span><span class="st">3 selected</span></div><div id="s2"></div>
+  <div class="menu" style="left:120px;top:128px"><div class="hi">Move to… <i>Ctrl+Shift+M</i></div><div>Show in Files</div><hr><div>Rename files from tags… <i>Ctrl+R</i></div><div>Look up on MusicBrainz… <i>Ctrl+L</i></div></div></div>
+ <div class="dlg" style="flex:none;width:290px;display:flex;flex-direction:column"><b class="t">Move 3 songs to</b>
+  <div class="well"><div class="f" style="padding-left:10px;color:var(--dim)">Find a folder…</div></div><div class="well g" id="t2" style="flex:1"></div>
+  <div class="row"><span class="key">NEW FOLDER</span><span class="g"></span><span class="key">CANCEL</span><span class="key go">MOVE</span></div></div>
+</div></div>
+<script>
+const fo='<svg viewBox="0 0 24 24"><path d="M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z"/></svg>';
+const T=(id,a)=>document.getElementById(id).innerHTML=a.map(([d,o,n,c='',k=''])=>`<div class="f ${c}" style="padding-left:${10+d*16}px"><span class="tw">${o===1?'▼':o===0?'▶':''}</span>${fo}${c==='new'?`<span class="edit">${n}</span>`:`<span>${n}</span>`}<span class="n">${k}</span></div>`).join('');
+T('t1',[[0,1,'Music'],[1,0,'Big bands'],[1,null,'Incoming','on','6'],[1,1,'Lindy'],[2,null,'Fast'],[2,null,'Slow','drop'],[1,0,'West Coast']]);
+T('t2',[[0,1,'Music'],[1,1,'Big bands'],[2,null,'Basie','on'],[1,null,'Incoming'],[1,0,'Lindy'],[1,0,'West Coast']]);
+const S=(id,a)=>document.getElementById(id).innerHTML='<div class="r h"><span></span><span>Title</span><span>Artist</span><span>Time</span></div>'+a.map(([t,b,m,s])=>`<div class="r ${s?'s':''}"><span>♪</span><span>${t}</span><span>${b}</span><span>${m}</span></div>`).join('');
+S('s1',[['Apollo Jump','Lucky Millinder','3:22'],['Mason Flyer','Lucky Millinder','2:58',1],['Savoy','Lucky Millinder','3:06',1],['Shipyard Social Function','Lucky Millinder','3:11'],['Sweet Slumber','Lucky Millinder','3:20'],['Are You Ready','Lucky Millinder','2:49']]);
+S('s2',[['Shiny Stockings','Count Basie','5:17',1],['Splanky','Count Basie','3:36',1],['Corner Pocket','Count Basie','5:15',1],['Whirly-Bird','Count Basie','3:46'],["Li'l Darlin'",'Count Basie','4:47'],['Teddy the Toad','Count Basie','3:19'],['Blues in Hoss\' Flat','Count Basie','3:13']]);
+</script></body></html>

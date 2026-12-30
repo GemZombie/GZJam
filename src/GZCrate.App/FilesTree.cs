@@ -134,8 +134,10 @@ internal sealed class FilesTree
         if (_music.Count > 0)
             top.Add(new FilesItem(FilesItemKind.Heading, "MUSIC FOLDERS"));
         top.AddRange(_music.Select(m => new FilesItem(FilesItemKind.Music, System.IO.Path.TrimEndingDirectorySeparator(m), m)));
-        top.Add(new FilesItem(FilesItemKind.Heading, "THIS COMPUTER"));
-        foreach (var place in _places.Concat(_others).Concat(_sticks))
+        var others = _places.Concat(_others).Concat(_sticks).ToList();
+        if (others.Count > 0 || _music.Count == 0)
+            top.Add(new FilesItem(FilesItemKind.Heading, "THIS COMPUTER"));
+        foreach (var place in others)
         {
             if (!_music.Any(m => Folders.Same(m, place.Path)))   // it's at the top already
                 top.Add(new FilesItem(KindOf(place.Kind), place.Name, place.Path));

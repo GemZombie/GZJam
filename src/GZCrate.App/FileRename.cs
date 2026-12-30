@@ -104,6 +104,30 @@ internal sealed class FileRename
     }
 
     /// <summary>
+    /// Each song into one folder with the name it has (#564); one whose name is taken there gets " (2)".
+    /// Reads the drive.
+    /// </summary>
+    public static IReadOnlyList<RenameStep> PlanInto(IReadOnlyList<SongRow> songs, string folder, IReadOnlySet<string> downloads)
+    {
+        var steps = new List<RenameStep>();
+        var taken = new HashSet<string>(PathComparer);
+        foreach (var song in songs)
+        {
+            if (Folders.Same(song.Folder, folder))
+                steps.Add(new RenameStep(song, song.Path, null));
+            else if (downloads.Contains(song.Path))
+                steps.Add(new RenameStep(song, null, "from your server, so GZJam looks after it"));
+            else
+            {
+                string to = Free(Path.Combine(folder, song.FileName), p => taken.Contains(p) || File.Exists(p));
+                taken.Add(to);
+                steps.Add(new RenameStep(song, to, null));
+            }
+        }
+        return steps;
+    }
+
+    /// <summary>
     /// The albums a plan takes apart: together in a folder now, going to several because no album
     /// artist says they belong together, so each song goes by its own artist.
     /// </summary>
@@ -258,7 +282,7 @@ internal sealed class FileRename
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             _full = CdRip.IsFull(e);
-            failed.Add((from, _full ? "the drive is full" : e is UnauthorizedAccessException ? "it can't be renamed there"
+            failed.Add((from, _full ? "the drive is full" : e is UnauthorizedAccessException ? (Folders.Same(Path.GetDirectoryName(from)!, Path.GetDirectoryName(to)!) ? "it can't be renamed there" : "it can't be moved there")
                 : File.Exists(from) ? (File.Exists(to) ? "a file has that name now" : "it's in use") : "the file isn't there"));
             return false;
         }

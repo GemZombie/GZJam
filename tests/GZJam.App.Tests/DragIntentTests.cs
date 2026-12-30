@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Input;
-using static GZJam.App.DragIntent;
+using static GZJam.UI.DragIntent;
 
 namespace GZJam.App.Tests;
 

@@ -79,12 +79,31 @@ internal sealed class SongStore(LibraryDatabase library)
             Library.ReadTagsAgain(known);
     }
 
-    /// <summary>GZJam's songs follow their files; and what it keeps for a song outside its folders (in a playlist, say) goes along.</summary>
-    public void Renamed(string from, string to)
+    /// <summary>A song's file is somewhere else now.</summary>
+    public void Renamed(string from, string to) => Renamed([(from, to)]);
+
+    /// <summary>
+    /// GZJam's songs follow their files. One moved out of the music folders leaves the library, and one
+    /// moved in joins it (#564); what GZJam keeps for a song (in a playlist, say) goes along either way.
+    /// </summary>
+    public void Renamed(IReadOnlyList<(string From, string To)> files)
     {
-        if (Has(from))
-            Library.RenameSongFiles([(from, to)]);
-        else if (Library.KeptFor([from]).Count > 0)
-            Library.MoveSongFiles([(from, to)]);
+        var roots = Library.GetRoots();
+        bool InMusic(string path) => roots.Any(r => LibraryScanner.IsInside(path, r.Path));
+        var known = Library.FindTracks(files.Select(f => f.From).ToList());
+        var library = files.ToLookup(f => known.ContainsKey(f.From));
+        var stays = library[true].ToLookup(f => InMusic(f.To));
+        if (stays[true].ToList() is { Count: > 0 } within)
+            Library.RenameSongFiles(within);
+        if (stays[false].ToList() is { Count: > 0 } outside)
+            Library.MoveSongFilesOut(outside);
+        var others = library[false].ToList();
+        if (others.Count == 0)
+            return;
+        var kept = Library.KeptFor(others.Select(f => f.From).ToList()).ToHashSet(StringComparer.Ordinal);
+        if (kept.Count > 0)
+            Library.MoveSongFiles(others.Where(f => kept.Contains(f.From)).ToList());
+        if (others.Where(f => InMusic(f.To) && !InMusic(f.From)).Select(f => f.To).ToList() is { Count: > 0 } joining)
+            new LibraryScanner(Library).AddFiles(joining);
     }
 }
