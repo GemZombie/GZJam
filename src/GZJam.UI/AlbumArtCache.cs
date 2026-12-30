@@ -94,6 +94,29 @@ public sealed class AlbumArtCache : IDisposable
         return null;
     }
 
+    /// <summary>
+    /// The songs asked about so far are looked up again: their files, or the pictures beside them,
+    /// may have changed (#580). Each keeps the picture it has until the new one is ready.
+    /// </summary>
+    /// <param name="first">Songs known to have changed, looked up ahead of the others.</param>
+    public void LookAgain(IEnumerable<string>? first = null)
+    {
+        int added = 0;
+        lock (_lock)
+        {
+            var changed = first?.Where(_keys.ContainsKey).ToHashSet(StringComparer.Ordinal) ?? [];
+            foreach (string path in _keys.Keys)
+            {
+                if (_wantedNodes.ContainsKey(path) || path.StartsWith(Library.Servers.ServerTrack.PathPrefix, StringComparison.Ordinal))
+                    continue;
+                _wantedNodes[path] = changed.Contains(path) ? _wanted.AddFirst(path) : _wanted.AddLast(path);
+                added++;
+            }
+        }
+        if (added > 0)
+            _available.Release(added);
+    }
+
     private void Work()
     {
         while (true)
@@ -107,6 +130,7 @@ public sealed class AlbumArtCache : IDisposable
                 return;
             }
             string path;
+            string? before;
             lock (_lock)
             {
                 if (_wanted.First is not { } first)
@@ -114,6 +138,9 @@ public sealed class AlbumArtCache : IDisposable
                 path = first.Value;
                 _wanted.RemoveFirst();
                 _wantedNodes.Remove(path);
+                before = _keys.GetValueOrDefault(path);
+                if (before is not null && !_bitmaps.ContainsKey(before))
+                    before = null;   // not in memory: someone may be waiting for it
             }
             try
             {
@@ -132,7 +159,8 @@ public sealed class AlbumArtCache : IDisposable
                         }
                     }
                 }
-                Dispatcher.UIThread.Post(() => Found?.Invoke(path));
+                if (key is null || key != before)
+                    Dispatcher.UIThread.Post(() => Found?.Invoke(path));
             }
             catch (Exception ex)
             {
@@ -155,6 +183,8 @@ public sealed class AlbumArtCache : IDisposable
         {
             if (stored.Key is null)
                 return (null, null);
+            if (InMemory(stored.Key) is { } shown)
+                return (stored.Key, shown);
             if (ReadSmallCopy(stored.Key) is { } bitmap)
                 return (stored.Key, bitmap);
         }
@@ -183,6 +213,12 @@ public sealed class AlbumArtCache : IDisposable
         if (fetch() is not { Length: > 0 } picture || MakeSmallCopy(key, picture) is not { } made)
             return (null, null);
         return (key, made);
+    }
+
+    private Bitmap? InMemory(string key)
+    {
+        lock (_lock)
+            return _bitmaps.TryGetValue(key, out var node) ? node.Value.Bitmap : null;
     }
 
     private string SmallCopyPath(string key) => Path.Combine(_folder, key + ".png");

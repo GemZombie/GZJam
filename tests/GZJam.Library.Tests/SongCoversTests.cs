@@ -1,3 +1,5 @@
+using GZJam.Testing;
+
 namespace GZJam.Library.Tests;
 
 /// <summary>
@@ -85,6 +87,48 @@ public sealed class SongCoversTests : IDisposable
         Assert.Null(SafeTagWrite.Restore(once!));
         Assert.Equal(before, File.ReadAllBytes(other));
         Assert.Empty(Directory.GetFiles(_folder, "*.gzcrate*"));
+    }
+
+    /// <summary>
+    /// An MP3's other tags stay as they are when its cover changes (#581), each there once. The
+    /// ID3v1 tag, if it has one, cuts text at 30 characters: none of that comes into the main tag.
+    /// </summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void Changing_a_cover_never_doubles_or_cuts_the_other_tags(bool oldTag, bool smaller)
+    {
+        const string Album = "Lindy Focus - The Music of Earl Hines and his Orchestra";
+        string path = Path.Combine(_folder, "song.mp3");
+        TestMp3.Write(path, new(Title: "Second Balcony Jump", Artist: "Earl Hines"));
+        using (var file = TagLib.File.Create(path))
+        {
+            if (!oldTag)
+                file.RemoveTags(TagLib.TagTypes.Id3v1);
+            file.Tag.Album = Album;
+            file.Tag.Comment = "From the dance";
+            SongCovers.Put(file, Big);
+            file.Save();
+        }
+        using (var file = TagLib.File.Create(path))
+            Assert.Equal(oldTag, file.TagTypesOnDisk.HasFlag(TagLib.TagTypes.Id3v1));
+        var before = Frames(path);
+        Assert.Contains("TALB " + Album, before);
+
+        var (saved, _) = SafeTagWrite.Make(path, file => smaller ? SongCovers.Swap(file, _ => Small) : SongCovers.SetFront(file, Small));
+        Assert.NotNull(saved);
+        Assert.Equal([Small.Length], Sizes(path));
+        Assert.Equal(before, Frames(path));
+        Assert.Equal(Album, TagReader.Read(1, _folder, new FileInfo(path)).Album);
+    }
+
+    private static List<string> Frames(string path)
+    {
+        using var file = TagLib.File.Create(path);
+        return ((TagLib.Id3v2.Tag)file.GetTag(TagLib.TagTypes.Id3v2)).GetFrames().Where(f => f is not TagLib.Id3v2.AttachmentFrame)
+            .Select(f => $"{f.FrameId} {f}").Order(StringComparer.Ordinal).ToList();
     }
 
     [Fact]

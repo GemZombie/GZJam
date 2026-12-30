@@ -3259,6 +3259,11 @@ Asked for 2026-12-30: drop an image on the cover, as pictures in folders seem ar
 - **Ready for players** (`CoverImages.ForSongs`): JPEG and PNG stay as they are up to the size covers are kept to (1000 pixels). Bigger ones, WebP and
   photos lying on their side become a JPEG. *Keep it full size* takes the whole picture.
 - **Not only by dragging:** the cover is a key with a menu, for a finger and the keyboard (Ctrl+V on it pastes).
+- **What shows is what's in the file** (#580): `AlbumArtCache.LookAgain` looks up every song shown so far again after each
+  save, undo or move, those just written first, and each keeps its picture until the new one is ready. The others are
+  looked up too, as a folder's picture belongs to all its songs.
+- **An MP3's tag made again starts empty** (#581, `SongCovers.Fresh`): TagLib# fills a new ID3v2 tag from the ID3v1 one,
+  which would double every field.
 
 ### GZCrate's look (#550, 2.0)
 

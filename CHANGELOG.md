@@ -61,6 +61,10 @@ GZCrate (#76):
   writes *Various Artists* and the compilation tag into the files, for one album or all of them at once, so other players
   keep them together too. It shows the albums first, and Undo puts the files back.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
+- Fixed: a new cover shows after *Save*, and the old one after Undo (#580). Before, GZCrate showed the cover it had first
+  found until you opened it again.
+- Fixed: replacing an MP3's cover, or making it smaller, wrote its other tags twice, and could cut a long title or album
+  name short (#581).
 
 ## 2.0.0-beta.4 (2026-12-29)
 
