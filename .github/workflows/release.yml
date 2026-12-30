@@ -54,7 +54,8 @@ jobs:
           - name: windows
             os: windows-latest
           - name: macos
-            os: macos-15   # see ci.yml
+            # Either kind of Mac makes both packages, so use whichever GitHub has (MAC_RUNNER, see ci.yml).
+            os: ${{ vars.MAC_RUNNER || 'macos-15' }}
           - name: linux
             os: ubuntu-latest
     runs-on: ${{ matrix.os }}
