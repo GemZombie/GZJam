@@ -19,6 +19,12 @@ internal sealed record Album(
     IReadOnlyList<string> Problems,
     IReadOnlyList<string> Notes)
 {
+    /// <summary>
+    /// A collection: many artists on one album, as it's meant to be (#573). No artist is on half
+    /// the songs, or the tags say so: the album artist is Various Artists, or the compilation tag is on.
+    /// </summary>
+    public bool IsCollection { get; private init; }
+
     /// <summary>The first song, for the cover.</summary>
     public string FirstSong => Songs[0].Path;
 
@@ -46,7 +52,8 @@ internal sealed record Album(
     public string NoteText => Notes.Count == 0 ? "" : (Problems.Count > 0 ? " · " : "") + string.Join(" · ", Notes);
 
     /// <summary>The albums in these songs, one per folder, in the order the songs came (folder order).</summary>
-    public static IReadOnlyList<Album> FromSongs(IEnumerable<Track> songs)
+    /// <param name="marked">Whether a song's file has the compilation tag, asked only where the artists don't tell.</param>
+    public static IReadOnlyList<Album> FromSongs(IEnumerable<Track> songs, Func<Track, bool>? marked = null)
     {
         var folders = new List<(string Folder, List<Track> Songs)>();
         var byFolder = new Dictionary<string, List<Track>>(StringComparer.Ordinal);
@@ -63,7 +70,7 @@ internal sealed record Album(
             }
             list.Add(song);
         }
-        return folders.Select(f => Of(f.Folder, f.Songs)).ToList();
+        return folders.Select(f => Of(f.Folder, f.Songs, marked)).ToList();
     }
 
     /// <summary>Fewer than this share of songs agreeing on one album name: a mixed folder, not an album.</summary>
@@ -72,7 +79,7 @@ internal sealed record Album(
     /// <summary>The album any folder on the computer is, in the library or not (#547).</summary>
     public static Album InFolder(string folder, IReadOnlyList<Track> songs) => Of(folder, songs);
 
-    internal static Album Of(string folder, IReadOnlyList<Track> songs)
+    internal static Album Of(string folder, IReadOnlyList<Track> songs, Func<Track, bool>? marked = null)
     {
         var albumNames = Counted(songs.Select(s => s.Album));
         var albumArtists = Counted(songs.Select(s => s.AlbumArtist));
@@ -101,9 +108,13 @@ internal sealed record Album(
         else if (noName > 0)
             problems.Add(SongCount(noName, "without the album name"));
 
-        if (artists.Count > 1 && albumArtists.Count == 0)
+        bool collection = artists.Count > 1 && (albumArtists.Count > 0 ? Collections.IsVarious(albumArtists[0].Value)
+            : !HasMainArtist(songs, artists[0].Value) || marked?.Invoke(songs[0]) == true);
+        if (collection)
+            notes.Add($"Collection · {artists.Count} artists");
+        else if (artists.Count > 1 && albumArtists.Count == 0)
             problems.Add($"{artists.Count} artists and no album artist");
-        else if (albumArtists.Count > 1)
+        if (albumArtists.Count > 1)
             problems.Add($"{albumArtists.Count} album artists");
 
         // Most reissues of old records carry no year, or the reissue's: worth knowing, not worth fixing first.
@@ -123,7 +134,26 @@ internal sealed record Album(
                 problems.Add("Track numbers repeat");
         }
 
-        return new(folder, name, artist, year, songs, false, problems, notes);
+        return new(folder, name, artist, year, songs, false, problems, notes) { IsCollection = collection };
+    }
+
+    /// <summary>
+    /// One artist is on half the songs or more, alone or with others ("Count Basie", "Count Basie &amp;
+    /// Joe Williams"): a band's album with guests, whose album artist is worth filling in, not a collection.
+    /// </summary>
+    private static bool HasMainArtist(IReadOnlyList<Track> songs, string artist) =>
+        songs.Count(s => Names(s.Artist, artist)) >= songs.Count * AlbumMajority;
+
+    /// <summary>Whether an artist tag names <paramref name="artist"/>, as whole words.</summary>
+    private static bool Names(string? tag, string artist)
+    {
+        for (int at = 0; tag is not null && (at = tag.IndexOf(artist, at, StringComparison.OrdinalIgnoreCase)) >= 0; at++)
+        {
+            int end = at + artist.Length;
+            if ((at == 0 || !char.IsLetterOrDigit(tag[at - 1])) && (end == tag.Length || !char.IsLetterOrDigit(tag[end])))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>

@@ -103,13 +103,15 @@ internal static partial class FileNamePattern
         return (path, null);
     }
 
-    /// <summary>A tag's value for a file name: the track as two digits, the album artist falling back to the artist.</summary>
+    /// <summary>A tag's value for a file name: the track as two digits, the album artist falling back to the artist,
+    /// or to Various Artists on a collection (#573).</summary>
     private static string? Value(string tag, SongRow song) => tag switch
     {
         "%title%" => song.Title,
         "%artist%" => song.Artist,
         "%album%" => song.Album,
-        "%albumartist%" => string.IsNullOrWhiteSpace(song.AlbumArtist) ? song.Artist : song.AlbumArtist,
+        "%albumartist%" => !string.IsNullOrWhiteSpace(song.AlbumArtist) ? song.AlbumArtist
+            : song.InCollection ? Collections.VariousArtists : song.Artist,
         "%track%" => SongFields.ParseWhole(song.TrackNumber) is int n and > 0 ? n.ToString("00") : null,
         "%year%" => SongFields.ParseWhole(song.Year) is int y and > 0 ? y.ToString() : null,
         "%genre%" => song.Genre,
