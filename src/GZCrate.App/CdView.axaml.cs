@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using GZJam.Library;
@@ -28,7 +29,7 @@ public partial class CdView : UserControl
     private RipSettings? _kept;
     private CdAlbum? _album;
     private IReadOnlyList<RipStep> _plan = [];
-    private bool _showing, _ripping, _planQueued;
+    private bool _showing, _ripping, _planQueued, _low;
     private CheckBox? _all;
 
     public CdView()
@@ -143,16 +144,51 @@ public partial class CdView : UserControl
 
     private bool IsRecording => _album?.IsRecording == true;
 
-    /// <summary>What's said of a CD, and what of a recording, which has no disc to look up or give back.</summary>
-    /// <summary>A low window: where the songs go takes less room, so the songs have more.</summary>
+    /// <summary>A low window: where the songs go is two rows under everything, so the songs have more room.</summary>
     internal void SetLow(bool low)
     {
         RipBar.Padding = new Thickness(12, low ? 4 : 10);
         RipRows.Spacing = low ? 3 : 6;
         FormatBox.MinWidth = low ? 180 : 220;
-        Choices.RowDefinitions[1].Height = Choices.RowDefinitions[3].Height = new GridLength(low ? 3 : 6);
+        Choices.RowDefinitions[1].Height = new GridLength(low ? 3 : 6);
+        Choices.RowDefinitions[3].Height = new GridLength(low ? 0 : 6);
+        if (low == _low)
+            return;
+        _low = low;
+        LowBar.Child = null;
+        SongsPart.Children.Remove(RipBar);
+        if (low)
+            LowBar.Child = RipBar;
+        else
+            SongsPart.Children.Insert(0, RipBar);
+        LowBar.IsVisible = low;
+        RipBar.BorderThickness = new Thickness(0, low ? 0 : 1, 0, 0);
+
+        // Into and Named side by side, and the button beside the format
+        Choices.ColumnDefinitions[3].Width = new GridLength(low ? 12 : 0);
+        Choices.ColumnDefinitions[5].Width = low ? GridLength.Star : new GridLength(0);
+        int named = low ? 0 : 2, right = low ? 4 : 0;
+        foreach (var (part, column) in new (Control, int)[] { (NamedText, 0), (PatternBox, 1), (PatternButton, 2) })
+        {
+            Grid.SetRow(part, named);
+            Grid.SetColumn(part, right + column);
+        }
+        Grid.SetRow(AsText, low ? 2 : 4);
+        Grid.SetRow(FormatPart, low ? 2 : 4);
+        RipRow.Children.Remove(RipButton);
+        Choices.Children.Remove(RipButton);
+        (low ? Choices : RipRow).Children.Add(RipButton);
+        Grid.SetRow(RipButton, low ? 2 : 0);
+        Grid.SetColumn(RipButton, low ? 4 : 1);
+        Grid.SetColumnSpan(RipButton, low ? 3 : 1);
+        RipButton.HorizontalAlignment = low ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+        ShowRipText();
     }
 
+    /// <summary>In a low window, a line that says nothing takes no room.</summary>
+    private void ShowRipText() => RipRow.IsVisible = !_low || !string.IsNullOrEmpty(RipText.Text);
+
+    /// <summary>What's said of a CD, and what of a recording, which has no disc to look up or give back.</summary>
     private void ShowKind(bool recording)
     {
         KindText.Text = recording ? "Album" : "Audio CD";
@@ -429,6 +465,7 @@ public partial class CdView : UserControl
             ? there > 0 ? "Every song ticked is there already." : $"Tick the songs to {save}."
             : there > 0 ? $"{(there == 1 ? "1 song is" : $"{there} songs are")} there already, and {(there == 1 ? "stays" : "stay")} as {(there == 1 ? "it is" : "they are")}."
             : !Roots.Any(r => IsIn(folder, r.Path)) ? "This folder isn't in your music folders, so GZJam won't show the songs." : "");
+        ShowRipText();
         string verb = IsRecording ? "Save" : "Rip";
         RipButton.Content = rips == 1 ? $"{verb} 1 song" : $"{verb} {rips} songs";
         RipButton.IsEnabled = problem is null && rips > 0;
@@ -484,6 +521,7 @@ public partial class CdView : UserControl
             RipButton.IsEnabled = false;
             RipButton.Content = IsRecording ? "Saving…" : "Ripping…";
             RipText.Text = "";
+            ShowRipText();
             foreach (var step in _plan.Where(p => p.Rips))
                 SongOf(step.Track.Number)!.State = "Waiting";
         }

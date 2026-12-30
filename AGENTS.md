@@ -172,7 +172,7 @@ release, `dotnet run` from any branch, test builds.
 - OS-specific bits (file manager, Ctrl vs Cmd, paths, outputs) go behind small seams; keep the
   engine and view models free of Windows-only APIs (an iPad version may come one day).
 - Linux's fonts are wider than Windows'. Leave about 10% slack in layouts, try a bigger font
-  locally, and make layout asserts print part widths.
+  locally (`GZJAM_TEST_FONT=Verdana` for GZCrate's tests), and make layout asserts print part widths.
 - UI tests pin en-US (`TestCulture.cs`); ICU puts U+202F before AM/PM on Linux and macOS.
 - Real-speaker tests skip on CI (`TestMachine.IsCi`): CI's virtual sound devices don't keep time.
 - macOS BASS add-ons need `@loader_path` patching (done in `lib/bass/Bass.targets` on a Mac).

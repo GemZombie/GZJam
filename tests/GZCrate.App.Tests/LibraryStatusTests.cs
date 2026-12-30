@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using GZJam.Library;
 using Microsoft.Data.Sqlite;
 
@@ -11,8 +12,10 @@ namespace GZCrate.App.Tests;
 
 public static class TestAppBuilder
 {
+    /// <summary>GZJAM_TEST_FONT tries the layouts in another font: Verdana is about as wide as Linux's.</summary>
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
         .UseSkia()
+        .With(new FontManagerOptions { DefaultFamilyName = Environment.GetEnvironmentVariable("GZJAM_TEST_FONT") is { Length: > 0 } font ? font : null })
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 

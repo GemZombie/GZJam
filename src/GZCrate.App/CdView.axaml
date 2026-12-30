@@ -4,7 +4,7 @@
              x:Class="GZCrate.App.CdView"
              x:DataType="app:CdAlbum">
   <!-- The CD in the drive (#41), or a recording (#523): its names to look over, where its songs go, and Rip -->
-  <Grid ColumnDefinitions="292,8,*">
+  <Grid ColumnDefinitions="292,8,*" RowDefinitions="*,Auto">
     <!-- ───────────── The album ───────────── -->
     <Border Classes="panel">
     <DockPanel>
@@ -54,14 +54,15 @@
 
     <!-- ───────────── Its songs, and where they go ───────────── -->
     <Border Grid.Column="2" Classes="panel">
-    <DockPanel>
+    <DockPanel x:Name="SongsPart">
       <Border DockPanel.Dock="Bottom" x:Name="RipBar" Classes="pane-header" BorderThickness="0,1,0,0" Padding="12,10">
         <StackPanel x:Name="RipRows" Spacing="6">
-          <Grid x:Name="Choices" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,6,Auto,6,Auto">
+          <!-- In a low window, side by side (SetLow) -->
+          <Grid x:Name="Choices" ColumnDefinitions="Auto,*,Auto,0,Auto,0,Auto" RowDefinitions="Auto,6,Auto,6,Auto">
             <TextBlock Text="Into" VerticalAlignment="Center" Margin="0,0,10,0" />
             <TextBox x:Name="FolderBox" Grid.Column="1" />
             <Button x:Name="FolderButton" Grid.Column="2" Content="Choose…" Margin="6,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-            <TextBlock Grid.Row="2" Text="Named" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBlock x:Name="NamedText" Grid.Row="2" Text="Named" VerticalAlignment="Center" Margin="0,0,10,0" />
             <TextBox x:Name="PatternBox" Grid.Row="2" Grid.Column="1" FontFamily="{DynamicResource MonoFont}"
                      ToolTip.Tip="Made from the tags, as in Rename files. A / makes folders." />
             <Button x:Name="PatternButton" Grid.Row="2" Grid.Column="2" Content="Patterns ▾" Margin="6,0,0,0">
@@ -69,15 +70,15 @@
                 <MenuFlyout Placement="TopEdgeAlignedRight" />
               </Button.Flyout>
             </Button>
-            <TextBlock Grid.Row="4" Text="As" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBlock x:Name="AsText" Grid.Row="4" Text="As" VerticalAlignment="Center" Margin="0,0,10,0" />
             <!-- Under one another where the window is narrow -->
-            <WrapPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" ItemSpacing="16" LineSpacing="4">
+            <WrapPanel x:Name="FormatPart" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" ItemSpacing="16" LineSpacing="4">
               <ComboBox x:Name="FormatBox" MinWidth="220" />
               <CheckBox x:Name="EjectCheck" Content="Eject the CD when it's done" />
             </WrapPanel>
           </Grid>
           <TextBlock x:Name="HaveText" TextWrapping="Wrap" Foreground="{DynamicResource ChangedBrush}" IsVisible="False" />
-          <Grid ColumnDefinitions="*,Auto">
+          <Grid x:Name="RipRow" ColumnDefinitions="*,Auto">
             <TextBlock x:Name="RipText" VerticalAlignment="Center" TextWrapping="Wrap" />
             <Button x:Name="RipButton" Grid.Column="1" Classes="accent" Content="Rip" MinWidth="120" Margin="12,0,0,0" HorizontalContentAlignment="Center" />
           </Grid>
@@ -132,6 +133,9 @@
       </DataGrid>
     </DockPanel>
     </Border>
+
+    <!-- Where the songs go, in a low window: under both, so the songs have the height -->
+    <Border x:Name="LowBar" Grid.Row="1" Grid.ColumnSpan="3" Classes="panel" Margin="0,4,0,0" IsVisible="False" />
   </Grid>
 
   <UserControl.Styles>
