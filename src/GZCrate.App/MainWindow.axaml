@@ -28,6 +28,7 @@
       <MenuItem Header="_Edit">
         <MenuItem x:Name="UndoMenu" Header="_Undo last save" InputGesture="Ctrl+Z" />
         <Separator />
+        <MenuItem x:Name="FindMenu" Header="_Find songs" InputGesture="Ctrl+F" />
         <MenuItem x:Name="SelectAllMenu" Header="Select _all songs" InputGesture="Ctrl+A" />
       </MenuItem>
       <MenuItem Header="_Tools">
@@ -133,34 +134,16 @@
         <!-- ───────────── Albums ───────────── -->
         <Border Classes="panel">
         <DockPanel>
-          <!-- Where the albums are: the library, and folders opened beside it (#515) -->
-          <ListBox x:Name="PlaceList" DockPanel.Dock="Top" Classes="places" MaxHeight="172" AutomationProperties.Name="Places">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="app:SongPlace">
-                <DockPanel Margin="0,1" Background="Transparent" ToolTip.Tip="{Binding Tip}">
-                  <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center">
-                    <Viewbox Classes="icon place" IsVisible="{Binding IsMusic}"><Path Data="M9 17.5V5.5L19.5 3.5V15.5 M6.5 15A2.5 2.5 0 1 1 6.5 20A2.5 2.5 0 1 1 6.5 15Z M17 13A2.5 2.5 0 1 1 17 18A2.5 2.5 0 1 1 17 13Z" /></Viewbox>
-                    <Viewbox Classes="icon place" IsVisible="{Binding !IsMusic}"><Path Data="M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z" /></Viewbox>
-                  </Panel>
-                  <Button DockPanel.Dock="Right" Classes="tool" IsVisible="{Binding !IsMusic}" Padding="8" MinHeight="26" VerticalAlignment="Center"
-                          ToolTip.Tip="Take this folder off the list. Its files stay as they are." AutomationProperties.Name="Close this folder">
-                    <Path Data="M0 0L8 8 M8 0L0 8" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.4" Width="8" Height="8" />
-                  </Button>
-                  <StackPanel Spacing="1">
-                    <TextBlock Classes="name" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                </DockPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-          <Button x:Name="OpenFolderButton" DockPanel.Dock="Top" Classes="tool" Content="Open a folder…" Margin="4,2,4,4" HorizontalAlignment="Left"
-                  ToolTip.Tip="Tidy songs that aren't in your music yet: a download, or a USB stick (Ctrl+O). Or drag a folder here." />
-          <Border DockPanel.Dock="Top" Classes="pane-header" BorderThickness="0,1">
-            <DockPanel>
-              <TextBlock x:Name="AlbumCount" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" />
-              <TextBlock Text="ALBUMS" Classes="caps" />
-            </DockPanel>
+          <!-- Library: GZJam's, or Files: folders outside it (#546) -->
+          <Border DockPanel.Dock="Top" Classes="pane-header" Padding="8">
+            <Grid Classes="pair" ColumnDefinitions="*,*">
+              <ToggleButton x:Name="LibraryKey" Classes="first" IsChecked="True" AutomationProperties.Name="Library" ToolTip.Tip="GZJam's library: every song, the albums and your playlists">
+                <StackPanel><Border Classes="led" /><TextBlock Text="LIBRARY" /></StackPanel>
+              </ToggleButton>
+              <ToggleButton x:Name="FilesKey" Grid.Column="1" Classes="last" AutomationProperties.Name="Files" ToolTip.Tip="Folders that aren't in your music: a download, or a USB stick">
+                <StackPanel><Border Classes="led" /><TextBlock Text="FILES" /></StackPanel>
+              </ToggleButton>
+            </Grid>
           </Border>
           <!-- The CD in a drive (#41), only while one's in: never opens by itself -->
           <ListBox x:Name="CdList" DockPanel.Dock="Top" Classes="albums" IsVisible="False">
@@ -190,6 +173,49 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          <ListBox x:Name="LibraryList" DockPanel.Dock="Top" Classes="places" AutomationProperties.Name="Library">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="app:LibraryItem">
+                <DockPanel Margin="{Binding Indent}" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                  <Viewbox DockPanel.Dock="Left" Classes="icon place" Margin="0,0,9,0" VerticalAlignment="Center"><Path Data="{Binding Icon}" /></Viewbox>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Classes="dim figures" FontSize="11.5" Margin="8,0,2,0" VerticalAlignment="Center" />
+                  <Viewbox DockPanel.Dock="Right" Classes="icon fold" Classes.open="{Binding IsExpanded}" Width="13" Height="13" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding Folds}"><Path Data="M9 5L16 12L9 19" /></Viewbox>
+                  <TextBlock Classes="name" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <!-- Folders outside the library (#515), each opened as its albums -->
+          <StackPanel x:Name="FilesPart" DockPanel.Dock="Top" IsVisible="False">
+            <ListBox x:Name="PlaceList" Classes="places" MaxHeight="140" AutomationProperties.Name="Folders">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="app:SongPlace">
+                  <DockPanel Margin="0,1" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                    <Viewbox DockPanel.Dock="Left" Classes="icon place" Margin="0,0,9,0" VerticalAlignment="Center"><Path Data="M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z" /></Viewbox>
+                    <Button DockPanel.Dock="Right" Classes="tool" Padding="8" MinHeight="26" VerticalAlignment="Center"
+                            ToolTip.Tip="Take this folder off the list. Its files stay as they are." AutomationProperties.Name="Close this folder">
+                      <Path Data="M0 0L8 8 M8 0L0 8" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.4" Width="8" Height="8" />
+                    </Button>
+                    <StackPanel Spacing="1">
+                      <TextBlock Classes="name" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="NoFolders" Classes="muted" Margin="12,12,12,4" TextWrapping="Wrap"
+                       Text="Tidy songs that aren't in your music yet: open a folder, such as a download or a USB stick, or drag one here." />
+            <Button x:Name="OpenFolderButton" Classes="tool" Content="Open a folder…" Margin="4,2,4,4" HorizontalAlignment="Left"
+                    ToolTip.Tip="Tidy songs that aren't in your music yet: a download, or a USB stick (Ctrl+O). Or drag a folder here." />
+          </StackPanel>
+          <DockPanel x:Name="AlbumsPart">
+          <Border DockPanel.Dock="Top" Classes="pane-header" BorderThickness="0,1">
+            <DockPanel>
+              <TextBlock x:Name="AlbumCount" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" />
+              <TextBlock Text="ALBUMS" Classes="caps" />
+            </DockPanel>
+          </Border>
           <!-- Every album listed at once: what the tools work on when no single album is open (#76) -->
           <ListBox x:Name="WholeList" DockPanel.Dock="Top" Classes="albums">
             <ListBox.ItemTemplate>
@@ -218,6 +244,7 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          </DockPanel>
         </DockPanel>
         </Border>
         <GridSplitter Grid.Column="1" Classes="pane-split" />
@@ -278,6 +305,14 @@
             <TextBlock x:Name="AddText" Classes="muted" VerticalAlignment="Center" TextTrimming="PrefixCharacterEllipsis" />
           </DockPanel>
         </Border>
+        <!-- GZJam's search, over every song or in a playlist (#546) -->
+        <Border x:Name="SearchBar" DockPanel.Dock="Top" Classes="pane-header" Padding="8,5" IsVisible="False">
+          <DockPanel>
+            <TextBlock x:Name="FoundText" DockPanel.Dock="Right" Classes="muted" Margin="12,0,6,0" VerticalAlignment="Center" />
+            <look:SearchField x:Name="SongSearchBox" VerticalAlignment="Center"
+                              ToolTip.Tip="Words from any tag, or GZJam's search words: artist:basie bpm:120-140 -played:90 (Ctrl+F)" />
+          </DockPanel>
+        </Border>
         <DataGrid x:Name="SongGrid" Classes="in-panel" SelectionMode="Extended" x:DataType="app:SongRow"
                   IsReadOnly="True" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True">
           <DataGrid.Columns>
@@ -289,12 +324,15 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <look:SongColumn Header="#" Field="{x:Static lib:SongFields.Track}" IsQuiet="True" IsFigures="True" Binding="{Binding TrackNumber}" Width="46" />
-            <look:SongColumn Header="Title" Field="{x:Static lib:SongFields.Title}" Binding="{Binding Title}" Width="200" />
-            <look:SongColumn Header="Artist" Field="{x:Static lib:SongFields.Artist}" IsQuiet="True" Binding="{Binding Artist}" Width="140" />
-            <look:SongColumn Header="Album" Field="{x:Static lib:SongFields.Album}" IsQuiet="True" Binding="{Binding Album}" Width="150" />
-            <look:SongColumn Header="Year" Field="{x:Static lib:SongFields.Year}" IsQuiet="True" IsFigures="True" Binding="{Binding Year}" Width="54" />
-            <look:SongColumn Header="Genre" Field="{x:Static lib:SongFields.Genre}" IsQuiet="True" Binding="{Binding Genre}" Width="90" />
+            <look:SongColumn Header="♥" Binding="{Binding Heart}" Width="30" />
+            <look:SongColumn Header="#" Field="{x:Static lib:SongFields.Track}" IsQuiet="True" IsFigures="True" Binding="{Binding TrackNumber}" SortMemberPath="TrackSort" Width="40" />
+            <look:SongColumn Header="Title" Field="{x:Static lib:SongFields.Title}" Binding="{Binding Title}" Width="172" />
+            <look:SongColumn Header="Artist" Field="{x:Static lib:SongFields.Artist}" IsQuiet="True" Binding="{Binding Artist}" Width="116" />
+            <look:SongColumn Header="Album" Field="{x:Static lib:SongFields.Album}" IsQuiet="True" Binding="{Binding Album}" Width="126" />
+            <look:SongColumn Header="Year" Field="{x:Static lib:SongFields.Year}" IsQuiet="True" IsFigures="True" Binding="{Binding Year}" SortMemberPath="YearSort" Width="52" />
+            <look:SongColumn Header="Genre" Field="{x:Static lib:SongFields.Genre}" IsQuiet="True" Binding="{Binding Genre}" Width="80" />
+            <look:SongColumn Header="BPM" IsFigures="True" IsRight="True" Binding="{Binding Bpm}" SortMemberPath="BpmSort" Width="46" />
+            <look:SongColumn Header="Time" IsQuiet="True" IsFigures="True" IsRight="True" Binding="{Binding Time}" SortMemberPath="TimeSort" Width="54" />
             <look:SongColumn Header="File name" IsQuiet="True" Binding="{Binding FileName}" Width="230" />
             <look:SongColumn Header="Album artist" Field="{x:Static lib:SongFields.AlbumArtist}" IsQuiet="True" Binding="{Binding AlbumArtist}" Width="130" />
             <look:SongColumn Header="Comment" Field="{x:Static lib:SongFields.Comment}" IsQuiet="True" Binding="{Binding Comment}" Width="140" />

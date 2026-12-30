@@ -885,13 +885,30 @@ file.
 
 Unless you turn on writing tag edits, the files are only read, never changed.
 
+### Finding songs to tidy in GZCrate
+
+GZCrate's left side has two keys. **Library** is GZJam's library, and **Files** is for folders that aren't in
+it yet (below). In Library:
+
+- **Songs** lists every song. The search box works as GZJam's does, with the same words (`artist:basie`,
+  `bpm:120-140`, `-played:90`) and suggestions as you type. Ctrl+F goes to it, and a click on a column sorts.
+- **Albums** lists your albums, one for each folder, with what's wrong in their tags. *Only to fix* shows just
+  those.
+- **Playlists** are the ones you made in GZJam, smart ones too, each in its own order. They're here to find songs
+  by; make and change them in GZJam.
+
+Select the songs, then change their tags or use a tool. In *Songs* and playlists nothing is selected until you
+choose (Ctrl+A selects all). A change belongs to the song: search for something else, or open its album,
+and it's still there, waiting for **Save**. One Save writes them all, and one **Undo** puts them back. After a
+save the list stays as it was, even if a song's new tags don't fit the search any more.
+
 ### Tidying new music with GZCrate
 
 GZCrate can open a folder that isn't in your music yet, such as Downloads or a USB stick, so new songs are
 right before they join your collection:
 
-1. Click **Open a folder…** above the albums (or press Ctrl+O, or drag the folder in). It's listed beside
-   *My music*, and stays there until you close it with its ✕. Closing it leaves its files as they are.
+1. Click **Files**, then **Open a folder…** (or press Ctrl+O, or drag the folder in). It stays listed there
+   until you close it with its ✕. Closing it leaves its files as they are.
 2. Tidy its songs as you would your own: tags, *Look up*, *Rename files*, covers, recipes. *Save* and *Undo*
    work as always, and GZJam can stay open, since these songs aren't in its library.
 3. Select the songs and click **Add to my music…** (Ctrl+M). Choose the folder they go into, whether to
@@ -900,7 +917,7 @@ right before they join your collection:
 4. Look over where each song will be, and click **Add**. A song that's there already isn't added twice, and
    nothing is written over.
 
-The songs are then in *My music*, and in GZJam (in a moment, if it's open). **Undo** puts them back, with
+The songs are then in *Library*, and in GZJam (in a moment, if it's open). **Undo** puts them back, with
 GZJam closed. If you marked some of the songs in GZJam, or played them or put them in a playlist, close
 GZJam before moving them, so all that goes along. *Clean up old recordings* and *Trim song* need GZJam closed too.
 
@@ -910,7 +927,7 @@ GZCrate can name your files from their tags and file them into folders, one albu
 
 1. Close GZJam and open GZCrate. Fix the tags first, since the names come from them: *Only albums to fix*
    shows what's missing.
-2. Select the songs, or **Whole collection** above the albums, and click **Rename files** (Ctrl+R).
+2. Select the songs, or **Whole collection** in *Albums*, and click **Rename files** (Ctrl+R).
 3. Choose a pattern. `%albumartist%/%album%/%track% - %title%` gives *Count Basie / April in Paris /
    01 - April in Paris.mp3*. Each `/` makes a folder. Without one, the songs keep their folder and only
    their names change.
@@ -928,7 +945,7 @@ GZCrate can name your files from their tags and file them into folders, one albu
 
 ### Finding duplicates with GZCrate
 
-With GZJam closed and *My music* chosen, **Tools › Find duplicates…** looks through your whole collection
+With GZJam closed and *Library* chosen, **Tools › Find duplicates…** looks through your whole collection
 for the same recording saved more than once. It compares songs with the same title and artist, file name
 or size by their sound, from start to end, so alternate takes, live versions and remasters aren't taken for
 copies. A few thousand likely copies take some minutes; *Stop* ends it, and nothing has changed by then.

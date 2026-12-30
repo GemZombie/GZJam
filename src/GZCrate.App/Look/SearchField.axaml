@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GZCrate.App.Look.SearchField">
+  <Panel>
+    <TextBox x:Name="Box" Padding="30,0" AutomationProperties.Name="Search songs" />
+    <Viewbox Classes="icon" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0" IsHitTestVisible="False">
+      <Path Data="M10.5 3.5A7 7 0 1 1 10.5 17.5A7 7 0 1 1 10.5 3.5Z M15.5 15.5L20.5 20.5" />
+    </Viewbox>
+    <Button x:Name="ClearButton" Classes="tool" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="9" MinHeight="26" IsVisible="False"
+            AutomationProperties.Name="Clear the search" ToolTip.Tip="Clear the search (Esc)">
+      <Path Data="M0 0L8 8 M8 0L0 8" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.4" Width="8" Height="8" />
+    </Button>
+    <!-- As in GZJam (#241): names of filters, then what's in the library -->
+    <Popup x:Name="Suggestions" PlacementTarget="{Binding #Box}" Placement="BottomEdgeAlignedLeft" VerticalOffset="4" IsLightDismissEnabled="False">
+      <Border Classes="suggestions">
+        <StackPanel>
+          <StackPanel x:Name="SuggestionRows" />
+          <TextBlock Classes="dim" FontSize="11" Margin="10,6,10,4" Text="↑ ↓ choose · Enter or tap to use · Esc to close" />
+        </StackPanel>
+      </Border>
+    </Popup>
+  </Panel>
+</UserControl>

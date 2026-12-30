@@ -55,7 +55,16 @@ internal sealed class SongPlace : INotifyPropertyChanged, IDisposable
     /// <summary>GZJam's library, or the folder's own; null until it's read.</summary>
     public LibraryDatabase? Database { get; private set; }
 
-    public IReadOnlyList<Album> Albums { get; set; } = [];
+    public IReadOnlyList<Album> Albums
+    {
+        get;
+        set => (field, _byFolder) = (value, null);
+    } = [];
+
+    private Dictionary<string, Album>? _byFolder;
+
+    /// <summary>The album in a folder on disk.</summary>
+    public Album? AlbumIn(string folder) => (_byFolder ??= Albums.ToDictionary(a => a.FullFolder, StringComparer.Ordinal)).GetValueOrDefault(folder);
 
     /// <summary>The rows made, by folder: changes not saved stay on them.</summary>
     public Dictionary<string, List<SongRow>> Rows { get; } = new(StringComparer.Ordinal);

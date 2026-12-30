@@ -3134,7 +3134,7 @@ is what's playing and what's next.
 
 ### Design: GZCrate's Library and Files (#546–#549, 2.0)
 
-Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. Not built yet. How it looks is
+Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. *Library* (#546) is built; the rest isn't yet. How it looks is
 apart from this (#550, below).
 
 - **Why:** GZCrate listed *My music* and opened folders side by side, both as albums, and an "album" was really a
@@ -3157,6 +3157,12 @@ apart from this (#550, below).
 - **While GZJam is open** (#549), songs in its library wait, one by one rather than a place at a time. Save does the
   others. Nothing is written by itself when GZJam closes: the DJ presses Save. The rule stays as it was: GZCrate
   changes GZJam's library, and the files in it, only while GZJam is closed.
+- **As built, Library** (#546): *Songs* opens first, with nothing selected, so a tag typed never goes to thousands of songs by
+  accident; albums still open with all their songs selected. A song has one row (`SongRow`), shared by every list,
+  which is what keeps its changes with it. After a save the list isn't searched again, so songs don't go from
+  under the DJ. A playlist shows each song once, and says how many aren't in the music folders. *Look up* takes
+  songs of one album. The search goes by GZJam's settings for `~bpm:` and the venue, which are only read. Until
+  #547, *Files* has the folders opened (#515), as albums.
 - **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
   file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
 
