@@ -14,11 +14,11 @@ using GZJam.UI.Controls;
 namespace GZCrate.App;
 
 /// <summary>
-/// GZCrate's window (#76), a tag editor as DJs know them: the albums on the left, the selected
-/// songs' tags in the middle, the album's songs in a table on the right. Above the albums, a CD in
-/// the drive opens to be ripped (#41), a recording to be made and split (#523), and the
-/// whole collection (the albums listed) opens as one, for the tools. Above those, the places: My
-/// music, and any folder opened beside it (#515), whose songs can be added to it. Every change waits, shown in
+/// GZCrate's window (#76), a tag editor as DJs know them: where the songs are on the left, the selected
+/// songs' tags in the middle, the songs in a table on the right. On the left, Library (#546) is
+/// GZJam's: every song, with its search, the albums, or a playlist; Files, any folder
+/// opened outside it (#515), whose songs can be added to it. A CD in the drive opens there to be ripped
+/// (#41), and a recording to be made and split (#523). Every change waits, shown in
 /// the problem color, until Save writes it into the files; Undo puts them back. Nothing in the
 /// library is written while GZJam is open, so a file it might be playing never changes under it,
 /// and a long job stops if GZJam opens.
@@ -27,7 +27,7 @@ public partial class MainWindow : Window
 {
     private SongPlace _music = new(library: null);
     private SongPlace _here;   // the place whose albums are listed
-    private readonly System.Collections.ObjectModel.ObservableCollection<SongPlace> _places = [];
+    private readonly System.Collections.ObjectModel.ObservableCollection<SongPlace> _folders = [];
     private string _foldersFile = FolderSettings.DefaultFile;
     private bool _choosingPlace;
     private readonly IReadOnlyList<TagField> _fields = TagField.All();
@@ -97,6 +97,7 @@ public partial class MainWindow : Window
         ReloadMenu.Click += async (_, _) => await ReloadAsync();
         ReloadButton.Click += async (_, _) => await ReloadAsync();
         ExitMenu.Click += (_, _) => Close();
+        FindMenu.Click += async (_, _) => await FindAsync();
         SelectAllMenu.Click += (_, _) => SongGrid.SelectAll();
         LookupButton.Click += async (_, _) => await LookUpAsync();
         LookupMenu.Click += async (_, _) => await LookUpAsync();
@@ -146,7 +147,8 @@ public partial class MainWindow : Window
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
         AlbumFilter.TextChanged += (_, _) => ShowAlbums();
-        PlaceList.ItemsSource = _places;
+        SetUpLibrary();
+        PlaceList.ItemsSource = _folders;
         PlaceList.SelectionChanged += async (_, _) =>
         {
             if (!_choosingPlace && PlaceList.SelectedItem is SongPlace place)
@@ -161,7 +163,7 @@ public partial class MainWindow : Window
         PlaceList.AddHandler(PointerPressedEvent, async (_, e) =>
         {
             if (e.Source is Control { DataContext: SongPlace place } source && source.FindAncestorOfType<Button>(includeSelf: true) is null
-                && ReferenceEquals(place, _here) && !place.IsMusic && !_busy)
+                && ReferenceEquals(place, _here) && !_busy)
                 await ReadPlaceAsync(place);
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         OpenFolderButton.Click += async (_, _) => await ChooseFolderAsync();
@@ -189,15 +191,19 @@ public partial class MainWindow : Window
                 if (e.PropertyName == nameof(TagField.Text))
                     Refresh();   // typed: once, after every selected song took it
             };
-        SongGrid.SelectionChanged += (_, _) => ShowSelection();
+        SongGrid.SelectionChanged += (_, _) =>
+        {
+            if (!_choosingSongs)
+                ShowSelection();
+        };
         KeyDown += OnKeyDown;
 
         if (status.Database is { } database)
         {
             _database = database;
             _here = _music = new SongPlace(database);
-            _places.Add(_music);
-            Detail.Text = $"{status.Detail}. Finding your albums…";
+            Detail.Text = $"{status.Detail}. Finding your songs…";
+            SongSearchBox.Library = database;
             _music.Art = new AlbumArtCache(database, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(database.DatabasePath))!, "art"));
             AlbumArt.SetCache(this, _music.Art);
             AlbumsLoaded = LoadAsync(database, status.Detail);
@@ -233,8 +239,8 @@ public partial class MainWindow : Window
 
     internal IReadOnlyList<Album> AllAlbums => _albums;
 
-    /// <summary>My music, then the folders open.</summary>
-    internal IReadOnlyList<SongPlace> Places => _places;
+    /// <summary>My music, which is Library, then the folders open in Files.</summary>
+    internal IReadOnlyList<SongPlace> Places => _database is null ? [] : [_music, .. _folders];
 
     internal SongPlace Here => _here;
 
@@ -244,8 +250,8 @@ public partial class MainWindow : Window
     /// <summary>The whole collection is open: every album listed, as one.</summary>
     internal bool WholeOpen => _whole is not null;
 
-    /// <summary>An album, or the whole collection, is open.</summary>
-    private bool IsOpen => _album is not null || _whole is not null;
+    /// <summary>An album, the whole collection, or a list of songs is open.</summary>
+    private bool IsOpen => _album is not null || _whole is not null || _listing;
 
     /// <summary>
     /// What Undo puts back in this place: the last save (TagSave), rename (FileRename), change of
@@ -254,7 +260,7 @@ public partial class MainWindow : Window
     /// </summary>
     private object? _last { get => _here.LastJob; set => _here.LastJob = value; }
 
-    /// <summary>The open album's songs, in the table's order.</summary>
+    /// <summary>The songs in the table, in its order.</summary>
     internal IReadOnlyList<SongRow> Songs => _songs?.Cast<SongRow>().ToList() ?? [];
 
     internal IReadOnlyList<TagField> Fields => _fields;
@@ -373,6 +379,8 @@ public partial class MainWindow : Window
         Editor.IsVisible = true;
         ShowRecording();
         ShowAgain(albums);
+        OpenList(_songsItem);
+        Playlists = ReadPlaylistsAsync();
     }
 
     private void ShowAlbums()
@@ -392,6 +400,8 @@ public partial class MainWindow : Window
         _here.Summary = _here.IsMusic ? Count(_albums.Sum(a => a.Songs.Count), "song")
             : _albums.Count == 0 ? "No songs in it"
             : $"{Count(_albums.Count, "album")} · {Count(_albums.Sum(a => a.Songs.Count), "song")}";
+        if (_here.IsMusic)
+            CountMusic();
         AlbumCount.Text = shown.Count == _albums.Count
             ? $"{Count(_albums.Count, "album")}, {toFix:N0} to fix"
             : $"{shown.Count:N0} of {Count(_albums.Count, "album")}";
@@ -450,6 +460,7 @@ public partial class MainWindow : Window
         CloseCd();
         CloseRecording();
         _whole = shown;
+        ShowAlbumsPart();
         AlbumList.SelectedItem = null;
         if (WholeList.SelectedIndex != 0)
             WholeList.SelectedIndex = 0;
@@ -473,6 +484,7 @@ public partial class MainWindow : Window
         _whole = null;
         CloseCd();
         CloseRecording();
+        ShowAlbumsPart();
         WholeList.SelectedItem = null;
         ShowRows(RowsOf(album));
     }
@@ -529,7 +541,7 @@ public partial class MainWindow : Window
         if (_cds.Count > 0)
             CdList.SelectedItem ??= _cds.Values.First();
         else
-            StatusText.Text = "No audio CD found. Put one in the drive: it shows above the albums once it's read.";
+            StatusText.Text = "No audio CD found. Put one in the drive: it shows at the top left once it's read.";
     }
 
     /// <summary>Opens a CD where an album's songs are.</summary>
@@ -544,14 +556,15 @@ public partial class MainWindow : Window
         CdPane.MusicBrainz = _musicBrainz ??= new MusicBrainz(MusicBrainz.NewClient());
         CdPane.Roots = _database?.GetRoots() ?? [];
         ShowCdPane(true);
+        ShowLeft();
         CdPane.Show(cd);
     }
 
     /// <summary>No album is open: a CD or a recording is, in its place.</summary>
     private void CloseAlbums()
     {
-        _album = null;
-        _whole = null;
+        LeaveAlbums();
+        CloseList();
         AlbumList.SelectedItem = null;
         WholeList.SelectedItem = null;
         SongGrid.ItemsSource = _songs = null;
@@ -568,7 +581,7 @@ public partial class MainWindow : Window
         ShowCdPane(false);
     }
 
-    /// <summary>The CD was taken out: its last ripped album opens, or the whole collection.</summary>
+    /// <summary>The CD was taken out: its last ripped album opens, or what was open before it.</summary>
     private void LeaveCd()
     {
         string? ripped = _rippedFolder;
@@ -576,7 +589,7 @@ public partial class MainWindow : Window
         if (ripped is not null && _albums.FirstOrDefault(a => a.FullFolder == ripped) is { } album)
             OpenOrSelect(album);
         else
-            OpenWhole();
+            ShowPlace();
     }
 
     private void OpenOrSelect(Album album)
@@ -597,6 +610,7 @@ public partial class MainWindow : Window
     {
         TagPane.IsVisible = TagSplit.IsVisible = SongPane.IsVisible = SongGrid.IsVisible = !CdPane.IsVisible && !RecordPane.IsVisible;
         AddBar.IsVisible = SongGrid.IsVisible && !_here.IsMusic;
+        SearchBar.IsVisible = SongGrid.IsVisible && _listing;
     }
 
     // ───────────── Places: My music, and folders beside it (#515) ─────────────
@@ -610,12 +624,12 @@ public partial class MainWindow : Window
         foreach (string folder in KeptSettings.Load<FolderSettings>(_foldersFile).Folders)
         {
             // One that's a music folder by now is in My music, where nothing is saved while GZJam is open.
-            if (folder.Length > 0 && !roots.Any(r => FileSources.IsIn(folder, r.Path)) && !_places.Any(p => p.Folder is { } open && SongPlace.SameFolder(open, folder)))
-                _places.Add(new SongPlace(folder));
+            if (folder.Length > 0 && !roots.Any(r => FileSources.IsIn(folder, r.Path)) && !_folders.Any(p => p.Folder is { } open && SongPlace.SameFolder(open, folder)))
+                _folders.Add(new SongPlace(folder));
         }
     }
 
-    private void KeepFolders() => KeptSettings.Save(new FolderSettings { Folders = _places.Select(p => p.Folder).OfType<string>().ToList() }, _foldersFile);
+    private void KeepFolders() => KeptSettings.Save(new FolderSettings { Folders = _folders.Select(p => p.Folder).OfType<string>().ToList() }, _foldersFile);
 
     private async Task ChooseFolderAsync()
     {
@@ -632,7 +646,7 @@ public partial class MainWindow : Window
         if (_database is not { } database || _busy || !Editor.IsVisible)
             return;
         folder = Path.GetFullPath(folder);
-        if (_places.FirstOrDefault(p => p.Folder is { } open && SongPlace.SameFolder(open, folder)) is { } there)
+        if (_folders.FirstOrDefault(p => p.Folder is { } open && SongPlace.SameFolder(open, folder)) is { } there)
         {
             await GoToAsync(there);
             return;
@@ -649,7 +663,7 @@ public partial class MainWindow : Window
             return;
         }
         var place = new SongPlace(folder);
-        _places.Add(place);
+        _folders.Add(place);
         KeepFolders();
         await GoToAsync(place);
     }
@@ -669,9 +683,11 @@ public partial class MainWindow : Window
             await GoToMusicAsync(folder);
             return;
         }
+        bool wasFiles = _files;
+        _files = !place.IsMusic;
         if (!ReferenceEquals(place, _here))
             Use(place);
-        else if (IsOpen)
+        else if (IsOpen && wasFiles == _files)
             return;
         CloseCd();
         CloseRecording();
@@ -683,27 +699,29 @@ public partial class MainWindow : Window
     private async Task GoToMusicAsync(string folder)
     {
         await GoToAsync(_music);
-        StatusText.Text = $"“{Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))}” is in your music folders, so its songs are here in My music.";
+        StatusText.Text = $"“{Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))}” is in your music folders, so its songs are here in Library.";
     }
 
     /// <summary>A CD's or a recording's songs go into the music, so that's the place then.</summary>
     private void UseMusic()
     {
+        _files = false;
         if (!_here.IsMusic)
             Use(_music);
     }
 
     private void Use(SongPlace place)
     {
-        _here.OpenFolder = _album?.FullFolder;
         CloseAlbums();
         _here = place;
+        if (!place.IsMusic)
+            _lastFolder = place;
         ShowPlaceChosen();
         AlbumArt.SetCache(this, place.Art);
         AlbumFilter.Text = "";
         AddText.Text = place.Folder ?? "";
         ShowAlbums();
-        ShowAlbumPane();
+        ShowLeft();
         StatusText.Text = "";
         Refresh();
     }
@@ -711,7 +729,7 @@ public partial class MainWindow : Window
     private void ShowPlaceChosen()
     {
         _choosingPlace = true;
-        PlaceList.SelectedItem = _here;
+        PlaceList.SelectedItem = _here.IsMusic ? null : _here;
         _choosingPlace = false;
     }
 
@@ -719,7 +737,9 @@ public partial class MainWindow : Window
     private void ShowPlace()
     {
         ShowPlaceChosen();
-        if (_here.OpenFolder is { } folder && _albums.FirstOrDefault(a => a.FullFolder == folder) is { } album)
+        if (_here.IsMusic && _at.HasSongs)
+            OpenList(_at);
+        else if (_here.OpenFolder is { } folder && _albums.FirstOrDefault(a => a.FullFolder == folder) is { } album)
             OpenOrSelect(album);
         else
             OpenWhole(force: true);
@@ -731,7 +751,7 @@ public partial class MainWindow : Window
         var albums = await place.ReadAsync();
         while (_busy)
             await Task.Delay(100);   // a job began meanwhile: its songs stay as they are until it's done
-        if (albums is null || !_places.Contains(place))
+        if (albums is null || !_folders.Contains(place))
             return;
         if (place.Art is null && place.ArtFolder is { } art)
             place.Art = new AlbumArtCache(place.Database!, art);
@@ -760,11 +780,14 @@ public partial class MainWindow : Window
             return;
         if (_busy)
             return;
-        if (ReferenceEquals(place, _here))
-            await GoToAsync(_music);
-        _places.Remove(place);
+        bool here = ReferenceEquals(place, _here);
+        if (here)
+            Use(_music);
+        _folders.Remove(place);
         KeepFolders();
         place.Dispose();
+        if (here)
+            await GoToFilesAsync();   // another folder, if there is one
     }
 
     /// <summary>
@@ -817,6 +840,7 @@ public partial class MainWindow : Window
     {
         _music.Albums = await Task.Run(() => Album.FromSongs(library.Search(null)));
         _music.Summary = Count(_music.Albums.Sum(a => a.Songs.Count), "song");
+        CountMusic();
         foreach (string folder in _music.Rows.Where(r => !r.Value.Any(row => row.IsChanged)).Select(r => r.Key).ToList())
             _music.Rows.Remove(folder);   // made again, as they are now, when they're opened
     }
@@ -859,6 +883,7 @@ public partial class MainWindow : Window
         RecordPane.Songs.Roots = database.GetRoots();
         RecordPane.IsVisible = true;
         ShowAlbumPane();
+        ShowLeft();
         RecordPane.SetGZJamOpen(_gzjamOpen);
         ShowRecording();
         return RecordPane.ShowAsync();
@@ -1008,7 +1033,7 @@ public partial class MainWindow : Window
 
     private void ShowCover()
     {
-        string? folder = _album?.FullFolder;
+        string? folder = AlbumHere?.FullFolder;
         if (folder is not null && _newCovers.TryGetValue(folder, out var cover) && Picture(cover.Picture) is { } bitmap)
         {
             NewCover.Source = bitmap;
@@ -1034,7 +1059,7 @@ public partial class MainWindow : Window
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException or IOException)
         {
-            if (_album is { } album)
+            if (AlbumHere is { } album)
                 _newCovers.Remove(album.FullFolder);
             return null;
         }
@@ -1133,8 +1158,13 @@ public partial class MainWindow : Window
     /// <summary>Looks the album up on MusicBrainz, and takes the release chosen as changes to check.</summary>
     internal Task LookUpAsync()
     {
-        if (_album is not { } album || _busy)
+        if (_busy || _album is null && (!_listing || _selected.Count == 0))
             return Task.CompletedTask;
+        if (AlbumHere is not { } album)
+        {
+            StatusText.Text = "Look up takes one album at a time: select songs from one album's folder.";
+            return Task.CompletedTask;
+        }
         if (album.IsMixed)
         {
             // One record's names, numbers and cover make no sense for songs from many (#516).
@@ -1157,7 +1187,7 @@ public partial class MainWindow : Window
             if (choice.Cover is { } picture)
             {
                 // Where it'll go: where the album's cover is now, in its folder and its songs.
-                var songs = Songs.Select(r => r.Path).Where(p => string.Equals(Path.GetDirectoryName(p), album.FullFolder, StringComparison.Ordinal)).ToList();
+                var songs = RowsOf(album).Select(r => r.Path).ToList();
                 var cover = await Task.Run(() => AlbumCover.Plan(album.FullFolder, picture, songs));
                 if (cover.Nothing)
                     sameCover = " It has the release's cover already.";
@@ -1694,9 +1724,9 @@ public partial class MainWindow : Window
             string now = Path.GetDirectoryName(toNew ? moved[0].To : moved[^1].To)!;
             var albums = await Task.Run(() => Album.FromSongs(database.Search(null)));
             TakeWritten(database, albums, written);
-            if (_whole is not null)
+            if (_whole is not null || _listing)
             {
-                ShowAgain(albums);   // the whole collection stays open, its songs where they are now
+                ShowAgain(albums, moved);   // the same songs stay open, where they are now
                 return;
             }
             _album = null;
@@ -1905,12 +1935,14 @@ public partial class MainWindow : Window
         foreach (string folder in _rowsByFolder.Keys.ToList())
             ForgetRows(folder);
         await ReloadAlbumsAsync(database);
+        Playlists = ReadPlaylistsAsync();
     }
 
     /// <summary>
-    /// The album list read again (its problems change with a save), the open album or the whole
-    /// collection still open, and the rows of the files written (<paramref name="written"/>)
-    /// taking the songs as the library has them now.
+    /// The album list read again (its problems change with a save), what was open still open, and the
+    /// rows of the files written (<paramref name="written"/>) taking the songs as the library has
+    /// them now. A list of songs stays as it was after a save, so a song whose tags don't fit
+    /// the search any more doesn't go from under the DJ; songs that came or went are searched for again.
     /// </summary>
     private async Task ReloadAlbumsAsync(LibraryDatabase database, IReadOnlySet<string>? written = null)
     {
@@ -1918,6 +1950,9 @@ public partial class MainWindow : Window
         TakeWritten(database, albums, written);
         MatchRows(albums);
         ShowAgain(albums);
+        SongSearchBox.Forget();
+        if (_listing && written is null)
+            await (Listed = SearchAsync(keep: true));
     }
 
     /// <summary>Rows for the songs new to an album opened before, and none for those gone from it, unless changes wait on them.</summary>
@@ -1954,7 +1989,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The albums listed again, with what was open opened again.</summary>
-    private void ShowAgain(IReadOnlyList<Album> albums)
+    private void ShowAgain(IReadOnlyList<Album> albums, IReadOnlyList<(string From, string To)>? moved = null)
     {
         string? open = _album?.FullFolder;
         bool whole = _whole is not null;
@@ -1962,7 +1997,9 @@ public partial class MainWindow : Window
         _whole = null;
         _albums = albums;
         ShowAlbums();
-        if (whole)
+        if (_listing)
+            KeepList(moved);
+        else if (whole)
             OpenWhole();
         else if (open is not null && albums.FirstOrDefault(a => a.FullFolder == open) is { } again)
         {
@@ -1993,13 +2030,14 @@ public partial class MainWindow : Window
         SaveButton.IsEnabled = SaveMenu.IsEnabled = can;
         UndoButton.IsEnabled = UndoMenu.IsEnabled = !_busy && _last is not null;
         bool open = IsOpen && !_busy;
-        LookupButton.IsEnabled = LookupMenu.IsEnabled = _album is not null && !_busy;
+        LookupButton.IsEnabled = LookupMenu.IsEnabled = !_busy && (_album is not null || _listing && _selected.Count > 0);
         TagFields.IsEnabled = !_busy;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
         RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = TrimMenu.IsEnabled = CleanMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = open && _selected.Count > 0;
         if (!_here.IsMusic)
             GZJamDataMenu.IsEnabled = false;   // GZJam knows no BPM or hearts for them
+        LibraryList.IsEnabled = LibraryKey.IsEnabled = FilesKey.IsEnabled = !_busy;
         PlaceList.IsEnabled = OpenFolderButton.IsEnabled = OpenFolderMenu.IsEnabled = !_busy && _database is not null;
         AddMenu.IsVisible = !_here.IsMusic;
         DuplicatesMenu.IsEnabled = MissingMenu.IsEnabled = !_busy && _here.IsMusic && _database is not null;
@@ -2129,6 +2167,7 @@ public partial class MainWindow : Window
             case Key.O: _ = ChooseFolderAsync(); break;
             case Key.M: _ = AddToMusicAsync(); break;
             case Key.A when e.Source is not TextBox: SongGrid.SelectAll(); break;
+            case Key.F when e.KeyModifiers == KeyModifiers.Control: _ = FindAsync(); break;
             case Key.F5: _ = ReloadAsync(); break;
             default: return;
         }
@@ -2162,11 +2201,11 @@ public partial class MainWindow : Window
             }
             return;
         }
-        if (_closingAnyway || !_places.Any(p => p.HasChanges))
+        if (_closingAnyway || !Places.Any(p => p.HasChanges))
             return;
         e.Cancel = true;
         if (await Confirm.ShowAsync(this, "Changes not saved",
-                $"{Count(_places.Sum(p => p.Changed.Count), "song")} changed in GZCrate aren't saved. Close and forget them?", "Close without saving"))
+                $"{Count(Places.Sum(p => p.Changed.Count), "song")} changed in GZCrate aren't saved. Close and forget them?", "Close without saving"))
         {
             _closingAnyway = true;
             Close();
@@ -2178,7 +2217,9 @@ public partial class MainWindow : Window
         base.OnClosed(e);
         _stop?.Cancel();
         RecordPane.CloseDown();
-        foreach (var place in _places)
+        _searching?.Cancel();
+        _music.Dispose();
+        foreach (var place in _folders)
             place.Dispose();
     }
 

@@ -68,6 +68,8 @@
           <SolidColorBrush x:Key="TextControlBackground" Color="#FAFBFC" />
           <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FAFBFC" />
           <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#E1E4E9" />
+          <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#C3C9D2" />
           <SolidColorBrush x:Key="TextControlBorderBrush" Color="#C3C9D2" />
           <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#68707D" />
           <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#68707D" />
@@ -155,6 +157,8 @@
           <SolidColorBrush x:Key="TextControlBackground" Color="#15181D" />
           <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#15181D" />
           <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#15181D" />
+          <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#1E2229" />
+          <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#333945" />
           <SolidColorBrush x:Key="TextControlBorderBrush" Color="#333945" />
           <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7F8898" />
           <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#7F8898" />

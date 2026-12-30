@@ -17,11 +17,16 @@ public sealed class SongColumn : DataGridTextColumn
     /// <summary>Numbers, in GZJam's digits.</summary>
     public bool IsFigures { get; set; }
 
+    /// <summary>Against the right edge, so tempos and lengths line up.</summary>
+    public bool IsRight { get; set; }
+
     protected override Control GenerateElement(DataGridCell cell, object dataItem)
     {
         var text = base.GenerateElement(cell, dataItem);
         text.Classes.Set("quiet", IsQuiet);
         text.Classes.Set("figures", IsFigures);
+        if (IsRight)
+            text.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
         if (Field is { } field)
             text.BindClass("changed", new Binding(nameof(SongRow.ChangedFields))
             {

@@ -108,6 +108,18 @@
     <Setter Property="Opacity" Value="0.45" />
   </Style>
 
+  <!-- Two keys side by side, one of them on -->
+  <Style Selector=".pair ToggleButton">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector=".pair ToggleButton.first">
+    <Setter Property="CornerRadius" Value="4,0,0,4" />
+  </Style>
+  <Style Selector=".pair ToggleButton.last">
+    <Setter Property="CornerRadius" Value="0,4,4,0" />
+    <Setter Property="Margin" Value="-1,0,0,0" />
+  </Style>
+
   <!-- The one bright key in a window: the one that writes -->
   <Style Selector="Button.accent">
     <Setter Property="Background" Value="{DynamicResource GoBrush}" />
@@ -232,6 +244,34 @@
     <Setter Property="StrokeThickness" Value="1.9" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <Style Selector="Viewbox.icon.fold.open">
+    <Setter Property="RenderTransform" Value="rotate(90deg)" />
+  </Style>
+
+  <!-- Under the search box as it's typed in -->
+  <Style Selector="Border.suggestions">
+    <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="Border.suggestion">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+  </Style>
+  <Style Selector="Border.suggestion:not(.hint):pointerover">
+    <Setter Property="Background" Value="{DynamicResource ToolHoverBrush}" />
+  </Style>
+  <Style Selector="Border.suggestion.chosen">
+    <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+  </Style>
+  <Style Selector="Border.suggestion TextBlock.filter">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
 
   <!-- Fields: sunk into the panel -->

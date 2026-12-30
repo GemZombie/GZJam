@@ -33,6 +33,17 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
     public string? Genre => Value(SongFields.Genre);
     public string? Comment => Value(SongFields.Comment);
 
+    /// <summary>GZJam's own for the song, to find and sort by: they aren't changed here.</summary>
+    public string Heart => Track.Rating == Rating.Loved ? "♥" : "";
+    public string? Bpm => Track.Bpm?.ToString("0");
+    public string? Time => Track.Duration <= TimeSpan.Zero ? null : Track.Duration.ToString(Track.Duration.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
+
+    // Numbers sort as numbers: 2 before 10.
+    public int? TrackSort => SongFields.ParseWhole(TrackNumber);
+    public int? YearSort => SongFields.ParseWhole(Year);
+    public double? BpmSort => Track.Bpm;
+    public TimeSpan TimeSort => Track.Duration;
+
     /// <summary>Changed and not saved yet.</summary>
     public bool IsChanged => _pending.Count > 0;
 
@@ -78,6 +89,13 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
         if (now is not null)
             Track = now;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
+
+    /// <summary>The song as the library has it now, before the table shows it; a row with changes keeps what they were made to.</summary>
+    public void Take(Track now)
+    {
+        if (!IsChanged)
+            Track = now;
     }
 
     private void Changed(string field)

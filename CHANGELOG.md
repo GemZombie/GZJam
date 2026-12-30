@@ -27,6 +27,12 @@ GZCrate (#76):
   songs they'll do. In the song list only the tag you changed is colored, not the whole row, and the track,
   title, artist, album, year and genre come first. With *Touch mode* on in GZJam, GZCrate's keys
   and rows are finger-sized too, from the next time you open it.
+- **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
+  suggestions, and columns to sort by, now with hearts, BPM and length. *Albums* is the list you know, and your
+  playlists are there too, smart ones as well. Changes you haven't saved belong to the song, so they're still
+  there after another search or in its album, and one Save and one Undo do them all. Folders outside your music are
+  under *Files*.
+- Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)
 
