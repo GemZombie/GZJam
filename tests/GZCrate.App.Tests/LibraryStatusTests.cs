@@ -92,7 +92,7 @@ public sealed class LibraryStatusTests : IDisposable
         window.Show();
         Assert.Equal("No library yet", window.FindControl<TextBlock>("Headline")!.Text);
         // GZCrate's own in-between look, not GZJam's black gig screen.
-        Assert.True(window.TryFindResource("BarBrush", window.ActualThemeVariant, out var bar));
+        Assert.True(window.TryFindResource("GroundBrush", window.ActualThemeVariant, out var bar));
         Assert.Equal(bar, window.Background);
         window.Close();
     }

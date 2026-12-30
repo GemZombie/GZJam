@@ -4,70 +4,201 @@
              Name="GZCrate"
              RequestedThemeVariant="Default">
 
-  <!-- GZCrate looks like a desktop tool (a tag editor), not like GZJam's black gig screen: compact,
-       in one of two in-between looks, following Windows: soft gray (Light) or graphite (Dark), neither white nor black. -->
+  <!-- GZCrate looks like GZJam's sibling (#550): the same panels, molded keys with LEDs and sunken
+       fields, but in slate rather than the gig screen's black. It follows the computer: slate in
+       dark mode, aluminum in light mode. The colors are here; the parts are in Look/Look.axaml. -->
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="BarBrush" Color="#DCDFE3" />
-          <SolidColorBrush x:Key="ContentBrush" Color="#EAECEF" />
-          <SolidColorBrush x:Key="FieldBrush" Color="#F6F7F8" />
-          <SolidColorBrush x:Key="LineBrush" Color="#C3C7CD" />
-          <SolidColorBrush x:Key="GridLineBrush" Color="#D8DBE0" />
-          <SolidColorBrush x:Key="TextBrush" Color="#1B1D20" />
-          <SolidColorBrush x:Key="MutedBrush" Color="#4F545B" />
-          <SolidColorBrush x:Key="DimBrush" Color="#767C85" />
+          <!-- Panels lie on the ground; fields and lists are sunk into them -->
+          <SolidColorBrush x:Key="GroundBrush" Color="#C6CBD3" />
+          <SolidColorBrush x:Key="BarBrush" Color="#E1E4E9" />
+          <SolidColorBrush x:Key="ContentBrush" Color="#ECEEF1" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="LineBrush" Color="#C3C9D2" />
+          <SolidColorBrush x:Key="GridLineBrush" Color="#D8DCE2" />
+          <SolidColorBrush x:Key="TextBrush" Color="#1A1E25" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#4F5764" />
+          <SolidColorBrush x:Key="DimBrush" Color="#68707D" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#2F5F93" />
           <SolidColorBrush x:Key="ChangedBrush" Color="#A34700" />
           <SolidColorBrush x:Key="ProblemBrush" Color="#B3261E" />
           <SolidColorBrush x:Key="RecordBrush" Color="#C62828" />
-          <SolidColorBrush x:Key="IconBrush" Color="#33373D" />
-          <SolidColorBrush x:Key="SelectionBrush" Color="#BFD8F2" />
-          <SolidColorBrush x:Key="SelectionHoverBrush" Color="#B0CEEE" />
-          <SolidColorBrush x:Key="SelectionUnfocusedBrush" Color="#CBD8E6" />
-          <SolidColorBrush x:Key="ToolHoverBrush" Color="#CBCFD5" />
-          <SolidColorBrush x:Key="ToolHoverLineBrush" Color="#B5BAC2" />
-          <SolidColorBrush x:Key="ToolCheckedBrush" Color="#BFD8F2" />
-          <SolidColorBrush x:Key="ToolCheckedLineBrush" Color="#8FB4DC" />
-          <SolidColorBrush x:Key="CoverWellBrush" Color="#DFE2E6" />
-          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#BFD8F2" />
-          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#B0CEEE" />
-          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#CBD8E6" />
-          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#B0CEEE" />
-          <SolidColorBrush x:Key="TextControlBackground" Color="#F6F7F8" />
-          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#F6F7F8" />
-          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#F6F7F8" />
+          <SolidColorBrush x:Key="IconBrush" Color="#39404B" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#BDD0E6" />
+          <SolidColorBrush x:Key="SelectionHoverBrush" Color="#AFC6E1" />
+          <SolidColorBrush x:Key="SelectionUnfocusedBrush" Color="#D0D9E4" />
+          <SolidColorBrush x:Key="PlaceBrush" Color="#1A2F5F93" />
+          <SolidColorBrush x:Key="ToolHoverBrush" Color="#B9BFC9" />
+          <SolidColorBrush x:Key="CoverWellBrush" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="KeyEdgeBrush" Color="#A9B0BC" />
+          <SolidColorBrush x:Key="KeyEdgeHoverBrush" Color="#8E97A5" />
+          <SolidColorBrush x:Key="KeyPressedBrush" Color="#D0D5DC" />
+          <SolidColorBrush x:Key="GoEdgeBrush" Color="#3A4352" />
+          <SolidColorBrush x:Key="GoTextBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="LedOffBrush" Color="#A3A9B3" />
+          <SolidColorBrush x:Key="LedOnBrush" Color="#2F78C4" />
+          <SolidColorBrush x:Key="GoLedBrush" Color="#A9CBF2" />
+          <SolidColorBrush x:Key="ThumbBrush" Color="#6D7685" />
+          <!-- Molded keys, and the one bright key: the one that writes -->
+          <LinearGradientBrush x:Key="KeyBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#FCFCFD" Offset="0" />
+            <GradientStop Color="#DDE1E7" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="KeyHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#FFFFFF" Offset="0" />
+            <GradientStop Color="#E8EBEF" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GoBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#5B6678" Offset="0" />
+            <GradientStop Color="#465061" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GoHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#687488" Offset="0" />
+            <GradientStop Color="#525D70" Offset="1" />
+          </LinearGradientBrush>
+          <BoxShadows x:Key="KeyShadow">inset 0 1 0 0 #CCFFFFFF, 0 1 2 0 #22000000</BoxShadows>
+          <BoxShadows x:Key="SunkShadow">inset 0 1 2 0 #22000000</BoxShadows>
+          <!-- The stock theme's own names: tables, boxes, menus -->
+          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#BDD0E6" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#AFC6E1" />
+          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#D0D9E4" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#AFC6E1" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#C3C9D2" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#68707D" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#68707D" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#68707D" />
+          <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#A9B0BC" />
+          <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#2F5F93" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#C3C9D2" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#A9B0BC" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#ECEEF1" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#A9B0BC" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#BDD0E6" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#AFC6E1" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#E1E4E9" />
+          <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#E1E4E9" />
+          <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#A9B0BC" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#A9B0BC" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#8E97A5" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseFill" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPointerOver" Color="#FAFBFC" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseStroke" Color="#A9B0BC" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePointerOver" Color="#8E97A5" />
+          <SolidColorBrush x:Key="ToolTipBackground" Color="#E1E4E9" />
+          <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#A9B0BC" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="BarBrush" Color="#43474E" />
-          <SolidColorBrush x:Key="ContentBrush" Color="#383C42" />
-          <SolidColorBrush x:Key="FieldBrush" Color="#2E3237" />
-          <SolidColorBrush x:Key="LineBrush" Color="#5A5F68" />
-          <SolidColorBrush x:Key="GridLineBrush" Color="#474B52" />
-          <SolidColorBrush x:Key="TextBrush" Color="#ECEEF1" />
-          <SolidColorBrush x:Key="MutedBrush" Color="#B6BBC3" />
-          <SolidColorBrush x:Key="DimBrush" Color="#8F959E" />
-          <SolidColorBrush x:Key="ChangedBrush" Color="#F2AC4E" />
-          <SolidColorBrush x:Key="ProblemBrush" Color="#FF8A80" />
+          <!-- Panels lie on the ground; fields and lists are sunk into them -->
+          <SolidColorBrush x:Key="GroundBrush" Color="#1A1D23" />
+          <SolidColorBrush x:Key="BarBrush" Color="#282D37" />
+          <SolidColorBrush x:Key="ContentBrush" Color="#232730" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#15181D" />
+          <SolidColorBrush x:Key="LineBrush" Color="#333945" />
+          <SolidColorBrush x:Key="GridLineBrush" Color="#2C313B" />
+          <SolidColorBrush x:Key="TextBrush" Color="#E7EAF0" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#9BA4B4" />
+          <SolidColorBrush x:Key="DimBrush" Color="#7F8898" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#8FB2DC" />
+          <SolidColorBrush x:Key="ChangedBrush" Color="#EDB45E" />
+          <SolidColorBrush x:Key="ProblemBrush" Color="#FF8E84" />
           <SolidColorBrush x:Key="RecordBrush" Color="#F0473C" />
-          <SolidColorBrush x:Key="IconBrush" Color="#DADDE2" />
-          <SolidColorBrush x:Key="SelectionBrush" Color="#3A6188" />
-          <SolidColorBrush x:Key="SelectionHoverBrush" Color="#426C96" />
-          <SolidColorBrush x:Key="SelectionUnfocusedBrush" Color="#465362" />
-          <SolidColorBrush x:Key="ToolHoverBrush" Color="#50555D" />
-          <SolidColorBrush x:Key="ToolHoverLineBrush" Color="#636973" />
-          <SolidColorBrush x:Key="ToolCheckedBrush" Color="#3A6188" />
-          <SolidColorBrush x:Key="ToolCheckedLineBrush" Color="#5384B5" />
-          <SolidColorBrush x:Key="CoverWellBrush" Color="#30343A" />
-          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#3A6188" />
-          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#426C96" />
-          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#465362" />
-          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#426C96" />
-          <SolidColorBrush x:Key="TextControlBackground" Color="#2E3237" />
-          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#2E3237" />
-          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#2E3237" />
+          <SolidColorBrush x:Key="IconBrush" Color="#C9D0DC" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#3A4C64" />
+          <SolidColorBrush x:Key="SelectionHoverBrush" Color="#435873" />
+          <SolidColorBrush x:Key="SelectionUnfocusedBrush" Color="#323C4B" />
+          <SolidColorBrush x:Key="PlaceBrush" Color="#1F7FA3CF" />
+          <SolidColorBrush x:Key="ToolHoverBrush" Color="#2C313B" />
+          <SolidColorBrush x:Key="CoverWellBrush" Color="#15181D" />
+          <SolidColorBrush x:Key="KeyEdgeBrush" Color="#4B5362" />
+          <SolidColorBrush x:Key="KeyEdgeHoverBrush" Color="#5C6678" />
+          <SolidColorBrush x:Key="KeyPressedBrush" Color="#23272F" />
+          <SolidColorBrush x:Key="GoEdgeBrush" Color="#6F7A8E" />
+          <SolidColorBrush x:Key="GoTextBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="LedOffBrush" Color="#15171B" />
+          <SolidColorBrush x:Key="LedOnBrush" Color="#8FB2DC" />
+          <SolidColorBrush x:Key="GoLedBrush" Color="#A9CBF2" />
+          <SolidColorBrush x:Key="ThumbBrush" Color="#8C95A5" />
+          <!-- Molded keys, and the one bright key: the one that writes -->
+          <LinearGradientBrush x:Key="KeyBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#3B414E" Offset="0" />
+            <GradientStop Color="#2A2F39" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="KeyHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#454C5B" Offset="0" />
+            <GradientStop Color="#323844" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GoBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#5A6476" Offset="0" />
+            <GradientStop Color="#454D5C" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GoHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#667186" Offset="0" />
+            <GradientStop Color="#505969" Offset="1" />
+          </LinearGradientBrush>
+          <BoxShadows x:Key="KeyShadow">inset 0 1 0 0 #14FFFFFF, 0 1 2 0 #55000000</BoxShadows>
+          <BoxShadows x:Key="SunkShadow">inset 0 1 2 0 #55000000</BoxShadows>
+          <!-- The stock theme's own names: tables, boxes, menus -->
+          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#3A4C64" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#435873" />
+          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#323C4B" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#435873" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#15181D" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#15181D" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#15181D" />
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#333945" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7F8898" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#7F8898" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#7F8898" />
+          <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4B5362" />
+          <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#8FB2DC" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#15181D" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#15181D" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#15181D" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#333945" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4B5362" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#232730" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#4B5362" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#3A4C64" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#435873" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#2C313B" />
+          <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#282D37" />
+          <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#4B5362" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#15181D" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#15181D" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#4B5362" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#5C6678" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseFill" Color="#15181D" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPointerOver" Color="#15181D" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseStroke" Color="#4B5362" />
+          <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePointerOver" Color="#5C6678" />
+          <SolidColorBrush x:Key="ToolTipBackground" Color="#282D37" />
+          <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#4B5362" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Sizes: a mouse's here, a finger's in TouchSizes.cs -->
+      <x:Double x:Key="KeyHeight">30</x:Double>
+      <x:Double x:Key="SmallKeyHeight">26</x:Double>
+      <x:Double x:Key="FieldHeight">28</x:Double>
+      <x:Double x:Key="RowHeight">27</x:Double>
+      <x:Double x:Key="HeaderHeight">30</x:Double>
+
+      <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, monospace</FontFamily>
+      <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">6</CornerRadius>
+      <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+      <!-- No room kept in every header for the sorting arrow, so narrow columns' names show -->
+      <x:Double x:Key="DataGridSortIconMinWidth">0</x:Double>
       <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">1</x:Double>
       <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">1</x:Double>
       <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">1</x:Double>
@@ -76,88 +207,13 @@
   </Application.Resources>
 
   <Application.Styles>
-    <FluentTheme DensityStyle="Compact" />
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#2F5F93" />
+        <ColorPaletteResources x:Key="Dark" Accent="#5E87B8" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
-
-    <Style Selector="Window">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontSize" Value="12.5" />
-    </Style>
-    <Style Selector="TextBlock.muted">
-      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
-    </Style>
-    <Style Selector="TextBlock.dim">
-      <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
-    </Style>
-    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
-    </Style>
-    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource SelectionHoverBrush}" />
-    </Style>
-    <Style Selector="ListBoxItem:selected">
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    </Style>
-    <Style Selector="ListBox.plain">
-      <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <!-- A preview's albums, when it shows a whole collection: the folder's name on a bar, no item count -->
-    <Style Selector="DataGridRowGroupHeader">
-      <Setter Property="IsPropertyNameVisible" Value="False" />
-      <Setter Property="IsItemCountVisible" Value="True" />
-      <Setter Property="ItemCountFormat" Value="({0:N0})" />
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="24" />
-    </Style>
-
-    <!-- Toolbar buttons: flat, an icon and a word, lit on hover, as in Windows tools -->
-    <Style Selector="Button.tool, ToggleButton.tool">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Padding" Value="7,4" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="ToolTip.Placement" Value="Bottom" />
-    </Style>
-    <Style Selector="Button.tool:disabled /template/ ContentPresenter, ToggleButton.tool:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.tool:disabled, ToggleButton.tool:disabled">
-      <Setter Property="Opacity" Value="0.4" />
-    </Style>
-    <Style Selector="Button.tool:pointerover /template/ ContentPresenter, ToggleButton.tool:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ToolHoverBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ToolHoverLineBrush}" />
-    </Style>
-    <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ToolCheckedBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ToolCheckedLineBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    </Style>
-    <Style Selector="Button.tool StackPanel, ToggleButton.tool StackPanel">
-      <Setter Property="Orientation" Value="Horizontal" />
-      <Setter Property="Spacing" Value="6" />
-    </Style>
-    <!-- Icons: drawn on a 24-unit square, shown at 16 -->
-    <Style Selector="Viewbox.icon">
-      <Setter Property="Width" Value="16" />
-      <Setter Property="Height" Value="16" />
-    </Style>
-    <Style Selector="Viewbox.icon > Path">
-      <Setter Property="Width" Value="24" />
-      <Setter Property="Height" Value="24" />
-      <Setter Property="Stroke" Value="{DynamicResource IconBrush}" />
-      <Setter Property="StrokeThickness" Value="1.9" />
-      <Setter Property="StrokeLineCap" Value="Round" />
-      <Setter Property="StrokeJoin" Value="Round" />
-    </Style>
+    <StyleInclude Source="avares://GZCrate/Look/Look.axaml" />
   </Application.Styles>
 </Application>

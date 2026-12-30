@@ -269,6 +269,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   Organize music or from the queue, with no empty folder left behind, and Undo
 - [Grouping and Comments from iTunes or Music](https://github.com/GemZombie/GZJam/issues/488), for songs
   whose files don't have them, shown, sorted and searched like the files' own
+- [A new look for GZCrate](https://github.com/GemZombie/GZJam/issues/550), as GZJam's sibling: its panels and keys in slate or
+  aluminum, following your computer, and covers in the album list
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
@@ -292,7 +294,6 @@ Still to come, in GZCrate:
   has keeps its hearts, cues and playlists
 - [Tags saved into the files, or in GZJam's library only](https://github.com/GemZombie/GZJam/issues/548), as you choose
 - [Songs GZJam doesn't have saved while it's open](https://github.com/GemZombie/GZJam/issues/549), beside ones it has, which wait until it's closed
-- [A nicer look](https://github.com/GemZombie/GZJam/issues/550)
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)
 
 **After that, 2.1:**

@@ -4,7 +4,7 @@
              x:Class="GZCrate.App.RecordView">
   <!-- Recording (#523): what to record and how loud it is, then the recording split into songs, then their names and files as a CD's -->
   <DockPanel>
-    <Border DockPanel.Dock="Top" Classes="record-bar">
+    <Border x:Name="TopBar" DockPanel.Dock="Top" Classes="panel" Padding="12,10" Margin="0,0,0,8">
       <StackPanel Spacing="6">
         <Grid ColumnDefinitions="2*,3*,Auto,Auto">
           <ComboBox x:Name="SourceBox" HorizontalAlignment="Stretch" MaxWidth="380" MinHeight="34" PlaceholderText="Choose what to record"
@@ -19,7 +19,7 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
           <app:LevelMeter x:Name="Meter" Grid.Column="1" Height="23" Margin="14,0" VerticalAlignment="Center" />
-          <TextBlock x:Name="TimeText" Grid.Column="2" FontSize="20" FontFeatures="+tnum" VerticalAlignment="Center" MinWidth="72" TextAlignment="Right" Margin="0,0,14,0" />
+          <TextBlock x:Name="TimeText" Grid.Column="2" Classes="figures" FontSize="20" VerticalAlignment="Center" MinWidth="72" TextAlignment="Right" Margin="0,0,14,0" />
           <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
             <Button x:Name="NewButton" Content="New recording" MinHeight="34" VerticalContentAlignment="Center" IsVisible="False" ToolTip.Tip="Let this recording go, and start another" />
             <Button x:Name="RecordButton" MinWidth="104" MinHeight="34" HorizontalContentAlignment="Center" ToolTip.Tip="Record, or stop">
@@ -28,7 +28,7 @@
                   <Ellipse x:Name="RecordDot" Fill="{DynamicResource RecordBrush}" />
                   <Rectangle x:Name="StopSquare" Fill="{DynamicResource TextBrush}" IsVisible="False" />
                 </Panel>
-                <TextBlock x:Name="RecordText" Text="Record" VerticalAlignment="Center" />
+                <TextBlock x:Name="RecordText" Text="RECORD" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -38,11 +38,11 @@
     </Border>
 
     <!-- All of the recording, and a few seconds of it -->
-    <Border x:Name="Waves" DockPanel.Dock="Top" Classes="record-waves" IsVisible="False">
+    <Border x:Name="Waves" DockPanel.Dock="Top" Classes="panel" Padding="12,10" Margin="0,0,0,8" IsVisible="False">
       <StackPanel Spacing="6">
         <app:SplitWave x:Name="Whole" Height="76" />
         <app:SplitWave x:Name="Close" Height="76" HasEdges="True" />
-        <WrapPanel x:Name="SplitTools" ItemSpacing="6" LineSpacing="4">
+        <WrapPanel x:Name="SplitTools" Classes="small-keys" ItemSpacing="6" LineSpacing="4">
           <Button x:Name="PlayButton" Content="Play" MinWidth="64" HorizontalContentAlignment="Center" ToolTip.Tip="Play from the line, or stop (Space)" />
           <Button x:Name="SplitButton" Content="Split here" ToolTip.Tip="A new song starts at the line" />
           <Button x:Name="JoinButton" Content="Remove split" ToolTip.Tip="Join the songs on both sides of the split chosen (Delete)" />
@@ -52,7 +52,7 @@
           <TextBlock x:Name="PlaceText" Classes="muted" VerticalAlignment="Center" Margin="6,0,0,0" />
         </WrapPanel>
         <!-- The song chosen: its own start and end (#526) -->
-        <WrapPanel x:Name="SongTools" ItemSpacing="6" LineSpacing="4">
+        <WrapPanel x:Name="SongTools" Classes="small-keys" ItemSpacing="6" LineSpacing="4">
           <TextBlock x:Name="SongText" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="58" />
           <Button x:Name="StartButton" Content="Play start" ToolTip.Tip="Hear how this song starts, as it will be saved" />
           <Button x:Name="EndButton" Content="Play end" ToolTip.Tip="Hear how this song ends, as it will be saved" />
@@ -77,13 +77,4 @@
       <app:CdView x:Name="SongsPane" IsVisible="False" />
     </Panel>
   </DockPanel>
-
-  <UserControl.Styles>
-    <Style Selector="Border.record-bar, Border.record-waves">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="Padding" Value="12,8" />
-    </Style>
-  </UserControl.Styles>
 </UserControl>

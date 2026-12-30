@@ -31,7 +31,7 @@ public partial class NamesToTagsWindow : Window
             presets.Add(Preset(preset));
         TagButtons.ItemsSource = TagsFromNames.Tags.Select(t =>
         {
-            var button = new Button { Content = t.Label, Margin = new Avalonia.Thickness(0, 0, 4, 0), Padding = new Avalonia.Thickness(8, 2) };
+            var button = new Button { Content = t.Label, Classes = { "word" }, Margin = new Avalonia.Thickness(0, 0, 5, 4) };
             ToolTip.SetTip(button, t.Tag == "%skip%" ? "Put %skip% in the pattern: anything there is passed over" : $"Put {t.Tag} in the pattern");
             button.Click += (_, _) => Insert(t.Tag);
             return button;

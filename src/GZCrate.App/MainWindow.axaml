@@ -1,6 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="using:GZCrate.App"
+        xmlns:lib="using:GZJam.Library"
+        xmlns:look="using:GZCrate.App.Look"
         xmlns:c="https://github.com/GemZombie/GZJam"
         x:Class="GZCrate.App.MainWindow"
         Title="GZCrate"
@@ -10,7 +12,7 @@
 
   <DockPanel>
     <!-- ───────────── Menu ───────────── -->
-    <Menu x:Name="MainMenu" DockPanel.Dock="Top" Classes="crate">
+    <Menu x:Name="MainMenu" DockPanel.Dock="Top" Margin="4,2,4,0">
       <MenuItem Header="_File">
         <MenuItem x:Name="SaveMenu" Header="_Save" InputGesture="Ctrl+S" />
         <MenuItem x:Name="RevertMenu" Header="_Revert changes not saved" />
@@ -63,60 +65,58 @@
     </Menu>
 
     <!-- ───────────── Toolbar ───────────── -->
-    <Border DockPanel.Dock="Top" Classes="toolbar">
-      <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="10,4,10,8">
+      <DockPanel x:Name="Toolbar">
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button x:Name="SaveButton" Classes="tool" ToolTip.Tip="Write the changes into the files (Ctrl+S)">
-            <StackPanel><Viewbox Classes="icon"><Path Data="M5 3.5H15.5L20.5 8.5V19A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5Z M7.5 3.5V8.5H14.5V3.5 M7 20.5V14H17V20.5" /></Viewbox><TextBlock Text="Save" /></StackPanel>
+          <Button x:Name="SaveButton" Classes="accent" AutomationProperties.Name="Save" ToolTip.Tip="Write the changes into the files (Ctrl+S)">
+            <StackPanel><Border Classes="led" /><TextBlock x:Name="SaveText" Text="SAVE" /></StackPanel>
           </Button>
-          <Button x:Name="UndoButton" Classes="tool" ToolTip.Tip="Put the files back as they were before the last save (Ctrl+Z)">
-            <StackPanel><Viewbox Classes="icon"><Path Data="M8.5 13.5L3.5 8.5L8.5 3.5 M3.5 8.5H14.5A5.5 5.5 0 0 1 14.5 19.5H10" /></Viewbox><TextBlock Text="Undo" /></StackPanel>
-          </Button>
-          <Border Classes="toolbar-gap" />
-          <Button x:Name="LookupButton" Classes="tool" ToolTip.Tip="Find the album on MusicBrainz, and take its names, year, track numbers and cover (Ctrl+L)">
+          <Button x:Name="UndoButton" Content="Undo" Margin="4,0,0,0" ToolTip.Tip="Put the files back as they were before the last save (Ctrl+Z)" />
+          <Border Width="1" Margin="8,4" Background="{DynamicResource KeyEdgeBrush}" />
+          <Button x:Name="LookupButton" Classes="tool" AutomationProperties.Name="Look up" ToolTip.Tip="Find the album on MusicBrainz, and take its names, year, track numbers and cover (Ctrl+L)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M10.5 3.5A7 7 0 1 1 10.5 17.5A7 7 0 1 1 10.5 3.5Z M15.5 15.5L20.5 20.5" /></Viewbox><TextBlock Text="Look up" /></StackPanel>
           </Button>
-          <Button x:Name="NumberButton" Classes="tool" ToolTip.Tip="Number the selected songs 1, 2, 3… in the table's order">
+          <Button x:Name="NumberButton" Classes="tool" AutomationProperties.Name="Number tracks" ToolTip.Tip="Number the selected songs 1, 2, 3… in the table's order">
             <StackPanel><Viewbox Classes="icon"><Path Data="M4 4.5L5.5 3.5V9.5 M4 9.5H7 M4 14.5A1.5 1.5 0 0 1 7 14.5C7 16 4 17.5 4 20.5H7.5 M11 6.5H20.5 M11 12H20.5 M11 17.5H20.5" /></Viewbox><TextBlock Text="Number tracks" /></StackPanel>
           </Button>
-          <Button x:Name="RenameButton" Classes="tool" ToolTip.Tip="Rename the selected songs' files from their tags, with a pattern like %track% - %title% (Ctrl+R)">
+          <Button x:Name="RenameButton" Classes="tool" AutomationProperties.Name="Rename files" ToolTip.Tip="Rename the selected songs' files from their tags, with a pattern like %track% - %title% (Ctrl+R)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M4 20H8L19 9A2.8 2.8 0 0 0 15 5L4 16Z M13.5 6.5L17.5 10.5" /></Viewbox><TextBlock Text="Rename files" /></StackPanel>
           </Button>
-          <Button x:Name="RecipesButton" Classes="tool" ToolTip.Tip="Run a recipe on the selected songs: tools and their choices, saved by name and done in one go">
+          <Button x:Name="RecipesButton" Classes="tool" AutomationProperties.Name="Recipes" ToolTip.Tip="Run a recipe on the selected songs: tools and their choices, saved by name and done in one go">
             <StackPanel><Viewbox Classes="icon"><Path Data="M3.5 6.5L5 8L7.5 5 M3.5 12.5L5 14L7.5 11 M3.5 18.5L5 20L7.5 17 M10.5 6.5H20.5 M10.5 12.5H20.5 M10.5 18.5H20.5" /></Viewbox><TextBlock Text="Recipes" /></StackPanel>
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedLeft" />
             </Button.Flyout>
           </Button>
-          <Border Classes="toolbar-gap" />
-          <Button x:Name="RipButton" Classes="tool" ToolTip.Tip="Save the songs on the CD in the drive into your music, named and tagged (Ctrl+D)">
+          <Border Width="1" Margin="8,4" Background="{DynamicResource KeyEdgeBrush}" />
+          <Button x:Name="RipButton" Classes="tool" AutomationProperties.Name="Rip CD" ToolTip.Tip="Save the songs on the CD in the drive into your music, named and tagged (Ctrl+D)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 9.5A2.5 2.5 0 1 1 12 14.5A2.5 2.5 0 1 1 12 9.5Z" /></Viewbox><TextBlock Text="Rip CD" /></StackPanel>
           </Button>
-          <Button x:Name="RecordButton" Classes="tool" ToolTip.Tip="Record a turntable, a cassette deck or what this computer plays, split into songs (Ctrl+E)">
+          <Button x:Name="RecordButton" Classes="tool" AutomationProperties.Name="Record" ToolTip.Tip="Record a turntable, a cassette deck or what this computer plays, split into songs (Ctrl+E)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 8.5A3.5 3.5 0 1 1 12 15.5A3.5 3.5 0 1 1 12 8.5Z" Fill="{DynamicResource RecordBrush}" /></Viewbox><TextBlock Text="Record" /></StackPanel>
           </Button>
-          <Button x:Name="ReloadButton" Classes="tool" ToolTip.Tip="Read the library again (F5)">
+          <Button x:Name="ReloadButton" Classes="tool" AutomationProperties.Name="Refresh" ToolTip.Tip="Read the library again (F5)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M20 12A8 8 0 1 1 17.5 6.2 M18 2.5V6.5H14" /></Viewbox><TextBlock Text="Refresh" /></StackPanel>
           </Button>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" DockPanel.Dock="Right">
-          <ToggleButton x:Name="OnlyToFix" Classes="tool" ToolTip.Tip="Only albums whose tags need fixing">
-            <StackPanel><Viewbox Classes="icon"><Path Data="M3.5 4.5H20.5L14 12.5V19L10 20.5V12.5Z" /></Viewbox><TextBlock Text="Only to fix" /></StackPanel>
+          <ToggleButton x:Name="OnlyToFix" AutomationProperties.Name="Only to fix" ToolTip.Tip="Only albums whose tags need fixing">
+            <StackPanel><Border Classes="led" /><TextBlock Text="ONLY TO FIX" /></StackPanel>
           </ToggleButton>
-          <TextBox x:Name="AlbumFilter" Width="220" PlaceholderText="Filter albums" VerticalAlignment="Center" />
+          <TextBox x:Name="AlbumFilter" Width="200" MinHeight="{DynamicResource KeyHeight}" PlaceholderText="Filter albums" VerticalAlignment="Center" />
         </StackPanel>
       </DockPanel>
     </Border>
 
     <!-- ───────────── Status bar ───────────── -->
-    <Border DockPanel.Dock="Bottom" Classes="statusbar">
+    <Border DockPanel.Dock="Bottom" Padding="12,5">
       <DockPanel>
         <TextBlock x:Name="GZJamState" DockPanel.Dock="Right" Classes="muted" Margin="16,0,0,0" VerticalAlignment="Center" />
-        <Button x:Name="StopButton" DockPanel.Dock="Right" Classes="stop" Content="Stop" IsVisible="False" Margin="12,0,0,0"
+        <Button x:Name="StopButton" DockPanel.Dock="Right" Content="Stop" MinHeight="22" VerticalAlignment="Center" IsVisible="False" Margin="12,0,0,0"
                 ToolTip.Tip="Stop after the file it's on. The files done stay done, and Undo puts them back." />
         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" Margin="0,0,16,0">
-          <Ellipse x:Name="PendingDot" Width="7" Height="7" Fill="{DynamicResource ChangedBrush}" IsVisible="False" VerticalAlignment="Center" />
           <TextBlock x:Name="SummaryText" Classes="muted" />
+          <TextBlock x:Name="PendingText" Margin="6,0,0,0" Classes="changed" FontWeight="SemiBold" IsVisible="False" />
         </StackPanel>
         <TextBlock x:Name="StatusText" Classes="muted" TextTrimming="CharacterEllipsis" />
       </DockPanel>
@@ -129,73 +129,74 @@
         <TextBlock x:Name="Detail" Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
 
-      <Grid x:Name="Editor" IsVisible="False" ColumnDefinitions="280,Auto,300,Auto,*">
+      <Grid x:Name="Editor" IsVisible="False" ColumnDefinitions="292,Auto,292,Auto,*" Margin="10,0">
         <!-- ───────────── Albums ───────────── -->
-        <DockPanel Classes="pane">
+        <Border Classes="panel">
+        <DockPanel>
           <!-- Where the albums are: the library, and folders opened beside it (#515) -->
-          <ListBox x:Name="PlaceList" DockPanel.Dock="Top" Classes="albums" MaxHeight="172" AutomationProperties.Name="Places">
+          <ListBox x:Name="PlaceList" DockPanel.Dock="Top" Classes="places" MaxHeight="172" AutomationProperties.Name="Places">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="app:SongPlace">
                 <DockPanel Margin="0,1" Background="Transparent" ToolTip.Tip="{Binding Tip}">
                   <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center">
-                    <Viewbox Classes="icon" IsVisible="{Binding IsMusic}"><Path Data="M9 17.5V5.5L19.5 3.5V15.5 M6.5 15A2.5 2.5 0 1 1 6.5 20A2.5 2.5 0 1 1 6.5 15Z M17 13A2.5 2.5 0 1 1 17 18A2.5 2.5 0 1 1 17 13Z" /></Viewbox>
-                    <Viewbox Classes="icon" IsVisible="{Binding !IsMusic}"><Path Data="M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z" /></Viewbox>
+                    <Viewbox Classes="icon place" IsVisible="{Binding IsMusic}"><Path Data="M9 17.5V5.5L19.5 3.5V15.5 M6.5 15A2.5 2.5 0 1 1 6.5 20A2.5 2.5 0 1 1 6.5 15Z M17 13A2.5 2.5 0 1 1 17 18A2.5 2.5 0 1 1 17 13Z" /></Viewbox>
+                    <Viewbox Classes="icon place" IsVisible="{Binding !IsMusic}"><Path Data="M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z" /></Viewbox>
                   </Panel>
-                  <Button DockPanel.Dock="Right" Classes="tool" IsVisible="{Binding !IsMusic}" Padding="6" VerticalAlignment="Center"
+                  <Button DockPanel.Dock="Right" Classes="tool" IsVisible="{Binding !IsMusic}" Padding="8" MinHeight="26" VerticalAlignment="Center"
                           ToolTip.Tip="Take this folder off the list. Its files stay as they are." AutomationProperties.Name="Close this folder">
                     <Path Data="M0 0L8 8 M8 0L0 8" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.4" Width="8" Height="8" />
                   </Button>
                   <StackPanel Spacing="1">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Summary}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="name" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </DockPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <Button x:Name="OpenFolderButton" DockPanel.Dock="Top" Classes="tool" Content="Open a folder…" Margin="4,2" HorizontalAlignment="Left"
+          <Button x:Name="OpenFolderButton" DockPanel.Dock="Top" Classes="tool" Content="Open a folder…" Margin="4,2,4,4" HorizontalAlignment="Left"
                   ToolTip.Tip="Tidy songs that aren't in your music yet: a download, or a USB stick (Ctrl+O). Or drag a folder here." />
-          <Border DockPanel.Dock="Top" Classes="pane-header places">
+          <Border DockPanel.Dock="Top" Classes="pane-header" BorderThickness="0,1">
             <DockPanel>
-              <TextBlock x:Name="AlbumCount" DockPanel.Dock="Right" Classes="muted" />
-              <TextBlock Text="Albums" Classes="pane-title" />
+              <TextBlock x:Name="AlbumCount" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" />
+              <TextBlock Text="ALBUMS" Classes="caps" />
             </DockPanel>
           </Border>
           <!-- The CD in a drive (#41), only while one's in: never opens by itself -->
-          <ListBox x:Name="CdList" DockPanel.Dock="Top" Classes="albums whole" IsVisible="False">
+          <ListBox x:Name="CdList" DockPanel.Dock="Top" Classes="albums" IsVisible="False">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="app:CdAlbum">
                 <DockPanel Margin="0,1">
                   <Viewbox Classes="icon" Margin="0,0,8,0" VerticalAlignment="Center"><Path Data="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 9.5A2.5 2.5 0 1 1 12 14.5A2.5 2.5 0 1 1 12 9.5Z" /></Viewbox>
                   <StackPanel Spacing="1">
                     <TextBlock Text="{Binding ListName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding ListSummary}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ListSummary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </DockPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
           <!-- A recording (#523): being made, or not saved yet -->
-          <ListBox x:Name="RecordList" DockPanel.Dock="Top" Classes="albums whole" IsVisible="False">
+          <ListBox x:Name="RecordList" DockPanel.Dock="Top" Classes="albums" IsVisible="False">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="app:RecordingItem">
                 <DockPanel Margin="0,1">
                   <Viewbox Classes="icon" Margin="0,0,8,0" VerticalAlignment="Center"><Path Data="M12 5A7 7 0 1 1 12 19A7 7 0 1 1 12 5Z" Fill="{DynamicResource RecordBrush}" Stroke="Transparent" /></Viewbox>
                   <StackPanel Spacing="1">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Summary}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </DockPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
           <!-- Every album listed at once: what the tools work on when no single album is open (#76) -->
-          <ListBox x:Name="WholeList" DockPanel.Dock="Top" Classes="albums whole">
+          <ListBox x:Name="WholeList" DockPanel.Dock="Top" Classes="albums">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="app:WholeCollection">
                 <StackPanel Spacing="1" Margin="0,1">
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Text="{Binding Summary}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -203,17 +204,22 @@
           <ListBox x:Name="AlbumList" Classes="albums">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="app:Album">
-                <StackPanel Spacing="1" Margin="0,1">
-                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Text="{Binding Summary}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                <DockPanel>
+                <c:AlbumArt DockPanel.Dock="Left" Width="38" Height="38" Margin="0,0,10,0" VerticalAlignment="Center" CornerRadius="3" SongPath="{Binding FirstSong}"
+                            Accent="{DynamicResource DimBrush}" Well="{DynamicResource CoverWellBrush}" Edge="{DynamicResource LineBrush}" />
+                <StackPanel Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                   <TextBlock IsVisible="{Binding HasNote}" FontSize="11" TextTrimming="CharacterEllipsis">
-                    <Run Text="{Binding ProblemText}" Foreground="{DynamicResource ChangedBrush}" /><Run Text="{Binding NoteText}" Foreground="{DynamicResource DimBrush}" />
+                    <Run Text="{Binding ProblemText}" Foreground="{DynamicResource ProblemBrush}" /><Run Text="{Binding NoteText}" Foreground="{DynamicResource MutedBrush}" />
                   </TextBlock>
                 </StackPanel>
+                </DockPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
         </DockPanel>
+        </Border>
         <GridSplitter Grid.Column="1" Classes="pane-split" />
 
         <!-- The CD's names and songs, in place of the tag panel and the table while it's open (#41) -->
@@ -223,47 +229,56 @@
         <app:RecordView x:Name="RecordPane" Grid.Column="2" Grid.ColumnSpan="3" IsVisible="False" />
 
         <!-- ───────────── Tag panel: the selected songs' tags ───────────── -->
-        <DockPanel x:Name="TagPane" Grid.Column="2" Classes="pane">
+        <Border x:Name="TagPane" Grid.Column="2" Classes="panel">
+        <DockPanel>
           <Border DockPanel.Dock="Top" Classes="pane-header">
-            <TextBlock x:Name="TagsHeader" Classes="pane-title" Text="Tags" />
+            <TextBlock x:Name="TagsHeader" Classes="caps" Text="TAGS" />
           </Border>
           <ScrollViewer>
-            <StackPanel Margin="12,8,12,12" Spacing="2">
+            <StackPanel Margin="12,10,12,8" Spacing="12">
+              <Grid ColumnDefinitions="Auto,*">
+                <Panel Width="104" Height="104">
+                  <c:AlbumArt x:Name="Cover" CornerRadius="4" Accent="{DynamicResource DimBrush}" Well="{DynamicResource CoverWellBrush}" Edge="{DynamicResource LineBrush}" />
+                  <Image x:Name="NewCover" Stretch="UniformToFill" IsVisible="False" />
+                </Panel>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Bottom">
+                  <TextBlock Classes="field-label" Text="Cover" />
+                  <TextBlock x:Name="CoverText" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
               <ItemsControl x:Name="TagFields">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><look:FieldPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="app:TagField">
-                    <StackPanel Spacing="2" Margin="0,0,0,6">
+                    <StackPanel Spacing="3" Margin="0,0,0,8">
                       <TextBlock Text="{Binding Label}" Classes="field-label" Classes.changed="{Binding IsChanged}" />
-                      <TextBox Text="{Binding Text}" Classes="field" Classes.keep="{Binding IsKeep}" IsEnabled="{Binding IsEnabled}" />
+                      <TextBox Text="{Binding Text}" Classes.keep="{Binding IsKeep}" IsEnabled="{Binding IsEnabled}" />
                       <TextBlock Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}"
                                  Foreground="{DynamicResource ProblemBrush}" FontSize="11" TextWrapping="Wrap" />
                     </StackPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-
-              <TextBlock Classes="field-label" Text="Cover" Margin="0,6,0,2" />
-              <Panel Width="220" Height="220" HorizontalAlignment="Left">
-                <c:AlbumArt x:Name="Cover" CornerRadius="2" Accent="{DynamicResource DimBrush}" Well="{DynamicResource CoverWellBrush}" Edge="{DynamicResource LineBrush}" />
-                <Image x:Name="NewCover" Stretch="UniformToFill" IsVisible="False" />
-              </Panel>
-              <TextBlock x:Name="CoverText" Classes="dim" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
             </StackPanel>
           </ScrollViewer>
         </DockPanel>
+        </Border>
         <GridSplitter x:Name="TagSplit" Grid.Column="3" Classes="pane-split" />
 
         <!-- ───────────── Songs ───────────── -->
-        <DockPanel Grid.Column="4">
+        <Border x:Name="SongPane" Grid.Column="4" Classes="panel">
+        <DockPanel>
         <!-- A folder's songs aren't in the music yet (#515) -->
-        <Border x:Name="AddBar" DockPanel.Dock="Top" Classes="pane-header" IsVisible="False">
+        <Border x:Name="AddBar" DockPanel.Dock="Top" Classes="pane-header" Padding="12,5,6,5" IsVisible="False">
           <DockPanel>
             <Button x:Name="AddButton" DockPanel.Dock="Right" Classes="accent" Content="Add to my music…" Margin="12,0,0,0"
                     ToolTip.Tip="Move or copy the selected songs into your music folders, every new place shown first (Ctrl+M)" />
             <TextBlock x:Name="AddText" Classes="muted" VerticalAlignment="Center" TextTrimming="PrefixCharacterEllipsis" />
           </DockPanel>
         </Border>
-        <DataGrid x:Name="SongGrid" Classes="songs" SelectionMode="Extended" x:DataType="app:SongRow"
+        <DataGrid x:Name="SongGrid" Classes="in-panel" SelectionMode="Extended" x:DataType="app:SongRow"
                   IsReadOnly="True" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True">
           <DataGrid.Columns>
             <DataGridTemplateColumn Header="" Width="22" CanUserSort="False" CanUserResize="False">
@@ -274,128 +289,21 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="File name" Binding="{Binding FileName}" Width="230" />
-            <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="200" />
-            <DataGridTextColumn Header="Artist" Binding="{Binding Artist}" Width="160" />
-            <DataGridTextColumn Header="Album" Binding="{Binding Album}" Width="170" />
-            <DataGridTextColumn Header="Album artist" Binding="{Binding AlbumArtist}" Width="130" />
-            <DataGridTextColumn Header="Track" Binding="{Binding TrackNumber}" Width="56" />
-            <DataGridTextColumn Header="Year" Binding="{Binding Year}" Width="56" />
-            <DataGridTextColumn Header="Genre" Binding="{Binding Genre}" Width="100" />
-            <DataGridTextColumn Header="Comment" Binding="{Binding Comment}" Width="140" />
-            <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="300" />
+            <look:SongColumn Header="#" Field="{x:Static lib:SongFields.Track}" IsQuiet="True" IsFigures="True" Binding="{Binding TrackNumber}" Width="46" />
+            <look:SongColumn Header="Title" Field="{x:Static lib:SongFields.Title}" Binding="{Binding Title}" Width="200" />
+            <look:SongColumn Header="Artist" Field="{x:Static lib:SongFields.Artist}" IsQuiet="True" Binding="{Binding Artist}" Width="140" />
+            <look:SongColumn Header="Album" Field="{x:Static lib:SongFields.Album}" IsQuiet="True" Binding="{Binding Album}" Width="150" />
+            <look:SongColumn Header="Year" Field="{x:Static lib:SongFields.Year}" IsQuiet="True" IsFigures="True" Binding="{Binding Year}" Width="54" />
+            <look:SongColumn Header="Genre" Field="{x:Static lib:SongFields.Genre}" IsQuiet="True" Binding="{Binding Genre}" Width="90" />
+            <look:SongColumn Header="File name" IsQuiet="True" Binding="{Binding FileName}" Width="230" />
+            <look:SongColumn Header="Album artist" Field="{x:Static lib:SongFields.AlbumArtist}" IsQuiet="True" Binding="{Binding AlbumArtist}" Width="130" />
+            <look:SongColumn Header="Comment" Field="{x:Static lib:SongFields.Comment}" IsQuiet="True" Binding="{Binding Comment}" Width="140" />
+            <look:SongColumn Header="Folder" IsQuiet="True" Binding="{Binding Folder}" Width="300" />
           </DataGrid.Columns>
         </DataGrid>
         </DockPanel>
+        </Border>
       </Grid>
     </Panel>
   </DockPanel>
-
-  <Window.Styles>
-    <Style Selector="Menu.crate">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Padding" Value="2,0" />
-    </Style>
-    <Style Selector="Border.toolbar">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="Padding" Value="6,3" />
-    </Style>
-    <Style Selector="Border.toolbar-gap">
-      <Setter Property="Width" Value="1" />
-      <Setter Property="Margin" Value="5,4" />
-      <Setter Property="Background" Value="{DynamicResource LineBrush}" />
-    </Style>
-    <Style Selector="Border.statusbar">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
-      <Setter Property="Padding" Value="8,3" />
-    </Style>
-    <Style Selector="Border.statusbar TextBlock">
-      <Setter Property="FontSize" Value="12" />
-    </Style>
-    <Style Selector="DockPanel.pane">
-      <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
-    </Style>
-    <Style Selector="Border.pane-header">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="Padding" Value="8,5" />
-    </Style>
-    <Style Selector="Border.places">
-      <Setter Property="BorderThickness" Value="0,1" />
-    </Style>
-    <Style Selector="TextBlock.pane-title">
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="GridSplitter.pane-split">
-      <Setter Property="Width" Value="5" />
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="1,0" />
-      <Setter Property="ResizeDirection" Value="Columns" />
-    </Style>
-    <Style Selector="ListBox.albums">
-      <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
-    </Style>
-    <Style Selector="ListBox.albums ListBoxItem">
-      <Setter Property="Padding" Value="8,4" />
-    </Style>
-    <Style Selector="ListBox.whole">
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="0,0,0,1" />
-    </Style>
-    <Style Selector="Button.stop">
-      <Setter Property="Padding" Value="12,1" />
-      <Setter Property="MinHeight" Value="0" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style Selector="TextBlock.field-label">
-      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
-    </Style>
-    <Style Selector="TextBlock.field-label.changed">
-      <Setter Property="Foreground" Value="{DynamicResource ChangedBrush}" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBox.field.keep">
-      <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
-      <Setter Property="FontStyle" Value="Italic" />
-    </Style>
-    <Style Selector="DataGrid.songs">
-      <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
-      <Setter Property="RowBackground" Value="Transparent" />
-      <Setter Property="GridLinesVisibility" Value="All" />
-      <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource GridLineBrush}" />
-      <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource GridLineBrush}" />
-      <Setter Property="HeadersVisibility" Value="Column" />
-      <Setter Property="RowHeight" Value="22" />
-      <Setter Property="FontSize" Value="12.5" />
-    </Style>
-    <Style Selector="DataGrid.songs DataGridColumnHeader">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Padding" Value="6,0" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="SeparatorBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="AreSeparatorsVisible" Value="True" />
-    </Style>
-    <Style Selector="DataGrid.songs DataGridCell">
-      <Setter Property="Padding" Value="6,0" />
-      <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="MinHeight" Value="22" />
-    </Style>
-    <Style Selector="DataGrid.songs DataGridCell TextBlock">
-      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-      <Setter Property="Margin" Value="0" />
-    </Style>
-    <!-- A row with changes not saved: its text in the changed color, as the tag panel's labels -->
-    <Style Selector="DataGrid.songs DataGridRow" x:DataType="app:SongRow">
-      <Setter Property="Foreground" Value="{Binding IsChanged, Converter={x:Static app:Converters.ChangedBrush}}" />
-    </Style>
-  </Window.Styles>
 </Window>

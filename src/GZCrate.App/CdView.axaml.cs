@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
@@ -143,6 +144,15 @@ public partial class CdView : UserControl
     private bool IsRecording => _album?.IsRecording == true;
 
     /// <summary>What's said of a CD, and what of a recording, which has no disc to look up or give back.</summary>
+    /// <summary>A low window: where the songs go takes less room, so the songs have more.</summary>
+    internal void SetLow(bool low)
+    {
+        RipBar.Padding = new Thickness(12, low ? 4 : 10);
+        RipRows.Spacing = low ? 3 : 6;
+        FormatBox.MinWidth = low ? 180 : 220;
+        Choices.RowDefinitions[1].Height = Choices.RowDefinitions[3].Height = new GridLength(low ? 3 : 6);
+    }
+
     private void ShowKind(bool recording)
     {
         KindText.Text = recording ? "Album" : "Audio CD";

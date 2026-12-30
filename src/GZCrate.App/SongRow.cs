@@ -5,7 +5,7 @@ namespace GZCrate.App;
 
 /// <summary>
 /// One song in GZCrate's table: its tags as the library has them, with any changes not saved yet
-/// over them (shown in the problem color until Save writes them into the file).
+/// over them (shown in the changed color until Save writes them into the file).
 /// </summary>
 internal sealed class SongRow(Track track) : INotifyPropertyChanged
 {
@@ -38,6 +38,9 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
 
     /// <summary>The changes not saved yet: field and new value (null takes the tag off).</summary>
     public IReadOnlyDictionary<string, string?> Pending => _pending;
+
+    /// <summary>The fields changed, as "Album|Genre": the table colors those alone.</summary>
+    public string ChangedFields => string.Join('|', _pending.Keys);
 
     /// <summary>A field as it'll be: the change if there is one, else the library's.</summary>
     public string? Value(string field) =>
@@ -92,6 +95,7 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
         };
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChanged)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ChangedFields)));
     }
 
     private static string? Normal(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

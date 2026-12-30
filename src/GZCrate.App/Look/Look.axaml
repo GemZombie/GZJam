@@ -1,0 +1,376 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:look="using:GZCrate.App.Look">
+  <!-- GZCrate's parts (#550): GZJam's, in slate or aluminum. The stock controls themselves are
+       styled, so every window gets the look without asking for it. Colors are in App.axaml. -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource GroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+
+  <!-- Text -->
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.dim">
+    <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
+  </Style>
+  <Style Selector="TextBlock.figures">
+    <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
+  </Style>
+  <Style Selector="TextBlock.changed">
+    <Setter Property="Foreground" Value="{DynamicResource ChangedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.caps">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.9" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="FontSize" Value="11.5" />
+  </Style>
+  <Style Selector="TextBlock.field-label.changed">
+    <Setter Property="Foreground" Value="{DynamicResource ChangedBrush}" />
+  </Style>
+
+  <!-- Panels, each with its header -->
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.pane-header">
+    <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+  <Style Selector="GridSplitter.pane-split">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="ResizeDirection" Value="Columns" />
+  </Style>
+
+  <!-- Keys: molded, their words in capitals (KeyText; the button keeps its words as written) -->
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource KeyBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="MinHeight" Value="{DynamicResource KeyHeight}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.5" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="ContentTemplate" Value="{x:Static look:KeyText.Caps}" />
+    <Setter Property="ToolTip.Placement" Value="Bottom" />
+  </Style>
+  <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter, ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="{DynamicResource KeyShadow}" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource KeyHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource KeyPressedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource KeyBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource KeyHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource KeyBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="Button:disabled, ToggleButton:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- The one bright key in a window: the one that writes -->
+  <Style Selector="Button.accent">
+    <Setter Property="Background" Value="{DynamicResource GoBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GoEdgeBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource GoTextBrush}" />
+  </Style>
+  <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter, Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GoBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GoEdgeBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource GoTextBrush}" />
+  </Style>
+  <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GoHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GoEdgeBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource GoTextBrush}" />
+  </Style>
+
+  <!-- A small key named for a tag: "Album artist" -->
+  <Style Selector="Button.word">
+    <Setter Property="ContentTemplate" Value="{x:Null}" />
+    <Setter Property="MinHeight" Value="{DynamicResource SmallKeyHeight}" />
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+
+  <!-- Smaller keys, where there are many in a row; in a low window smaller still, and not in capitals, to fit -->
+  <Style Selector=".small-keys Button, .low Button">
+    <Setter Property="MinHeight" Value="{DynamicResource SmallKeyHeight}" />
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LetterSpacing" Value="0.2" />
+  </Style>
+  <Style Selector=".low Button">
+    <Setter Property="MinHeight" Value="24" />
+  </Style>
+  <Style Selector=".low .small-keys Button">
+    <Setter Property="ContentTemplate" Value="{x:Null}" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector=".low Border.pane-header">
+    <Setter Property="MinHeight" Value="26" />
+  </Style>
+  <Style Selector=".low TextBox, .low ComboBox">
+    <Setter Property="MinHeight" Value="24" />
+  </Style>
+
+  <!-- LEDs: lit without a glow -->
+  <Style Selector="Border.led">
+    <Setter Property="Width" Value="7" />
+    <Setter Property="Height" Value="7" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource LedOffBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton:checked Border.led, CheckBox.key:checked /template/ Border.led">
+    <Setter Property="Background" Value="{DynamicResource LedOnBrush}" />
+  </Style>
+  <Style Selector="Button.accent:not(:disabled) Border.led">
+    <Setter Property="Background" Value="{DynamicResource GoLedBrush}" />
+  </Style>
+
+  <!-- A check box that is a key with an LED: what a list shows, beside it -->
+  <Style Selector="CheckBox.key">
+    <Setter Property="MinHeight" Value="{DynamicResource KeyHeight}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Key" Background="{DynamicResource KeyBrush}" BorderBrush="{DynamicResource KeyEdgeBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="10,0" BoxShadow="{DynamicResource KeyShadow}" MinHeight="{TemplateBinding MinHeight}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Border Classes="led" />
+            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{x:Static look:KeyText.Caps}"
+                              FontSize="11" FontWeight="Bold" LetterSpacing="0.5" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="CheckBox.key:pointerover /template/ Border#PART_Key">
+    <Setter Property="Background" Value="{DynamicResource KeyHoverBrush}" />
+  </Style>
+
+  <!-- Tools: an icon and a word, flat until pointed at -->
+  <Style Selector="Button.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LetterSpacing" Value="0" />
+    <Setter Property="ContentTemplate" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Button.tool /template/ ContentPresenter#PART_ContentPresenter, Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ToolHoverBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.tool > StackPanel, Button.accent > StackPanel, ToggleButton > StackPanel">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="6" />
+  </Style>
+  <Style Selector="DockPanel.narrow Button.tool > StackPanel > TextBlock">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- Icons: drawn on a 24-unit square, shown at 16 -->
+  <Style Selector="Viewbox.icon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+  <Style Selector="Viewbox.icon > Path">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Stroke" Value="{DynamicResource IconBrush}" />
+    <Setter Property="StrokeThickness" Value="1.9" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <!-- Fields: sunk into the panel -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="{DynamicResource FieldHeight}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="BoxShadow" Value="{DynamicResource SunkShadow}" />
+  </Style>
+  <Style Selector="TextBox.keep">
+    <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
+    <Setter Property="FontStyle" Value="Italic" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="{DynamicResource FieldHeight}" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <!-- A slider: a metal cap with a line down it, on a sunken track -->
+  <Style Selector="Slider /template/ Thumb">
+    <Setter Property="Width" Value="13" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource KeyBrush}" BorderBrush="{DynamicResource KeyEdgeHoverBrush}" BorderThickness="1" CornerRadius="3"
+                BoxShadow="{DynamicResource KeyShadow}">
+          <Rectangle Width="2" Margin="0,4" Fill="{DynamicResource ThumbBrush}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Lists -->
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBoxItem">
+    <Setter Property="Padding" Value="12,5" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PlaceBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectionHoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.plain">
+    <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <!-- Where the songs are: a place, not a selection, so a bar and its name in the accent color -->
+  <Style Selector="ListBox.places ListBoxItem">
+    <Setter Property="Padding" Value="9,5" />
+  </Style>
+  <Style Selector="ListBox.places ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+  </Style>
+  <Style Selector="ListBox.places ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PlaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="ListBox.places ListBoxItem:selected TextBlock.name">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="ListBox.places ListBoxItem:selected Viewbox.icon.place > Path">
+    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="ListBox.albums ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <!-- Tables -->
+  <Style Selector="DataGrid">
+    <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
+    <Setter Property="RowBackground" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource GridLineBrush}" />
+    <Setter Property="RowHeight" Value="{DynamicResource RowHeight}" />
+  </Style>
+  <Style Selector="ListBox.plain /template/ Border#border">
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="DataGrid /template/ Border#DataGridBorder">
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="DataGrid.in-panel">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="MinHeight" Value="{DynamicResource HeaderHeight}" />
+    <Setter Property="SeparatorBrush" Value="{DynamicResource LineBrush}" />
+  </Style>
+  <Style Selector="DataGridCell">
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+  </Style>
+  <Style Selector="DataGridCell TextBlock">
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="DataGridCell TextBlock.quiet">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="DataGridCell TextBlock.changed">
+    <Setter Property="Foreground" Value="{DynamicResource ChangedBrush}" />
+  </Style>
+
+  <!-- A preview's albums, when it shows a whole collection: the folder's name on a bar, with its count -->
+  <Style Selector="DataGridRowGroupHeader">
+    <Setter Property="IsPropertyNameVisible" Value="False" />
+    <Setter Property="IsItemCountVisible" Value="True" />
+    <Setter Property="ItemCountFormat" Value="({0:N0})" />
+    <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+  </Style>
+</Styles>

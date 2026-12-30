@@ -4,11 +4,12 @@
              x:Class="GZCrate.App.CdView"
              x:DataType="app:CdAlbum">
   <!-- The CD in the drive (#41), or a recording (#523): its names to look over, where its songs go, and Rip -->
-  <Grid ColumnDefinitions="300,Auto,*">
+  <Grid ColumnDefinitions="292,8,*">
     <!-- ───────────── The album ───────────── -->
-    <DockPanel Classes="pane">
+    <Border Classes="panel">
+    <DockPanel>
       <Border DockPanel.Dock="Top" Classes="pane-header">
-        <TextBlock x:Name="KindText" Classes="pane-title" Text="Audio CD" />
+        <TextBlock x:Name="KindText" FontWeight="SemiBold" VerticalAlignment="Center" Text="Audio CD" />
       </Border>
       <ScrollViewer>
         <StackPanel x:Name="AlbumFields" Margin="12,8,12,12" Spacing="2">
@@ -49,18 +50,19 @@
         </StackPanel>
       </ScrollViewer>
     </DockPanel>
-    <Border Grid.Column="1" Width="1" Background="{DynamicResource LineBrush}" />
+    </Border>
 
     <!-- ───────────── Its songs, and where they go ───────────── -->
-    <DockPanel Grid.Column="2" Classes="pane">
-      <Border DockPanel.Dock="Bottom" Classes="rip-bar">
-        <StackPanel Spacing="6">
+    <Border Grid.Column="2" Classes="panel">
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom" x:Name="RipBar" Classes="pane-header" BorderThickness="0,1,0,0" Padding="12,10">
+        <StackPanel x:Name="RipRows" Spacing="6">
           <Grid x:Name="Choices" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,6,Auto,6,Auto">
             <TextBlock Text="Into" VerticalAlignment="Center" Margin="0,0,10,0" />
             <TextBox x:Name="FolderBox" Grid.Column="1" />
             <Button x:Name="FolderButton" Grid.Column="2" Content="Choose…" Margin="6,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
             <TextBlock Grid.Row="2" Text="Named" VerticalAlignment="Center" Margin="0,0,10,0" />
-            <TextBox x:Name="PatternBox" Grid.Row="2" Grid.Column="1" FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
+            <TextBox x:Name="PatternBox" Grid.Row="2" Grid.Column="1" FontFamily="{DynamicResource MonoFont}"
                      ToolTip.Tip="Made from the tags, as in Rename files. A / makes folders." />
             <Button x:Name="PatternButton" Grid.Row="2" Grid.Column="2" Content="Patterns ▾" Margin="6,0,0,0">
               <Button.Flyout>
@@ -82,12 +84,8 @@
         </StackPanel>
       </Border>
 
-      <DataGrid x:Name="SongGrid" Classes="cd" x:DataType="app:CdSong" IsReadOnly="True" SelectionMode="Single"
+      <DataGrid x:Name="SongGrid" Classes="in-panel" x:DataType="app:CdSong" IsReadOnly="True" SelectionMode="Single"
                 CanUserReorderColumns="False" CanUserSortColumns="False" CanUserResizeColumns="True">
-        <DataGrid.Resources>
-          <!-- No sorting here, so no room kept for its arrow in the narrow columns' headers -->
-          <x:Double x:Key="DataGridSortIconMinWidth">0</x:Double>
-        </DataGrid.Resources>
         <DataGrid.Columns>
           <DataGridTemplateColumn Width="40" CanUserResize="False">
             <DataGridTemplateColumn.Header>
@@ -133,39 +131,14 @@
         </DataGrid.Columns>
       </DataGrid>
     </DockPanel>
+    </Border>
   </Grid>
 
   <UserControl.Styles>
-    <Style Selector="Border.rip-bar">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
-      <Setter Property="Padding" Value="12,10" />
-    </Style>
-    <Style Selector="DataGrid.cd">
-      <Setter Property="Background" Value="{DynamicResource ContentBrush}" />
-      <Setter Property="GridLinesVisibility" Value="Horizontal" />
-      <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource GridLineBrush}" />
-      <Setter Property="HeadersVisibility" Value="Column" />
-    </Style>
-    <Style Selector="DataGrid.cd DataGridColumnHeader">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Padding" Value="6,0" />
-      <Setter Property="MinHeight" Value="28" />
-    </Style>
-    <Style Selector="DataGrid.cd DataGridCell">
-      <Setter Property="Padding" Value="6,0" />
-      <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="MinHeight" Value="28" />
-    </Style>
-    <Style Selector="DataGrid.cd DataGridCell TextBlock">
-      <Setter Property="Margin" Value="0" />
-    </Style>
     <!-- A box to type in, plain to see and to tap, without a frame on every cell -->
     <Style Selector="TextBox.cell">
       <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="MinHeight" Value="24" />
       <Setter Property="CornerRadius" Value="2" />
       <Setter Property="Margin" Value="1" />
       <Setter Property="VerticalAlignment" Value="Center" />

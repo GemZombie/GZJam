@@ -34,10 +34,7 @@
       <Button x:Name="TakeButton" Grid.Column="2" Classes="accent" Content="Replace" IsEnabled="False" Margin="8,0,0,0" MinWidth="90" />
     </Grid>
 
-    <DataGrid x:Name="Preview" x:DataType="app:TagChange" IsReadOnly="True" HeadersVisibility="Column"
-              GridLinesVisibility="Horizontal" CanUserSortColumns="False" SelectionMode="Single"
-              Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
-              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}">
+    <DataGrid x:Name="Preview" x:DataType="app:TagChange" IsReadOnly="True" CanUserSortColumns="False" SelectionMode="Single">
       <DataGrid.Columns>
         <DataGridTextColumn Header="Tag" Binding="{Binding Tag}" Width="100" />
         <DataGridTextColumn Header="Now" Binding="{Binding Now}" Width="*" />
@@ -45,16 +42,4 @@
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>
-  <Window.Styles>
-    <Style Selector="DataGrid DataGridCell">
-      <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="MinHeight" Value="22" />
-    </Style>
-    <Style Selector="DataGrid DataGridColumnHeader">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="26" />
-    </Style>
-  </Window.Styles>
 </Window>

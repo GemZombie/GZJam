@@ -380,7 +380,7 @@ public sealed class CleanTests : IDisposable
     }
 
     /// <summary>A player that makes no sound, and says what it was asked.</summary>
-    private sealed class QuietPlayer : IComparePlayer
+    internal sealed class QuietPlayer : IComparePlayer
     {
         public Recording? Sound { get; private set; }
         public bool Playing { get; private set; }
