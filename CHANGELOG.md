@@ -40,6 +40,9 @@ GZCrate (#76):
 - **Tags into the files, or in GZJam's library only** (#548): two keys beside *Save* choose. *Into the files* works as
   before. *Library only* keeps the tags in GZJam, as its song info does, and leaves the files as they are. A dot
   marks a tag the file doesn't have, and Undo takes back either kind. The box that filters albums is now above their list.
+- **See what waits for GZJam** (#549): while GZJam is open, changed songs in its library are marked *Waits*, and a line above the
+  songs says so. Close GZJam and press Save for the rest: nothing is written by itself. Closing GZCrate with songs still
+  waiting asks first.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

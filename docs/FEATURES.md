@@ -3136,8 +3136,7 @@ is what's playing and what's next.
 
 ### Design: GZCrate's Library and Files (#546–#549, 2.0)
 
-Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. *Library* (#546), *Files* (#547) and
-the two keys beside Save (#548) are built; #549 isn't yet. How it looks is
+Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. All of it is built. How it looks is
 apart from this (#550, below).
 
 - **Why:** GZCrate listed *My music* and opened folders side by side, both as albums, and an "album" was really a
@@ -3175,7 +3174,8 @@ apart from this (#550, below).
   path is matched as the system does, so `d:\music` and `D:\Music` are one, and its songs are never taken for strangers.
 - **While GZJam is open,** Save already does the songs it doesn't have and leaves the others waiting; a tool with a library
   song among those selected waits for GZJam to close. As a job starts, the library is asked again, in case GZJam found one of
-  the songs meanwhile. Marks on the rows that wait are #549's.
+  the songs meanwhile. The rows that wait are marked, beside the dot
+  so it's seen without scrolling, and a line above the songs counts them (#549), only while there are any.
 - **With no library yet,** Files works with an empty one of GZCrate's own (`OwnLibrary`), and never makes GZJam's. If GZJam makes its library
   meanwhile, GZCrate stops changing files until it's opened again, as it can't tell whose songs they are.
 - **As built, where a save goes** (#548): `LibraryOnlySave` keeps the tags with `LibraryDatabase.EditTags`, as GZJam's song info

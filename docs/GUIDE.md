@@ -925,7 +925,8 @@ to…** (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrat
 - Every tool works on both kinds together, with one **Undo**. A change you haven't saved shows in *Library* too: it's the
   same song.
 
-While GZJam is open, **Save** writes the songs GZJam doesn't have. The others wait: close GZJam, then save again.
+While GZJam is open, **Save** writes the songs GZJam doesn't have. The others are marked *Waits*, and a line above the
+songs says so: close GZJam, then save again. GZCrate asks before closing with changes that aren't saved.
 
 ### Tidying new music with GZCrate
 

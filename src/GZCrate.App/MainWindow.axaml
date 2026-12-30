@@ -337,6 +337,10 @@
             <TextBlock Classes="muted" Text="Not in your music folders" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
           </DockPanel>
         </Border>
+        <!-- GZJam is open, and some songs changed are in its library (#549) -->
+        <Border x:Name="WaitBar" DockPanel.Dock="Top" Classes="pane-header" Padding="12,7" IsVisible="False">
+          <TextBlock x:Name="WaitText" Classes="changed" TextWrapping="Wrap" />
+        </Border>
         <!-- GZJam's search, over every song or in a playlist (#546) -->
         <Border x:Name="SearchBar" DockPanel.Dock="Top" Classes="pane-header" Padding="8,5" IsVisible="False">
           <DockPanel>
@@ -359,6 +363,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
+            <look:SongColumn Header="Waits" IsWaiting="True" Binding="{Binding WaitsText}" SortMemberPath="Waits" Width="56" IsVisible="False" />
             <look:SongColumn Header="♪" Binding="{Binding Mark}" SortMemberPath="InLibrary" Width="28" IsVisible="False" />
             <look:SongColumn Header="♥" Binding="{Binding Heart}" Width="30" />
             <look:SongColumn Header="#" Field="{x:Static lib:SongFields.Track}" IsQuiet="True" IsFigures="True" Binding="{Binding TrackNumber}" SortMemberPath="TrackSort" Width="40" />

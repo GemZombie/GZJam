@@ -196,7 +196,8 @@ On each system.
       plug it in and pull it out. Go to a folder with *Go to…*, and to another by dragging it in.
 - [ ] In a music folder every song has a ♪. Copy a new song in while GZJam is closed: it has none.
 - [ ] Change a tag on both kinds together, *Save*, then *Undo*. Do it again and open GZJam: hearts and cues are as they were.
-- [ ] With GZJam open and playing: change tags on both kinds and save. The one without ♪ is saved, the other waits.
+- [ ] With GZJam open and playing: change tags on both kinds and save. The one without ♪ is saved, the other
+      is marked *Waits*. Close GZJam: the mark goes in a moment, and *Save* writes it.
 - [ ] *Add to my music…* from the stick offers to copy, from Downloads to move. The songs show in GZJam by
       themselves, open or closed.
 - [ ] Move an album from another drive (not the one your music is on), then *Undo*: every song is back.

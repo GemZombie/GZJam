@@ -333,6 +333,49 @@ public sealed class FolderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_songs_that_wait_for_GZJam_are_marked_and_a_line_above_says_so()
+    {
+        Mp3(_music, "Jump/02 - Beware.mp3", new(Title: "Beware", Artist: "Louis Jordan"));
+        new LibraryScanner(_database).AddFiles([In(_music, "Jump/01 - Caldonia.mp3")]);
+        var window = await WindowAsync(rescan: false);
+        var waits = window.FindControl<DataGrid>("SongGrid")!.Columns.Single(c => (c.Header as string) == "Waits");
+        var bar = window.FindControl<Border>("WaitBar")!;
+        string? Said() => window.FindControl<TextBlock>("WaitText")!.Text;
+        IEnumerable<string?> Waiting() => window.Songs.Where(s => s.Waits).Select(s => s.Title);
+        await window.OpenFolderAsync(Path.Combine(_music, "Jump"));
+        _gzjamOpen = true;
+        window.Tick();
+        Assert.False(bar.IsVisible);   // nothing changed, so nothing waits
+        Select(window, "Caldonia", "Beware");
+        Type(window, SongFields.Year, "1946");
+        Assert.True(bar.IsVisible && waits.IsVisible);
+        Assert.Equal(["Caldonia"], Waiting());
+        Assert.Equal("GZJam is open, so 1 changed song in its library waits: close GZJam to save it. The others can be saved now.", Said());
+
+        await window.SaveAsync();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["Caldonia"], Waiting());
+        Assert.Equal("GZJam is open, so 1 changed song in its library waits: close GZJam to save it.", Said());
+
+        // Closing asks, and says what it's waiting for.
+        string asked = "";
+        window.Ask = (_, question, _) => { asked = question; return Task.FromResult(false); };
+        window.Close();
+        Assert.True(window.IsVisible);
+        Assert.Equal("1 song changed in GZCrate isn't saved, and waits for GZJam to close. Close and forget the change?", asked);
+
+        _gzjamOpen = false;
+        window.Tick();
+        Assert.False(bar.IsVisible || waits.IsVisible);
+        Assert.Empty(Waiting());
+        Assert.True(window.Songs.Single(s => s.Title == "Caldonia").IsChanged);   // nothing is written by itself
+        await window.SaveAsync();
+        Assert.Equal("Saved 1 file.", Status(window));
+        window.Close();
+        Assert.False(window.IsVisible);
+    }
+
+    [AvaloniaFact]
     public async Task A_song_GZJam_found_since_it_was_listed_waits_too()
     {
         _gzjamOpen = true;
@@ -535,7 +578,7 @@ public sealed class FolderTests : IDisposable
         await window.OpenFolderAsync(Path.Combine(_music, "Incoming"));
         await window.Tree.Looked;
         Select(window, "Apollo Jump", "Savoy");
-        Type(window, SongFields.Album, "Apollo Jump");
+        Type(window, SongFields.Genre, "Jump blues");
         window.UpdateLayout();
         double folders = window.FindControl<ListBox>("FolderList")!.Bounds.Height, songs = window.FindControl<DataGrid>("SongGrid")!.Bounds.Height;
         double path = window.FindControl<TextBlock>("FolderText")!.Bounds.Width;

@@ -87,6 +87,7 @@ public partial class MainWindow : Window
         CdPane.ShowLookup = window => ShowLookup(window);
         RecordPane.Songs.ShowLookup = window => ShowLookup(window);
         RecordPane.Ask = (title, question, yes) => Confirm.ShowAsync(this, title, question, yes);
+        Ask = (title, question, yes) => Confirm.ShowAsync(this, title, question, yes);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null, ICdDrives? cdDrives = null,
@@ -313,6 +314,9 @@ public partial class MainWindow : Window
 
     /// <summary>Shows Find duplicates; tests answer it themselves.</summary>
     internal Func<DuplicatesWindow, Task<AsideChoice?>> ShowDuplicates { get; set; }
+
+    /// <summary>Asks before changes not saved are forgotten; tests answer it themselves.</summary>
+    internal Func<string, string, string, Task<bool>> Ask { get; set; }
 
     /// <summary>Shows Find missing files; tests answer it themselves.</summary>
     internal Func<MissingWindow, Task<IReadOnlyList<(string From, string To)>?>> ShowMissing { get; set; }
@@ -924,7 +928,10 @@ public partial class MainWindow : Window
         if (row.IsChanged)
             _changed.Add(row);
         else
+        {
             _changed.Remove(row);
+            row.Waits = false;
+        }
         if (Problem(row) is { } problem)
             _problems[row] = problem;
         else
@@ -2010,7 +2017,8 @@ public partial class MainWindow : Window
             _stoppedForGZJam = true;   // never writing a file GZJam might be playing
             stop.Cancel();
         }
-        bool waits = _gzjamOpen && (!_files || _changed.Any(Held) || _newCovers.Keys.Any(HeldCover));
+        ShowWaiting();
+        bool waits = _gzjamOpen && !_files && !WaitBar.IsVisible;   // else the line above the songs says it
         GZJamState.Text = _store is null ? "" : waits ? "GZJam is open: close it to save" : _gzjamOpen ? "GZJam is open" : "GZJam is closed";
         GZJamState.Foreground = this.TryFindResource(waits ? "ChangedBrush" : "MutedBrush", ActualThemeVariant, out var brush) ? brush as Avalonia.Media.IBrush : null;
         bool can = !_busy && WhyNotSave() is null;
@@ -2051,6 +2059,25 @@ public partial class MainWindow : Window
         SaveKeys.IsEnabled = !_busy;
         int now = _gzjamOpen || ToLibraryOnly ? _changed.Count(Saves) : changed;   // the others wait
         SaveText.Text = changed > 0 ? $"SAVE {(now > 0 ? now : changed):N0}" : "SAVE";
+    }
+
+    /// <summary>While GZJam is open: the changed songs that wait for it to close are marked, and a line above the songs says so.</summary>
+    private void ShowWaiting()
+    {
+        int waiting = 0, covers = _newCovers.Keys.Count(HeldCover);
+        foreach (var row in _changed)
+        {
+            row.Waits = Held(row);
+            waiting += row.Waits ? 1 : 0;
+        }
+        Column("Waits").IsVisible = waiting > 0;
+        WaitBar.IsVisible = waiting + covers > 0;
+        if (!WaitBar.IsVisible)
+            return;
+        string what = string.Join(" and ", new[] { waiting > 0 ? Count(waiting, "changed song") : "", covers > 0 ? Count(covers, "new cover") : "" }.Where(t => t.Length > 0));
+        WaitText.Text = LibraryCame ? WhyHeld("save")
+            : $"GZJam is open, so {what} in its library {(waiting + covers == 1 ? "waits" : "wait")}: close GZJam to save {(waiting + covers == 1 ? "it" : "them")}."
+                + (_changed.Any(Saves) ? " The others can be saved now." : "");
     }
 
     /// <summary>
@@ -2195,12 +2222,22 @@ public partial class MainWindow : Window
         if (_closingAnyway || !HasChanges)
             return;
         e.Cancel = true;
-        if (await Confirm.ShowAsync(this, "Changes not saved",
-                $"{Count(_changed.Count, "song")} changed in GZCrate aren't saved. Close and forget them?", "Close without saving"))
+        if (await Ask("Changes not saved", NotSaved(), "Close without saving"))
         {
             _closingAnyway = true;
             Close();
         }
+    }
+
+    /// <summary>"3 songs changed in GZCrate aren't saved, and 1 of them waits for GZJam to close. Close and forget the changes?"</summary>
+    private string NotSaved()
+    {
+        int songs = _changed.Count, covers = _newCovers.Count, waiting = _changed.Count(Held);
+        string what = string.Join(" and ", new[] { songs > 0 ? $"{Count(songs, "song")} changed" : "", covers > 0 ? Count(covers, "new cover") : "" }.Where(t => t.Length > 0));
+        return $"{what} in GZCrate {(songs + covers == 1 ? "isn't" : "aren't")} saved"
+            + (waiting == 0 || LibraryCame ? "" : waiting == songs ? $", and {(waiting == 1 ? "waits" : "wait")} for GZJam to close"
+                : $", and {waiting:N0} of them {(waiting == 1 ? "waits" : "wait")} for GZJam to close")
+            + $". Close and forget the {(songs + covers == 1 ? "change" : "changes")}?";
     }
 
     protected override void OnClosed(EventArgs e)
