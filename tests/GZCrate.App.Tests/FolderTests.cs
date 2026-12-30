@@ -297,7 +297,7 @@ public sealed class FolderTests : IDisposable
         await window.OpenFolderAsync(In(_downloads, "Atomic Basie"));
         Select(window, "Splanky", "Li'l Darlin'");
         Type(window, SongFields.Year, "1958");
-        Assert.Equal("SAVE 2", window.FindControl<TextBlock>("SaveText")!.Text);
+        Assert.Equal("3 songs changed, not saved", window.FindControl<TextBlock>("PendingText")!.Text);
         await window.SaveAsync();
         Assert.Equal("Saved 2 files. 1 song in GZJam's library waits: close GZJam, then save again.", Status(window));
         Select(window, "Splanky");   // the first of the two

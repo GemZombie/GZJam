@@ -23,8 +23,7 @@ GZCrate (#76):
 
 - **A new look, as GZJam's sibling** (#550): GZJam's panels, keys with lights and sunken fields, in slate when
   your computer is in dark mode and in aluminum when it's in light mode. Albums show their covers in the
-  list. One bright key in each window is the one that changes your files, and Save and Rename say how many
-  songs they'll do. In the song list only the tag you changed is colored, not the whole row, and the track,
+  list. One bright key in each window is the one that changes your files. In the song list only the tag you changed is colored, not the whole row, and the track,
   title, artist, album, year and genre come first. With *Touch mode* on in GZJam, GZCrate's keys
   and rows are finger-sized too, from the next time you open it.
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and

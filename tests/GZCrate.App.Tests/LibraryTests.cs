@@ -208,7 +208,7 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal(["Lindy hop", "Lindy hop"], window.Songs.Select(s => s.Genre));
         window.Open(window.AllAlbums.Single(a => a.Name == "Apollo Jump"));
         Assert.Equal("1942", window.Songs.Single().Year);
-        Assert.Equal("SAVE 3", Text(window, "SaveText"));
+        Assert.Equal("3 songs changed, not saved", Text(window, "PendingText"));
         Assert.Same(Item(window, "Albums"), window.FindControl<ListBox>("LibraryList")!.SelectedItem);
 
         Choose(window, "Songs");

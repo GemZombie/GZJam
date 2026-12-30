@@ -3195,7 +3195,9 @@ screens in `docs/mockups/gzcrate-look.html`.
 - **GZJam's parts, not its black:** panels on a darker ground, molded keys with LEDs, sunken fields, figures in GZJam's
   digits. Slate in dark mode and aluminum in light mode, following the computer: GZCrate is a tool for the
   desk, not the gig screen. The LEDs don't glow.
-- **One bright key in a window:** the one that writes (*Save*, *Rename*, *Rip*). It says how many songs it will do.
+- **One bright key in a window:** the one that writes (*Save*, *Rename*, *Rip*). In a tool's window it says
+  how many files it will do ("Rename 12 files"). *Save* is just that: "Save 2" read as a second place to save to, and the status
+  bar says how many songs are changed.
 - **Color only where it means something:** a tag changed and not saved, that tag alone; what's wrong with an
   album; red for recording. An open place is a bar and its name in the accent color, as in GZJam (#377).
 - **Keys are written in capitals by how they're drawn** (`Look/KeyText`): the button's own words, and what a screen reader

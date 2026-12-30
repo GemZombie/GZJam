@@ -70,7 +70,7 @@
       <DockPanel x:Name="Toolbar">
         <StackPanel Orientation="Horizontal" Spacing="2">
           <Button x:Name="SaveButton" Classes="accent" AutomationProperties.Name="Save" ToolTip.Tip="Write the changes into the files (Ctrl+S)">
-            <StackPanel><Border Classes="led" /><TextBlock x:Name="SaveText" Text="SAVE" /></StackPanel>
+            <StackPanel><Border Classes="led" /><TextBlock Text="SAVE" /></StackPanel>
           </Button>
           <!-- Where a save goes (#548): only in Library, as Files is about the files themselves -->
           <StackPanel x:Name="SaveKeys" Classes="pair" Orientation="Horizontal" Margin="4,0,0,0">

@@ -2057,8 +2057,6 @@ public partial class MainWindow : Window
         PendingText.Text = pending;
         PendingText.IsVisible = pending.Length > 0;
         SaveKeys.IsEnabled = !_busy;
-        int now = _gzjamOpen || ToLibraryOnly ? _changed.Count(Saves) : changed;   // the others wait
-        SaveText.Text = changed > 0 ? $"SAVE {(now > 0 ? now : changed):N0}" : "SAVE";
     }
 
     /// <summary>While GZJam is open: the changed songs that wait for it to close are marked, and a line above the songs says so.</summary>

@@ -208,7 +208,7 @@ public sealed class LibraryOnlyTests : IDisposable
 
         Select(window, "Splanky");
         Type(window, SongFields.Genre, "Lindy hop");
-        Assert.Equal("SAVE 1", window.FindControl<TextBlock>("SaveText")!.Text);
+        Assert.Equal("2 songs changed, not saved", window.FindControl<TextBlock>("PendingText")!.Text);
         await window.SaveAsync();
         Assert.Contains("1 song GZJam doesn't have waits: choose Into the files to save it.", Status(window));
         Assert.Equal("Jump", InFile(Path.Combine(_incoming, "new.mp3"), SongFields.Genre));

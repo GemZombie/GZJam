@@ -83,13 +83,14 @@ public sealed class LookTests : IDisposable
     [InlineData("Light", 1360, 820)]
     [InlineData("Dark", 1360, 820)]
     [InlineData("Dark", 900, 520)]
-    public async Task Save_counts_the_songs_changed_and_only_the_tag_changed_is_colored(string theme, int width, int height)
+    public async Task The_songs_changed_are_counted_and_only_the_tag_changed_is_colored(string theme, int width, int height)
     {
         var window = await WindowAsync(theme);
         (window.Width, window.Height) = (width, height);
-        Assert.Equal("SAVE", window.FindControl<TextBlock>("SaveText")!.Text);
+        Assert.False(window.FindControl<TextBlock>("PendingText")!.IsVisible || window.FindControl<Button>("SaveButton")!.IsEnabled);
         Change(window, "Lindy hop", 5, 8, 10);
-        Assert.Equal("SAVE 3", window.FindControl<TextBlock>("SaveText")!.Text);
+        Assert.Equal("3 songs changed, not saved", window.FindControl<TextBlock>("PendingText")!.Text);
+        Assert.True(window.FindControl<Button>("SaveButton")!.IsEnabled);
         for (int i = 0; i < 40 && !window.GetVisualDescendants().OfType<GZJam.UI.Controls.AlbumArt>().Any(a => a.HasPicture); i++)
         {
             await Task.Delay(50, TestContext.Current.CancellationToken);   // the covers come from their own thread
@@ -103,7 +104,7 @@ public sealed class LookTests : IDisposable
             Assert.Equal(((ISolidColorBrush)changed!).Color, ((ISolidColorBrush)Color("Lindy hop")!).Color);
         Assert.NotEqual(((ISolidColorBrush)changed!).Color, ((ISolidColorBrush)Color("Splanky")!).Color);
         window.Revert();
-        Assert.Equal("SAVE", window.FindControl<TextBlock>("SaveText")!.Text);
+        Assert.False(window.FindControl<TextBlock>("PendingText")!.IsVisible || window.FindControl<Button>("SaveButton")!.IsEnabled);
         window.Close();
     }
 

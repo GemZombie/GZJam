@@ -194,7 +194,7 @@ public partial class RenameWindow : Window
               + " To keep an album together, fill in its album artist first (Various Artists, say).";
         RenameButton.IsEnabled = _forRecipe || moves > 0;
         if (!_forRecipe)
-            RenameButton.Content = moves > 0 ? $"Rename {moves:N0}" : "Rename";
+            RenameButton.Content = moves == 0 ? "Rename" : moves == 1 ? "Rename 1 file" : $"Rename {moves:N0} files";
     }
 
     private bool CanUseInRecipe => FileNamePattern.Problem(PatternBox.Text ?? "") is null;
