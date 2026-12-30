@@ -51,6 +51,9 @@ GZCrate (#76):
 - **Drop a picture on the cover** (#568): select the songs and drag a picture onto their cover, from a folder or a web page, or
   press the cover to choose or paste one. *Save* puts it into the songs themselves, and Undo brings the old covers back. A single in
   a mixed folder can have a cover of its own. A cover from *Look up* goes into the songs now too, instead of beside them as `folder.jpg`.
+- **Delete songs and folders** (#570): right-click and choose *Delete…*, use the Tools menu, or press Delete. GZCrate asks
+  first, and says how many have a heart or are in your playlists. They go to the Recycle Bin (the Trash on a Mac and Linux), never away for
+  good, and Undo brings them back with their hearts, cues and playlists.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

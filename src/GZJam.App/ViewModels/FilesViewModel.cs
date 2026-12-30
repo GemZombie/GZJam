@@ -415,7 +415,7 @@ public sealed class FilesViewModel : IDisposable
     internal Func<string, bool> CanRecycle { get; set; } = RecycleBin.CanRecycle;
 
     /// <summary>Puts a file in the Recycle Bin. Tests keep their own.</summary>
-    internal Action<string> Recycle { get; set; } = RecycleBin.Recycle;
+    internal Action<string> Recycle { get; set; } = path => RecycleBin.Recycle(path);
 
     /// <summary>Deletes a file for good, where there's no Recycle Bin.</summary>
     internal Action<string> DeleteForGood { get; set; } = path => BusyFile.Delete(path);

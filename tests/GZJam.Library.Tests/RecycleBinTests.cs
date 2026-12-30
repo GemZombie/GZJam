@@ -27,9 +27,49 @@ public sealed class RecycleBinTests : IDisposable
         File.WriteAllBytes(song, new byte[4096]);
         Assert.True(RecycleBin.CanRecycle(song));
 
-        RecycleBin.Recycle(song);
+        var recycled = RecycleBin.Recycle(song);
 
         Assert.False(File.Exists(song));
+        Assert.Equal(song, recycled.From);
+    }
+
+    [Fact]
+    public void A_file_and_a_folder_come_back_out_of_the_real_bin()
+    {
+        Assert.SkipUnless(TestMachine.IsCi, "Puts files in the computer's real Recycle Bin: CI only.");
+        string song = Path.Combine(_work, $"Reject {Guid.NewGuid():N}.mp3"), folder = Path.Combine(_work, $"Album {Guid.NewGuid():N}"), inside = Path.Combine(folder, "in", "a.mp3");
+        File.WriteAllBytes(song, new byte[4096]);
+        Directory.CreateDirectory(Path.GetDirectoryName(inside)!);
+        File.WriteAllText(inside, "a");
+        foreach (string path in new[] { song, folder })
+        {
+            var recycled = RecycleBin.Recycle(path);
+            Assert.False(Path.Exists(path));
+            RecycleBin.Restore(recycled);
+            Assert.True(Path.Exists(path));
+            Assert.False(Path.Exists(recycled.Place));
+            Assert.False(recycled.Note is { } note && File.Exists(note));
+        }
+        Assert.Equal(4096, new FileInfo(song).Length);
+        Assert.Equal("a", File.ReadAllText(inside));
+    }
+
+    [Fact]
+    public void The_trash_takes_a_folder_whole_and_gives_it_back_but_never_over_another()
+    {
+        string trash = Path.Combine(_work, "Trash"), folder = Path.Combine(_work, "Album"), song = Path.Combine(folder, "a.mp3");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(song, "a");
+        var recycled = RecycleBin.Freedesktop.Recycle(folder, trash, folder);
+        Assert.False(Directory.Exists(folder));
+
+        Directory.CreateDirectory(folder);
+        Assert.Throws<IOException>(() => RecycleBin.Restore(recycled));
+        Directory.Delete(folder);
+        RecycleBin.Restore(recycled);
+        Assert.Equal("a", File.ReadAllText(song));
+        Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(trash, "info")));
+        Assert.Throws<IOException>(() => RecycleBin.Restore(recycled));   // it's back already
     }
 
     [Fact]

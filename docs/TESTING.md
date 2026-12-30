@@ -217,6 +217,16 @@ With a copy of a few albums as the music folder, and GZJam closed:
 - [ ] Rename a folder, changing only its capitals.
 - [ ] In *Library*, search, right-click two songs, *Move to…*, and find the folder by typing. By finger: hold a song, let go, and the menu opens.
 
+## GZCrate: deleting songs and folders
+
+On each system, with a copy of a few albums as the music folder, and GZJam closed:
+
+- [ ] Delete two songs: they're in the Recycle Bin or Trash. *Undo*: they're back, and gone from the bin. Open GZJam: hearts and playlists are as they were.
+- [ ] **macOS:** *Undo* takes them out of the Trash. If macOS doesn't allow it, GZCrate says to take them out yourself.
+- [ ] Delete a folder, and put it back from the bin by hand.
+- [ ] Delete a song on a USB stick: GZCrate says there's no Recycle Bin, and it stays.
+- [ ] **Windows:** in the Recycle Bin's properties choose *Don't move files to the Recycle Bin*: GZCrate deletes nothing, and says why.
+
 ## GZCrate: a picture on the cover
 
 On each system, with copies of songs:

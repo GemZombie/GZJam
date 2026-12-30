@@ -83,6 +83,7 @@ public partial class MainWindow : Window
         ShowMissing = window => window.ShowDialog<IReadOnlyList<(string From, string To)>?>(this);
         ShowRecipeRun = window => window.ShowDialog<RecipePlan?>(this);
         ShowRecipes = window => window.ShowDialog(this);
+        AskDelete = async question => (await MoveDialogs.Question(question, "Delete").ShowDialog<MoveAnswer>(this)).Yes;
         AskMove = question => MoveDialogs.Question(question).ShowDialog<MoveAnswer>(this);
         ShowMoveTo = window => window.ShowDialog<string?>(this);
         AskName = window => window.ShowDialog<string?>(this);
@@ -167,6 +168,7 @@ public partial class MainWindow : Window
         SetUpLibrary();
         SetUpFiles();
         SetUpMoving();
+        SetUpDeleting();
         SetUpDragging();
         SetUpCover();
         AddButton.Click += async (_, _) => await AddToMusicAsync();
@@ -1756,6 +1758,7 @@ public partial class MainWindow : Window
         TagKindChange change => change.Paths,
         FileRename rename => rename.Done.Select(d => d.To),
         FolderMove folder => folder.Done.Select(d => d.To),
+        DeleteJob deleted => deleted.Songs,
         RecipeJob recipe => recipe.Paths.Concat(recipe.Rename?.Done.Select(d => d.To) ?? []),
         _ => [],
     };
@@ -1784,6 +1787,7 @@ public partial class MainWindow : Window
         {
             FileRename rename => rename.Done.Any(d => InMusic(d.From, roots) != InMusic(d.To, roots)),
             FolderMove folder => InMusic(folder.From, roots) || InMusic(folder.To, roots),
+            DeleteJob deleted => deleted.Songs.Concat(deleted.Folder is { } folder ? [folder] : []).Any(p => InMusic(p, roots)),
             _ => false,
         };
     }
@@ -1808,6 +1812,22 @@ public partial class MainWindow : Window
                     _last = null;
                     await ReloadAsync(moved: [.. added.Done.Select(d => (d.To, d.From))]);
                     StatusText.Text = Said(count - failed.Count(f => added.Done.Any(d => d.To == f.Path)), added.Moves ? "Put back" : "Took away", failed, added.Moves ? "song" : "copy", added.Moves ? null : "copies");
+                    break;
+                }
+                case DeleteJob deleted:
+                {
+                    await StopListingAsync();
+                    var failed = await Writing("Putting back", deleted.Work, (progress, _) => InBackground(() => deleted.Undo(progress)), canStop: false);
+                    _last = null;
+                    if (_files && failed.Count == 0 && deleted.Folder is { } back)
+                        await FollowAsync(back);
+                    await ReloadAsync();
+                    if (deleted.Folder is { } folder)
+                    {
+                        StatusText.Text = failed.Count == 0 ? $"Put back the folder {Path.GetFileName(folder)}." : $"The folder {Path.GetFileName(folder)} couldn't be put back: {failed[0].Why}.";
+                    }
+                    else
+                        StatusText.Text = Said(deleted.Songs.Count(File.Exists), "Put back", failed, "song");
                     break;
                 }
                 case TagSave save:
@@ -2037,9 +2057,10 @@ public partial class MainWindow : Window
         AddMenu.IsVisible = _files;
         AddMenu.IsEnabled = AddButton.IsEnabled = open && adds > 0;
         AddButton.Content = adds > 0 ? $"Add {Count(adds, "song")} to my music…" : "Add to my music…";
-        MoveMenu.IsEnabled = MoveSongsButton.IsEnabled = open && _selected.Count > 0;
+        MoveMenu.IsEnabled = DeleteMenu.IsEnabled = MoveSongsButton.IsEnabled = open && _selected.Count > 0;
         NewFolderButton.IsEnabled = !_busy && _files && _folderItem is not null;
-        RenameFolderButton.IsEnabled = MoveFolderButton.IsEnabled = NewFolderButton.IsEnabled && _folderItem?.Kind == FilesItemKind.Folder;
+        DeleteFolderMenu.IsVisible = _files;
+        RenameFolderButton.IsEnabled = DeleteFolderMenu.IsEnabled = MoveFolderButton.IsEnabled = NewFolderButton.IsEnabled && _folderItem?.Kind == FilesItemKind.Folder;
         RevertMenu.IsEnabled = HasChanges;
         CoverButton.IsEnabled = CoverSongs.Count > 0 && !_busy;
         foreach (var item in _recipeItems)
@@ -2171,6 +2192,8 @@ public partial class MainWindow : Window
             _ = MoveToAsync();
             e.Handled = true;
         }
+        if (!e.Handled && DeleteKey(e))
+            e.Handled = true;
         if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && _files && FolderList.IsKeyboardFocusWithin)
         {
             _ = RenameFolderAsync(_folderItem);

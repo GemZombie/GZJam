@@ -23,11 +23,11 @@ internal sealed record MoveSettings
 /// <summary>The small windows of moving things about: the question before a move, and a folder's name.</summary>
 internal static class MoveDialogs
 {
-    public static Window Question(MoveQuestion question)
+    public static Window Question(MoveQuestion question, string does = "Move")
     {
-        var dialog = Small("Move");
+        var dialog = Small(does);
         var skip = new CheckBox { Content = "Don't ask again inside my music", IsVisible = question.CanSkip };
-        var (yes, no) = (Yes("Move"), No());
+        var (yes, no) = (Yes(does), No());
         yes.Click += (_, _) => dialog.Close(new MoveAnswer(true, skip.IsChecked == true));
         no.Click += (_, _) => dialog.Close(default(MoveAnswer));
         var warning = new TextBlock { Text = question.Warning, TextWrapping = TextWrapping.Wrap, IsVisible = question.Warning.Length > 0, Classes = { "changed" } };

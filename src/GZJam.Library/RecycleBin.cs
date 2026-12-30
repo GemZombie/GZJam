@@ -4,10 +4,13 @@ using System.Text;
 
 namespace GZJam.Library;
 
+/// <summary>Something in the Recycle Bin: where it was, where the bin keeps it (null: not known), and the bin's own note about it.</summary>
+public sealed record Recycled(string From, string? Place, string? Note);
+
 /// <summary>
 /// The computer's Recycle Bin (the Trash on macOS and Linux), for songs a DJ deletes from Files
-/// (#385): nothing GZJam deletes is gone for good unless the DJ was told so first. Windows' shell
-/// delete with undo; macOS' NSFileManager; on Linux the freedesktop.org trash, as the file
+/// (#385): nothing GZJam deletes is gone for good unless the DJ was told so first. GZCrate deletes with
+/// it too (#570), and takes things out again for its Undo. Windows' shell delete (<see cref="WindowsBin"/>); macOS' NSFileManager; on Linux the freedesktop.org trash, as the file
 /// managers keep it.
 /// </summary>
 public static class RecycleBin
@@ -39,64 +42,49 @@ public static class RecycleBin
         string.Equals(Path.TrimEndingDirectorySeparator(a), Path.TrimEndingDirectorySeparator(b),
             OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Puts a file in the bin. Throws <see cref="IOException"/> if it couldn't, the file left where it was.</summary>
-    public static void Recycle(string path)
+    /// <summary>
+    /// How many bytes the bin of that drive takes before Windows deletes for good instead: 0 when the
+    /// DJ has it switched off there. Null: no limit, or none that's known.
+    /// </summary>
+    public static long? Room(string path) => OperatingSystem.IsWindows() ? WindowsBin.Room(Path.GetFullPath(path)) : null;
+
+    /// <summary>
+    /// Puts a file, or a folder with all that's in it, in the bin. Throws <see cref="IOException"/> if
+    /// it couldn't, the file left where it was. Where it is now, for <see cref="Restore"/>.
+    /// </summary>
+    public static Recycled Recycle(string path)
     {
-        string full = Path.GetFullPath(path);
-        if (!File.Exists(full))
+        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        if (!Path.Exists(full))
             throw new FileNotFoundException("The file isn't there.", full);
-        if (OperatingSystem.IsWindows())
-            Windows.Recycle(full);
-        else if (OperatingSystem.IsMacOS())
-            Mac.Recycle(full);
-        else
-            Freedesktop.Recycle(full);
-        if (File.Exists(full))
+        var recycled = OperatingSystem.IsWindows() ? WindowsBin.Recycle(full)
+            : OperatingSystem.IsMacOS() ? Mac.Recycle(full)
+            : Freedesktop.Recycle(full);
+        if (Path.Exists(full))
             throw new IOException($"It couldn't be moved to the {Name}.");
+        return recycled;
     }
 
-    // ───────────── Windows ─────────────
-
-    private static class Windows
+    /// <summary>Takes a file or folder out of the bin again, back to where it was. Throws <see cref="IOException"/> if it can't: it's still in the bin then, or gone from it.</summary>
+    public static void Restore(Recycled recycled)
     {
-        private const uint FO_DELETE = 3;
-        private const ushort FOF_SILENT = 0x4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_NOERRORUI = 0x400;
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        private struct SHFILEOPSTRUCTW
+        if (Path.Exists(recycled.From))
+            throw new IOException("Something has its name now.");
+        if (recycled.Place is not { } place || !Path.Exists(place))
+            throw new FileNotFoundException($"It isn't in the {Name} any more.", recycled.From);
+        Directory.CreateDirectory(Path.GetDirectoryName(recycled.From)!);
+        if (Directory.Exists(place))
+            Directory.Move(place, recycled.From);
+        else
+            File.Move(place, recycled.From);
+        try
         {
-            public IntPtr hwnd;
-            public uint wFunc;
-            public IntPtr pFrom;
-            public IntPtr pTo;
-            public ushort fFlags;
-            public int fAnyOperationsAborted;
-            public IntPtr hNameMappings;
-            public IntPtr lpszProgressTitle;
+            if (recycled.Note is { } note)
+                File.Delete(note);
         }
-
-        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-        private static extern int SHFileOperationW(ref SHFILEOPSTRUCTW operation);
-
-        public static void Recycle(string path)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            IntPtr from = Marshal.StringToHGlobalUni(path + "\0");   // a list, ended by a second null
-            try
-            {
-                var op = new SHFILEOPSTRUCTW
-                {
-                    wFunc = FO_DELETE,
-                    pFrom = from,
-                    fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT,
-                };
-                int result = SHFileOperationW(ref op);
-                if (result != 0 || op.fAnyOperationsAborted != 0)
-                    throw new IOException($"Windows couldn't move it to the Recycle Bin (error 0x{result:X}).");
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(from);
-            }
+            // The bin lists something that isn't there: it tidies that up itself.
         }
     }
 
@@ -120,7 +108,7 @@ public static class RecycleBin
 
         [DllImport(ObjC, EntryPoint = "objc_msgSend")]
         [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool SendBool(IntPtr receiver, IntPtr selector, IntPtr a, IntPtr b, IntPtr c);
+        private static extern bool SendBool(IntPtr receiver, IntPtr selector, IntPtr a, out IntPtr b, IntPtr c);
 
         [DllImport(ObjC)]
         private static extern IntPtr objc_autoreleasePoolPush();
@@ -128,7 +116,7 @@ public static class RecycleBin
         [DllImport(ObjC)]
         private static extern void objc_autoreleasePoolPop(IntPtr pool);
 
-        public static void Recycle(string path)
+        public static Recycled Recycle(string path)
         {
             IntPtr pool = objc_autoreleasePoolPush();
             IntPtr utf8 = Marshal.StringToCoTaskMemUTF8(path);
@@ -137,8 +125,11 @@ public static class RecycleBin
                 IntPtr text = Send(objc_getClass("NSString"), sel_registerName("stringWithUTF8String:"), utf8);
                 IntPtr url = Send(objc_getClass("NSURL"), sel_registerName("fileURLWithPath:"), text);
                 IntPtr manager = Send(objc_getClass("NSFileManager"), sel_registerName("defaultManager"));
-                if (!SendBool(manager, sel_registerName("trashItemAtURL:resultingItemURL:error:"), url, IntPtr.Zero, IntPtr.Zero))
+                if (!SendBool(manager, sel_registerName("trashItemAtURL:resultingItemURL:error:"), url, out IntPtr now, IntPtr.Zero))
                     throw new IOException("macOS couldn't move it to the Trash.");
+                string? place = now == IntPtr.Zero ? null
+                    : Marshal.PtrToStringUTF8(Send(Send(now, sel_registerName("path")), sel_registerName("UTF8String")));
+                return new Recycled(path, place, null);
             }
             finally
             {
@@ -172,7 +163,7 @@ public static class RecycleBin
             }
         }
 
-        public static void Recycle(string path)
+        public static Recycled Recycle(string path)
         {
             string home = HomeTrash;
             Directory.CreateDirectory(home);
@@ -189,11 +180,11 @@ public static class RecycleBin
                 trash = Path.Combine(mount, $".Trash-{getuid()}");   // another drive's own, its paths from its top
                 recorded = Path.GetRelativePath(mount, path);
             }
-            Recycle(path, trash, recorded);
+            return Recycle(path, trash, recorded);
         }
 
         /// <summary>Into <paramref name="trash"/>: its info first (claiming the name), then the file itself, renamed there.</summary>
-        internal static void Recycle(string path, string trash, string recorded)
+        internal static Recycled Recycle(string path, string trash, string recorded)
         {
             string files = Path.Combine(trash, "files"), info = Path.Combine(trash, "info");
             if (!Directory.Exists(trash) && !OperatingSystem.IsWindows())
@@ -227,8 +218,11 @@ public static class RecycleBin
                 }
                 try
                 {
-                    File.Move(path, target);
-                    return;
+                    if (Directory.Exists(path))
+                        Directory.Move(path, target);
+                    else
+                        File.Move(path, target);
+                    return new Recycled(path, target, infoFile);
                 }
                 catch
                 {

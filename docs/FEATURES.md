@@ -3213,7 +3213,20 @@ Approved 2026-12-30 as in `docs/mockups/gzcrate-moving.html`, and built so.
 - **A change not saved goes with its song:** the row is the same row, at its new path, with its new cover if it has one (#568).
 - **The drag is GZCrate's own,** as GZJam's is, since the system's follows only a mouse. What tells a drag from a scroll or a held finger is shared
   (`GZJam.UI/DragStarter`).
-- **Left out:** deleting songs or folders.
+- **Left out:** deleting songs or folders, which came next (#570).
+
+### Status: GZCrate deletes songs and folders (#570, 2.0)
+
+Asked for 2026-12-30, after moving songs and folders.
+
+- **Always asked,** unlike a move, with what the DJ would lose: songs with a heart, in a playlist, with cues or labels, or with changes not saved.
+- **Into the bin, or not at all.** Windows deletes for good without a word when the bin is off for a drive or too small, so GZCrate looks at both
+  first (`RecycleBin.Room`), and the shell is asked again as each file goes (`WindowsBin`). GZJam's own delete in Files (#385) uses the same
+  code, and still offers to delete for good where there's no bin.
+- **A folder goes as one thing,** so it's one thing to put back by hand. Songs go one by one, with Stop.
+- **The library** (`LibraryDatabase.TakeOut`): the song, its hearts, cues, labels and playlist places go, so nothing shows as missing. Plays stay in
+  History. `PutBack` brings back all of it, for Undo. If a file can't come back, its hearts and the rest still do, for when the DJ takes it out of the bin by hand.
+- **What stays:** as in a move, the music folders, the computer's own folders and a server's songs, and all the music while GZJam is open.
 
 ### Status: a picture dropped on the cover, in GZCrate (#568, 2.0)
 
