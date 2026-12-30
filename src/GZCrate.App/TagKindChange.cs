@@ -12,11 +12,11 @@ internal sealed record TagKindChoice(int Version, bool TakeOffOld, IReadOnlyList
 /// </summary>
 internal sealed class TagKindChange : IDisposable
 {
-    private readonly LibraryDatabase _database;
+    private readonly SongStore _store;
     private readonly TagBackups _done = new();
     private readonly HashSet<string> _paths = new(StringComparer.Ordinal);
 
-    private TagKindChange(LibraryDatabase database) => _database = database;
+    private TagKindChange(SongStore store) => _store = store;
 
     /// <summary>How many files changed.</summary>
     public int Changed => _done.Count;
@@ -31,9 +31,9 @@ internal sealed class TagKindChange : IDisposable
     public bool Stopped { get; private set; }
 
     /// <summary>Changes every file the plan changes, until <paramref name="stop"/>. Run off the window's thread.</summary>
-    public static TagKindChange Run(LibraryDatabase database, TagKindChoice choice, IProgress<int>? progress = null, CancellationToken stop = default)
+    public static TagKindChange Run(SongStore store, TagKindChoice choice, IProgress<int>? progress = null, CancellationToken stop = default)
     {
-        var change = new TagKindChange(database);
+        var change = new TagKindChange(store);
         var failed = new List<(string, string)>();
         int done = 0;
         foreach (var step in choice.Steps.Where(s => s.Outcome == TagKindOutcome.Changes))
@@ -49,11 +49,11 @@ internal sealed class TagKindChange : IDisposable
                 failed.Add((step.Path, why));
             if (backup is null)
                 continue;
-            database.TagsWritten(step.Path, backup.Before);
+            store.TagsWritten(step.Path, backup.Before);
             change._done.Add(backup);
             change._paths.Add(step.Path);
         }
-        database.ReadTagsAgain(change.Paths);
+        store.ReadTagsAgain(change.Paths);
         change.NotChanged = failed;
         return change;
     }
@@ -61,8 +61,8 @@ internal sealed class TagKindChange : IDisposable
     /// <summary>Puts every file's old tags back. The files that couldn't be. Run off the window's thread.</summary>
     public IReadOnlyList<(string Path, string Why)> Undo(IProgress<int>? progress = null)
     {
-        var failed = TagJob.Restore(_database, _done, progress);
-        _database.ReadTagsAgain(Paths);
+        var failed = TagJob.Restore(_store, _done, progress);
+        _store.ReadTagsAgain(Paths);
         return failed;
     }
 

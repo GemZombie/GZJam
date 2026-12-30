@@ -69,6 +69,9 @@ internal sealed record Album(
     /// <summary>Fewer than this share of songs agreeing on one album name: a mixed folder, not an album.</summary>
     private const double AlbumMajority = 0.5;
 
+    /// <summary>The album any folder on the computer is, in the library or not (#547).</summary>
+    public static Album InFolder(string folder, IReadOnlyList<Track> songs) => Of(folder, songs);
+
     internal static Album Of(string folder, IReadOnlyList<Track> songs)
     {
         var albumNames = Counted(songs.Select(s => s.Album));

@@ -177,7 +177,7 @@ internal static partial class FileNamePattern
 
         private string Folder(string folder)
         {
-            if (!LibraryScanner.IsInside(folder, musicFolder) || SongPlace.SameFolder(folder, musicFolder) || Path.GetDirectoryName(folder) is not { } up)
+            if (!LibraryScanner.IsInside(folder, musicFolder) || Folders.Same(folder, musicFolder) || Path.GetDirectoryName(folder) is not { } up)
                 return folder;
             if (_known.TryGetValue(folder, out string? known))
                 return known;

@@ -189,17 +189,19 @@ Do each while a song is playing to the room.
 - [ ] **Fonts:** the readouts fall back to DejaVu Sans Mono and still line up.
 - [ ] AAC songs are listed and say why they can't play.
 
-## GZCrate: folders outside the library
+## GZCrate: Files
 
 On each system.
-- [ ] Open Downloads with the button, and a USB stick by dragging it in: their albums are listed, and *My music*
-      is as it was.
-- [ ] With GZJam open and playing: change tags in the folder and save. *My music* still says to close GZJam.
+- [ ] The tree has your music folders, Downloads, the drives (on Windows) and a USB stick, which comes and goes as you
+      plug it in and pull it out. Go to a folder with *Go to…*, and to another by dragging it in.
+- [ ] In a music folder every song has a ♪. Copy a new song in while GZJam is closed: it has none.
+- [ ] Change a tag on both kinds together, *Save*, then *Undo*. Do it again and open GZJam: hearts and cues are as they were.
+- [ ] With GZJam open and playing: change tags on both kinds and save. The one without ♪ is saved, the other waits.
 - [ ] *Add to my music…* from the stick offers to copy, from Downloads to move. The songs show in GZJam by
       themselves, open or closed.
 - [ ] Move an album from another drive (not the one your music is on), then *Undo*: every song is back.
 - [ ] Pull the stick out while copying: GZCrate says which songs couldn't be, and no `.partial` file is left.
-- [ ] Close GZCrate and open it again: the folders are still listed, and a stick that's gone says so.
+- [ ] Close GZCrate and open it again: *Files* opens where it was, and a stick that's gone says so.
 - [ ] **macOS:** if it asks to allow access to Downloads or the stick, allow it: the songs are listed.
 
 ## A microphone or line input

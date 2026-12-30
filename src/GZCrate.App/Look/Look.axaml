@@ -337,6 +337,20 @@
   <Style Selector="ListBox.places ListBoxItem">
     <Setter Property="Padding" Value="9,5" />
   </Style>
+  <!-- The folders in Files: closer together, each arrow a key of its own -->
+  <Style Selector="ListBox.tree ListBoxItem">
+    <Setter Property="Padding" Value="0,0,9,0" />
+    <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.twist">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
   <Style Selector="ListBox.places ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="3,0,0,0" />

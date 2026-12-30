@@ -122,8 +122,8 @@ public partial class RenameWindow : Window
         var roots = _roots.Select(r => new Target(Path.TrimEndingDirectorySeparator(r.Path))).ToList();
         List<Target> all = roots.Count == 1 ? [new(null, roots[0].Name)] : [new(null, "The music folder each song is in"), .. roots];
         Target? chosen = folder is null ? all[0]
-            : _roots.Count == 1 && SongPlace.SameFolder(folder, _roots[0].Path) ? all[0]
-            : all.Find(t => t.Folder is { } listed && SongPlace.SameFolder(listed, folder));
+            : _roots.Count == 1 && Folders.Same(folder, _roots[0].Path) ? all[0]
+            : all.Find(t => t.Folder is { } listed && Folders.Same(listed, folder));
         if (chosen is null)
             all.Insert(1, chosen = new Target(Path.TrimEndingDirectorySeparator(folder!)));
         IntoBox.ItemsSource = all;

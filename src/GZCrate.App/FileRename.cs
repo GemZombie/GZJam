@@ -29,15 +29,15 @@ internal sealed record RenameStep(SongRow Song, string? To, string? Why)
 /// </summary>
 internal sealed class FileRename
 {
-    private readonly LibraryDatabase _database;
+    private readonly SongStore _store;
     private readonly List<(string From, string To)> _done = [];
     private readonly List<string> _coversCopied = [];
     private readonly IReadOnlyList<LibraryRoot> _roots;
     private bool _full;
 
-    private FileRename(LibraryDatabase database, IReadOnlyList<LibraryRoot> roots)
+    private FileRename(SongStore store, IReadOnlyList<LibraryRoot> roots)
     {
-        _database = database;
+        _store = store;
         _roots = roots;
     }
 
@@ -75,10 +75,11 @@ internal sealed class FileRename
         var leaving = songs.Select(s => s.Path).ToHashSet(PathComparer);
         foreach (var song in songs)
         {
-            string musicFolder = roots.FirstOrDefault(r => r.Id == song.Track.RootId)?.Path ?? Path.GetDirectoryName(song.Path)!;
+            string musicFolder = (roots.FirstOrDefault(r => r.Id == song.Track.RootId)
+                ?? roots.Where(r => FileSources.IsIn(song.Path, r.Path)).MaxBy(r => r.Path.Length))?.Path ?? Path.GetDirectoryName(song.Path)!;
             string target = folders && into is not null ? into : musicFolder;
             string Show(string path, string under) => folders ? Path.GetRelativePath(under, path) : Path.GetFileName(path);
-            var (to, why) = !SongPlace.SameFolder(target, musicFolder) && downloads?.Contains(song.Path) == true
+            var (to, why) = !Folders.Same(target, musicFolder) && downloads?.Contains(song.Path) == true
                 ? (null, "from your server, so GZJam looks after it")
                 : FileNamePattern.PathFor(pattern, song, target);
             if (to is null)
@@ -132,10 +133,10 @@ internal sealed class FileRename
     /// so any order works. Then covers and lyrics go along, and folders left empty go, never a music
     /// folder itself. Run off the window's thread.
     /// </summary>
-    public static FileRename Run(LibraryDatabase database, IReadOnlyList<RenameStep> steps, IReadOnlyList<LibraryRoot> roots,
+    public static FileRename Run(SongStore store, IReadOnlyList<RenameStep> steps, IReadOnlyList<LibraryRoot> roots,
         IProgress<int>? progress = null, CancellationToken stop = default)
     {
-        var rename = new FileRename(database, roots);
+        var rename = new FileRename(store, roots);
         var failed = new List<(string, string)>();
         var moves = steps.Where(s => s.Moves).Select(s => (s.Song.Path, To: s.To!)).ToList();
         rename.Stopped = rename.Move(moves, failed, progress, stop);
@@ -195,7 +196,7 @@ internal sealed class FileRename
         void Finish(Pending p)
         {
             _done.Add((p.Original, p.To));
-            _database.RenameSongFiles([(p.From, p.To)]);   // from where the library has it: its old name, or the free one in a swap
+            _store.Renamed(p.From, p.To);   // from where the library has it: its old name, or the free one in a swap
         }
 
         // Those whose new name is free (or freed by one before them), as long as that helps…
@@ -228,7 +229,7 @@ internal sealed class FileRename
             string through = Free(p.From + ".gzcrate", File.Exists);
             if (TryMove(p.From, through, failed))
             {
-                _database.RenameSongFiles([(p.From, through)]);   // the library follows, so no song is ever where another is going
+                _store.Renamed(p.From, through);   // the library follows, so no song is ever where another is going
                 p.From = through;
             }
         }
@@ -237,7 +238,7 @@ internal sealed class FileRename
             if (TryMove(p.From, p.To, failed))
                 Finish(p);
             else if (TryMove(p.From, p.Original, failed))   // back where it was rather than under a strange name
-                _database.RenameSongFiles([(p.From, p.Original)]);
+                _store.Renamed(p.From, p.Original);
             progress?.Report(++done);
         }
         return stopped;
@@ -275,7 +276,7 @@ internal sealed class FileRename
             AddToMusic.Transfer(from, to, move: true, stop);
     }
 
-    private IReadOnlyList<string?> AlbumsOf(IReadOnlyList<string> songs) => Of(_database.FindTracks(songs), songs);
+    private IReadOnlyList<string?> AlbumsOf(IReadOnlyList<string> songs) => Of(_store.Find(songs), songs);
 
     private static List<string?> Of(Dictionary<string, Track> known, IReadOnlyList<string> songs) => songs.Select(s => known.GetValueOrDefault(s)?.Album).ToList();
 

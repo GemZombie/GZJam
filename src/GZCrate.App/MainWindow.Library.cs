@@ -38,11 +38,11 @@ public partial class MainWindow
     {
         _at = _songsItem;
         ShowLibraryItems();
-        LibraryKey.Click += async (_, _) =>
+        LibraryKey.Click += (_, _) =>
         {
             ShowKeys();
             if (_files)
-                await GoToAsync(_music);
+                GoToLibrary();
         };
         FilesKey.Click += async (_, _) =>
         {
@@ -150,8 +150,8 @@ public partial class MainWindow
     /// <summary>My music's own counts.</summary>
     private void CountMusic()
     {
-        _songsItem.Count = _music.Albums.Sum(a => a.Songs.Count);
-        _albumsItem.Count = _music.Albums.Count;
+        _songsItem.Count = _albums.Sum(a => a.Songs.Count);
+        _albumsItem.Count = _albums.Count;
     }
 
     private void ShowKeys() => (LibraryKey.IsChecked, FilesKey.IsChecked) = (!_files, _files);
@@ -167,7 +167,7 @@ public partial class MainWindow
     /// <summary>Library's list, or the folders; and under them the albums, when that's what's open.</summary>
     private void ShowLeft()
     {
-        bool albums = _files ? !_here.IsMusic : _at.Kind == LibraryItemKind.Albums;
+        bool albums = !_files && _at.Kind == LibraryItemKind.Albums;
         if (albums != AlbumsPart.IsVisible && !_files)
         {
             // The albums take the playlists' room: they fold away meanwhile.
@@ -181,8 +181,6 @@ public partial class MainWindow
         LibraryList.IsVisible = !_files;
         LibraryList.MaxHeight = albums ? 190 : double.PositiveInfinity;
         FilesPart.IsVisible = _files;
-        PlaceList.IsVisible = _folders.Count > 0;
-        NoFolders.IsVisible = _folders.Count == 0;
         AlbumsPart.IsVisible = OnlyToFix.IsVisible = AlbumFilter.IsVisible = OnlyToFixMenu.IsEnabled = albums;
         ShowItemChosen();
         ShowAlbumPane();
@@ -192,30 +190,35 @@ public partial class MainWindow
     private void ShowAlbumsPart()
     {
         CloseList();
-        if (_here.IsMusic)
-            _at = _albumsItem;
+        _at = _albumsItem;
         ShowLeft();
     }
 
-    /// <summary>Files: the folder last open there, or the first, or how to open one.</summary>
-    internal async Task GoToFilesAsync()
+    /// <summary>Library, with what was open there.</summary>
+    internal void GoToLibrary()
     {
-        if (_busy)
-            return;
-        if ((_folders.FirstOrDefault(f => ReferenceEquals(f, _lastFolder)) ?? _folders.FirstOrDefault()) is { } folder)
+        if (_busy || _database is null)
         {
-            await GoToAsync(folder);
+            ShowKeys();
             return;
         }
         CloseCd();
         CloseRecording();
-        CloseAlbums();
-        _files = true;
-        ShowLeft();
-        Refresh();
+        LeaveFiles();
+        StatusText.Text = "";
+        ShowPlace();
     }
 
-    private SongPlace? _lastFolder;   // the folder last open in Files
+    /// <summary>The list, the album or all the albums that were open in Library.</summary>
+    private void ShowPlace()
+    {
+        if (_at.HasSongs)
+            OpenList(_at);
+        else if (_openFolder is { } folder && AlbumIn(folder) is { } album)
+            OpenOrSelect(album);
+        else
+            OpenWhole(force: true);
+    }
 
     // ───────────── Its songs ─────────────
 
@@ -229,6 +232,7 @@ public partial class MainWindow
         }
         CloseCd();
         CloseRecording();
+        LeaveFiles();
         if (item.HasSongs)
         {
             OpenList(item);
@@ -271,7 +275,7 @@ public partial class MainWindow
     private void LeaveAlbums()
     {
         if (IsOpen && !_listing)
-            _here.OpenFolder = _album?.FullFolder;
+            _openFolder = _album?.FullFolder;
         (_album, _whole) = (null, null);
     }
 
@@ -289,7 +293,7 @@ public partial class MainWindow
         string text = item.Search;
         if (item.Kind == LibraryItemKind.Songs && string.IsNullOrWhiteSpace(text))
         {
-            ShowFound(new FoundSongs(_music.Albums.SelectMany(a => a.Songs).ToList(), 0), keep);   // read already, for the albums
+            ShowFound(new FoundSongs(_albums.SelectMany(a => a.Songs).ToList(), 0), keep);   // read already, for the albums
             return;
         }
         string settings = SettingsFile;
@@ -332,34 +336,8 @@ public partial class MainWindow
         FoundText.Text = Count(tracks.Count, "song");
     }
 
-    /// <summary>The rows of these songs: the ones their albums have, so a change is the song's wherever it's found.</summary>
-    private List<SongRow> RowsFor(IReadOnlyList<Track> tracks)
-    {
-        var folders = new Dictionary<string, Dictionary<string, SongRow>>(StringComparer.Ordinal);
-        var rows = new List<SongRow>(tracks.Count);
-        foreach (var track in tracks)
-        {
-            string folder = Path.GetDirectoryName(track.Path)!;
-            if (!folders.TryGetValue(folder, out var known))
-            {
-                var there = _music.AlbumIn(folder) is { } album ? RowsOf(album) : _music.Rows.GetValueOrDefault(folder) ?? [];
-                folders[folder] = known = there.ToDictionary(r => r.Path, StringComparer.Ordinal);
-            }
-            if (known.TryGetValue(track.Path, out var row))
-                row.Take(track);
-            else
-            {
-                // GZJam found it since the albums were read.
-                known[track.Path] = row = new SongRow(track);
-                row.PropertyChanged += OnRowChanged;
-                if (!_music.Rows.TryGetValue(folder, out var all))
-                    _music.Rows[folder] = all = [];
-                all.Add(row);
-            }
-            rows.Add(row);
-        }
-        return rows;
-    }
+    /// <summary>The rows of these songs in the library: a change is the song's wherever it's found.</summary>
+    private List<SongRow> RowsFor(IReadOnlyList<Track> tracks) => tracks.Select(t => RowOf(t, inLibrary: true)).ToList();
 
     /// <summary>Puts a list in the table, sorted by the column it was (<paramref name="sorted"/>), with these songs selected.</summary>
     private void ShowList(List<SongRow> rows, bool sorted, IReadOnlySet<string>? chosen = null)
@@ -403,14 +381,16 @@ public partial class MainWindow
             if (_album is not null || !_listing || _selected.Count == 0)
                 return _album;
             string folder = _selected[0].Folder;
-            return _selected.All(r => string.Equals(r.Folder, folder, StringComparison.Ordinal)) ? _music.AlbumIn(folder) : null;
+            if (!_selected.All(r => string.Equals(r.Folder, folder, StringComparison.Ordinal)))
+                return null;
+            return !_files ? AlbumIn(folder) : Album.InFolder(folder, _listed.Where(r => r.Folder == folder).Select(r => r.Track).ToList());
         }
     }
 
-    /// <summary>Find songs: the search box, in Songs unless a playlist is open; in the albums, their filter.</summary>
-    internal async Task FindAsync()
+    /// <summary>Find songs: Library's search box, in Songs unless a playlist is open; in the albums, their filter.</summary>
+    internal void Find()
     {
-        if (_busy || !Editor.IsVisible)
+        if (_busy || !Editor.IsVisible || _database is null)
             return;
         if (AlbumsPart.IsVisible)
         {
@@ -418,7 +398,7 @@ public partial class MainWindow
             return;
         }
         if (_files)
-            await GoToAsync(_music);
+            GoToLibrary();
         else if (!_listing)
             OpenItem(_at);
         SongSearchBox.Start();

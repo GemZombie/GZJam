@@ -30,8 +30,13 @@ GZCrate (#76):
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
   suggestions, and columns to sort by, now with hearts, BPM and length. *Albums* is the list you know, and your
   playlists are there too, smart ones as well. Changes you haven't saved belong to the song, so they're still
-  there after another search or in its album, and one Save and one Undo do them all. Folders outside your music are
-  under *Files*.
+  there after another search or in its album, and one Save and one Undo do them all.
+- **Any folder on your computer, as a folder tree** (#547): *Files* has your music folders at the top, then
+  Downloads, your drives and USB sticks. Choose a folder and its songs are listed, with *Subfolders too* if you
+  like. ♪ marks the songs in GZJam's library: when you save, the library follows, with their hearts, cues and
+  playlists. The others have only their files changed. A folder can hold both, and one Save and one Undo
+  do them all. While GZJam is open, Save does the songs it doesn't have, and the others wait. This replaces the list of
+  opened folders; *Add to my music…* works as before. Files works before GZJam has made a library, too.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

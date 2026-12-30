@@ -188,7 +188,10 @@ public sealed partial class LibraryDatabase
     /// from its tags (a file from outside the music folders), without adding it to the library.
     /// </summary>
     public Track TrackForFile(string path) =>
-        FindTrack(path) ?? TagReader.Read(0, System.IO.Path.GetDirectoryName(path)!, new FileInfo(path));
+        FindTrack(path) ?? ReadFile(path);
+
+    /// <summary>The song in a file as its own tags say, whatever a library has for it.</summary>
+    public static Track ReadFile(string path) => TagReader.Read(0, System.IO.Path.GetDirectoryName(path)!, new FileInfo(path));
 
     /// <summary>Names a session; an empty name goes back to its date.</summary>
     public void RenameSession(long sessionId, string? name)

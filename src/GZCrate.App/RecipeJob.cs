@@ -165,7 +165,7 @@ internal sealed class RecipeJob : IDisposable
     public bool Stopped { get; private set; }
 
     /// <summary>Does the plan. Run off the window's thread.</summary>
-    public static RecipeJob Run(LibraryDatabase database, RecipePlan plan, IReadOnlyList<LibraryRoot> roots,
+    public static RecipeJob Run(SongStore store, RecipePlan plan, IReadOnlyList<LibraryRoot> roots,
         IProgress<int>? progress = null, CancellationToken stop = default)
     {
         var job = new RecipeJob(plan.Recipe.Name);
@@ -174,7 +174,7 @@ internal sealed class RecipeJob : IDisposable
 
         if (plan.Tags.Count > 0)
         {
-            var save = TagSave.Write(database, plan.Tags, null, From(at), stop);
+            var save = TagSave.Write(store, plan.Tags, null, From(at), stop);
             job._parts.Add(save);
             job._paths.UnionWith(save.Paths);
             job.NotChanged.AddRange(save.NotWritten);
@@ -188,7 +188,7 @@ internal sealed class RecipeJob : IDisposable
                 job.Stopped = true;
                 break;
             }
-            var done = Do(database, step, steps, From(at), stop);
+            var done = Do(store, step, steps, From(at), stop);
             job._parts.Add(done.Part);
             job._paths.UnionWith(done.Paths);
             job.NotChanged.AddRange(done.Failed);
@@ -201,7 +201,7 @@ internal sealed class RecipeJob : IDisposable
                 job.Stopped = true;
             else
             {
-                var rename = FileRename.Run(database, plan.Renames, roots, From(at), stop);
+                var rename = FileRename.Run(store, plan.Renames, roots, From(at), stop);
                 job._parts.Add(rename);
                 job.Rename = rename;
                 job.NotChanged.AddRange(rename.NotRenamed);
@@ -213,28 +213,28 @@ internal sealed class RecipeJob : IDisposable
 
     /// <summary>One job on files, as its own tool does it.</summary>
     private static (object Part, IReadOnlySet<string> Paths, IReadOnlyList<(string, string)> Failed, bool Stopped, int Count) Do(
-        LibraryDatabase database, RecipeStep step, object steps, IProgress<int>? progress, CancellationToken stop)
+        SongStore store, RecipeStep step, object steps, IProgress<int>? progress, CancellationToken stop)
     {
         switch (steps)
         {
             case IReadOnlyList<TrackStep> tracks:
             {
-                var job = TrackNumberJob.Run(database, tracks, progress, stop);
+                var job = TrackNumberJob.Run(store, tracks, progress, stop);
                 return (job, job.Paths, job.NotChanged, job.Stopped, tracks.Count(s => s.Outcome == StepOutcome.Changes));
             }
             case IReadOnlyList<DataStep> data:
             {
-                var job = GZJamDataJob.Run(database, data, progress, stop);
+                var job = GZJamDataJob.Run(store, data, progress, stop);
                 return (job, job.Paths, job.NotChanged, job.Stopped, data.Count(s => s.Outcome == StepOutcome.Changes));
             }
             case IReadOnlyList<CoverStep> covers:
             {
-                var job = CoverJob.Run(database, step.CoverTask, step.Longest, covers, progress, stop);
+                var job = CoverJob.Run(store, step.CoverTask, step.Longest, covers, progress, stop);
                 return (job, job.Paths, job.NotChanged, job.Stopped, covers.Count(s => s.Outcome == CoverOutcome.Changes));
             }
             case IReadOnlyList<TagKindStep> kinds:
             {
-                var job = TagKindChange.Run(database, new TagKindChoice(step.Version, step.TakeOffOld, kinds), progress, stop);
+                var job = TagKindChange.Run(store, new TagKindChoice(step.Version, step.TakeOffOld, kinds), progress, stop);
                 return (job, job.Paths, job.NotChanged, job.Stopped, kinds.Count(s => s.Outcome == TagKindOutcome.Changes));
             }
             default:

@@ -2998,6 +2998,8 @@ is what's playing and what's next.
 
 ### Status: GZCrate opens folders outside the library (#515, 2.0)
 
+*Files* (#547, below) has since replaced the places and their libraries; adding songs to the music is as here.
+
 - **Places** are listed above the albums: *My music*, then the folders opened, kept in `gzcrate-folders.json`.
   Each keeps its own changes not saved, and its own Undo.
 - **A library of its own** (`SongPlace`): a folder's songs are read into a small library in the temporary
@@ -3134,7 +3136,7 @@ is what's playing and what's next.
 
 ### Design: GZCrate's Library and Files (#546–#549, 2.0)
 
-Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. *Library* (#546) is built; the rest isn't yet. How it looks is
+Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. *Library* (#546) and *Files* (#547) are built; the rest isn't yet. How it looks is
 apart from this (#550, below).
 
 - **Why:** GZCrate listed *My music* and opened folders side by side, both as albums, and an "album" was really a
@@ -3161,8 +3163,20 @@ apart from this (#550, below).
   accident; albums still open with all their songs selected. A song has one row (`SongRow`), shared by every list,
   which is what keeps its changes with it. After a save the list isn't searched again, so songs don't go from
   under the DJ. A playlist shows each song once, and says how many aren't in the music folders. *Look up* takes
-  songs of one album. The search goes by GZJam's settings for `~bpm:` and the venue, which are only read. Until
-  #547, *Files* has the folders opened (#515), as albums.
+  songs of one album. The search goes by GZJam's settings for `~bpm:` and the venue, which are only read.
+- **As built, Files** (#547): `FilesTree` reads a folder's folders when it's opened, never ahead, and looks at the sticks every
+  two seconds while Files is on. A folder in no place it lists (on a network, say) gets a line of its own. *Subfolders too*
+  turns itself off when a drive is clicked. After a job the folder is listed again, so what moved out of it goes from the list.
+- **One row for each song,** by its path (`MainWindow.RowOf`), whether GZJam's library has it (`SongRow.InLibrary`) or not. The jobs
+  tell a `SongStore` what they did, and it tells the library only of the library's songs, so one job and one Undo do a
+  folder with both. This replaced a small library for each folder opened (#515).
+- **Songs outside the library** are read from their files (`FolderSongs`), and again only when a file changed. A music folder's
+  path is matched as the system does, so `d:\music` and `D:\Music` are one, and its songs are never taken for strangers.
+- **While GZJam is open,** Save already does the songs it doesn't have and leaves the others waiting; a tool with a library
+  song among those selected waits for GZJam to close. As a job starts, the library is asked again, in case GZJam found one of
+  the songs meanwhile. Marks on the rows that wait are #549's.
+- **With no library yet,** Files works with an empty one of GZCrate's own (`OwnLibrary`), and never makes GZJam's. If GZJam makes its library
+  meanwhile, GZCrate stops changing files until it's opened again, as it can't tell whose songs they are.
 - **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
   file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
 

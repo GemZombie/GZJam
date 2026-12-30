@@ -75,19 +75,23 @@ public partial class MissingWindow : Window
     {
         FolderButton.IsEnabled = false;
         SummaryText.Text = $"Reading {folder}…";
-        using var place = new SongPlace(folder);
-        place.PropertyChanged += (_, _) => SummaryText.Text = place.Summary;
-        void StopReading(object? sender, EventArgs e) => place.Dispose();
+        using var stop = new CancellationTokenSource();
+        var progress = new Progress<(int Read, int Of)>(p =>
+        {
+            if (!FolderButton.IsEnabled)
+                SummaryText.Text = $"Reading: {p.Read:N0} of {p.Of:N0} songs…";
+        });
+        void StopReading(object? sender, EventArgs e) => stop.Cancel();
         Closed += StopReading;
         try
         {
-            if (await place.ReadAsync() is not { } albums)
+            if (await Task.Run(() => new FolderSongs().List(null, folder, below: true, progress, stop.Token)) is not { } listed)
             {
-                _said = place.Summary + ".";
+                _said = "It isn't there.";
                 ShowSummary();
                 return;
             }
-            var songs = albums.SelectMany(a => a.Songs).ToList();
+            var songs = listed.Select(s => s.Song).ToList();
             var missing = _missing;
             var found = await Task.Run(() =>
             {
@@ -100,6 +104,10 @@ public partial class MissingWindow : Window
                 song.Found(found[song.Song.Path].Now!, found[song.Song.Path].Why, found[song.Song.Path].Sure);
             _said = found.Count == 0 ? "None of them are there." : $"Found {found.Count:N0} there.";
             ShowSongs();
+        }
+        catch (OperationCanceledException)
+        {
+            // Closed as it read.
         }
         finally
         {

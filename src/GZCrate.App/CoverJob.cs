@@ -44,12 +44,12 @@ internal sealed record CoverStep(string Path, CoverOutcome Outcome, string Now, 
 /// </summary>
 internal sealed class CoverJob : IDisposable
 {
-    private readonly LibraryDatabase _database;
+    private readonly SongStore _store;
     private readonly TagBackups _songs = new();
     private readonly HashSet<string> _paths = new(StringComparer.Ordinal);
     private readonly List<(string Path, byte[] Picture)> _folderPictures = [];
 
-    private CoverJob(LibraryDatabase database) => _database = database;
+    private CoverJob(SongStore store) => _store = store;
 
     /// <summary>How many files changed or were made.</summary>
     public int Changed => _songs.Count + _folderPictures.Count;
@@ -231,10 +231,10 @@ internal sealed class CoverJob : IDisposable
     // ───────────── Doing it ─────────────
 
     /// <summary>Does every step that changes, until <paramref name="stop"/>. Run off the window's thread.</summary>
-    public static CoverJob Run(LibraryDatabase database, CoverTask task, int longest, IReadOnlyList<CoverStep> plan,
+    public static CoverJob Run(SongStore store, CoverTask task, int longest, IReadOnlyList<CoverStep> plan,
         IProgress<int>? progress = null, CancellationToken stop = default)
     {
-        var job = new CoverJob(database);
+        var job = new CoverJob(store);
         var failed = new List<(string, string)>();
         var made = new Dictionary<string, byte[]?>(StringComparer.Ordinal);
         int done = 0;
@@ -264,11 +264,11 @@ internal sealed class CoverJob : IDisposable
                 failed.Add((step.Path, whyNot));
             if (backup is null)
                 continue;
-            database.TagsWritten(step.Path, backup.Before);
+            store.TagsWritten(step.Path, backup.Before);
             job._songs.Add(backup);
             job._paths.Add(step.Path);
         }
-        database.ReadTagsAgain(job.Paths);
+        store.ReadTagsAgain(job.Paths);
         job.NotChanged = failed;
         return job;
     }
@@ -293,8 +293,8 @@ internal sealed class CoverJob : IDisposable
     /// <summary>Puts every song's old covers back, and takes away the folder pictures made. The files that couldn't be. Run off the window's thread.</summary>
     public IReadOnlyList<(string Path, string Why)> Undo(IProgress<int>? progress = null)
     {
-        var failed = TagJob.Restore(_database, _songs, progress);
-        _database.ReadTagsAgain(Paths);
+        var failed = TagJob.Restore(_store, _songs, progress);
+        _store.ReadTagsAgain(Paths);
         foreach (var (path, picture) in _folderPictures)
         {
             try

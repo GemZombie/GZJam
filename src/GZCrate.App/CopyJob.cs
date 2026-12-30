@@ -35,13 +35,12 @@ internal sealed record CleanOrder(string Path, double Strength) : CopyOrder(Path
 /// </summary>
 internal sealed class CopyJob
 {
-    private readonly LibraryDatabase _database;
-    private readonly LibraryDatabase _library;
+    private readonly SongStore _store;
     private readonly List<(string Path, long Size, DateTime Written)> _made = [];
     private readonly List<(CopyOrder Order, string Copy)> _orders = [];
     private readonly List<(string Path, string Why)> _failed = [];
 
-    private CopyJob(LibraryDatabase database, LibraryDatabase library, string kind) => (_database, _library, Kind) = (database, library, kind);
+    private CopyJob(SongStore store, string kind) => (_store, Kind) = (store, kind);
 
     /// <summary>What the copies are: "cleaned" or "trimmed".</summary>
     public string Kind { get; }
@@ -59,13 +58,11 @@ internal sealed class CopyJob
     public bool Stopped { get; private set; }
 
     /// <summary>Makes each copy, until <paramref name="stop"/>. Run off the window's thread: a few seconds a song.</summary>
-    /// <param name="database">Where the songs are listed: GZJam's library, or the folder that's open.</param>
     /// <param name="mayAdd">Whether the copies can go into the library now: not once GZJam is open, which finds them itself.</param>
-    /// <param name="library">GZJam's library, with the cues and the rest it keeps for songs, when <paramref name="database"/> is a folder's.</param>
-    public static CopyJob Run(LibraryDatabase database, IReadOnlyList<CopyOrder> orders, IProgress<int>? progress = null,
-        CancellationToken stop = default, Func<bool>? mayAdd = null, LibraryDatabase? library = null)
+    public static CopyJob Run(SongStore store, IReadOnlyList<CopyOrder> orders, IProgress<int>? progress = null,
+        CancellationToken stop = default, Func<bool>? mayAdd = null)
     {
-        var job = new CopyJob(database, library ?? database, orders.Count > 0 ? orders[0].Kind : "");
+        var job = new CopyJob(store, orders.Count > 0 ? orders[0].Kind : "");
         int done = 0;
         foreach (var order in orders)
         {
@@ -78,9 +75,9 @@ internal sealed class CopyJob
         }
         if (job._made.Count > 0 && mayAdd?.Invoke() != false)
         {
-            new LibraryScanner(database).AddFiles(job.Made);
+            new LibraryScanner(store.Library).AddFiles(job.Made);   // those in the music folders
             foreach (var (order, copy) in job._orders)
-                order.Added(job._library, copy);
+                order.Added(store.Library, copy);
             job.IsAdded = true;
         }
         return job;
@@ -187,7 +184,7 @@ internal sealed class CopyJob
     /// <summary>The song's tags as GZJam shows them, and its cover; the title says what it is.</summary>
     private void Tag(string song, string copy, string mark)
     {
-        if (_database.FindTrack(song) is not { } track)
+        if (_store.Find(song) is not { } track)
             return;
         var tags = SongFields.Usual.Concat(track.Tags.Select(t => SongFields.ForTag(t.Name)))
             .Select(f => (Field: f, Value: SongFields.ValueOf(track, f)))
@@ -242,14 +239,12 @@ internal sealed class CopyJob
                 gone.Add(path);
             progress?.Report(++done);
         }
-        _library.ForgetSongFiles(gone);
-        if (!ReferenceEquals(_library, _database))
-            _database.ForgetSongFiles(gone);
-        _database.RemoveSongFiles(gone);
+        _store.Library.ForgetSongFiles(gone);
+        _store.Library.RemoveSongFiles(gone);
         foreach (var (order, copy) in _orders)
         {
             if (gone.Contains(copy))
-                order.Undone(_library);
+                order.Undone(_store.Library);
         }
         return left;
     }

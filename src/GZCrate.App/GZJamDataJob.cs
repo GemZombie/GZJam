@@ -128,8 +128,8 @@ internal static class GZJamDataJob
     // ───────────── Doing it ─────────────
 
     /// <summary>Writes every step that changes. Run off the window's thread.</summary>
-    public static TagJob Run(LibraryDatabase database, IReadOnlyList<DataStep> plan, IProgress<int>? progress = null, CancellationToken stop = default) =>
-        TagJob.Run(database, plan.Where(s => s.Outcome == StepOutcome.Changes).Select(step => (step.Path, (Func<TagLib.File, bool>)(file =>
+    public static TagJob Run(SongStore store, IReadOnlyList<DataStep> plan, IProgress<int>? progress = null, CancellationToken stop = default) =>
+        TagJob.Run(store, plan.Where(s => s.Outcome == StepOutcome.Changes).Select(step => (step.Path, (Func<TagLib.File, bool>)(file =>
         {
             if (step.Bpm is { } bpm)
                 TagWriter.Apply(file, new Dictionary<string, string?> { [SongFields.Bpm] = SongFields.BpmText(bpm) });
