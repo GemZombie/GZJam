@@ -93,7 +93,8 @@ public sealed class WholeCollectionTests : IDisposable
 
         window.Fields.Single(f => f.Field == SongFields.Genre).Text = "Jump blues";
         Assert.All(window.Songs, r => Assert.Equal("Jump blues", r.Genre));
-        Assert.Equal("5 songs, 5 selected · 5 songs changed, not saved", Text(window, "SummaryText"));
+        Assert.Equal("5 songs, 5 selected", Text(window, "SummaryText"));
+        Assert.Equal("5 songs changed, not saved", Text(window, "PendingText"));
 
         window.FindControl<Button>("NumberButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(["1", "2", "3", "1", "2"], window.Songs.Select(r => r.TrackNumber));   // each folder from 1

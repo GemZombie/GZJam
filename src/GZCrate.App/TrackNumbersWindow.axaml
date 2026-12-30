@@ -22,13 +22,10 @@
     </Grid>
 
     <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-      <CheckBox x:Name="OnlyChanges" Content="Only files that change" IsChecked="True" />
+      <CheckBox x:Name="OnlyChanges" Classes="key" Content="Only files that change" IsChecked="True" />
     </DockPanel>
 
-    <DataGrid x:Name="Preview" x:DataType="app:TrackStep" IsReadOnly="True" HeadersVisibility="Column"
-              GridLinesVisibility="Horizontal" CanUserSortColumns="False" SelectionMode="Single"
-              Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
-              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}">
+    <DataGrid x:Name="Preview" x:DataType="app:TrackStep" IsReadOnly="True" CanUserSortColumns="False" SelectionMode="Single">
       <DataGrid.Columns>
         <DataGridTextColumn Header="File" Binding="{Binding Name}" Width="2*" />
         <DataGridTextColumn Header="Now" Binding="{Binding Now}" Width="*" />
@@ -36,16 +33,4 @@
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>
-  <Window.Styles>
-    <Style Selector="DataGrid DataGridCell">
-      <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="MinHeight" Value="22" />
-    </Style>
-    <Style Selector="DataGrid DataGridColumnHeader">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="26" />
-    </Style>
-  </Window.Styles>
 </Window>

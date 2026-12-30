@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GZCrate: three looks (mockup)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #101114; color: #dfe2e7; font: 13px "Segoe UI", system-ui, sans-serif; width: 1328px; }
+  body > h1 { font-size: 18px; margin: 0 0 4px; }
+  body > h2 { font-size: 16px; margin: 34px 0 4px; }
+  body > p { color: #a4a9b2; margin: 0 0 12px; max-width: 1000px; line-height: 1.45; }
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  svg.i.fill { fill: var(--rec); }
+
+  /* ── Shared bones: the approved layout, so only the look differs ── */
+  .win { width: 1280px; height: 720px; display: flex; flex-direction: column; overflow: hidden; background: var(--ground); color: var(--text);
+         font-size: 12.5px; margin-bottom: 14px; border: 1px solid var(--edge); }
+  .win .num { font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .menu { display: flex; align-items: center; gap: 16px; height: 30px; padding: 0 12px; color: var(--muted); }
+  .menu .name { color: var(--text); font-weight: 600; margin-right: 6px; }
+  .tool { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 46px; }
+  .tool .grow { flex: 1; }
+  .t { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px; white-space: nowrap; border-radius: 4px; }
+  .pair { display: inline-flex; }
+  .body { flex: 1; min-height: 0; display: flex; }
+  .left { width: 292px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .left > * { flex-shrink: 0; }
+  .tags { width: 292px; overflow: hidden; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .status { display: flex; justify-content: space-between; align-items: center; height: 26px; padding: 0 12px; color: var(--muted); }
+  .status b { color: var(--changed); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  th { font-weight: 400; text-align: left; color: var(--muted); }
+  td, th { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  td.r, th.r { text-align: right; }
+  td.m { color: var(--muted); }
+  td.chg { color: var(--changed); }
+  .prob { color: var(--problem); }
+  .dim { color: var(--dim); }
+  .keep { color: var(--dim); font-style: italic; }
+  .cover { display: block; flex: none; }
+  .search { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 9px; color: var(--dim); }
+
+  /* ───────────── A. GZJam's sibling ───────────── */
+  .A.dark { --ground:#1A1D23; --panel:#232730; --head:#282D37; --well:#15181D; --line:#333945; --edge:#0b0c0f; --text:#E7EAF0; --muted:#9BA4B4; --dim:#6F7888;
+            --accent:#8FB2DC; --sel:#3A4C64; --place:#7FA3CF1F; --keyA:#3B414E; --keyB:#2A2F39; --keyE:#4B5362; --ledoff:#15171b; --ledon:#8FB2DC;
+            --changed:#EDB45E; --problem:#FF8E84; --rec:#F0473C; --sh:#00000055; --hi:#ffffff14; }
+  .A.light { --ground:#C6CBD3; --panel:#ECEEF1; --head:#E1E4E9; --well:#FAFBFC; --line:#CBD0D8; --edge:#8d939d; --text:#1A1E25; --muted:#545C69; --dim:#7B8390;
+            --accent:#2F5F93; --sel:#BDD0E6; --place:#2F5F931A; --keyA:#FCFCFD; --keyB:#DDE1E7; --keyE:#A9B0BC; --ledoff:#a3a9b3; --ledon:#2F78C4;
+            --changed:#A34700; --problem:#B3261E; --rec:#C62828; --sh:#00000022; --hi:#ffffffcc; }
+  .A .menu { height: 34px; }
+  .A .key { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 30px; padding: 0 11px; font-size: 11.5px; font-weight: 700; letter-spacing: .5px;
+            background: linear-gradient(var(--keyA), var(--keyB)); border: 1px solid var(--keyE); border-radius: 4px; box-shadow: inset 0 1px 0 var(--hi), 0 1px 2px var(--sh); white-space: nowrap; }
+  .A .key.off { opacity: .45; }
+  .A .pair .key { border-radius: 0; } .A .pair .key + .key { border-left: none; }
+  .A .pair .key:first-child { border-radius: 4px 0 0 4px; } .A .pair .key:last-child { border-radius: 0 4px 4px 0; }
+  .A .led { width: 7px; height: 7px; border-radius: 50%; background: var(--ledoff); box-shadow: inset 0 0 0 1px #0004; flex: none; }
+  .A .led.on { background: var(--ledon); }
+  .A .led.chg { background: var(--changed); }
+  .A .tool .t { color: var(--text); }
+  .A .sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
+  .A .body { gap: 8px; padding: 0 10px; }
+  .A .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .A .caps { font-size: 11px; font-weight: 700; letter-spacing: .9px; color: var(--muted); text-transform: uppercase; }
+  .A .src { padding: 9px; border-bottom: 1px solid var(--line); background: var(--head); } .A .src .pair { display: flex; } .A .src .key { flex: 1; }
+  .A .place { display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 12px; } .A .place .n { margin-left: auto; color: var(--dim); font-size: 11.5px; }
+  .A .place.on { color: var(--accent); font-weight: 600; background: var(--place); box-shadow: inset 3px 0 0 var(--accent); }
+  .A .lh { display: flex; justify-content: space-between; align-items: center; padding: 0 12px; height: 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--head); }
+  .A .al { display: flex; gap: 10px; padding: 7px 12px; align-items: center; border-bottom: 1px solid var(--line); line-height: 1.35; } .A .al.on { background: var(--sel); }
+  .A .al .cover { border-radius: 3px; } .A .al b { font-weight: 600; } .A .al div { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .A .al .s { color: var(--muted); font-size: 11.5px; }
+  .A .ph { height: 34px; display: flex; align-items: center; padding: 0 12px; background: var(--head); border-bottom: 1px solid var(--line); gap: 8px; }
+  .A .tb { padding: 10px 12px; } .A .f { margin-bottom: 8px; } .A .f label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .A .f div { height: 26px; background: var(--well); border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; line-height: 24px; box-shadow: inset 0 1px 2px var(--sh); }
+  .A .two { display: flex; gap: 10px; } .A .two .f { flex: 1; }
+  .A .f.chg label { color: var(--changed); }
+  .A .cv { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-end; } .A .cv .cover { border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+  .A .cv div { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .A tr { height: 29px; } .A th { height: 32px; border-bottom: 1px solid var(--line); background: var(--head); font-size: 11.5px; } .A td { border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+  .A tr.on td { background: var(--sel); }
+  .A .search { background: var(--well); border: 1px solid var(--line); border-radius: 4px; width: 190px; box-shadow: inset 0 1px 2px var(--sh); }
+  .A .main .ph .path { color: var(--muted); }
+
+  /* ───────────── B. Sleeves ───────────── */
+  .B.dark { --ground:#211F1D; --panel:#2A2826; --well:#1A1817; --line:#3B3834; --edge:#0e0d0c; --text:#F1EFEB; --muted:#B0AAA1; --dim:#7F7A72;
+            --kraft:#B4966A; --kraftInk:#231C11; --sel:#45403A; --btn:#EDE9E2; --btnInk:#211F1D; --changed:#F0B25A; --problem:#FF9083; --rec:#F0473C; --sh:#00000080; --disc:#0d0c0c; }
+  .B.light { --ground:#D3D1CD; --panel:#ECEBE8; --well:#FBFBFA; --line:#C9C6C0; --edge:#98948d; --text:#211F1C; --muted:#5E5951; --dim:#88837A; --selList:#F7F6F3;
+            --kraft:#C6A878; --kraftInk:#2B2213; --sel:#DDD3C1; --btn:#2C2925; --btnInk:#F6F4F0; --changed:#A34700; --problem:#B3261E; --rec:#C62828; --sh:#00000040; --disc:#1b1a19; }
+  .B .t { color: var(--muted); } .B .t.pri { background: var(--btn); color: var(--btnInk); font-weight: 600; padding: 0 14px; }
+  .B .sep { width: 14px; }
+  .B .pair { border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--well); padding: 2px; gap: 2px; }
+  .B .pair span { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 4px; color: var(--muted); white-space: nowrap; }
+  .B .pair span.on { background: var(--sel); color: var(--text); font-weight: 600; }
+  .B .left { width: 316px; background: var(--ground); padding: 0 0 0 12px; }
+  .B .left .pair { display: flex; margin-right: 12px; } .B .left .pair span { flex: 1; }
+  .B .places { display: flex; gap: 18px; padding: 11px 2px 9px; color: var(--muted); } .B .places .on { color: var(--text); font-weight: 600; box-shadow: 0 2px 0 var(--kraft); padding-bottom: 3px; }
+  /* A record crate's divider: a card with a tab */
+  .B .div { position: relative; height: 26px; margin-top: 3px; } .B .div::after { content: ""; position: absolute; left: 0; right: 12px; bottom: 0; height: 4px; background: var(--kraft); border-radius: 2px 2px 0 0; }
+  .B .div span { position: absolute; bottom: 3px; background: var(--kraft); color: var(--kraftInk); font-weight: 700; font-size: 11.5px; padding: 3px 14px 2px; border-radius: 5px 5px 0 0; }
+  .B .al { display: flex; gap: 12px; padding: 6px 8px; margin-right: 12px; align-items: center; line-height: 1.4; } .B .al.on { background: var(--selList, var(--sel)); border-radius: 0 0 5px 5px; }
+  .B .al.on + .al { border-radius: 5px; } .B .al .cover { box-shadow: 0 1px 4px var(--sh); }
+  .B .al b { font-weight: 600; font-size: 13px; } .B .al div { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .B .al .s { color: var(--muted); font-size: 12px; }
+  .B .right { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 6px 0 0 0; }
+  .B .hero { display: flex; gap: 0; padding: 18px 20px 16px; border-bottom: 1px solid var(--line); align-items: flex-end; }
+  .B .sleeve { position: relative; width: 206px; height: 140px; flex: none; }
+  .B .sleeve .disc { position: absolute; left: 52px; top: 4px; } .B .sleeve .cover { position: absolute; left: 0; top: 0; box-shadow: 2px 2px 9px var(--sh); }
+  .B .hero h3 { font-size: 27px; font-weight: 600; margin: 0 0 3px; letter-spacing: -.2px; } .B .hero .by { font-size: 15px; color: var(--muted); } .B .hero .ln { margin-top: 13px; color: var(--muted); }
+  .B .split { flex: 1; min-height: 0; display: flex; }
+  .B .tags { width: 268px; padding: 12px 20px; border-right: 1px solid var(--line); }
+  .B .f { margin-bottom: 7px; } .B .f label { display: block; color: var(--muted); font-size: 11.5px; } .B .f div { height: 26px; line-height: 24px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .B .f.chg div { color: var(--changed); border-color: var(--changed); } .B .two { display: flex; gap: 14px; } .B .two .f { flex: 1; }
+  .B tr { height: 30px; } .B th { height: 32px; font-size: 11.5px; border-bottom: 1px solid var(--line); } .B tr.on td { background: var(--sel); }
+  .B .search { background: var(--well); border: 1px solid var(--line); border-radius: 5px; width: 190px; }
+
+  /* ───────────── C. Workbench ───────────── */
+  .C.dark { --ground:#25282C; --side:#2B2E33; --well:#1F2225; --line:#3A3E44; --edge:#111315; --text:#EDEFF2; --muted:#A6ACB5; --dim:#757C86; --accent:#3F82C9; --onacc:#fff; --sel:#2E4A68; --changed:#F0B25A; --problem:#FF8E84; --rec:#F0473C; }
+  .C.light { --ground:#FBFBFC; --side:#F1F2F4; --well:#E8EAED; --line:#DDE0E4; --edge:#a5aab2; --text:#1A1C1F; --muted:#5B616A; --dim:#8A9099; --accent:#1F69B5; --onacc:#fff; --sel:#D3E3F5; --changed:#A34700; --problem:#B3261E; --rec:#C62828; }
+  .C .tool { border-bottom: 1px solid var(--line); height: 42px; } .C .t { padding: 0 8px; } .C .t.pri { background: var(--accent); color: var(--onacc); font-weight: 600; padding: 0 12px; }
+  .C .sep { width: 10px; }
+  .C .pair { background: var(--well); border-radius: 4px; padding: 2px; } .C .pair span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 3px; color: var(--muted); white-space: nowrap; }
+  .C .pair span.on { background: var(--ground); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+  .C .left { width: 262px; background: var(--side); border-right: 1px solid var(--line); } .C .left .pair { display: flex; margin: 10px 10px 6px; } .C .left .pair span { flex: 1; }
+  .C .place { display: flex; justify-content: space-between; height: 25px; align-items: center; padding: 0 14px; } .C .place .n { color: var(--dim); } .C .place.on { font-weight: 600; }
+  .C .lh { padding: 13px 14px 5px; color: var(--dim); display: flex; justify-content: space-between; }
+  .C .al { padding: 5px 14px; line-height: 1.35; } .C .al.on { background: var(--accent); color: var(--onacc); } .C .al b { font-weight: 600; } .C .al .s { color: var(--muted); font-size: 11.5px; } .C .al.on .s { color: #ffffffcc; }
+  .C .al .cover { display: none; }
+  .C .main { order: 1; } .C .tags { order: 2; width: 286px; border-left: 1px solid var(--line); padding: 12px 14px; background: var(--side); }
+  .C .tags h4 { margin: 0 0 10px; font-size: 13px; } .C .f { display: flex; align-items: center; height: 27px; } .C .f label { width: 82px; color: var(--muted); flex: none; }
+  .C .f div { flex: 1; height: 23px; line-height: 23px; background: var(--well); border-radius: 3px; padding: 0 7px; white-space: nowrap; overflow: hidden; } .C .f.chg div { color: var(--changed); }
+  .C .big .cover { border-radius: 3px; } .C .big { margin-top: 12px; }
+  .C .crumb { height: 34px; display: flex; align-items: center; padding: 0 12px; gap: 10px; } .C .crumb b { font-size: 14px; } .C .crumb span { color: var(--muted); }
+  .C tr { height: 25px; } .C th { height: 26px; border-bottom: 1px solid var(--line); font-size: 11.5px; } .C td, .C th { padding: 0 7px; } .C tr.on td { background: var(--sel); }
+  .C .search { background: var(--well); border-radius: 4px; width: 190px; height: 28px; } .C .status { border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<h1>GZCrate: three looks</h1>
+<p>The same screen three ways, each in dark and light: Library › Albums, one album open, three songs' genre changed and not saved yet.
+The layout is the approved one (gzcrate-library-and-files.html); only the look is up for choosing. Covers are stand-ins.</p>
+<div id="out"></div>
+<script>
+const P = {
+  save:'M5 3.5H15.5L20.5 8.5V19A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5Z M7.5 3.5V8.5H14.5V3.5 M7 20.5V14H17V20.5',
+  undo:'M8.5 13.5L3.5 8.5L8.5 3.5 M3.5 8.5H14.5A5.5 5.5 0 0 1 14.5 19.5H10',
+  look:'M10.5 3.5A7 7 0 1 1 10.5 17.5A7 7 0 1 1 10.5 3.5Z M15.5 15.5L20.5 20.5',
+  number:'M4 4.5L5.5 3.5V9.5 M4 9.5H7 M4 14.5A1.5 1.5 0 0 1 7 14.5C7 16 4 17.5 4 20.5H7.5 M11 6.5H20.5 M11 12H20.5 M11 17.5H20.5',
+  rename:'M4 20H8L19 9A2.8 2.8 0 0 0 15 5L4 16Z M13.5 6.5L17.5 10.5',
+  recipes:'M3.5 6.5L5 8L7.5 5 M3.5 12.5L5 14L7.5 11 M3.5 18.5L5 20L7.5 17 M10.5 6.5H20.5 M10.5 12.5H20.5 M10.5 18.5H20.5',
+  cd:'M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 9.5A2.5 2.5 0 1 1 12 14.5A2.5 2.5 0 1 1 12 9.5Z',
+  fix:'M3.5 4.5H20.5L14 12.5V19L10 20.5V12.5Z',
+  note:'M9 17.5V5.5L19.5 3.5V15.5 M6.5 15A2.5 2.5 0 1 1 6.5 20A2.5 2.5 0 1 1 6.5 15Z M17 13A2.5 2.5 0 1 1 17 18A2.5 2.5 0 1 1 17 13Z',
+  folder:'M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z',
+  list:'M4 6h16M4 12h16M4 18h10'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const rec = `<svg class="i" viewBox="0 0 24 24"><path d="M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z"/><circle cx="12" cy="12" r="3.8" fill="var(--rec)" stroke="none"/></svg>`;
+
+// Stand-in covers, drawn: no real sleeve is copied.
+const C = [
+  '<rect width="60" height="60" fill="#C8452F"/><circle cx="30" cy="34" r="17" fill="#F2D9A6"/><circle cx="30" cy="34" r="10" fill="#C8452F"/><rect y="6" width="60" height="4" fill="#1E1B1A"/>',
+  '<rect width="60" height="60" fill="#23485C"/><path d="M0 60L60 14V60Z" fill="#E0B04C"/><path d="M0 60L60 36V60Z" fill="#EFE6D2"/>',
+  '<rect width="60" height="60" fill="#E7DFCF"/><rect x="8" y="8" width="8" height="44" fill="#2C2A29"/><rect x="21" y="18" width="8" height="34" fill="#B8472F"/><rect x="34" y="26" width="8" height="26" fill="#2C2A29"/><rect x="47" y="13" width="6" height="39" fill="#3B7A78"/>',
+  '<rect width="60" height="60" fill="#2F5D50"/><circle cx="18" cy="20" r="9" fill="#E9C46A"/><circle cx="42" cy="20" r="9" fill="#E9C46A"/><circle cx="18" cy="42" r="9" fill="#E9C46A"/><circle cx="42" cy="42" r="9" fill="#D96C47"/>',
+  '<rect width="60" height="60" fill="#D9A441"/><path d="M0 0H60V24C40 36 20 12 0 26Z" fill="#7C2D2A"/><path d="M0 44C20 32 40 54 60 42V60H0Z" fill="#27221F"/>',
+  '<rect width="60" height="60" fill="#33383F"/><path d="M12 60V22a18 18 0 0 1 36 0V60Z" fill="#C7CDD4"/><path d="M21 60V26a9 9 0 0 1 18 0V60Z" fill="#8C3B2E"/>'
+];
+const cover = (n, s) => n === null
+  ? `<svg class="cover" width="${s}" height="${s}" viewBox="0 0 60 60"><rect width="60" height="60" fill="var(--well)"/><circle cx="30" cy="30" r="20" fill="none" stroke="var(--dim)" stroke-width="1"/><circle cx="30" cy="30" r="13" fill="none" stroke="var(--dim)" stroke-width="1"/><circle cx="30" cy="30" r="6" fill="var(--dim)"/></svg>`
+  : `<svg class="cover" width="${s}" height="${s}" viewBox="0 0 60 60">${C[n]}</svg>`;
+
+const albums = [
+  ['Count Basie', 'April in Paris', '1956', 12, 1, ''],
+  ['Count Basie', 'The Atomic Mr. Basie', '1958', 11, 0, ''],
+  ['Count Basie', 'Chairman of the Board', '1959', 10, 2, ''],
+  ['Ella Fitzgerald', 'Ella and Basie!', '1963', 12, 3, ''],
+  ['Ella Fitzgerald', 'Live, unknown date', '', 9, null, 'No track numbers'],
+  ['Lucky Millinder', 'Apollo Jump', '1983', 16, 4, ''],
+  ['Various', 'Swing Vol 1', '', 14, 5, 'No album artist'],
+  ['Various', 'Swing Vol 2', '', 15, 5, 'No album artist']
+];
+const songs = [
+  ['The Kid from Red Bank','2:39',148,'Swing'],['Duet','4:10',116,'Swing'],['After Supper','3:22',88,'Swing'],
+  ['Flight of the Foo Birds','3:21',152,'Swing'],['Double-O','2:44',140,'Swing'],['Teddy the Toad','3:19',126,'Lindy hop',1],
+  ['Whirly-Bird','3:46',127,'Swing'],['Midnite Blue','4:25',72,'Swing'],['Splanky','3:36',134,'Lindy hop',1],
+  ['Fantail','2:50',145,'Swing'],["Li'l Darlin'",'4:47',124,'Lindy hop',1]
+];
+const rows = () => songs.map((s, i) => {
+  const n = String(i + 1).padStart(2, '0');
+  return `<tr class="${s[4] ? 'on' : ''}"><td class="r num m">${i + 1}</td><td>${s[0]}</td><td class="m">Count Basie</td><td class="num m">1958</td>
+    <td class="${s[4] ? 'chg' : 'm'}">${s[3]}</td><td class="r num">${s[1]}</td><td class="r num">${s[2]}</td><td class="m">${n} ${s[0]}.flac</td></tr>`; }).join('');
+const table = `<table><colgroup><col style="width:36px"><col style="width:25%"><col style="width:16%"><col style="width:52px"><col style="width:86px"><col style="width:58px"><col style="width:56px"><col></colgroup>
+  <tr><th class="r">#</th><th>Title</th><th>Artist</th><th>Year</th><th>Genre</th><th class="r">Time</th><th class="r">BPM</th><th>File name</th></tr>${rows()}</table>`;
+const F = (l, v, c = '') => `<div class="f ${c}"><label>${l}</label><div>${v}</div></div>`;
+const keep = '<span class="keep">&lt; keep &gt;</span>';
+const menu = n => `<div class="menu"><span class="name">GZCrate</span><span>File</span><span>Edit</span><span>Tools</span><span>View</span><span>Help</span></div>`;
+const tools = `<span class="t">${ic('look')}Look up</span><span class="t">${ic('number')}Number tracks</span><span class="t">${ic('rename')}Rename files</span><span class="t">${ic('recipes')}Recipes</span>`;
+const make = `<span class="t">${ic('cd')}Rip CD</span><span class="t">${rec}Record</span>`;
+const status = `<div class="status"><span>11 songs, 3 selected · <b>3 songs changed, not saved</b> · Save writes the files, and GZJam's library follows</span><span>GZJam is closed</span></div>`;
+const sub = a => a[5] ? `<div class="s"><span class="prob">${a[5]}</span>${a[2] ? '' : ' · No year'}</div>` : '';
+
+function A(mode) {
+  const led = (c = '') => `<i class="led ${c}"></i>`;
+  return `<div class="win A ${mode}">${menu()}
+  <div class="tool"><span class="key">${led('chg')}SAVE 3</span><span class="pair"><span class="key">${led('on')}INTO THE FILES</span><span class="key">${led()}LIBRARY ONLY</span></span><span class="key">UNDO</span>
+    <span class="sep"></span>${tools}<span class="sep"></span>${make}<span class="grow"></span><span class="key">${led()}ONLY TO FIX</span></div>
+  <div class="body">
+    <div class="left panel"><div class="src"><div class="pair"><span class="key">${led('on')}LIBRARY</span><span class="key">${led()}FILES</span></div></div>
+      <div class="place">${ic('note')}Songs<span class="n num">8,412</span></div><div class="place on">${ic('cd')}Albums<span class="n num">612</span></div><div class="place">${ic('list')}Playlists<span class="n num">6</span></div>
+      <div class="lh"><span class="caps">Albums</span><span class="prob">41 to fix</span></div>
+      ${albums.map((a, i) => `<div class="al ${i === 1 ? 'on' : ''}">${cover(a[4], 38)}<div><b>${a[1]}</b><div class="s">${a[0]}${a[2] ? ' · ' + a[2] : ''} · ${a[3]} songs</div>${sub(a)}</div></div>`).join('')}</div>
+    <div class="tags panel"><div class="ph"><span class="caps">Tags of 3 songs</span></div><div class="tb">
+      <div class="cv">${cover(0, 104)}<div>Cover<br>1000 × 1000<br>In the folder and 11 songs</div></div>
+      ${F('Title', keep)}${F('Artist', 'Count Basie')}${F('Album', 'The Atomic Mr. Basie')}${F('Album artist', 'Count Basie')}
+      <div class="two">${F('Year', '<span class="num">1958</span>')}${F('Track', keep)}</div>${F('Genre', 'Lindy hop', 'chg')}${F('Comment', '')}</div></div>
+    <div class="main panel"><div class="ph"><span class="path">D:\\Music\\Count Basie\\The Atomic Mr. Basie</span><span style="flex:1"></span><span class="search">${ic('look')}Filter albums</span></div>${table}</div>
+  </div>${status}</div>`;
+}
+function B(mode) {
+  let last = '';
+  const list = albums.slice(0, 7).map((a, i) => { const d = a[0] !== last ? `<div class="div"><span>${a[0]}</span></div>` : ''; last = a[0];
+    return `${d}<div class="al ${i === 1 ? 'on' : ''}">${cover(a[4], 50)}<div><b>${a[1]}</b><div class="s">${a[2] ? a[2] + ' · ' : ''}${a[3]} songs</div>${sub(a)}</div></div>`; }).join('');
+  const disc = `<svg class="disc" width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="66" fill="var(--disc)"/>${[58, 51, 44, 37, 30].map(r => `<circle cx="66" cy="66" r="${r}" fill="none" stroke="#fff" stroke-opacity=".09"/>`).join('')}<circle cx="66" cy="66" r="22" fill="#C8452F"/><circle cx="66" cy="66" r="3" fill="var(--panel)"/></svg>`;
+  return `<div class="win B ${mode}">${menu()}
+  <div class="tool"><span class="t pri">${ic('save')}Save 3 songs</span><span class="pair"><span class="on">Into the files</span><span>GZJam's library only</span></span><span class="t">${ic('undo')}Undo</span>
+    <span class="sep"></span>${tools}<span class="sep"></span>${make}<span class="grow"></span><span class="search">${ic('look')}Filter albums</span></div>
+  <div class="body">
+    <div class="left"><div class="pair"><span class="on">${ic('note')}Library</span><span>${ic('folder')}Files</span></div>
+      <div class="places"><span>Songs</span><span class="on">Albums</span><span>Playlists</span><span style="flex:1"></span><span class="prob" style="margin-right:12px;display:inline-flex;gap:5px">${ic('fix')}41 to fix</span></div>${list}</div>
+    <div class="right"><div class="hero"><div class="sleeve">${disc}${cover(0, 140)}</div><div><h3>The Atomic Mr. Basie</h3><div class="by">Count Basie</div><div class="ln">1958 · 11 songs · 39 minutes · FLAC</div></div></div>
+      <div class="split"><div class="tags">${F('Title', keep)}${F('Artist', 'Count Basie')}${F('Album', 'The Atomic Mr. Basie')}${F('Album artist', 'Count Basie')}
+        <div class="two">${F('Year', '1958')}${F('Track', keep)}</div>${F('Genre', 'Lindy hop', 'chg')}${F('Comment', '&nbsp;')}</div><div class="main">${table}</div></div></div>
+  </div>${status}</div>`;
+}
+function D(mode) {
+  return `<div class="win C ${mode}">${menu()}
+  <div class="tool"><span class="t pri">Save 3 songs</span><span class="pair"><span class="on">Into the files</span><span>GZJam's library only</span></span><span class="t">${ic('undo')}Undo</span>
+    <span class="sep"></span>${tools}<span class="sep"></span>${make}<span class="grow"></span><span class="t">${ic('fix')}Only to fix</span></div>
+  <div class="body">
+    <div class="left"><div class="pair"><span class="on">Library</span><span>Files</span></div>
+      <div class="place">Songs<span class="n num">8,412</span></div><div class="place on">Albums<span class="n num">612</span></div><div class="place">Playlists<span class="n num">6</span></div>
+      <div class="lh"><span>Albums</span><span class="prob">41 to fix</span></div>
+      ${albums.concat([['Various', 'Swing Vol 3', '', 12, 5, 'No album artist']]).map((a, i) => `<div class="al ${i === 1 ? 'on' : ''}"><b>${a[1]}</b><div class="s">${a[0]}${a[2] ? ' · ' + a[2] : ''} · ${a[3]} songs</div>${sub(a)}</div>`).join('')}</div>
+    <div class="main"><div class="crumb"><b>The Atomic Mr. Basie</b><span>D:\\Music\\Count Basie</span><span style="flex:1"></span><span class="search">${ic('look')}Filter albums</span></div>${table}</div>
+    <div class="tags"><h4>3 songs</h4>${F('Title', keep)}${F('Artist', 'Count Basie')}${F('Album', 'The Atomic Mr. Basie')}${F('Album artist', 'Count Basie')}${F('Year', '1958')}${F('Track', keep)}${F('Genre', 'Lindy hop', 'chg')}${F('Comment', '')}
+      <div class="big">${cover(0, 256)}</div></div>
+  </div>${status}</div>`;
+}
+const looks = [
+  ['A. GZJam\'s sibling', 'GZJam\'s own parts, lifted from black to slate: separate panels, molded keys with LEDs, sunken fields, figures in GZJam\'s digits. In light, the same parts in aluminum.', A],
+  ['B. Sleeves', 'The records lead. Covers are big and bring the color; everything around them is a quiet warm gray. Artists are the card dividers in a record crate, and the open album is a sleeve with its record showing.', B],
+  ['C. Workbench', 'Today\'s look, tidied up. Flat and quiet, no boxes in boxes, tags beside their names on the right, and the most songs on the screen.', D]
+];
+const only = new URLSearchParams(location.search).get('look') || window.ONLY;
+document.getElementById('out').outerHTML = looks.filter(l => !only || l[0][0] === only).map(([h, p, f]) => `<h2>${h}</h2><p>${p}</p>${f('dark')}${f('light')}`).join('');
+</script>
+</body>
+</html>

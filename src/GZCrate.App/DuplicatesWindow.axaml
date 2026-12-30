@@ -25,10 +25,7 @@
       <Button x:Name="FolderButton" Grid.Column="3" Content="Choose…" Margin="8,0,0,0" ToolTip.Tip="Another folder, outside your music" />
     </Grid>
 
-    <DataGrid x:Name="Preview" x:DataType="app:SongCopy" HeadersVisibility="Column"
-              GridLinesVisibility="Horizontal" CanUserSortColumns="False" SelectionMode="Single"
-              Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
-              HorizontalGridLinesBrush="{DynamicResource GridLineBrush}">
+    <DataGrid x:Name="Preview" x:DataType="app:SongCopy" CanUserSortColumns="False" SelectionMode="Single">
       <DataGrid.Columns>
         <DataGridTemplateColumn Header="Keep" Width="72" IsReadOnly="True">
           <DataGridTemplateColumn.CellTemplate>
@@ -44,16 +41,4 @@
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>
-  <Window.Styles>
-    <Style Selector="DataGrid DataGridCell">
-      <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="MinHeight" Value="26" />
-    </Style>
-    <Style Selector="DataGrid DataGridColumnHeader">
-      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="26" />
-    </Style>
-  </Window.Styles>
 </Window>

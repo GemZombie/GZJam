@@ -62,7 +62,7 @@ public partial class RenameWindow : Window
         }
         TagButtons.ItemsSource = FileNamePattern.Tags.Select(t =>
         {
-            var button = new Button { Content = t.Label, Margin = new Avalonia.Thickness(0, 0, 4, 0), Padding = new Avalonia.Thickness(8, 2) };
+            var button = new Button { Content = t.Label, Classes = { "word" }, Margin = new Avalonia.Thickness(0, 0, 5, 4) };
             ToolTip.SetTip(button, $"Put {t.Tag} in the pattern");
             button.Click += (_, _) => Insert(t.Tag);
             return button;
@@ -193,6 +193,8 @@ public partial class RenameWindow : Window
                 : $"{split.Count:N0} albums will be split up, “{split[0]}” for one: they have several artists and no album artist.")
               + " To keep an album together, fill in its album artist first (Various Artists, say).";
         RenameButton.IsEnabled = _forRecipe || moves > 0;
+        if (!_forRecipe)
+            RenameButton.Content = moves > 0 ? $"Rename {moves:N0}" : "Rename";
     }
 
     private bool CanUseInRecipe => FileNamePattern.Problem(PatternBox.Text ?? "") is null;

@@ -194,7 +194,8 @@ public sealed class EditorTests : IDisposable
         window.Fields.Single(f => f.Field == SongFields.Year).Text = "1946";
         var save = window.FindControl<Button>("SaveButton")!;
         Assert.False(save.IsEnabled);
-        Assert.Equal("3 songs, 3 selected · 3 songs changed, not saved", window.FindControl<TextBlock>("SummaryText")!.Text);
+        Assert.Equal("3 songs, 3 selected", window.FindControl<TextBlock>("SummaryText")!.Text);
+        Assert.Equal("3 songs changed, not saved", window.FindControl<TextBlock>("PendingText")!.Text);
         await window.SaveAsync();
         Assert.Equal("Close GZJam to save: GZCrate never changes a file GZJam might be playing.", window.FindControl<TextBlock>("StatusText")!.Text);
 

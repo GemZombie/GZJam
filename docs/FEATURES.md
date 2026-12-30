@@ -3135,7 +3135,7 @@ is what's playing and what's next.
 ### Design: GZCrate's Library and Files (#546–#549, 2.0)
 
 Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. Not built yet. How it looks is
-apart from this, and gets mockups of its own (#550).
+apart from this (#550, below).
 
 - **Why:** GZCrate listed *My music* and opened folders side by side, both as albums, and an "album" was really a
   folder. It wasn't plain what was being changed, the files or GZJam's library, and a folder inside the music
@@ -3159,3 +3159,23 @@ apart from this, and gets mockups of its own (#550).
   changes GZJam's library, and the files in it, only while GZJam is closed.
 - **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
   file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
+
+### GZCrate's look (#550, 2.0)
+
+Chosen 2026-12-30 from three in `docs/mockups/gzcrate-looks.html` (A, "GZJam's sibling"), and drawn for the other
+screens in `docs/mockups/gzcrate-look.html`.
+
+- **Why:** the first look, soft gray or graphite with stock controls, was plain and had little of GZJam in it.
+- **GZJam's parts, not its black:** panels on a darker ground, molded keys with LEDs, sunken fields, figures in GZJam's
+  digits. Slate in dark mode and aluminum in light mode, following the computer: GZCrate is a tool for the
+  desk, not the gig screen. The LEDs don't glow.
+- **One bright key in a window:** the one that writes (*Save*, *Rename*, *Rip*). It says how many songs it will do.
+- **Color only where it means something:** a tag changed and not saved, that tag alone; what's wrong with an
+  album; red for recording. An open place is a bar and its name in the accent color, as in GZJam (#377).
+- **Keys are written in capitals by how they're drawn** (`Look/KeyText`): the button's own words, and what a screen reader
+  says, stay as written.
+- **The stock controls are styled, not each window** (`Look/Look.axaml`, colors in `App.axaml`), so a new window has the look
+  without asking for it.
+- **Touch** follows GZJam's *Touch mode* (`Look/TouchSizes`), read when GZCrate starts, so it's chosen once for both.
+- **Narrow or low windows:** the toolbar shows its icons alone, and the record screen's keys shrink so the songs keep their room.
+- **Not chosen:** *Sleeves* (big covers, artists as a record crate's dividers) and *Workbench* (the old look, tidied up).

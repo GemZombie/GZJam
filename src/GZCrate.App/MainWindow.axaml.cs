@@ -87,6 +87,7 @@ public partial class MainWindow : Window
         Headline.Text = status.Headline;
         Detail.Text = status.Detail;
         TagFields.ItemsSource = _fields;
+        SizeChanged += (_, e) => Toolbar.Classes.Set("narrow", e.NewSize.Width < 1220);   // icons alone; the words are in their tips
 
         SaveButton.Click += async (_, _) => await SaveAsync();
         SaveMenu.Click += async (_, _) => await SaveAsync();
@@ -594,7 +595,7 @@ public partial class MainWindow : Window
 
     private void ShowAlbumPane()
     {
-        TagPane.IsVisible = TagSplit.IsVisible = SongGrid.IsVisible = !CdPane.IsVisible && !RecordPane.IsVisible;
+        TagPane.IsVisible = TagSplit.IsVisible = SongPane.IsVisible = SongGrid.IsVisible = !CdPane.IsVisible && !RecordPane.IsVisible;
         AddBar.IsVisible = SongGrid.IsVisible && !_here.IsMusic;
     }
 
@@ -997,9 +998,9 @@ public partial class MainWindow : Window
         ShowFields();
         TagsHeader.Text = _selected.Count switch
         {
-            0 => "Tags",
-            1 => "Tags of 1 song",
-            var n => $"Tags of {n} songs",
+            0 => "TAGS",
+            1 => "TAGS OF 1 SONG",
+            var n => $"TAGS OF {n:N0} SONGS",
         };
         ShowCover();
         Refresh();
@@ -2018,8 +2019,10 @@ public partial class MainWindow : Window
         string songs = !IsOpen ? "" : $"{Count(_songs?.Count ?? 0, "song")}, {_selected.Count:N0} selected";
         string pending = changed == 0 && _newCovers.Count == 0 ? ""
             : $"{Count(changed, "song")} changed{(_newCovers.Count > 0 ? $", {Count(_newCovers.Count, "cover")}" : "")}, not saved";
-        SummaryText.Text = string.Join(" · ", new[] { songs, pending }.Where(s => s.Length > 0));
-        PendingDot.IsVisible = pending.Length > 0;
+        SummaryText.Text = songs;
+        PendingText.Text = pending;
+        PendingText.IsVisible = pending.Length > 0;
+        SaveText.Text = changed > 0 ? $"SAVE {changed:N0}" : "SAVE";
     }
 
     /// <summary>

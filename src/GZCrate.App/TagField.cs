@@ -1,6 +1,4 @@
 using System.ComponentModel;
-using Avalonia.Data.Converters;
-using Avalonia.Media;
 using GZJam.Library;
 
 namespace GZCrate.App;
@@ -18,6 +16,9 @@ internal sealed class TagField(string field, string label) : INotifyPropertyChan
 
     public string Field { get; } = field;
     public string Label { get; } = label;
+
+    /// <summary>Needs little room: the year and the track share a line.</summary>
+    public bool IsShort => Field is SongFields.Year or SongFields.Track;
 
     public string Text
     {
@@ -72,15 +73,4 @@ internal sealed class TagField(string field, string label) : INotifyPropertyChan
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-}
-
-internal static class Converters
-{
-    /// <summary>A row's text: the theme's changed color while it has changes not saved, else its text color.</summary>
-    public static readonly IValueConverter ChangedBrush =
-        new FuncValueConverter<bool, IBrush>(changed => Brush(changed ? "ChangedBrush" : "TextBrush"));
-
-    private static IBrush Brush(string key) =>
-        Avalonia.Application.Current is { } app && app.TryGetResource(key, app.ActualThemeVariant, out var found) && found is IBrush brush
-            ? brush : Brushes.Gray;
 }

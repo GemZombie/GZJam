@@ -1,0 +1,32 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
+
+namespace GZCrate.App.Look;
+
+/// <summary>A column of the song table (#550): a tag changed and not saved yet is in the changed color, that tag alone.</summary>
+public sealed class SongColumn : DataGridTextColumn
+{
+    /// <summary>The tag it shows (<see cref="GZJam.Library.SongFields"/>); null for the file's name and folder.</summary>
+    public string? Field { get; set; }
+
+    /// <summary>Less important than the title: grayer.</summary>
+    public bool IsQuiet { get; set; }
+
+    /// <summary>Numbers, in GZJam's digits.</summary>
+    public bool IsFigures { get; set; }
+
+    protected override Control GenerateElement(DataGridCell cell, object dataItem)
+    {
+        var text = base.GenerateElement(cell, dataItem);
+        text.Classes.Set("quiet", IsQuiet);
+        text.Classes.Set("figures", IsFigures);
+        if (Field is { } field)
+            text.BindClass("changed", new Binding(nameof(SongRow.ChangedFields))
+            {
+                Converter = new FuncValueConverter<string?, bool>(fields => fields?.Split('|').Contains(field) == true),
+            }, null!);
+        return text;
+    }
+}

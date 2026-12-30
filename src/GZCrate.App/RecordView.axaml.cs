@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -109,6 +110,10 @@ public partial class RecordView : UserControl
         {
             _low = e.NewSize.Height < 620;   // room for the songs in a low window
             Whole.Height = Close.Height = _low ? 38 : 76;
+            Classes.Set("low", _low);
+            TopBar.Margin = Waves.Margin = new Thickness(0, 0, 0, _low ? 4 : 8);
+            TopBar.Padding = Waves.Padding = new Thickness(12, _low ? 5 : 10);
+            SongsPane.SetLow(_low);
             ShowState();
         };
 
@@ -839,7 +844,7 @@ public partial class RecordView : UserControl
         if (_recorder?.Source is null)
             Meter.Clear();
         TimeText.Text = _sound is null ? "" : Time(_sound.Length);
-        RecordText.Text = recording ? "Stop" : done ? "Record more" : "Record";
+        RecordText.Text = recording ? "STOP" : done ? "RECORD MORE" : "RECORD";
         Avalonia.Controls.ToolTip.SetTip(RecordButton, recording ? "Stop recording" : done ? "Go on at the end of this recording, with the record's other side, say" : "Record from the source chosen");
         RecordDot.IsVisible = !recording;
         StopSquare.IsVisible = recording;
