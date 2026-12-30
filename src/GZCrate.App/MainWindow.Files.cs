@@ -23,7 +23,7 @@ public partial class MainWindow
     private FilesItem? _folderItem;   // its line in the tree
     private bool _choosingFolder;
     private string _foldersFile = "";
-    private readonly int[] _nameColumn = [-1, 2];   // where the file names are, in Library and in Files
+    private readonly int[] _nameColumn = [-1, 3];   // where the file names are, in Library and in Files
 
     /// <summary>Where the folder open last is kept (tests use their own); set, Files opens there.</summary>
     internal string FoldersFile
@@ -128,7 +128,7 @@ public partial class MainWindow
             CloseAlbums();
             _files = true;
             ShowNamesColumn();
-            StatusText.Text = "Save writes the files. For the songs marked ♪, GZJam's library follows.";
+            StatusText.Text = SaveDoes;
         }
         ShowLeft();
         Refresh();
@@ -333,6 +333,7 @@ public partial class MainWindow
         _files = false;
         ShowNamesColumn();
         KeepFolder();
+        StatusText.Text = SaveDoes;
     }
 
     private void KeepFolder()

@@ -23,8 +23,7 @@ GZCrate (#76):
 
 - **A new look, as GZJam's sibling** (#550): GZJam's panels, keys with lights and sunken fields, in slate when
   your computer is in dark mode and in aluminum when it's in light mode. Albums show their covers in the
-  list. One bright key in each window is the one that changes your files, and Save and Rename say how many
-  songs they'll do. In the song list only the tag you changed is colored, not the whole row, and the track,
+  list. One bright key in each window is the one that changes your files. In the song list only the tag you changed is colored, not the whole row, and the track,
   title, artist, album, year and genre come first. With *Touch mode* on in GZJam, GZCrate's keys
   and rows are finger-sized too, from the next time you open it.
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
@@ -37,6 +36,12 @@ GZCrate (#76):
   playlists. The others have only their files changed. A folder can hold both, and one Save and one Undo
   do them all. While GZJam is open, Save does the songs it doesn't have, and the others wait. This replaces the list of
   opened folders; *Add to my music…* works as before. Files works before GZJam has made a library, too.
+- **Tags into the files, or in GZJam's library only** (#548): two keys beside *Save* choose. *Into the files* works as
+  before. *Library only* keeps the tags in GZJam, as its song info does, and leaves the files as they are. A dot
+  marks a tag the file doesn't have, and Undo takes back either kind. The box that filters albums is now above their list.
+- **See what waits for GZJam** (#549): while GZJam is open, changed songs in its library are marked *Waits*, and a line above the
+  songs says so. Close GZJam and press Save for the rest: nothing is written by itself. Closing GZCrate with songs still
+  waiting asks first.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

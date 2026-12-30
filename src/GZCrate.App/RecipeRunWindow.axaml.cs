@@ -29,6 +29,9 @@ public partial class RecipeRunWindow : Window
     /// <summary>Done when the plan is shown (tests wait on it).</summary>
     internal Task Planned => _work.Ready;
 
+    /// <summary>Save keeps tags in GZJam's library alone (#548), and a recipe doesn't: said before it runs.</summary>
+    internal bool LibraryOnly { get; init; }
+
     /// <summary>The plan, once worked out (tests read it).</summary>
     internal RecipePlan? Plan { get; private set; }
 
@@ -42,7 +45,7 @@ public partial class RecipeRunWindow : Window
         Preview.ItemsSource = Previews.Grouped(plan.Lines, l => l.Path);
         int files = plan.Lines.Select(l => l.Path).Distinct().Count();
         SummaryText.Text = plan.HasChanges
-            ? $"{(plan.Lines.Count == 1 ? "1 change" : $"{plan.Lines.Count:N0} changes")} in {(files == 1 ? "1 file" : $"{files:N0} files")}"
+            ? $"{(plan.Lines.Count == 1 ? "1 change" : $"{plan.Lines.Count:N0} changes")} in {(files == 1 ? "1 file" : $"{files:N0} files")}" + (LibraryOnly ? ". A recipe always writes into the files." : "")
             : "Nothing to change: the songs are as the recipe would make them.";
         RunButton.IsEnabled = plan.HasChanges;
     }

@@ -20,6 +20,7 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
     private readonly Dictionary<string, string?> _pending = new(StringComparer.Ordinal);
 
     private bool _inLibrary = inLibrary;
+    private bool _waits;
 
     public Track Track { get; private set; } = track;
 
@@ -36,6 +37,22 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Mark)));
         }
     }
+
+    /// <summary>Its changes wait for GZJam to close (#549).</summary>
+    public bool Waits
+    {
+        get => _waits;
+        set
+        {
+            if (_waits == value)
+                return;
+            _waits = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Waits)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WaitsText)));
+        }
+    }
+
+    public string WaitsText => Waits ? "Waits" : "";
 
     /// <summary>♪ on a song GZJam's library has.</summary>
     public string Mark => InLibrary ? "♪" : "";

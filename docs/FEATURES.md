@@ -3136,7 +3136,7 @@ is what's playing and what's next.
 
 ### Design: GZCrate's Library and Files (#546–#549, 2.0)
 
-Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. *Library* (#546) and *Files* (#547) are built; the rest isn't yet. How it looks is
+Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. All of it is built. How it looks is
 apart from this (#550, below).
 
 - **Why:** GZCrate listed *My music* and opened folders side by side, both as albums, and an "album" was really a
@@ -3174,9 +3174,15 @@ apart from this (#550, below).
   path is matched as the system does, so `d:\music` and `D:\Music` are one, and its songs are never taken for strangers.
 - **While GZJam is open,** Save already does the songs it doesn't have and leaves the others waiting; a tool with a library
   song among those selected waits for GZJam to close. As a job starts, the library is asked again, in case GZJam found one of
-  the songs meanwhile. Marks on the rows that wait are #549's.
+  the songs meanwhile. The rows that wait are marked, beside the dot
+  so it's seen without scrolling, and a line above the songs counts them (#549), only while there are any.
 - **With no library yet,** Files works with an empty one of GZCrate's own (`OwnLibrary`), and never makes GZJam's. If GZJam makes its library
   meanwhile, GZCrate stops changing files until it's opened again, as it can't tell whose songs they are.
+- **As built, where a save goes** (#548): `LibraryOnlySave` keeps the tags with `LibraryDatabase.EditTags`, as GZJam's song info
+  does, never marked to be written into the file later. The key is remembered (`gzcrate-save.json`) and hidden in Files. With *Library
+  only* on, new covers and songs GZJam doesn't have wait, and the status bar says so; a recipe still writes into the
+  files, and its window says so. The dot is GZJam's, beside the tag's name. Undo goes tag by tag, so an edit made in GZJam since
+  stays. The keys took the album filter's room in the toolbar: it's above the albums now, as the search is above the songs.
 - **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
   file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
 
@@ -3189,7 +3195,9 @@ screens in `docs/mockups/gzcrate-look.html`.
 - **GZJam's parts, not its black:** panels on a darker ground, molded keys with LEDs, sunken fields, figures in GZJam's
   digits. Slate in dark mode and aluminum in light mode, following the computer: GZCrate is a tool for the
   desk, not the gig screen. The LEDs don't glow.
-- **One bright key in a window:** the one that writes (*Save*, *Rename*, *Rip*). It says how many songs it will do.
+- **One bright key in a window:** the one that writes (*Save*, *Rename*, *Rip*). In a tool's window it says
+  how many files it will do ("Rename 12 files"). *Save* is just that: "Save 2" read as a second place to save to, and the status
+  bar says how many songs are changed.
 - **Color only where it means something:** a tag changed and not saved, that tag alone; what's wrong with an
   album; red for recording. An open place is a bar and its name in the accent color, as in GZJam (#377).
 - **Keys are written in capitals by how they're drawn** (`Look/KeyText`): the button's own words, and what a screen reader

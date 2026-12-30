@@ -45,10 +45,10 @@ public sealed partial class LibraryDatabase
         return paths;
     }
 
-    /// <summary>Which fields of these songs are edited in the library, by path: for a song's info to mark them.</summary>
-    public ILookup<string, string> GetTagEditFields(IEnumerable<string> paths)
+    /// <summary>Which fields of these songs (every song's, if null) are edited in the library, by path: to mark them.</summary>
+    public ILookup<string, string> GetTagEditFields(IEnumerable<string>? paths = null)
     {
-        var wanted = paths.ToHashSet(StringComparer.Ordinal);
+        var wanted = paths?.ToHashSet(StringComparer.Ordinal);
         var found = new List<(string Path, string Field)>();
         using var c = Open();
         using var cmd = c.CreateCommand();
@@ -56,7 +56,7 @@ public sealed partial class LibraryDatabase
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
-            if (wanted.Contains(r.GetString(0)))
+            if (wanted is null || wanted.Contains(r.GetString(0)))
                 found.Add((r.GetString(0), r.GetString(1)));
         }
         return found.ToLookup(f => f.Path, f => f.Field, StringComparer.Ordinal);

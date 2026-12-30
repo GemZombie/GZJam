@@ -59,6 +59,13 @@ public partial class MainWindow : Window
     private bool _recordOpen;   // the recording is open, instead of an album
     private readonly List<MenuItem> _recipeItems = [];
 
+    private bool _libraryOnly;
+    private string _saveSettingsFile = "";
+    private bool _showingFields;
+
+    /// <summary>The tags GZJam keeps in its library alone, by song: the tag panel's dots.</summary>
+    private ILookup<string, string>? _edited;
+
     /// <summary>For the visual designer.</summary>
     public MainWindow()
     {
@@ -80,6 +87,7 @@ public partial class MainWindow : Window
         CdPane.ShowLookup = window => ShowLookup(window);
         RecordPane.Songs.ShowLookup = window => ShowLookup(window);
         RecordPane.Ask = (title, question, yes) => Confirm.ShowAsync(this, title, question, yes);
+        Ask = (title, question, yes) => Confirm.ShowAsync(this, title, question, yes);
     }
 
     internal MainWindow(LibraryStatus status, Func<bool>? isGZJamOpen = null, MusicBrainz? musicBrainz = null, ICdDrives? cdDrives = null,
@@ -92,12 +100,14 @@ public partial class MainWindow : Window
         Headline.Text = status.Headline;
         Detail.Text = status.Detail;
         TagFields.ItemsSource = _fields;
-        SizeChanged += (_, e) => Toolbar.Classes.Set("narrow", e.NewSize.Width < 1220);   // icons alone; the words are in their tips
+        SizeChanged += (_, e) => Toolbar.Classes.Set("narrow", e.NewSize.Width < 1340);   // icons alone; the words are in their tips
 
         SaveButton.Click += async (_, _) => await SaveAsync();
         SaveMenu.Click += async (_, _) => await SaveAsync();
         UndoButton.Click += async (_, _) => await UndoAsync();
         UndoMenu.Click += async (_, _) => await UndoAsync();
+        IntoFilesKey.Click += (_, _) => SaveInto(libraryOnly: false);
+        LibraryOnlyKey.Click += (_, _) => SaveInto(libraryOnly: true);
         RevertMenu.Click += (_, _) => Revert();
         ReloadMenu.Click += async (_, _) => await RefreshAsync();
         ReloadButton.Click += async (_, _) => await RefreshAsync();
@@ -174,8 +184,11 @@ public partial class MainWindow : Window
         foreach (var field in _fields)
             field.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(TagField.Text))
-                    Refresh();   // typed: once, after every selected song took it
+                if (e.PropertyName != nameof(TagField.Text))
+                    return;
+                if (!_showingFields && HasChanges)
+                    StatusText.Text = SaveDoes;   // typed: what Save will do, in place of what the last one did
+                Refresh();   // once, after every selected song took it
             };
         SongGrid.SelectionChanged += (_, _) =>
         {
@@ -302,6 +315,9 @@ public partial class MainWindow : Window
     /// <summary>Shows Find duplicates; tests answer it themselves.</summary>
     internal Func<DuplicatesWindow, Task<AsideChoice?>> ShowDuplicates { get; set; }
 
+    /// <summary>Asks before changes not saved are forgotten; tests answer it themselves.</summary>
+    internal Func<string, string, string, Task<bool>> Ask { get; set; }
+
     /// <summary>Shows Find missing files; tests answer it themselves.</summary>
     internal Func<MissingWindow, Task<IReadOnlyList<(string From, string To)>?>> ShowMissing { get; set; }
 
@@ -357,6 +373,7 @@ public partial class MainWindow : Window
             {
                 TagBackups.CleanUp();
                 OwnLibrary.CleanUp();
+                _edited = database.GetTagEditFields();
                 return Album.FromSongs(database.Search(null));
             }));
         }
@@ -373,6 +390,7 @@ public partial class MainWindow : Window
         ShowRecording();
         TakeAlbums(albums);
         ShowAlbums();
+        StatusText.Text = SaveDoes;
         OpenList(_songsItem);
         Playlists = ReadPlaylistsAsync();
     }
@@ -910,7 +928,10 @@ public partial class MainWindow : Window
         if (row.IsChanged)
             _changed.Add(row);
         else
+        {
             _changed.Remove(row);
+            row.Waits = false;
+        }
         if (Problem(row) is { } problem)
             _problems[row] = problem;
         else
@@ -1571,7 +1592,7 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             var roots = RootsFor(songs);
-            if (await ShowRecipeRun(new RecipeRunWindow(recipe, songs, roots)) is not { } plan)
+            if (await ShowRecipeRun(new RecipeRunWindow(recipe, songs, roots) { LibraryOnly = ToLibraryOnly && InLibrary(songs) }) is not { } plan)
                 return;
             if (await WhyNotNowAsync(songs, "run a recipe") is { } held)
             {
@@ -1633,8 +1654,10 @@ public partial class MainWindow : Window
 
     private void ShowFields()
     {
+        _showingFields = true;
         foreach (var field in _fields)
-            field.Show(_selected);
+            field.Show(_selected, _edited);
+        _showingFields = false;
     }
 
     // ───────────── Save, Undo, Revert ─────────────
@@ -1646,14 +1669,64 @@ public partial class MainWindow : Window
     {
         if (!HasChanges)
             return "Nothing to save.";
+        if (ToLibraryOnly && !_changed.Any(r => r.InLibrary))
+            return _changed.Count > 0 ? "GZJam's library doesn't have these songs, so their tags go into the files: choose Into the files to save them."
+                : "A cover goes into the files: choose Into the files to save it.";
         if (_changed.All(Held) && _newCovers.Keys.All(HeldCover))
             return WhyHeld("save");
-        return _problems.Where(p => !Held(p.Key)).Select(p => p.Value).FirstOrDefault();
+        return _problems.Where(p => Saves(p.Key)).Select(p => p.Value).FirstOrDefault();
+    }
+
+    /// <summary>Save keeps the tags in GZJam's library and leaves the files alone (#548). In Files it writes the files, always.</summary>
+    internal bool ToLibraryOnly => _libraryOnly && !_files;
+
+    /// <summary>Save would do the song's changes now: GZJam doesn't hold it, and it's one the library can keep them for.</summary>
+    private bool Saves(SongRow song) => !Held(song) && (!ToLibraryOnly || song.InLibrary);
+
+    /// <summary>What Save does, said before it's pressed.</summary>
+    private string SaveDoes => _files ? "Save writes the files. For the songs marked ♪, GZJam's library follows."
+        : _libraryOnly ? "Save keeps the tags in GZJam's library only. The files stay as they are."
+        : "Save writes the files, and GZJam's library follows.";
+
+    /// <summary>Where the choice of <i>Into the files</i> or <i>Library only</i> is kept (tests use their own); set, it's read.</summary>
+    internal string SaveSettingsFile
+    {
+        get => _saveSettingsFile;
+        set
+        {
+            _saveSettingsFile = value;
+            _libraryOnly = KeptSettings.Load<SaveSettings>(value).LibraryOnly;
+            ShowSaveKeys();
+            if (Editor.IsVisible)
+                StatusText.Text = SaveDoes;
+        }
+    }
+
+    /// <summary>One of the keys beside Save.</summary>
+    internal void SaveInto(bool libraryOnly)
+    {
+        if (!_busy && libraryOnly != _libraryOnly)
+        {
+            _libraryOnly = libraryOnly;
+            if (_saveSettingsFile.Length > 0)
+                KeptSettings.Save(new SaveSettings { LibraryOnly = libraryOnly }, _saveSettingsFile);
+            StatusText.Text = SaveDoes;
+        }
+        ShowSaveKeys();
+        Refresh();
+    }
+
+    private void ShowSaveKeys()
+    {
+        SaveKeys.IsVisible = !_files;
+        IntoFilesKey.IsChecked = !_libraryOnly;
+        LibraryOnlyKey.IsChecked = _libraryOnly;
+        ToolTip.SetTip(SaveButton, ToLibraryOnly ? "Keep the changes in GZJam's library (Ctrl+S)" : "Write the changes into the files (Ctrl+S)");
     }
 
     /// <summary>
-    /// Writes the changes into the files. While GZJam is open, the songs in its library wait, and
-    /// the others are saved.
+    /// Saves the changes, into the files or in GZJam's library only. While GZJam is open, the songs
+    /// in its library wait, and the others are saved.
     /// </summary>
     internal Task SaveAsync()
     {
@@ -1666,14 +1739,27 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             _ = await WhyNotNowAsync(Changed, "save");
-            var songs = Changed.Where(r => !Held(r)).ToList();
-            var covers = _newCovers.Where(c => !HeldCover(c.Key)).ToDictionary();
+            var songs = Changed.Where(Saves).ToList();
+            var covers = _newCovers.Where(c => !ToLibraryOnly && !HeldCover(c.Key)).ToDictionary();
             if (songs.Count == 0 && covers.Count == 0)
             {
                 StatusText.Text = WhyHeld("save");
                 return;
             }
             var changes = songs.ToDictionary(r => r.Path, r => (IReadOnlyDictionary<string, string?>)r.Pending.ToDictionary(), StringComparer.Ordinal);
+            if (ToLibraryOnly)
+            {
+                var kept = await Writing("Saving", changes.Count, (progress, stop) => LibraryOnlySave.Write(store, changes, progress, stop), noun: "song");
+                _last = kept;
+                await ReloadAsync(kept.Paths.ToHashSet(StringComparer.Ordinal));
+                ShowCover();
+                int others = _changed.Count(r => !r.InLibrary);
+                StatusText.Text = $"Saved {Count(kept.Paths.Count, "song")} in GZJam's library only. The files are as they were."
+                    + (_newCovers.Count > 0 ? $" {(_newCovers.Count == 1 ? "The new cover isn't" : "The new covers aren't")} saved: covers go into the files." : "")
+                    + (others > 0 ? $" {Count(others, "song")} GZJam doesn't have {(others == 1 ? "waits" : "wait")}: choose Into the files to save {(others == 1 ? "it" : "them")}." : "")
+                    + (kept.Stopped ? StoppedText(true).Replace("do it again", "save again", StringComparison.Ordinal) : "");
+                return;
+            }
             var save = await Writing("Saving", changes.Count, (progress, stop) => TagSave.Write(store, changes, covers.Values.ToList(), progress, stop),
                 onLibrary: InLibrary(songs) || _rows.Values.Any(r => r.InLibrary && covers.ContainsKey(r.Folder)));
             _last = save;
@@ -1695,6 +1781,7 @@ public partial class MainWindow : Window
     private static IEnumerable<string> FilesOf(object job) => job switch
     {
         TagSave save => save.Paths,
+        LibraryOnlySave kept => kept.Paths,
         CoverJob covers => covers.Paths,
         CopyJob copies => copies.Made,
         TagJob data => data.Paths,
@@ -1748,6 +1835,14 @@ public partial class MainWindow : Window
                     await ReloadAsync(save.Paths.ToHashSet(StringComparer.Ordinal));
                     ShowCover();
                     StatusText.Text = Said(save.Written - failed.Count, "Put back", failed);
+                    break;
+                }
+                case LibraryOnlySave kept:
+                {
+                    var failed = await Writing("Putting back", kept.Paths.Count, (progress, _) => kept.Undo(progress), canStop: false, noun: "song");
+                    _last = null;
+                    await ReloadAsync(kept.Paths.ToHashSet(StringComparer.Ordinal));
+                    StatusText.Text = Said(kept.Paths.Count - failed.Count, "Put back", failed, "song");
                     break;
                 }
                 case CoverJob covers:
@@ -1863,7 +1958,9 @@ public partial class MainWindow : Window
         var outside = (written ?? new HashSet<string>()).Where(p => _rows.TryGetValue(p, out var row) && !row.InLibrary).ToList();
         _folderSongs.Forget(outside);
         bool library = _database is not null && (written is null || moved is not null || outside.Count < written.Count);   // else none of it is the library's
-        var (albums, read) = await Task.Run(() => (library ? Album.FromSongs(store.Library.Search(null)) : null, store.Find(outside)));
+        var (albums, read, edited) = await Task.Run(() => (library ? Album.FromSongs(store.Library.Search(null)) : null, store.Find(outside),
+            library ? store.Library.GetTagEditFields() : _edited));
+        _edited = edited;
         TakeAlbums(albums ?? _albums);
         TakeWritten(written, read);
         ShowAgain(moved);
@@ -1920,7 +2017,8 @@ public partial class MainWindow : Window
             _stoppedForGZJam = true;   // never writing a file GZJam might be playing
             stop.Cancel();
         }
-        bool waits = _gzjamOpen && (!_files || _changed.Any(Held) || _newCovers.Keys.Any(HeldCover));
+        ShowWaiting();
+        bool waits = _gzjamOpen && !_files && !WaitBar.IsVisible;   // else the line above the songs says it
         GZJamState.Text = _store is null ? "" : waits ? "GZJam is open: close it to save" : _gzjamOpen ? "GZJam is open" : "GZJam is closed";
         GZJamState.Foreground = this.TryFindResource(waits ? "ChangedBrush" : "MutedBrush", ActualThemeVariant, out var brush) ? brush as Avalonia.Media.IBrush : null;
         bool can = !_busy && WhyNotSave() is null;
@@ -1958,8 +2056,26 @@ public partial class MainWindow : Window
         SummaryText.Text = songs;
         PendingText.Text = pending;
         PendingText.IsVisible = pending.Length > 0;
-        int now = _gzjamOpen ? _changed.Count(r => !Held(r)) : changed;   // the others wait
-        SaveText.Text = changed > 0 ? $"SAVE {(now > 0 ? now : changed):N0}" : "SAVE";
+        SaveKeys.IsEnabled = !_busy;
+    }
+
+    /// <summary>While GZJam is open: the changed songs that wait for it to close are marked, and a line above the songs says so.</summary>
+    private void ShowWaiting()
+    {
+        int waiting = 0, covers = _newCovers.Keys.Count(HeldCover);
+        foreach (var row in _changed)
+        {
+            row.Waits = Held(row);
+            waiting += row.Waits ? 1 : 0;
+        }
+        Column("Waits").IsVisible = waiting > 0;
+        WaitBar.IsVisible = waiting + covers > 0;
+        if (!WaitBar.IsVisible)
+            return;
+        string what = string.Join(" and ", new[] { waiting > 0 ? Count(waiting, "changed song") : "", covers > 0 ? Count(covers, "new cover") : "" }.Where(t => t.Length > 0));
+        WaitText.Text = LibraryCame ? WhyHeld("save")
+            : $"GZJam is open, so {what} in its library {(waiting + covers == 1 ? "waits" : "wait")}: close GZJam to save {(waiting + covers == 1 ? "it" : "them")}."
+                + (_changed.Any(Saves) ? " The others can be saved now." : "");
     }
 
     /// <summary>
@@ -2104,12 +2220,22 @@ public partial class MainWindow : Window
         if (_closingAnyway || !HasChanges)
             return;
         e.Cancel = true;
-        if (await Confirm.ShowAsync(this, "Changes not saved",
-                $"{Count(_changed.Count, "song")} changed in GZCrate aren't saved. Close and forget them?", "Close without saving"))
+        if (await Ask("Changes not saved", NotSaved(), "Close without saving"))
         {
             _closingAnyway = true;
             Close();
         }
+    }
+
+    /// <summary>"3 songs changed in GZCrate aren't saved, and 1 of them waits for GZJam to close. Close and forget the changes?"</summary>
+    private string NotSaved()
+    {
+        int songs = _changed.Count, covers = _newCovers.Count, waiting = _changed.Count(Held);
+        string what = string.Join(" and ", new[] { songs > 0 ? $"{Count(songs, "song")} changed" : "", covers > 0 ? Count(covers, "new cover") : "" }.Where(t => t.Length > 0));
+        return $"{what} in GZCrate {(songs + covers == 1 ? "isn't" : "aren't")} saved"
+            + (waiting == 0 || LibraryCame ? "" : waiting == songs ? $", and {(waiting == 1 ? "waits" : "wait")} for GZJam to close"
+                : $", and {waiting:N0} of them {(waiting == 1 ? "waits" : "wait")} for GZJam to close")
+            + $". Close and forget the {(songs + covers == 1 ? "change" : "changes")}?";
     }
 
     protected override void OnClosed(EventArgs e)

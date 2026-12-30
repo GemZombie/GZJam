@@ -196,13 +196,21 @@ On each system.
       plug it in and pull it out. Go to a folder with *Go to…*, and to another by dragging it in.
 - [ ] In a music folder every song has a ♪. Copy a new song in while GZJam is closed: it has none.
 - [ ] Change a tag on both kinds together, *Save*, then *Undo*. Do it again and open GZJam: hearts and cues are as they were.
-- [ ] With GZJam open and playing: change tags on both kinds and save. The one without ♪ is saved, the other waits.
+- [ ] With GZJam open and playing: change tags on both kinds and save. The one without ♪ is saved, the other
+      is marked *Waits*. Close GZJam: the mark goes in a moment, and *Save* writes it.
 - [ ] *Add to my music…* from the stick offers to copy, from Downloads to move. The songs show in GZJam by
       themselves, open or closed.
 - [ ] Move an album from another drive (not the one your music is on), then *Undo*: every song is back.
 - [ ] Pull the stick out while copying: GZCrate says which songs couldn't be, and no `.partial` file is left.
 - [ ] Close GZCrate and open it again: *Files* opens where it was, and a stick that's gone says so.
 - [ ] **macOS:** if it asks to allow access to Downloads or the stick, allow it: the songs are listed.
+
+## GZCrate: where a save goes
+
+- [ ] In *Library*, choose *Library only*, change a genre and *Save*. GZJam shows the new genre, with a dot in the song's
+      info, and another player still shows the old one. *Undo* in GZCrate, with GZJam closed, takes it back.
+- [ ] Change it again with *Into the files* on: the other player shows it, and the dot is gone.
+- [ ] Close GZCrate with *Library only* on and open it again: it's still on.
 
 ## A microphone or line input
 

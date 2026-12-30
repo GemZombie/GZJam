@@ -17,6 +17,9 @@ public sealed class SongColumn : DataGridTextColumn
     /// <summary>Numbers, in GZJam's digits.</summary>
     public bool IsFigures { get; set; }
 
+    /// <summary>Changes that wait: in the changed color.</summary>
+    public bool IsWaiting { get; set; }
+
     /// <summary>Against the right edge, so tempos and lengths line up.</summary>
     public bool IsRight { get; set; }
 
@@ -25,6 +28,7 @@ public sealed class SongColumn : DataGridTextColumn
         var text = base.GenerateElement(cell, dataItem);
         text.Classes.Set("quiet", IsQuiet);
         text.Classes.Set("figures", IsFigures);
+        text.Classes.Set("changed", IsWaiting);
         if (IsRight)
             text.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
         if (Field is { } field)

@@ -181,7 +181,8 @@ public partial class MainWindow
         LibraryList.IsVisible = !_files;
         LibraryList.MaxHeight = albums ? 190 : double.PositiveInfinity;
         FilesPart.IsVisible = _files;
-        AlbumsPart.IsVisible = OnlyToFix.IsVisible = AlbumFilter.IsVisible = OnlyToFixMenu.IsEnabled = albums;
+        AlbumsPart.IsVisible = OnlyToFix.IsVisible = OnlyToFixMenu.IsEnabled = albums;
+        ShowSaveKeys();
         ShowItemChosen();
         ShowAlbumPane();
     }
@@ -205,7 +206,6 @@ public partial class MainWindow
         CloseCd();
         CloseRecording();
         LeaveFiles();
-        StatusText.Text = "";
         ShowPlace();
     }
 

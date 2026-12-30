@@ -899,8 +899,18 @@ GZCrate's left side has two keys. **Library** is GZJam's library, and **Files** 
 
 Select the songs, then change their tags or use a tool. In *Songs* and playlists nothing is selected until you
 choose (Ctrl+A selects all). A change belongs to the song: search for something else, or open its album,
-and it's still there, waiting for **Save**. One Save writes them all, and one **Undo** puts them back. After a
+and it's still there, waiting for **Save**. One Save does them all, and one **Undo** puts them back. After a
 save the list stays as it was, even if a song's new tags don't fit the search any more.
+
+Two keys beside Save choose where the tags go, and the line at the bottom says which:
+
+- **Into the files** writes them into the songs' files, so every player sees them, and GZJam's library follows.
+- **Library only** keeps them in GZJam, as its song info does with *Write tags to files* off, and leaves the files as
+  they are. It works for songs on a drive that isn't plugged in, too. A dot beside a tag's name marks one the file
+  doesn't have. GZJam's song info can go back to the file's tag, or write yours into it.
+
+*Library only* is for tags. Covers, file names, recipes and the tools that write into the files still do, and
+in *Files* a save always writes the files.
 
 ### Any folder, in GZCrate's Files
 
@@ -915,7 +925,8 @@ to…** (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrat
 - Every tool works on both kinds together, with one **Undo**. A change you haven't saved shows in *Library* too: it's the
   same song.
 
-While GZJam is open, **Save** writes the songs GZJam doesn't have. The others wait: close GZJam, then save again.
+While GZJam is open, **Save** writes the songs GZJam doesn't have. The others are marked *Waits*, and a line above the
+songs says so: close GZJam, then save again. GZCrate asks before closing with changes that aren't saved.
 
 ### Tidying new music with GZCrate
 
