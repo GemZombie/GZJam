@@ -134,12 +134,14 @@ public partial class MainWindow
     /// <summary>Move to…: the album open, folder and all, when all of it is selected; else the songs selected.</summary>
     internal Task MoveToAsync()
     {
-        if (_album is { IsMixed: false } album && _selected.Count == Songs.Count && _selected.Count > 0
-            && !_albums.Any(a => a != album && FileSources.IsIn(a.FullFolder, album.FullFolder))
-            && WhyNotTouch(album.FullFolder, null, Roots, ServerDownloadsFolder()) is null)
-            return MoveFolderAsync(album.FullFolder);
-        return MoveSongsAsync(Picked());
+        return WholeAlbum() is { } folder ? MoveFolderAsync(folder) : MoveSongsAsync(Picked());
     }
+
+    /// <summary>The folder of the album open, when all of the album is selected and the folder is its own; else null.</summary>
+    private string? WholeAlbum() =>
+        _album is { IsMixed: false } album && _selected.Count == Songs.Count && _selected.Count > 0
+            && !_albums.Any(a => a != album && FileSources.IsIn(a.FullFolder, album.FullFolder))
+            && WhyNotTouch(album.FullFolder, null, Roots, ServerDownloadsFolder()) is null ? album.FullFolder : null;
 
     /// <summary>These songs into a folder: the one they were dropped on, or one to choose.</summary>
     internal Task MoveSongsAsync(IReadOnlyList<SongRow> songs, string? into = null)
@@ -310,11 +312,11 @@ public partial class MainWindow
     }
 
     /// <summary>Said, and false, when a folder has to stay as it is, wherever it would go.</summary>
-    private bool MayChange(string folder)
+    private bool MayChange(string folder, string what = "move or rename a folder in your music")
     {
         var roots = Roots;
         string? why = WhyNotTouch(folder, null, roots, ServerDownloadsFolder())
-            ?? (LibraryCame || _gzjamOpen && InMusic(folder, roots) ? WhyHeld("move or rename a folder in your music") : null);
+            ?? (LibraryCame || _gzjamOpen && InMusic(folder, roots) ? WhyHeld(what) : null);
         if (why is not null)
             StatusText.Text = why;
         return why is null;

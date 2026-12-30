@@ -34,6 +34,8 @@
       <MenuItem Header="_Tools">
         <MenuItem x:Name="AddMenu" Header="Add to _my music…" InputGesture="Ctrl+M" IsVisible="False" />
         <MenuItem x:Name="MoveMenu" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
+        <MenuItem x:Name="DeleteMenu" Header="Delete son_gs…" InputGesture="Delete" />
+        <MenuItem x:Name="DeleteFolderMenu" Header="Delete the folder c_hosen…" IsVisible="False" />
         <MenuItem x:Name="LookupMenu" Header="_Look up on MusicBrainz…" InputGesture="Ctrl+L" />
         <Separator />
         <MenuItem x:Name="NumberMenu" Header="_Number tracks in table order" />
@@ -227,6 +229,8 @@
                   <MenuItem x:Name="FolderNewItem" Header="_New folder" />
                   <MenuItem x:Name="FolderRenameItem" Header="_Rename" InputGesture="F2" />
                   <MenuItem x:Name="FolderMoveItem" Header="Mo_ve to…" />
+                  <Separator />
+                  <MenuItem x:Name="FolderDeleteItem" Header="_Delete…" InputGesture="Delete" />
                 </ContextMenu>
               </ListBox.ContextMenu>
               <ListBox.ItemTemplate>
@@ -272,6 +276,8 @@
               <ContextMenu x:Name="AlbumMenu">
                 <MenuItem x:Name="AlbumMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
                 <MenuItem x:Name="AlbumShowItem" Header="_Show in Files" />
+                <Separator />
+                <MenuItem x:Name="AlbumDeleteItem" Header="_Delete…" InputGesture="Delete" />
               </ContextMenu>
             </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
@@ -404,6 +410,8 @@
               <Separator />
               <MenuItem x:Name="SongsRenameItem" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
               <MenuItem x:Name="SongsLookupItem" Header="_Look up on MusicBrainz…" InputGesture="Ctrl+L" />
+              <Separator />
+              <MenuItem x:Name="SongsDeleteItem" Header="_Delete…" InputGesture="Delete" />
             </ContextMenu>
           </DataGrid.ContextMenu>
           <DataGrid.Columns>

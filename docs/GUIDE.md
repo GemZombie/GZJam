@@ -964,6 +964,21 @@ something to know: *Ask before moving inside my music* in the *View* menu brings
 - Songs moved out of your music folders leave GZJam's library, and songs moved in join it.
 - Your music folders themselves stay where they are: choose others in GZJam's Settings. So do the songs GZJam downloads from your server.
 
+### Deleting songs and folders in GZCrate
+
+Select the songs, then right-click and choose **Delete…**, or press Delete. *Delete songs…* is in the *Tools* menu too, and so is
+*Delete the folder chosen…* when you're in *Files*. In *Albums*, with all of an album's songs selected, its folder goes with them.
+
+- GZCrate always asks first. It says how many of the songs have a heart, are in your playlists, or have cues or labels.
+- They go to the **Recycle Bin** (the **Trash** on a Mac and Linux), so you can also put them back from there. A drive with no Recycle
+  Bin, such as many USB sticks and network drives, keeps its songs: GZCrate never deletes for good.
+- A song's own lyrics and picture go with it. When the last song of a folder goes, so do the album's cover and the folder.
+- GZJam's library and your playlists let go of the songs. What you played stays in History.
+- **Undo** brings back the last delete, with hearts, cues and places in playlists. A file you take out of the Recycle Bin yourself comes back
+  without those.
+- Your music folders themselves, the computer's own folders and songs from your server can't be deleted here. Nothing in your music
+  goes while GZJam is open.
+
 ### Tidying new music with GZCrate
 
 GZCrate can tidy songs that aren't in your music yet, in Downloads or on a USB stick, so they're right

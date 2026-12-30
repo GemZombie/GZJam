@@ -82,6 +82,23 @@ public sealed class GoingAlong
         return along;
     }
 
+    /// <summary>
+    /// The files in <paramref name="folder"/> that would go with these songs of it: those named after
+    /// one, and the album's covers when no other song is left to use them. For songs being deleted (#570).
+    /// </summary>
+    public static IReadOnlyList<string> BelongingTo(IReadOnlyCollection<string> songs, string folder)
+    {
+        if (!Directory.Exists(folder))
+            return [];
+        var going = songs.ToHashSet(PathComparer);
+        var files = Directory.EnumerateFiles(folder).ToList();
+        var staying = files.Where(f => LibraryScanner.IsAudioFile(f) && !going.Contains(f)).ToList();
+        var stayingNames = staying.Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var names = songs.Select(f => Path.GetFileName(f)).Concat(songs.Select(f => Path.GetFileNameWithoutExtension(f)).Where(n => !stayingNames.Contains(n)))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return files.Where(f => WithASong.Contains(Path.GetExtension(f)) && names.Contains(Path.GetFileNameWithoutExtension(f)) || staying.Count == 0 && IsCover(f)).ToList();
+    }
+
     private void Bring(string folder, List<(string From, string To)> songs, Action<string, string> transfer,
         Func<IReadOnlyList<string>, IReadOnlyList<string?>> albumsOf)
     {

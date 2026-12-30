@@ -91,7 +91,7 @@ internal sealed class FolderMove
     }
 
     /// <summary>A drive, the system's or a program's folder, one every computer has (Downloads, the home folder), or one with any of those in it.</summary>
-    private static bool IsTheComputers(string folder)
+    internal static bool IsTheComputers(string folder)
     {
         if (Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(folder)) is null)
             return true;
@@ -151,7 +151,7 @@ internal sealed class FolderMove
     private static string Under(string path, string folder, string to) => Path.Combine(to, Path.GetRelativePath(folder, path));
 
     /// <summary>Everything in a folder. False: there's a link in it, which would lead elsewhere.</summary>
-    private static bool Look(DirectoryInfo folder, List<string> folders, List<string> files)
+    internal static bool Look(DirectoryInfo folder, List<string> folders, List<string> files)
     {
         folders.Add(folder.FullName);
         foreach (var here in folder.EnumerateFileSystemInfos())
@@ -312,7 +312,7 @@ internal sealed class FolderMove
     }
 
     /// <summary>A folder everything has left, but for the system's own files.</summary>
-    private static bool RemoveEmpty(string folder)
+    internal static bool RemoveEmpty(string folder)
     {
         try
         {
