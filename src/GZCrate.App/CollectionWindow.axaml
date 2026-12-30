@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:GZCrate.App"
+        xmlns:c="https://github.com/GemZombie/GZJam"
+        x:Class="GZCrate.App.CollectionWindow"
+        Title="Mark as a collection"
+        Icon="/Assets/gzcrate.png"
+        Width="640" Height="600" MinWidth="460" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- The albums to mark as collections, each with its artists, before their files are written (#573) -->
+  <DockPanel Margin="14">
+    <TextBlock x:Name="IntroText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
+               Text="Writes the album artist “Various Artists” and the compilation tag into each song's file, so other players keep the album together too. The songs keep their own artists, and Undo puts the files back." />
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="MarkButton" Grid.Column="2" Classes="accent" Content="Mark" Margin="8,0,0,0" MinWidth="150" HorizontalContentAlignment="Center" />
+    </Grid>
+    <CheckBox x:Name="AllBox" DockPanel.Dock="Top" Content="All" IsThreeState="False" Margin="9,0,0,4" />
+    <Border Classes="panel">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="AlbumBoxes">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="app:CollectionChoice">
+              <CheckBox IsChecked="{Binding IsChosen}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                        Margin="8,4" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Folder}">
+                <DockPanel>
+                  <c:AlbumArt DockPanel.Dock="Left" Width="38" Height="38" Margin="4,0,10,0" VerticalAlignment="Center" CornerRadius="3" SongPath="{Binding FirstSong}"
+                              Accent="{DynamicResource DimBrush}" Well="{DynamicResource CoverWellBrush}" Edge="{DynamicResource LineBrush}" />
+                  <StackPanel Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Counts}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Artists}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DockPanel>
+              </CheckBox>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</Window>

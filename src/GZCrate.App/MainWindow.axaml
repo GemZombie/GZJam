@@ -46,6 +46,7 @@
         <MenuItem x:Name="CaseMenu" Header="Fix _case…" InputGesture="Ctrl+K" />
         <MenuItem x:Name="ReplaceMenu" Header="Re_place in tags…" InputGesture="Ctrl+H" />
         <MenuItem x:Name="JunkMenu" Header="Remove _junk…" InputGesture="Ctrl+J" />
+        <MenuItem x:Name="CollectionMenu" Header="Mar_k as a collection…" />
         <Separator />
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
         <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
@@ -276,6 +277,8 @@
               <ContextMenu x:Name="AlbumMenu">
                 <MenuItem x:Name="AlbumMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
                 <MenuItem x:Name="AlbumShowItem" Header="_Show in Files" />
+                <Separator />
+                <MenuItem x:Name="AlbumCollectionItem" Header="Mar_k as a collection…" />
                 <Separator />
                 <MenuItem x:Name="AlbumDeleteItem" Header="_Delete…" InputGesture="Delete" />
               </ContextMenu>

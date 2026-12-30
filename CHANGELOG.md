@@ -54,6 +54,11 @@ GZCrate (#76):
 - **Delete songs and folders** (#570): right-click and choose *Delete…*, use the Tools menu, or press Delete. GZCrate asks
   first, and says how many have a heart or are in your playlists. They go to the Recycle Bin (the Trash on a Mac and Linux), never away for
   good, and Undo brings them back with their hearts, cues and playlists.
+- **Collections aren't a problem to fix** (#573): an album by many artists says *Collection · 20 artists* in gray and stays
+  out of *Only to fix*. One band's album with a few guests and no album artist is still listed there. *Rename files* keeps a
+  collection together under *Various Artists* instead of giving each artist a folder. *Tools › Mark as a collection…*
+  writes *Various Artists* and the compilation tag into the files, for one album or all of them at once, so other players
+  keep them together too. It shows the albums first, and Undo puts the files back.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

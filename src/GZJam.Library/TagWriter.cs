@@ -77,6 +77,7 @@ public static class TagWriter
                     tag.BeatsPerMinute = bpm is { } b ? (uint)Math.Round(b) : 0;
                     id3?.SetTextFrame("TBPM", bpm is { } exact ? SongFields.BpmText(exact) : null);   // as text, so 156.5 stays 156.5
                     break;
+                case SongFields.Compilation: CompilationTag.Write(file, main, value); break;
                 default:
                     if (SongFields.TagName(field) is { } name)
                         SongTags.Write(file, main, name, value);
@@ -98,7 +99,20 @@ public static class TagWriter
         if (!info.Exists)
             return null;
         Track read = TagReader.Read(0, info.DirectoryName!, info);
-        return fields.ToDictionary(f => f, f => SongFields.ValueOf(read, f), StringComparer.Ordinal);
+        return fields.ToDictionary(f => f, f => f == SongFields.Compilation ? ReadCompilation(path) : SongFields.ValueOf(read, f), StringComparer.Ordinal);
+    }
+
+    private static string? ReadCompilation(string path)
+    {
+        try
+        {
+            using var file = TagLib.File.Create(path, ReadStyle.None);
+            return CompilationTag.Read(file);
+        }
+        catch (Exception ex) when (ex is UnsupportedFormatException or CorruptFileException or IOException or UnauthorizedAccessException)
+        {
+            return null;   // writing it says why
+        }
     }
 
     /// <summary>The kind of tag a file is read by first, where a new tag goes.</summary>

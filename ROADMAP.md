@@ -285,6 +285,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   into the songs themselves, with Undo
 - [Songs and folders deleted](https://github.com/GemZombie/GZJam/issues/570) in GZCrate, into the Recycle Bin, with GZJam's library
   and playlists following, and Undo
+- [Collections](https://github.com/GemZombie/GZJam/issues/573) in GZCrate aren't albums to fix, stay together when they're
+  filed, and can be marked in their files so other players keep them together too
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as

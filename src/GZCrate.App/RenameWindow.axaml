@@ -22,7 +22,7 @@
         </ItemsControl.ItemsPanel>
       </ItemsControl>
       <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Classes="muted" TextWrapping="Wrap" Margin="0,6,0,0"
-                 Text="Without a / the songs keep their folder. With one, they're filed into folders: %albumartist%/%album%/%track% - %title%. Track is two digits; album artist falls back to the artist. Covers and lyrics go along, and folders left empty are removed." />
+                 Text="Without a / the songs keep their folder. With one, they're filed into folders: %albumartist%/%album%/%track% - %title%. Track is two digits; album artist falls back to the artist, or to Various Artists for a collection. Covers and lyrics go along, and folders left empty are removed." />
       <TextBlock x:Name="IntoLabel" Grid.Row="3" Text="Into" VerticalAlignment="Center" Margin="0,8,10,0" IsVisible="{Binding #IntoBox.IsVisible}" />
       <ComboBox x:Name="IntoBox" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,8,0,0" AutomationProperties.Name="Where the folders are made" />
       <Button x:Name="FolderButton" Grid.Row="3" Grid.Column="2" Content="Choose…" Margin="6,8,0,0" ToolTip.Tip="Another folder in your music"

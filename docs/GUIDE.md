@@ -893,7 +893,7 @@ GZCrate's left side has two keys. **Library** is GZJam's library, and **Files** 
 - **Songs** lists every song. The search box works as GZJam's does, with the same words (`artist:basie`,
   `bpm:120-140`, `-played:90`) and suggestions as you type. Ctrl+F goes to it, and a click on a column sorts.
 - **Albums** lists your albums, one for each folder, with what's wrong in their tags. *Only to fix* shows just
-  those.
+  those. An album by many artists says *Collection* in gray: that's nothing to fix.
 - **Playlists** are the ones you made in GZJam, smart ones too, each in its own order. They're here to find songs
   by; make and change them in GZJam.
 
@@ -1014,10 +1014,25 @@ GZCrate can name your files from their tags and file them into folders, one albu
 - Hearts, cues, labels, playlists and plays go along. So do covers, lyrics and cue sheets, and folders left
   empty are removed. **Undo** puts everything back.
 - A song without a tag its name needs stays where it is, and nothing is ever written over.
-- An album with several artists needs an **album artist** to stay together, *Various Artists*, say. Without one, each
-  song goes to its own artist's folder. GZCrate warns you if that would happen.
+- A collection, an album by many artists, stays together under *Various Artists*. One band's album with a few
+  guests needs an **album artist** to stay together, the band, say. Without one, each song goes to its own
+  artist's folder. GZCrate warns you if that would happen.
 - Songs GZJam downloaded from your server stay in its downloads folder.
 - GZCrate remembers the pattern for next time.
+
+### Marking collections with GZCrate
+
+GZCrate knows an album by many artists for a collection by itself, but other players and servers go by the
+tags. Without them, they may show such an album as twenty, one for each artist.
+
+1. Close GZJam. In *Albums*, right-click the album and choose **Mark as a collection…**, or choose it in **Tools**.
+   To do them all, choose **Whole collection** first: only the albums by many artists are offered.
+2. Look over the albums and their artists, and take the tick off any that isn't one.
+3. Click **Mark**. Each song's file gets the album artist *Various Artists* and the compilation tag, the one
+   iTunes calls *Album is a compilation of songs by various artists*. The songs keep their own artists.
+   **Undo** puts the files back.
+
+An album already marked isn't offered again.
 
 ### Finding duplicates with GZCrate
 

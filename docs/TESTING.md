@@ -236,6 +236,12 @@ On each system, with copies of songs:
 - [ ] Copy a picture in a browser, press the cover, *Paste a picture*. By finger: tap the cover and choose one.
 - [ ] *Undo*: the other player shows the old cover again.
 
+## GZCrate: collections
+
+- [ ] In *Albums*, an album by many artists says *Collection* in gray, and *Only to fix* doesn't list it.
+- [ ] Copy one to a test folder and mark it (*Tools › Mark as a collection…*): iTunes, Music or MediaMonkey shows one
+      album by Various Artists, not one for each artist. *Undo* in GZCrate takes it back.
+
 ## GZCrate: where a save goes
 
 - [ ] In *Library*, choose *Library only*, change a genre and *Save*. GZJam shows the new genre, with a dot in the song's

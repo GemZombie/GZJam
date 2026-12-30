@@ -154,6 +154,39 @@ public sealed class TagEditTests : IDisposable
         Assert.Equal("Shiny Stockings", read[SongFields.Title]);
     }
 
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void The_compilation_tag_is_written_into_each_kind_of_file_and_put_back(string sample)
+    {
+        string path = CopySample(sample);
+        string[] field = [SongFields.Compilation];
+        Dictionary<string, string?> Says(string? value) => new() { [SongFields.Compilation] = value };
+        Assert.Equal(Says(null), TagWriter.ReadFields(path, field));
+        Assert.False(CompilationTag.IsOn(path));
+
+        Assert.Null(TagWriter.Write(path, Says(CompilationTag.Yes)));
+        Assert.Equal(Says("1"), TagWriter.ReadFields(path, field));
+        Assert.True(CompilationTag.IsOn(path));
+        Assert.True(SongFile.Read(path)!.SampleRate > 0);   // still audio
+        using (var file = TagLib.File.Create(path))
+        {
+            Assert.True(file switch   // where other players read it
+            {
+                TagLib.Mpeg4.File => ((TagLib.Mpeg4.AppleTag)file.GetTag(TagLib.TagTypes.Apple)).IsCompilation,
+                TagLib.Flac.File or TagLib.Ogg.File => ((TagLib.Ogg.XiphComment)file.GetTag(TagLib.TagTypes.Xiph)).IsCompilation,
+                TagLib.Asf.File => ((TagLib.Asf.Tag)file.GetTag(TagLib.TagTypes.Asf)).GetDescriptors("WM/IsCompilation").Single().ToBool(),
+                _ => ((TagLib.Id3v2.Tag)file.GetTag(TagLib.TagTypes.Id3v2)).IsCompilation,
+            });
+        }
+
+        // A file that said no says no again after Undo, not nothing.
+        Assert.Null(TagWriter.Write(path, Says("0")));
+        Assert.Equal(Says("0"), TagWriter.ReadFields(path, field));
+        Assert.False(CompilationTag.IsOn(path));
+        Assert.Null(TagWriter.Write(path, Says(null)));
+        Assert.Equal(Says(null), TagWriter.ReadFields(path, field));
+    }
+
     [Fact]
     public void An_mp3s_GRP1_grouping_and_decimal_BPM_are_written_as_GZJam_reads_them()
     {

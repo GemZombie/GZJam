@@ -38,6 +38,9 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
         }
     }
 
+    /// <summary>On an album by many artists (<see cref="Collections.Tell"/>): with no album artist, names from its tags say Various Artists.</summary>
+    public bool InCollection { get; set; }
+
     /// <summary>Its changes wait for GZJam to close (#549).</summary>
     public bool Waits
     {
@@ -126,7 +129,7 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
     /// <summary>A copy with the same changes, to try a recipe's steps on without changing this row.</summary>
     public SongRow Copy()
     {
-        var copy = new SongRow(Track, InLibrary);
+        var copy = new SongRow(Track, InLibrary) { InCollection = InCollection };
         foreach (var (field, value) in _pending)
             copy._pending[field] = value;
         return copy;

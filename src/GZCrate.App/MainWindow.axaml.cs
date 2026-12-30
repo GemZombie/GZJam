@@ -74,6 +74,7 @@ public partial class MainWindow : Window
         ShowChanges = window => window.ShowDialog<IReadOnlyList<TagChange>?>(this);
         ShowTagKinds = window => window.ShowDialog<TagKindChoice?>(this);
         ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
+        ShowCollections = window => window.ShowDialog<IReadOnlyList<Album>?>(this);
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
         ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
         ShowTrim = window => window.ShowDialog<TrimOrder?>(this);
@@ -129,6 +130,7 @@ public partial class MainWindow : Window
         ReplaceMenu.Click += async (_, _) => await ReplaceAsync();
         NamesToTagsMenu.Click += async (_, _) => await TagsFromNamesAsync();
         JunkMenu.Click += async (_, _) => await RemoveJunkAsync();
+        SetUpCollections();
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         CoversMenu.Click += async (_, _) => await CoversAsync();
         GZJamDataMenu.Click += async (_, _) => await GZJamDataIntoFilesAsync();
@@ -378,7 +380,7 @@ public partial class MainWindow : Window
                 TagBackups.CleanUp();
                 OwnLibrary.CleanUp();
                 _edited = database.GetTagEditFields();
-                return Album.FromSongs(database.Search(null));
+                return Album.FromSongs(database.Search(null), Collections.IsMarked);
             }));
         }
         catch (Exception e)
@@ -677,6 +679,7 @@ public partial class MainWindow : Window
         // The folder opened is itself an album: its name goes along with its songs.
         string? album = found.Any(a => !a.IsMixed && a.Songs.Count > 1 && Folders.Same(a.FullFolder, from))
             ? Path.GetFileName(Path.TrimEndingDirectorySeparator(from)) : null;
+        Collections.Tell(songs, WholeAlbums());
         return Working = Run(async () =>
         {
             bool copies = await Task.Run(() => Folders.ComesAndGoes(from));
@@ -1041,6 +1044,7 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             var roots = RootsFor(songs);
+            Collections.Tell(songs, WholeAlbums());
             var downloads = await Task.Run(() => ServerDownloads(store.Library));
             if (await ShowRename(new RenameWindow(songs, roots, RenameSettingsFile, downloads)) is not { } plan)
                 return;
@@ -1556,6 +1560,7 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             var roots = RootsFor(songs);
+            Collections.Tell(songs, WholeAlbums());
             if (await ShowRecipeRun(new RecipeRunWindow(recipe, songs, roots) { LibraryOnly = ToLibraryOnly && InLibrary(songs) }) is not { } plan)
                 return;
             if (await WhyNotNowAsync(songs, "run a recipe") is { } held)
@@ -1976,7 +1981,7 @@ public partial class MainWindow : Window
         var outside = (written ?? new HashSet<string>()).Where(p => _rows.TryGetValue(p, out var row) && !row.InLibrary).ToList();
         _folderSongs.Forget(outside);
         bool library = _database is not null && (written is null || moved is not null || outside.Count < written.Count);   // else none of it is the library's
-        var (albums, read, edited) = await Task.Run(() => (library ? Album.FromSongs(store.Library.Search(null)) : null, store.Find(outside),
+        var (albums, read, edited) = await Task.Run(() => (library ? Album.FromSongs(store.Library.Search(null), Collections.IsMarked) : null, store.Find(outside),
             library ? store.Library.GetTagEditFields() : _edited));
         _edited = edited;
         TakeAlbums(albums ?? _albums);
@@ -2047,7 +2052,7 @@ public partial class MainWindow : Window
         TagFields.IsEnabled = !_busy;
         NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
         RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = TrimMenu.IsEnabled = CleanMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
-        CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = open && _selected.Count > 0;
+        CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = CollectionMenu.IsEnabled = open && _selected.Count > 0;
         GZJamDataMenu.IsEnabled &= InLibrary(_selected);   // GZJam knows no BPM or hearts for the others
         LibraryList.IsEnabled = FolderList.IsEnabled = BelowKey.IsEnabled = !_busy;
         LibraryKey.IsEnabled = !_busy && _database is not null;

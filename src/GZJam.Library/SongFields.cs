@@ -12,6 +12,12 @@ public static class SongFields
     public const string Title = "title", Artist = "artist", Album = "album", AlbumArtist = "album_artist", Genre = "genre",
         Year = "year", Track = "track", Bpm = "bpm", Grouping = "grouping", Comment = "comment";
 
+    /// <summary>
+    /// Whether the song is part of a compilation ("1"), as its file says (<see cref="CompilationTag"/>):
+    /// written into files, not kept in the library.
+    /// </summary>
+    public const string Compilation = "compilation";
+
     private const string TagPrefix = "tag:";
 
     /// <summary>GZJam's own fields, in the order a song's info shows them.</summary>
@@ -40,6 +46,7 @@ public static class SongFields
         Bpm => "BPM",
         Grouping => "Grouping",
         Comment => "Comment",
+        Compilation => "Compilation",
         _ => TagName(field) ?? field,
     };
 

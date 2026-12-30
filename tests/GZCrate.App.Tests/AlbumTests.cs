@@ -105,6 +105,64 @@ public sealed class AlbumTests : IDisposable
             Song("C", "Jumpin' Like Mad", artist: "Roy Brown", albumArtist: "Various Artists", track: 2));
         Assert.Equal("Various Artists", album.Artist);
         Assert.False(album.HasProblems);
+        Assert.True(album.IsCollection);
+        Assert.Equal("Collection · 2 artists", album.NoteText);
+    }
+
+    [Fact]
+    public void Many_artists_on_one_album_are_a_collection_not_a_problem()
+    {
+        // #573: no artist on half the songs, which is just what a collection is.
+        var album = One(
+            Song("C", "Jumpin' Like Mad", artist: "Louis Jordan", track: 1),
+            Song("C", "Jumpin' Like Mad", artist: "Roy Brown", track: 2),
+            Song("C", "Jumpin' Like Mad", artist: "Wynonie Harris", track: 3),
+            Song("C", "Jumpin' Like Mad", artist: "Louis Jordan", track: 4),
+            Song("C", "Jumpin' Like Mad", artist: "Big Joe Turner", track: 5, year: 1950));
+        Assert.True(album.IsCollection);
+        Assert.False(album.HasProblems);
+        Assert.Equal("Various artists", album.Artist);
+        Assert.Equal("Collection · 4 artists · 2 years", album.NoteText);
+
+        // What else is wrong with it is still said.
+        var unnumbered = One(Song("D", "Mad", artist: "A"), Song("D", "Mad", artist: "B"), Song("D", "Mad", artist: "C"));
+        Assert.Equal(["No track numbers"], unnumbered.Problems);
+        Assert.Equal(" · Collection · 3 artists", unnumbered.NoteText);
+    }
+
+    [Fact]
+    public void A_bands_album_with_guests_still_needs_its_album_artist()
+    {
+        // Basie is on most songs, though most of them name a guest too.
+        Track[] songs =
+        [
+            Song("B", "Basie Jam", artist: "Count Basie", track: 1),
+            Song("B", "Basie Jam", artist: "Count Basie", track: 2),
+            Song("B", "Basie Jam", artist: "Count Basie & Joe Williams", track: 3),
+            Song("B", "Basie Jam", artist: "Tony Bennett with Count Basie", track: 4),
+            Song("B", "Basie Jam", artist: "Joe Williams", track: 5),
+        ];
+        Assert.Equal(["4 artists and no album artist"], One(songs).Problems);
+        Assert.False(One(songs).IsCollection);
+
+        // Unless its files say it's a compilation; those of the other albums aren't asked.
+        var album = Assert.Single(Album.FromSongs(songs, song => song.Album == "Basie Jam"));
+        Assert.True(album.IsCollection);
+        Assert.False(album.HasProblems);
+        Assert.Single(Album.FromSongs([Song("T", "Tidy", track: 1), Song("T", "Tidy", track: 2)], _ => throw new InvalidOperationException("asked")));
+
+        // "War" isn't named by "Warren".
+        Assert.True(One(Song("W", "X", artist: "War", track: 1), Song("W", "X", artist: "Harry Warren", track: 2), Song("W", "X", artist: "Warne Marsh", track: 3)).IsCollection);
+    }
+
+    [Fact]
+    public void Album_artists_that_disagree_are_a_problem_in_a_collection_too()
+    {
+        var album = One(
+            Song("C", "Mad", artist: "Louis Jordan", albumArtist: "Various Artists", track: 1),
+            Song("C", "Mad", artist: "Roy Brown", albumArtist: "Various", track: 2));
+        Assert.Equal(["2 album artists"], album.Problems);
+        Assert.True(album.IsCollection);
     }
 
     [Fact]
@@ -169,7 +227,7 @@ public sealed class AlbumTests : IDisposable
             Song("Rip", null, artist: "Roy Brown", track: 2),
             Song("Rip", null, artist: "Wynonie Harris", track: 3));
         Assert.False(rip.IsMixed);
-        Assert.Equal(["No album name", "3 artists and no album artist"], rip.Problems);
+        Assert.Equal(["No album name"], rip.Problems);
 
         // Most songs naming the album and a few without it: still an album with a problem.
         var album = One(Song("A", "X", track: 1), Song("A", "X", track: 2), Song("A", null, track: 3));

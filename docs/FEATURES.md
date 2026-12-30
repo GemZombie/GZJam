@@ -3027,11 +3027,25 @@ is what's playing and what's next.
   on a laptop, and as long to undo. To another drive, each is copied whole before the original goes.
 - **What goes along** is Organize music's rule (`GoingAlong`, #333). Besides that, when one album goes to several folders,
   or only part of it goes, its cover is copied to each new folder that has none and only that album's songs.
-- **Album artist** falls back to the artist, which takes a compilation without one apart. That's easy to miss among
+- **Album artist** falls back to the artist, or to Various Artists on a collection (#573). An album by a few artists
+  that isn't clearly one comes apart then. That's easy to miss among
   thousands of new names, so the window says which album, in red, before anything moves.
 - **Capitals:** on Windows and macOS, *count basie* and *Count Basie* are one folder, so songs go by the name it has on disk,
   as a scan will find them. It isn't renamed.
 - **A server's downloads** aren't moved to another music folder: GZJam manages those itself.
+
+### Status: GZCrate knows collections (#573, 2.0)
+
+- **The rule** (`Album.IsCollection`): several artists on one album, and none of them on half the songs, alone or with
+  others. In one library of 700 folders that told 86 collections from 9 bands' albums with guests, with nothing in between.
+  The album artist Various Artists says so too, and so does the compilation tag, read from the file only where the
+  artists don't tell. The library doesn't keep that tag: it would mean reading every song again for GZJam, which has no use for it.
+- **A note, not a problem.** What's wrong with the album besides (no track numbers, two album names) is still listed.
+- **Filing** (`Collections.Tell`) goes by the whole album, so one song of it filed alone goes where the others go.
+- **Mark as a collection** (`MainWindow.Collections.cs`, `CompilationTag`) writes into the files, whatever Save is set to:
+  it's for other players. Album artist *Various Artists*, as most players group by that, and the compilation tag: `TCMP` in ID3
+  (iTunes' own, never in the standard, but widely read), `cpil` in M4A, `COMPILATION` in FLAC, Ogg and APE,
+  `WM/IsCompilation` in WMA. An album is done whole, whichever of its songs are selected.
 
 ### Status: GZCrate finds duplicates and missing files (#490, 2.0)
 
