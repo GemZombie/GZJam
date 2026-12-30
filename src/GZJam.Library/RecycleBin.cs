@@ -76,7 +76,7 @@ public static class RecycleBin
         if (Directory.Exists(place))
             Directory.Move(place, recycled.From);
         else
-            File.Move(place, recycled.From);
+            BusyFile.Move(place, recycled.From);   // an antivirus may be looking at it there
         try
         {
             if (recycled.Note is { } note)
@@ -221,7 +221,7 @@ public static class RecycleBin
                     if (Directory.Exists(path))
                         Directory.Move(path, target);
                     else
-                        File.Move(path, target);
+                        BusyFile.Move(path, target);
                     return new Recycled(path, target, infoFile);
                 }
                 catch

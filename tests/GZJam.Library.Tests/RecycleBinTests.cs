@@ -73,6 +73,53 @@ public sealed class RecycleBinTests : IDisposable
     }
 
     [Fact]
+    public void A_file_and_a_folder_in_use_for_a_moment_go_to_the_real_bin_once_they_re_let_go()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a move while a file is open.");
+        Assert.SkipUnless(TestMachine.IsCi, "Puts files in the computer's real Recycle Bin: CI only.");
+        string song = Path.Combine(_work, $"Reject {Guid.NewGuid():N}.mp3"), folder = Path.Combine(_work, $"Album {Guid.NewGuid():N}"), inside = Path.Combine(folder, "a.mp3");
+        File.WriteAllText(song, "a");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(inside, "a");
+        foreach (var (path, file) in new[] { (song, song), (folder, inside) })
+        {
+            var letGo = LetGo(file);
+            RecycleBin.Recycle(path);
+            letGo.Join();
+            Assert.False(Path.Exists(path));
+        }
+    }
+
+    [Fact]
+    public void One_in_use_for_a_moment_goes_to_the_trash_and_back_once_it_s_let_go()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops a move while a file is open.");
+        string trash = Path.Combine(_work, "Trash"), song = Path.Combine(_work, "a.mp3");
+        File.WriteAllText(song, "a");
+        var letGo = LetGo(song);
+        var recycled = RecycleBin.Freedesktop.Recycle(song, trash, song);
+        letGo.Join();
+        Assert.False(File.Exists(song));
+        letGo = LetGo(recycled.Place!);
+        RecycleBin.Restore(recycled);
+        letGo.Join();
+        Assert.Equal("a", File.ReadAllText(song));
+    }
+
+    /// <summary>Opens a file as a scanner might, and lets go of it after half a second, on a thread of its own.</summary>
+    private static Thread LetGo(string path)
+    {
+        var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var thread = new Thread(() =>
+        {
+            Thread.Sleep(500);
+            held.Dispose();
+        }) { IsBackground = true };
+        thread.Start();
+        return thread;
+    }
+
+    [Fact]
     public void A_file_that_isnt_there_is_said_so()
     {
         Assert.Throws<FileNotFoundException>(() => RecycleBin.Recycle(Path.Combine(_work, "gone.mp3")));

@@ -52,7 +52,8 @@ GZCrate (#76):
   press the cover to choose or paste one. *Save* puts it into the songs themselves, and Undo brings the old covers back. A single in
   a mixed folder can have a cover of its own. A cover from *Look up* goes into the songs now too, instead of beside them as `folder.jpg`.
 - **Delete songs and folders** (#570): right-click and choose *Delete…*, use the Tools menu, or press Delete. GZCrate asks
-  first, and says how many have a heart or are in your playlists. They go to the Recycle Bin (the Trash on a Mac and Linux), never away for
+  first, and says how many have a heart or are in your playlists. A file another program has open for a moment is tried again (#576).
+  They go to the Recycle Bin (the Trash on a Mac and Linux), never away for
   good, and Undo brings them back with their hearts, cues and playlists.
 - **Collections aren't a problem to fix** (#573): an album by many artists says *Collection · 20 artists* in gray and stays
   out of *Only to fix*. One band's album with a few guests and no album artist is still listed there. *Rename files* keeps a
