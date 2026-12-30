@@ -33,6 +33,7 @@
       </MenuItem>
       <MenuItem Header="_Tools">
         <MenuItem x:Name="AddMenu" Header="Add to _my music…" InputGesture="Ctrl+M" IsVisible="False" />
+        <MenuItem x:Name="MoveMenu" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
         <MenuItem x:Name="LookupMenu" Header="_Look up on MusicBrainz…" InputGesture="Ctrl+L" />
         <Separator />
         <MenuItem x:Name="NumberMenu" Header="_Number tracks in table order" />
@@ -59,6 +60,7 @@
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem x:Name="OnlyToFixMenu" Header="Only albums _to fix" ToggleType="CheckBox" />
+        <MenuItem x:Name="AskMoveMenu" Header="_Ask before moving inside my music" ToggleType="CheckBox" />
       </MenuItem>
       <MenuItem Header="_Help">
         <MenuItem x:Name="AboutMenu" Header="_About GZCrate" />
@@ -198,7 +200,17 @@
           <Panel>
           <!-- Any folder on the computer (#547): the music folders first, then its places, drives and sticks -->
           <DockPanel x:Name="FilesPart" IsVisible="False">
-            <Border DockPanel.Dock="Bottom" Classes="pane-header" BorderThickness="0,1,0,0" Padding="8,5">
+            <Border DockPanel.Dock="Bottom" Classes="pane-header" BorderThickness="0,1,0,0" Padding="8,7">
+              <StackPanel Spacing="7">
+              <!-- What dragging does, and more, without dragging (#564) -->
+              <WrapPanel ItemSpacing="5" LineSpacing="7">
+                <WrapPanel.Styles>
+                  <Style Selector="Button"><Setter Property="Padding" Value="9,0" /></Style>
+                </WrapPanel.Styles>
+                <Button x:Name="NewFolderButton" Content="New folder" ToolTip.Tip="Make a folder in the one chosen" />
+                <Button x:Name="RenameFolderButton" Content="Rename" ToolTip.Tip="Give the folder chosen another name (F2). GZJam's library follows its songs." />
+                <Button x:Name="MoveFolderButton" Content="Move…" ToolTip.Tip="Move the folder chosen, and all that's in it, into another. Or drag it there." />
+              </WrapPanel>
               <DockPanel>
                 <Button x:Name="OpenFolderButton" DockPanel.Dock="Right" Content="Go to…" Margin="6,0,0,0"
                         ToolTip.Tip="Choose a folder, and go to it in the tree (Ctrl+O). Or drag a folder here." />
@@ -207,8 +219,16 @@
                   <StackPanel><Border Classes="led" /><TextBlock Text="SUBFOLDERS TOO" /></StackPanel>
                 </ToggleButton>
               </DockPanel>
+              </StackPanel>
             </Border>
             <ListBox x:Name="FolderList" Classes="places tree" AutomationProperties.Name="Folders">
+              <ListBox.ContextMenu>
+                <ContextMenu x:Name="FolderMenu">
+                  <MenuItem x:Name="FolderNewItem" Header="_New folder" />
+                  <MenuItem x:Name="FolderRenameItem" Header="_Rename" InputGesture="F2" />
+                  <MenuItem x:Name="FolderMoveItem" Header="Mo_ve to…" />
+                </ContextMenu>
+              </ListBox.ContextMenu>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="app:FilesItem">
                   <Panel Background="Transparent" ToolTip.Tip="{Binding Tip}">
@@ -248,6 +268,12 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <ListBox x:Name="AlbumList" Classes="albums">
+            <ListBox.ContextMenu>
+              <ContextMenu x:Name="AlbumMenu">
+                <MenuItem x:Name="AlbumMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
+                <MenuItem x:Name="AlbumShowItem" Header="_Show in Files" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="app:Album">
                 <DockPanel>
@@ -323,9 +349,11 @@
         <Border x:Name="SongPane" Grid.Column="4" Classes="panel">
         <DockPanel>
         <!-- The folder listed (#547) -->
-        <Border x:Name="FolderBar" DockPanel.Dock="Top" Classes="pane-header" Padding="12,5" IsVisible="False">
+        <Border x:Name="FolderBar" DockPanel.Dock="Top" Classes="pane-header" Padding="12,5,6,5" IsVisible="False">
           <DockPanel>
-            <TextBlock x:Name="FolderFound" DockPanel.Dock="Right" Classes="muted" Margin="12,0,0,0" VerticalAlignment="Center" />
+            <Button x:Name="MoveSongsButton" DockPanel.Dock="Right" Content="Move to…" Margin="12,0,0,0"
+                    ToolTip.Tip="Move the selected songs into another folder (Ctrl+Shift+M). Or drag them onto it." />
+            <TextBlock x:Name="FolderFound" DockPanel.Dock="Right" Classes="muted" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center" />
             <TextBlock x:Name="FolderText" VerticalAlignment="Center" TextTrimming="PrefixCharacterEllipsis" />
           </DockPanel>
         </Border>
@@ -354,6 +382,15 @@
                    IsVisible="False" />
         <DataGrid x:Name="SongGrid" Classes="in-panel" SelectionMode="Extended" x:DataType="app:SongRow"
                   IsReadOnly="True" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True">
+          <DataGrid.ContextMenu>
+            <ContextMenu x:Name="SongMenu">
+              <MenuItem x:Name="SongsMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
+              <MenuItem x:Name="SongsShowItem" Header="_Show in Files" />
+              <Separator />
+              <MenuItem x:Name="SongsRenameItem" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
+              <MenuItem x:Name="SongsLookupItem" Header="_Look up on MusicBrainz…" InputGesture="Ctrl+L" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
           <DataGrid.Columns>
             <DataGridTemplateColumn Header="" Width="22" CanUserSort="False" CanUserResize="False">
               <DataGridTemplateColumn.CellTemplate>

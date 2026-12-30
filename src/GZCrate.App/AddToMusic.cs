@@ -233,7 +233,7 @@ internal sealed class AddToMusic
     }
 
     /// <summary>The drive a path is on: the one mounted nearest above it.</summary>
-    private static string DriveOf(string path)
+    internal static string DriveOf(string path)
     {
         if (OperatingSystem.IsWindows())
             return Path.GetPathRoot(Path.GetFullPath(path))!.ToUpperInvariant();

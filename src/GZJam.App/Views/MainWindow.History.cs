@@ -25,7 +25,7 @@ public partial class MainWindow
     {
         _playsList = HistoryList;
         HistoryList.AddHandler(PointerPressedEvent, OnHistoryPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-        _historyDrag = new DragStarter(this, HistoryList, item => DragFromHistory((PlayItem)item), HistoryMenu);
+        _historyDrag = DragsOf(HistoryList, item => DragFromHistory((PlayItem)item), HistoryMenu);
         FlyoutMenus.FillAsItOpens(HistoryMenu, _ =>
         {
             UpdateLoadMenuItems([HistoryLoad1, HistoryLoad2, HistoryLoad3, HistoryLoad4], SelectedPlays().Count == 1);
@@ -34,7 +34,7 @@ public partial class MainWindow
             FillPlayedBy(HistoryDjItem, SelectedPlays());
         });
         PlayedList.AddHandler(PointerPressedEvent, OnHistoryPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-        _playedDrag = new DragStarter(this, PlayedList, item => DragFromHistory((PlayItem)item), PlayedMenu);
+        _playedDrag = DragsOf(PlayedList, item => DragFromHistory((PlayItem)item), PlayedMenu);
         FlyoutMenus.FillAsItOpens(PlayedMenu, _ =>
         {
             PlayedEqItem.IsEnabled = SelectedPlays().Count == 1;

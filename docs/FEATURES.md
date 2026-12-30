@@ -3194,6 +3194,28 @@ apart from this (#550, below).
 - **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
   file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
 
+### Status: GZCrate moves songs and folders (#564, 2.0)
+
+Approved 2026-12-30 as in `docs/mockups/gzcrate-moving.html`, and built so.
+
+- **Why:** GZCrate could file songs by their tags (#332), but not put this one there, which is how DJs keep their folders.
+- **Three ways, one result:** drag in *Files*, the keys under the folders, and *Move to…* from any list. Library has no folders
+  to drop on, so there *Move to…* brings the music folders to the DJ. Dragging is never the only way, nor is a right-click.
+- **It asks first,** with what goes where, and Move is the key Enter presses. Inside the music that can be turned off; it still asks
+  when a name is taken, two folders become one, songs leave the library, or they come out of more than ten folders. A folder just chosen in *Move to…*
+  isn't asked about again unless there's one of those.
+- **Songs** move with the code that renames files (`FileRename.PlanInto`), so covers and lyrics go along and folders left empty
+  go. The folder listed in Files stays when its last song goes: it may be the one songs come in by.
+- **Folders** (`FolderMove`) go in one go when they can: on one drive, to a name nothing has. The library follows in one
+  write, and if it can't, the folder goes back. Else it goes file by file. A folder with a link in it, or that can't all be read, stays.
+- **What stays:** the music folders, a folder with one in it, the computer's own folders, and the folder GZJam downloads a server's songs to.
+- **While GZJam is open** nothing moves in, into or out of the music folders. Songs elsewhere do, unless GZJam keeps something for them.
+- **A change not saved goes with its song:** the row is the same row, at its new path. A new cover waiting is for a folder, so
+  it's saved or reverted first.
+- **The drag is GZCrate's own,** as GZJam's is, since the system's follows only a mouse. What tells a drag from a scroll or a held finger is shared
+  (`GZJam.UI/DragStarter`).
+- **Left out:** deleting songs or folders.
+
 ### GZCrate's look (#550, 2.0)
 
 Chosen 2026-12-30 from three in `docs/mockups/gzcrate-looks.html` (A, "GZJam's sibling"), and drawn for the other

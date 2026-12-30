@@ -928,6 +928,27 @@ to…** (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrat
 While GZJam is open, **Save** writes the songs GZJam doesn't have. The others are marked *Waits*, and a line above the
 songs says so: close GZJam, then save again. GZCrate asks before closing with changes that aren't saved.
 
+### Moving songs and folders with GZCrate
+
+Close GZJam first: GZCrate doesn't move your music while GZJam might be playing it.
+
+- **In Files,** drag the selected songs onto a folder. The folder they'd go into is outlined; rest on a closed one and it
+  opens. With a finger, swipe the songs sideways, or hold them for a moment, then drag. **Move to…** above the songs
+  does the same without dragging.
+- **A whole folder** is dragged the same way, with everything in it. Under the folders are **New folder**, **Rename**
+  (F2) and **Move…**, for the folder that's chosen. A right-click on a folder has them too.
+- **In Library,** right-click the songs, or an album, and choose **Move to…** (Ctrl+Shift+M, or the *Tools* menu). Find the
+  folder by typing part of its name, or make a new one there. An album with all its songs selected moves folder and all. **Show in
+  Files** goes to the folder a song is in.
+
+GZCrate says what will happen, then moves. Tick *Don't ask again inside my music* and it stops asking, unless there's
+something to know: *Ask before moving inside my music* in the *View* menu brings it back.
+
+- Hearts, cues, labels, playlists and plays go along, and so do covers, lyrics and changes you haven't saved. **Undo** puts everything back.
+- Nothing is written over. A song whose name is taken there gets a (2), and a folder with the name of one that's there becomes one with it. You're told first.
+- Songs moved out of your music folders leave GZJam's library, and songs moved in join it.
+- Your music folders themselves stay where they are: choose others in GZJam's Settings. So do the songs GZJam downloads from your server.
+
 ### Tidying new music with GZCrate
 
 GZCrate can tidy songs that aren't in your music yet, in Downloads or on a USB stick, so they're right

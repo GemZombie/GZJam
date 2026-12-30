@@ -354,8 +354,16 @@ public partial class MainWindow
             songs.SortDescriptions.Add(by);
         _choosingSongs = true;
         SongGrid.ItemsSource = _songs = songs;
+        _choosingSongs = false;
+        SelectSongs(chosen);
+    }
+
+    /// <summary>Selects these songs of those in the table, and no others.</summary>
+    private void SelectSongs(IReadOnlySet<string>? chosen)
+    {
+        _choosingSongs = true;
         SongGrid.SelectedItems.Clear();
-        if (chosen is { Count: > 0 })
+        if (chosen is { Count: > 0 } && Songs is var rows)
         {
             var again = rows.Where(r => chosen.Contains(r.Path)).ToList();
             if (again.Count == rows.Count)

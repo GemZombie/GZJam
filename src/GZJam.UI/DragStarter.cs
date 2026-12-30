@@ -6,11 +6,11 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace GZJam.App.Views;
+namespace GZJam.UI;
 
 /// <summary>
-/// Watches presses on one list (library, queue, history) and starts a track drag when a press
-/// turns into one:
+/// Watches presses on one list (GZJam's library, queue and history; GZCrate's songs and folders) and
+/// starts a drag when a press turns into one:
 /// <list type="bullet">
 /// <item>A mouse drags as soon as it moves a few pixels.</item>
 /// <item>A finger or pen drags on a mostly sideways swipe (toward the queue and decks), or from a
@@ -24,7 +24,7 @@ namespace GZJam.App.Views;
 /// and a finger's press didn't always select its row, so the drag now carries the row under the
 /// finger (with the rest of the selection if that row is selected).
 /// </summary>
-internal sealed class DragStarter
+public sealed class DragStarter
 {
     /// <summary>How long a finger stays still to pick a song up.</summary>
     public static readonly TimeSpan HoldTime = TimeSpan.FromMilliseconds(350);
@@ -32,10 +32,9 @@ internal sealed class DragStarter
     /// <summary>How far (px) a finger may wander and still count as held still.</summary>
     public const double HoldTolerance = 10;
 
-    private readonly MainWindow _window;
     private readonly Control _list;
-    private readonly Func<object, MainWindow.TrackDrag?> _dragFor;
-    private readonly ContextMenu _menu;
+    private readonly Func<bool> _isDragging;
+    private readonly Action<object, IPointer?, Point, bool> _start;
     private CancellationTokenSource? _hold;
 
     private IPointer? _pointer;
@@ -43,13 +42,14 @@ internal sealed class DragStarter
     private Point _pressedAt;
     private bool _fromHandle;
 
-    /// <param name="dragFor">What dragging the pressed item drags: the selection if the item is in it, else the item alone.</param>
-    public DragStarter(MainWindow window, Control list, Func<object, MainWindow.TrackDrag?> dragFor, ContextMenu menu)
+    /// <param name="isDragging">Whether the window is dragging something already.</param>
+    /// <param name="start">Starts dragging the item pressed: its pointer, where it is in the window, and
+    /// whether a held finger picked it up (let go without moving, it opens the list's menu instead).</param>
+    public DragStarter(Control list, Func<bool> isDragging, Action<object, IPointer?, Point, bool> start)
     {
-        _window = window;
         _list = list;
-        _dragFor = dragFor;
-        _menu = menu;
+        _isDragging = isDragging;
+        _start = start;
         list.AddHandler(InputElement.PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         list.AddHandler(InputElement.PointerReleasedEvent, (_, _) => Reset(), RoutingStrategies.Tunnel, handledEventsToo: true);
         // Once the list scrolls under the finger it keeps the finger's moves to itself: the press
@@ -59,7 +59,7 @@ internal sealed class DragStarter
         // it starts; the menu opens when a held finger lifts instead (see the drag in MainWindow).
         list.AddHandler(Control.ContextRequestedEvent, (_, e) =>
         {
-            if ((_pointer is { Type: not PointerType.Mouse }) || _window.IsDragging)
+            if ((_pointer is { Type: not PointerType.Mouse }) || _isDragging())
                 e.Handled = true;
         }, RoutingStrategies.Tunnel);
     }
@@ -105,7 +105,7 @@ internal sealed class DragStarter
 
     private void OnMoved(object? sender, PointerEventArgs e)
     {
-        if (_pointer is null || e.Pointer != _pointer || _window.IsDragging)
+        if (_pointer is null || e.Pointer != _pointer || _isDragging())
             return;
         var point = e.GetCurrentPoint(_list);
         if (!point.Properties.IsLeftButtonPressed)
@@ -124,13 +124,13 @@ internal sealed class DragStarter
                 Reset();   // a scroll: the list's own touch scrolling takes over from here
                 return;
         }
-        Start(e.GetPosition(_window), held: false);
+        Start(e.GetPosition(TopLevel.GetTopLevel(_list)), held: false);
     }
 
     private void OnHeld()
     {
         _hold = null;
-        if (_pointer is not null && _list.TranslatePoint(_pressedAt, _window) is { } at)
+        if (_pointer is not null && TopLevel.GetTopLevel(_list) is { } window && _list.TranslatePoint(_pressedAt, window) is { } at)
             Start(at, held: true);
     }
 
@@ -139,8 +139,8 @@ internal sealed class DragStarter
         IPointer? pointer = _pointer;
         object? item = _item;
         Reset();
-        if (item is not null && _dragFor(item) is { Tracks.Count: > 0 } drag)
-            _window.StartTrackDrag(drag, pointer, at, held ? (_menu, _list) : null);
+        if (item is not null)
+            _start(item, pointer, at, held);
     }
 
     private void CancelHold()
