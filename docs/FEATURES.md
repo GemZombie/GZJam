@@ -3136,7 +3136,8 @@ is what's playing and what's next.
 
 ### Design: GZCrate's Library and Files (#546–#549, 2.0)
 
-Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. *Library* (#546) and *Files* (#547) are built; the rest isn't yet. How it looks is
+Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. *Library* (#546), *Files* (#547) and
+the two keys beside Save (#548) are built; #549 isn't yet. How it looks is
 apart from this (#550, below).
 
 - **Why:** GZCrate listed *My music* and opened folders side by side, both as albums, and an "album" was really a
@@ -3177,6 +3178,11 @@ apart from this (#550, below).
   the songs meanwhile. Marks on the rows that wait are #549's.
 - **With no library yet,** Files works with an empty one of GZCrate's own (`OwnLibrary`), and never makes GZJam's. If GZJam makes its library
   meanwhile, GZCrate stops changing files until it's opened again, as it can't tell whose songs they are.
+- **As built, where a save goes** (#548): `LibraryOnlySave` keeps the tags with `LibraryDatabase.EditTags`, as GZJam's song info
+  does, never marked to be written into the file later. The key is remembered (`gzcrate-save.json`) and hidden in Files. With *Library
+  only* on, new covers and songs GZJam doesn't have wait, and the status bar says so; a recipe still writes into the
+  files, and its window says so. The dot is GZJam's, beside the tag's name. Undo goes tag by tag, so an edit made in GZJam since
+  stays. The keys took the album filter's room in the toolbar: it's above the albums now, as the search is above the songs.
 - **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
   file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
 

@@ -122,7 +122,7 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal(5, window.Songs.Count);
         Assert.Equal("5 songs, 0 selected", Text(window, "SummaryText"));   // a tag typed never goes to all of them by itself
         Assert.False(window.FindControl<ToggleButton>("OnlyToFix")!.IsVisible);
-        Assert.False(window.FindControl<TextBox>("AlbumFilter")!.IsVisible);
+        Assert.False(window.FindControl<TextBox>("AlbumFilter")!.IsEffectivelyVisible);
 
         await SearchAsync(window, "artist:basie year:1956");
         Assert.Equal(["April in Paris", "Corner Pocket", "Shiny Stockings"], Titles(window));
@@ -137,7 +137,7 @@ public sealed class LibraryTests : IDisposable
         // Gone to the albums and back, the search is as it was.
         await SearchAsync(window, "basie");
         Choose(window, "Albums");
-        Assert.True(window.FindControl<TextBox>("AlbumFilter")!.IsVisible);
+        Assert.True(window.FindControl<TextBox>("AlbumFilter")!.IsEffectivelyVisible);
         Assert.False(window.FindControl<Border>("SearchBar")!.IsVisible);
         Choose(window, "Songs");
         await window.Listed;

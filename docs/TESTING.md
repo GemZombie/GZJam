@@ -204,6 +204,13 @@ On each system.
 - [ ] Close GZCrate and open it again: *Files* opens where it was, and a stick that's gone says so.
 - [ ] **macOS:** if it asks to allow access to Downloads or the stick, allow it: the songs are listed.
 
+## GZCrate: where a save goes
+
+- [ ] In *Library*, choose *Library only*, change a genre and *Save*. GZJam shows the new genre, with a dot in the song's
+      info, and another player still shows the old one. *Undo* in GZCrate, with GZJam closed, takes it back.
+- [ ] Change it again with *Into the files* on: the other player shows it, and the dot is gone.
+- [ ] Close GZCrate with *Library only* on and open it again: it's still on.
+
 ## A microphone or line input
 
 On each system, with the speakers turned low at first.

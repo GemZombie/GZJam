@@ -20,6 +20,7 @@ public partial class App : Application
             {
                 KeepsBackups = true,
                 FoldersFile = FolderSettings.DefaultFile,
+                SaveSettingsFile = SaveSettings.DefaultFile,
             };
         }
         base.OnFrameworkInitializationCompleted();

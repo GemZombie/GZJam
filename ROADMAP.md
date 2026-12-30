@@ -275,6 +275,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   list with GZJam's search, your playlists, smart ones too, and albums as before
 - [Any folder on the computer in GZCrate](https://github.com/GemZombie/GZJam/issues/547), as a folder tree, in your music or not. A song GZJam has keeps its
   hearts, cues and playlists; of the others, only the file changes
+- [Tags saved into the files, or in GZJam's library only](https://github.com/GemZombie/GZJam/issues/548), as you choose
+  with two keys beside *Save* in GZCrate
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as
@@ -295,7 +297,6 @@ on. Found something? Say so in
 **Next is 2.0**, a big one, in beta now: GZCrate beside GZJam (above), and more in GZJam itself.
 
 Still to come, in GZCrate:
-- [Tags saved into the files, or in GZJam's library only](https://github.com/GemZombie/GZJam/issues/548), as you choose
 - [Songs GZJam doesn't have saved while it's open](https://github.com/GemZombie/GZJam/issues/549), beside ones it has, which wait until it's closed
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)
 

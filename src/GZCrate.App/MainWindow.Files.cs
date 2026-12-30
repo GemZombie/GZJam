@@ -128,7 +128,7 @@ public partial class MainWindow
             CloseAlbums();
             _files = true;
             ShowNamesColumn();
-            StatusText.Text = "Save writes the files. For the songs marked ♪, GZJam's library follows.";
+            StatusText.Text = SaveDoes;
         }
         ShowLeft();
         Refresh();
@@ -333,6 +333,7 @@ public partial class MainWindow
         _files = false;
         ShowNamesColumn();
         KeepFolder();
+        StatusText.Text = SaveDoes;
     }
 
     private void KeepFolder()

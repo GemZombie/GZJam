@@ -37,6 +37,9 @@ GZCrate (#76):
   playlists. The others have only their files changed. A folder can hold both, and one Save and one Undo
   do them all. While GZJam is open, Save does the songs it doesn't have, and the others wait. This replaces the list of
   opened folders; *Add to my music…* works as before. Files works before GZJam has made a library, too.
+- **Tags into the files, or in GZJam's library only** (#548): two keys beside *Save* choose. *Into the files* works as
+  before. *Library only* keeps the tags in GZJam, as its song info does, and leaves the files as they are. A dot
+  marks a tag the file doesn't have, and Undo takes back either kind. The box that filters albums is now above their list.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 
 ## 2.0.0-beta.4 (2026-12-29)

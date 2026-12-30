@@ -72,7 +72,18 @@
           <Button x:Name="SaveButton" Classes="accent" AutomationProperties.Name="Save" ToolTip.Tip="Write the changes into the files (Ctrl+S)">
             <StackPanel><Border Classes="led" /><TextBlock x:Name="SaveText" Text="SAVE" /></StackPanel>
           </Button>
-          <Button x:Name="UndoButton" Content="Undo" Margin="4,0,0,0" ToolTip.Tip="Put the files back as they were before the last save (Ctrl+Z)" />
+          <!-- Where a save goes (#548): only in Library, as Files is about the files themselves -->
+          <StackPanel x:Name="SaveKeys" Classes="pair" Orientation="Horizontal" Margin="4,0,0,0">
+            <ToggleButton x:Name="IntoFilesKey" Classes="first" IsChecked="True" AutomationProperties.Name="Into the files"
+                          ToolTip.Tip="Save writes the tags into the files, and GZJam's library follows">
+              <StackPanel><Border Classes="led" /><TextBlock Text="INTO THE FILES" /></StackPanel>
+            </ToggleButton>
+            <ToggleButton x:Name="LibraryOnlyKey" Classes="last" AutomationProperties.Name="Library only"
+                          ToolTip.Tip="Save keeps the tags in GZJam's library, as GZJam's song info does. The files stay as they are.">
+              <StackPanel><Border Classes="led" /><TextBlock Text="LIBRARY ONLY" /></StackPanel>
+            </ToggleButton>
+          </StackPanel>
+          <Button x:Name="UndoButton" Content="Undo" Margin="4,0,0,0" ToolTip.Tip="Put everything back as it was before the last save or job (Ctrl+Z)" />
           <Border Width="1" Margin="8,4" Background="{DynamicResource KeyEdgeBrush}" />
           <Button x:Name="LookupButton" Classes="tool" AutomationProperties.Name="Look up" ToolTip.Tip="Find the album on MusicBrainz, and take its names, year, track numbers and cover (Ctrl+L)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M10.5 3.5A7 7 0 1 1 10.5 17.5A7 7 0 1 1 10.5 3.5Z M15.5 15.5L20.5 20.5" /></Viewbox><TextBlock Text="Look up" /></StackPanel>
@@ -104,7 +115,6 @@
           <ToggleButton x:Name="OnlyToFix" AutomationProperties.Name="Only to fix" ToolTip.Tip="Only albums whose tags need fixing">
             <StackPanel><Border Classes="led" /><TextBlock Text="ONLY TO FIX" /></StackPanel>
           </ToggleButton>
-          <TextBox x:Name="AlbumFilter" Width="200" MinHeight="{DynamicResource KeyHeight}" PlaceholderText="Filter albums" VerticalAlignment="Center" />
         </StackPanel>
       </DockPanel>
     </Border>
@@ -225,6 +235,7 @@
               <TextBlock Text="ALBUMS" Classes="caps" />
             </DockPanel>
           </Border>
+          <TextBox x:Name="AlbumFilter" DockPanel.Dock="Top" Margin="8,8,8,4" MinHeight="{DynamicResource KeyHeight}" PlaceholderText="Filter albums" />
           <!-- Every album listed at once: what the tools work on when no single album is open (#76) -->
           <ListBox x:Name="WholeList" DockPanel.Dock="Top" Classes="albums">
             <ListBox.ItemTemplate>
@@ -290,7 +301,11 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="app:TagField">
                     <StackPanel Spacing="3" Margin="0,0,0,8">
-                      <TextBlock Text="{Binding Label}" Classes="field-label" Classes.changed="{Binding IsChanged}" />
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="{Binding Label}" Classes="field-label" Classes.changed="{Binding IsChanged}" />
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" IsVisible="{Binding IsLibraryEdit}"
+                                 ToolTip.Tip="Kept in GZJam's library: the file says otherwise. GZJam's song info can write it into the file, or go back to the file's." />
+                      </StackPanel>
                       <TextBox Text="{Binding Text}" Classes.keep="{Binding IsKeep}" IsEnabled="{Binding IsEnabled}" />
                       <TextBlock Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}"
                                  Foreground="{DynamicResource ProblemBrush}" FontSize="11" TextWrapping="Wrap" />
