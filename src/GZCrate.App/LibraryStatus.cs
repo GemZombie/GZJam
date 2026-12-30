@@ -15,6 +15,9 @@ internal sealed record LibraryStatus(LibraryVersionMatch Match, string Headline,
     /// <summary>The library, opened only when GZCrate may use it.</summary>
     public LibraryDatabase? Database { get; private init; }
 
+    /// <summary>Where GZJam's library is, or will be.</summary>
+    public string Path { get; private init; } = "";
+
     public static LibraryStatus Of(string databasePath)
     {
         var match = LibraryDatabase.CompareVersion(databasePath);
@@ -22,7 +25,7 @@ internal sealed record LibraryStatus(LibraryVersionMatch Match, string Headline,
         {
             case LibraryVersionMatch.Missing:
                 return new(match, "No library yet",
-                    "GZJam hasn't made a library on this computer yet. Open GZJam and add your music folders, then open GZCrate again.");
+                    "GZJam hasn't made a library on this computer yet. Open GZJam and add your music folders, then open GZCrate again.") { Path = databasePath };
             case LibraryVersionMatch.Older:
                 return new(match, "Open GZJam first",
                     "Your library is from an older GZJam. Open this GZJam once to bring it up to date, then open GZCrate again.");

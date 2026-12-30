@@ -887,8 +887,8 @@ Unless you turn on writing tag edits, the files are only read, never changed.
 
 ### Finding songs to tidy in GZCrate
 
-GZCrate's left side has two keys. **Library** is GZJam's library, and **Files** is for folders that aren't in
-it yet (below). In Library:
+GZCrate's left side has two keys. **Library** is GZJam's library, and **Files** is any folder on your computer
+(below). In Library:
 
 - **Songs** lists every song. The search box works as GZJam's does, with the same words (`artist:basie`,
   `bpm:120-140`, `-played:90`) and suggestions as you type. Ctrl+F goes to it, and a click on a column sorts.
@@ -902,13 +902,27 @@ choose (Ctrl+A selects all). A change belongs to the song: search for something 
 and it's still there, waiting for **Save**. One Save writes them all, and one **Undo** puts them back. After a
 save the list stays as it was, even if a song's new tags don't fit the search any more.
 
+### Any folder, in GZCrate's Files
+
+**Files** shows the folders on your computer: your music folders at the top, then Downloads and the like, your drives,
+and USB sticks as you plug them in. Click a folder to list its songs, and its arrow to see the folders in it. **Go
+to…** (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrate.
+
+- A folder lists its own songs. **Subfolders too** adds the songs in the folders below it.
+- **♪** marks a song that's in GZJam's library. When you save or rename it, the library follows, so its hearts, cues
+  and playlists stay with it.
+- A song without the ♪ isn't in GZJam's library, so only its file changes.
+- Every tool works on both kinds together, with one **Undo**. A change you haven't saved shows in *Library* too: it's the
+  same song.
+
+While GZJam is open, **Save** writes the songs GZJam doesn't have. The others wait: close GZJam, then save again.
+
 ### Tidying new music with GZCrate
 
-GZCrate can open a folder that isn't in your music yet, such as Downloads or a USB stick, so new songs are
-right before they join your collection:
+GZCrate can tidy songs that aren't in your music yet, in Downloads or on a USB stick, so they're right
+before they join your collection:
 
-1. Click **Files**, then **Open a folder…** (or press Ctrl+O, or drag the folder in). It stays listed there
-   until you close it with its ✕. Closing it leaves its files as they are.
+1. Click **Files**, and choose the folder. Turn on *Subfolders too* if the songs are in folders inside it.
 2. Tidy its songs as you would your own: tags, *Look up*, *Rename files*, covers, recipes. *Save* and *Undo*
    work as always, and GZJam can stay open, since these songs aren't in its library.
 3. Select the songs and click **Add to my music…** (Ctrl+M). Choose the folder they go into, whether to

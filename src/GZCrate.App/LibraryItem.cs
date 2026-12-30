@@ -71,7 +71,7 @@ internal sealed class LibraryItem(LibraryItemKind kind, string name, long id = 0
         _ => "M4 6H20 M4 12H20 M4 18H14",
     });
 
-    private static Geometry IconOf(string data) => s_icons.TryGetValue(data, out var icon) ? icon : s_icons[data] = Geometry.Parse(data);
+    internal static Geometry IconOf(string data) => s_icons.TryGetValue(data, out var icon) ? icon : s_icons[data] = Geometry.Parse(data);
 
     private void Changed(string property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
 

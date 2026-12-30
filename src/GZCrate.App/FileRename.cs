@@ -75,10 +75,11 @@ internal sealed class FileRename
         var leaving = songs.Select(s => s.Path).ToHashSet(PathComparer);
         foreach (var song in songs)
         {
-            string musicFolder = roots.FirstOrDefault(r => r.Id == song.Track.RootId)?.Path ?? Path.GetDirectoryName(song.Path)!;
+            string musicFolder = (roots.FirstOrDefault(r => r.Id == song.Track.RootId)
+                ?? roots.Where(r => FileSources.IsIn(song.Path, r.Path)).MaxBy(r => r.Path.Length))?.Path ?? Path.GetDirectoryName(song.Path)!;
             string target = folders && into is not null ? into : musicFolder;
             string Show(string path, string under) => folders ? Path.GetRelativePath(under, path) : Path.GetFileName(path);
-            var (to, why) = !SongPlace.SameFolder(target, musicFolder) && downloads?.Contains(song.Path) == true
+            var (to, why) = !Folders.Same(target, musicFolder) && downloads?.Contains(song.Path) == true
                 ? (null, "from your server, so GZJam looks after it")
                 : FileNamePattern.PathFor(pattern, song, target);
             if (to is null)

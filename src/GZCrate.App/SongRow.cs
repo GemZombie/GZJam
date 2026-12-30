@@ -5,9 +5,10 @@ namespace GZCrate.App;
 
 /// <summary>
 /// One song in GZCrate's table: its tags as the library has them, with any changes not saved yet
-/// over them (shown in the changed color until Save writes them into the file).
+/// over them (shown in the changed color until Save writes them into the file). In Files (#547) it
+/// may be a song GZJam doesn't have: then its tags are the file's, and only the file changes.
 /// </summary>
-internal sealed class SongRow(Track track) : INotifyPropertyChanged
+internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPropertyChanged
 {
     /// <summary>The tags GZCrate edits, in the order the tag panel and the table show them.</summary>
     public static IReadOnlyList<string> Fields { get; } =
@@ -18,7 +19,26 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
 
     private readonly Dictionary<string, string?> _pending = new(StringComparer.Ordinal);
 
+    private bool _inLibrary = inLibrary;
+
     public Track Track { get; private set; } = track;
+
+    /// <summary>GZJam's library has the song, and follows its file.</summary>
+    public bool InLibrary
+    {
+        get => _inLibrary;
+        set
+        {
+            if (_inLibrary == value)
+                return;
+            _inLibrary = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InLibrary)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Mark)));
+        }
+    }
+
+    /// <summary>♪ on a song GZJam's library has.</summary>
+    public string Mark => InLibrary ? "♪" : "";
 
     public string Path => Track.Path;
     public string FileName => Track.FileName;
@@ -76,7 +96,7 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
     /// <summary>A copy with the same changes, to try a recipe's steps on without changing this row.</summary>
     public SongRow Copy()
     {
-        var copy = new SongRow(Track);
+        var copy = new SongRow(Track, InLibrary);
         foreach (var (field, value) in _pending)
             copy._pending[field] = value;
         return copy;
@@ -94,8 +114,12 @@ internal sealed class SongRow(Track track) : INotifyPropertyChanged
     /// <summary>The song as the library has it now, before the table shows it; a row with changes keeps what they were made to.</summary>
     public void Take(Track now)
     {
-        if (!IsChanged)
-            Track = now;
+        if (IsChanged)
+            return;
+        bool written = now.FileSize != Track.FileSize || now.ModifiedUtc != Track.ModifiedUtc;
+        Track = now;
+        if (written)
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));   // it may be on screen as it was
     }
 
     private void Changed(string field)

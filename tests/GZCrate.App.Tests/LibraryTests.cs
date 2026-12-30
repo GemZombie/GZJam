@@ -72,6 +72,7 @@ public sealed class LibraryTests : IDisposable
             RenameSettingsFile = Path.Combine(_folder, "rename.json"),
             SettingsFile = Path.Combine(_folder, "settings.json"),
         };
+        window.Tree.Places = window.Tree.Sticks = () => [];
         window.Show();
         await window.AlbumsLoaded;
         await window.Playlists;
@@ -167,7 +168,7 @@ public sealed class LibraryTests : IDisposable
     {
         Songs();
         var window = await WindowAsync();
-        await window.FindAsync();
+        window.Find();
         Dispatcher.UIThread.RunJobs();
         window.KeyTextInput("artist:lu");
         var box = window.FindControl<SearchField>("SongSearchBox")!;
@@ -337,7 +338,7 @@ public sealed class LibraryTests : IDisposable
     // ───────────── Files ─────────────
 
     [AvaloniaFact]
-    public async Task Files_says_how_to_open_a_folder_and_Library_comes_back_as_it_was()
+    public async Task Files_asks_for_a_folder_and_Library_comes_back_as_it_was()
     {
         Songs();
         var window = await WindowAsync();
@@ -349,7 +350,7 @@ public sealed class LibraryTests : IDisposable
             key.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
         Press(files);
-        Assert.True(window.FindControl<TextBlock>("NoFolders")!.IsVisible);
+        Assert.True(window.FindControl<TextBlock>("FolderHint")!.IsVisible);
         Assert.False(window.FindControl<ListBox>("LibraryList")!.IsVisible);
         Assert.Empty(window.Songs);
         Press(files);   // on already: it stays on
@@ -364,10 +365,10 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal((true, false), (library.IsChecked, files.IsChecked));
         Assert.Equal(["Splanky"], Titles(window));
         Press(files);
-        await window.Working;
-        Assert.False(window.Here.IsMusic);
-        await window.ClosePlaceAsync(window.Here);
-        Assert.True(window.FindControl<TextBlock>("NoFolders")!.IsVisible);
+        for (int i = 0; i < 100 && !window.Songs.Any(); i++)
+            await Task.Delay(20, Token);
+        Assert.Equal(["Loose"], Titles(window));
+        Assert.Equal(downloads, window.FolderOpen);
         window.Close();
     }
 
@@ -456,9 +457,6 @@ public sealed class LibraryTests : IDisposable
         window.Open(window.AllAlbums[0]);
         Shot(window, $"library-albums-{width}-{theme}");
         double albums = window.FindControl<ListBox>("AlbumList")!.Bounds.Height;
-        window.OpenItem(Item(window, "Songs"));
-        await window.GoToFilesAsync();
-        Shot(window, $"library-files-{width}-{theme}");
         window.Revert();
         window.Close();
         Assert.True(list >= 200 && songs >= 200 && albums >= 90, $"list {list}, songs {songs}, albums {albums}");

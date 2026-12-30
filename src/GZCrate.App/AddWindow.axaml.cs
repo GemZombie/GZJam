@@ -86,7 +86,7 @@ public partial class AddWindow : Window
             SummaryText.Text = "That folder isn't in your music folders, so GZJam wouldn't show the songs. Choose one inside them.";
             return;
         }
-        if (_folders.FirstOrDefault(f => SongPlace.SameFolder(f, folder)) is { } listed)
+        if (_folders.FirstOrDefault(f => Folders.Same(f, folder)) is { } listed)
             folder = listed;
         else
             _folders = [folder, .. _roots];
