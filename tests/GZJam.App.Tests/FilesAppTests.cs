@@ -140,6 +140,19 @@ public sealed class FilesAppTests
     }
 
     [AvaloniaFact]
+    public void A_song_on_a_stick_with_its_own_drive_is_known_to_be_on_it()
+    {
+        using var s = WithFiles();
+        string drive = Path.GetPathRoot(Path.GetTempPath())!;   // as Windows gives a stick: "E:\"
+        var song = new Track { Path = Path.Combine(drive, "Gig", "a.mp3"), Folder = "", FileName = "a.mp3" };
+        Assert.False(s.App.ViewModel.Files.IsOnStick(song));
+        s.Sticks.Add(new FilePlace("SANDISK (E:)", drive, FilesKind.Stick));
+        s.App.ViewModel.Files.CheckSticks();
+        Assert.True(s.App.ViewModel.Files.IsOnStick(song));
+        Assert.Equal("it's on a USB stick, which GZJam never changes", s.App.ViewModel.Files.CantDelete(song));
+    }
+
+    [AvaloniaFact]
     public void The_timer_looks_for_sticks_away_from_the_window_and_shows_only_a_change()
     {
         using var s = WithFiles();

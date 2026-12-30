@@ -149,7 +149,9 @@ public static class FileSources
     /// <summary>Whether <paramref name="path"/> is in <paramref name="folder"/> or below it.</summary>
     public static bool IsIn(string path, string folder)
     {
-        string under = Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar;
+        string under = Path.TrimEndingDirectorySeparator(folder);
+        if (!Path.EndsInDirectorySeparator(under))
+            under += Path.DirectorySeparatorChar;   // a drive ("E:\") has its own
         return path.StartsWith(under, PathComparison) || string.Equals(Path.TrimEndingDirectorySeparator(path), Path.TrimEndingDirectorySeparator(folder), PathComparison);
     }
 
