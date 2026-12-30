@@ -39,7 +39,7 @@ internal sealed record Release(
 /// One song on a release. <see cref="FirstReleaseDate"/> is when its recording first came out,
 /// on any release: a 1975 collection of 1940s records knows many of them were out in 1946.
 /// </summary>
-internal sealed record ReleaseTrack(int Disc, int Number, string Title, string Artist, string? FirstReleaseDate = null)
+internal sealed record ReleaseTrack(int Disc, int Number, string Title, string Artist, string? FirstReleaseDate = null, TimeSpan? Length = null)
 {
     public int? Year => Release.YearOf(FirstReleaseDate);
 }
@@ -185,7 +185,8 @@ internal sealed class MusicBrainz(HttpClient http, TimeSpan? gap = null)
                 bool hasRecording = t.TryGetProperty("recording", out var recording);
                 string title = Text(t, "title") ?? (hasRecording ? Text(recording, "title") : null) ?? "";
                 tracks.Add(new ReleaseTrack(disc, number, title, Credit(t) is { Length: > 0 } a ? a : Credit(root),
-                    hasRecording ? Text(recording, "first-release-date") : null));
+                    hasRecording ? Text(recording, "first-release-date") : null,
+                    t.TryGetProperty("length", out var length) && length.ValueKind == JsonValueKind.Number && length.TryGetInt32(out int ms) && ms > 0 ? TimeSpan.FromMilliseconds(ms) : null));
             }
         }
         return tracks;

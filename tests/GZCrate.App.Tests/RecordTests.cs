@@ -619,6 +619,143 @@ public sealed class RecordTests : IDisposable
         window.Close();
     }
 
+    // ───────────── Which of the album's songs they are (#563) ─────────────
+
+    private static readonly short[] OneSong = Side.Of(Rate, (3, false), (33, true), (3, false));
+
+    /// <summary>An album of songs named "Song 1" on, each as long as said (null: MusicBrainz doesn't say).</summary>
+    private static List<ReleaseTrack> Tracks(int disc, params int?[] seconds) =>
+        [.. seconds.Select((s, i) => new ReleaseTrack(disc, i + 1, $"Song {i + 1}{(disc > 1 ? $" of disc {disc}" : "")}", i == 5 ? "Joe Williams" : "Count Basie",
+            i == 5 ? "1955" : null, s is { } length ? TimeSpan.FromSeconds(length) : null))];
+
+    /// <summary>Records a sound and finds its album by name, as the DJ does.</summary>
+    private async Task<(MainWindow Window, CdView Songs, CdAlbum Album)> FoundAsync(short[] sound, List<ReleaseTrack> tracks, Action<CdAlbum>? typed = null)
+    {
+        var window = await WindowAsync();
+        await PickAsync(window);
+        await RecordAsync(window, sound);
+        await Pane(window).RecordOrStopAsync();
+        var songs = Pane(window).Songs;
+        typed?.Invoke(songs.Album!);
+        songs.ShowLookup = _ => Task.FromResult<LookupChoice?>(new LookupChoice(
+            new Release("atomic", "Atomic Sides", "Count Basie", "1958", "1958", "US", "LP", tracks.Count), tracks, "1958", null));
+        await songs.SearchAsync();
+        Dispatcher.UIThread.RunJobs();
+        return (window, songs, songs.Album!);
+    }
+
+    private static string LookupSaid(CdView songs) => songs.FindControl<TextBlock>("LookupText")!.Text ?? "";
+
+    [AvaloniaFact]
+    public async Task One_song_recorded_is_the_album_s_song_of_its_length()
+    {
+        var (window, songs, album) = await FoundAsync(OneSong, Tracks(1, 200, 150, 260, 90, 180, 34, 220));
+        var song = Assert.Single(album.Songs);
+        Assert.Equal(("6", "Song 6", "Joe Williams", "1955"), (song.NumberText, song.Title, song.Artist, song.Year));
+        Assert.Contains("by its length", LookupSaid(songs));
+
+        // Its number on the album is the file's, in its name and its tags.
+        songs.Rip();
+        await window.Working;
+        string path = Path.Combine(_music, "Count Basie", "Atomic Sides", "06 - Song 6.flac");
+        Assert.True(File.Exists(path), string.Join(", ", Directory.GetFiles(_music, "*.flac", SearchOption.AllDirectories)));
+        using var file = TagLib.File.Create(path);
+        Assert.Equal((6u, "Song 6", 1955u), (file.Tag.Track, file.Tag.Title, file.Tag.Year));
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(34)]    // two as long as it
+    [InlineData(null)]  // MusicBrainz doesn't say how long one is
+    public async Task One_song_that_could_be_any_is_asked_about_never_taken_for_the_first(int? third)
+    {
+        var (window, songs, album) = await FoundAsync(OneSong, Tracks(1, 200, 150, third, 90, 180, 34, 220));
+        var song = Assert.Single(album.Songs);
+        Assert.Equal(("", ""), (song.NumberText, song.Title));
+        Assert.Equal("Which of the album's 7 songs is this? Pick it with ▾ beside its title.", LookupSaid(songs));
+        Assert.False(songs.FindControl<Button>("RipButton")!.IsEnabled);
+        Assert.Equal("Which song is it?", song.State);
+        Assert.StartsWith("Pick which song it is", songs.FindControl<TextBlock>("RipText")!.Text);
+        Shoot(window, "record-which-song");
+
+        var menu = songs.SongMenu(song)!;
+        Assert.Equal(7, menu.Items.Count);
+        var sixth = (MenuItem)menu.Items[5]!;
+        Assert.Equal("6. Song 6 · Joe Williams · 0:34", ((TextBlock)sixth.Header!).Text);
+        sixth.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(("6", "Song 6", "Joe Williams", "1955"), (song.NumberText, song.Title, song.Artist, song.Year));
+        Assert.DoesNotContain("Which of", LookupSaid(songs));
+        Assert.True(songs.FindControl<Button>("RipButton")!.IsEnabled);
+        Assert.EndsWith("06 - Song 6.flac", song.WillBe);
+        Shoot(window, "record-song-picked");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_title_typed_says_which_song_it_is()
+    {
+        var (window, _, album) = await FoundAsync(OneSong, Tracks(1, null, null, null, null, null, null), a => a.Songs[0].Title = "song 4");
+        Assert.Equal(("4", "Song 4"), (album.Songs[0].NumberText, album.Songs[0].Title));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Side_B_is_picked_once_and_the_songs_after_it_follow_on()
+    {
+        // Nothing says where it starts: from the first, to check.
+        var (window, songs, album) = await FoundAsync(TwoSongs, Tracks(1, null, null, null, null, null, null));
+        Assert.Equal(["Song 1", "Song 2"], album.Songs.Select(s => s.Title));
+        Assert.Contains("6 songs and the recording 2", LookupSaid(songs));
+        album.Pick(album.Songs[0], album.Match!.Tracks[3]);
+        Assert.Equal(["Song 4", "Song 5"], album.Songs.Select(s => s.Title));
+        Assert.Equal(["4", "5"], album.Songs.Select(s => s.NumberText));
+
+        // A number typed is that song too, but never over a title of the DJ's own.
+        album.Songs[1].NumberText = "6";
+        Assert.Equal(["Song 4", "Song 6"], album.Songs.Select(s => s.Title));
+        album.Songs[1].Title = "Encore";
+        album.Songs[1].NumberText = "2";
+        Assert.Equal(("2", "Encore"), (album.Songs[1].NumberText, album.Songs[1].Title));
+        album.Pick(album.Songs[0], album.Match!.Tracks[0]);
+        Assert.Equal(["Song 1", "Encore"], album.Songs.Select(s => s.Title));
+        album.Songs[1].NumberText = "two";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Not a number", album.Songs[1].State);
+        Assert.False(songs.FindControl<Button>("RipButton")!.IsEnabled);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Side_B_is_found_by_its_lengths_and_what_is_recorded_after_goes_on()
+    {
+        var (window, songs, album) = await FoundAsync(TwoSongs, Tracks(1, 200, 150, 260, 33, 34, 220));
+        Assert.Equal(["4", "5"], album.Songs.Select(s => s.NumberText));
+        Assert.Contains("by their lengths", LookupSaid(songs));
+
+        await RecordAsync(window, Side.Of(Rate, (2, false), (31, true), (2, false)));
+        await Pane(window).RecordOrStopAsync();
+        Assert.Equal(["Song 4", "Song 5", "Song 6"], album.Songs.Select(s => s.Title));
+        Assert.Equal("6", album.Songs[2].NumberText);
+
+        // Split in two by hand: which song the new one is, isn't known.
+        Pane(window).ChoosePlace(20 * Second);
+        Pane(window).Split();
+        Assert.Equal(["4", "", "5", "6"], album.Songs.Select(s => s.NumberText));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_set_of_discs_is_searched_for_the_song_and_offers_each_disc()
+    {
+        var (window, songs, album) = await FoundAsync(OneSong, [.. Tracks(1, 200, 150, 260), .. Tracks(2, 180, 34)]);
+        Assert.Equal(("2", "Song 2 of disc 2"), (album.Songs[0].NumberText, album.Songs[0].Title));
+        Assert.Equal("Atomic Sides (Disc 2)", album.Name);
+        Assert.Equal([1, 2], album.Matches!.Select(m => m.Disc));
+        Assert.Equal(2, ((DiscMatch)songs.FindControl<ComboBox>("MatchBox")!.SelectedItem!).Disc);
+        window.Close();
+    }
+
     [AvaloniaFact]
     public async Task GZJam_opening_stops_it_and_what_was_recorded_is_kept_even_when_GZCrate_closes()
     {

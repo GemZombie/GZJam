@@ -262,6 +262,8 @@ On each system, with GZJam closed.
 - [ ] Drag a song's start and its end by their grips, by mouse and by finger, and give it a fade out: *Play
       end* stops where the grip is, with the fade, and the saved song ends the same way.
 - [ ] Save the songs: they play in GZJam to their ends, with names, cover and the comment.
+- [ ] Record one song from the middle of an album and find the album with *Search by name…*: it's named and
+      numbered as that song, or GZCrate asks which it is. Pick another with ▾, by finger too.
 - [ ] Close GZCrate without saving: the recording is there the next time.
 - [ ] Open GZJam while recording: it stops, and what was recorded is kept.
 - [ ] **Windows and Linux:** record the computer's own audio for a few minutes, with a pause in it, and

@@ -332,14 +332,17 @@ public partial class CdView : UserControl
             return;
         if (await ShowLookup(new LookupWindow(musicBrainz, album.Name, album.Artist, album.Cover)) is not { } choice || !ReferenceEquals(album, _album))
             return;
-        // The disc of the set with as many songs as this one, else the first.
+        // The disc of the set a recording's songs are plainly on; else the one with as many songs as this one, else the first.
         var discs = choice.Tracks.GroupBy(t => t.Disc).OrderBy(d => d.Key).ToList();
         if (discs.Count == 0)
             return;
-        var disc = discs.FirstOrDefault(d => d.Count() == album.Songs.Count) ?? discs[0];
-        var match = new DiscMatch(choice.Release with { FirstReleaseDate = choice.FirstReleaseDate ?? choice.Release.FirstReleaseDate, TrackCount = disc.Count() },
-            disc.ToList(), disc.Key, discs.Count, IsExact: false);
-        album.Matches = [match, .. (album.Matches ?? []).Where(m => m.Release.Id != match.Release.Id)];
+        var all = discs.Select(d => new DiscMatch(choice.Release with { FirstReleaseDate = choice.FirstReleaseDate ?? choice.Release.FirstReleaseDate, TrackCount = d.Count() },
+            d.ToList(), d.Key, discs.Count, IsExact: false)).ToList();
+        var match = (album.IsRecording
+                ? all.Select(m => (Match: m, Guess: album.Guess(m))).Where(m => m.Guess.How is SongMatch.ByTitle or SongMatch.ByLength).OrderBy(m => m.Guess.Off).FirstOrDefault().Match
+                : null)
+            ?? all.FirstOrDefault(m => m.Tracks.Count == album.Songs.Count) ?? all[0];
+        album.Matches = [.. album.IsRecording ? all : [match], .. (album.Matches ?? []).Where(m => m.Release.Id != match.Release.Id)];
         album.SongYears = choice.SongYears;
         _showing = true;
         SongYearsCheck.IsChecked = choice.SongYears;
@@ -348,8 +351,57 @@ public partial class CdView : UserControl
         ShowMatches();
         if (choice.Cover is { } cover)
             album.Cover = cover;
-        if (disc.Count() != album.Songs.Count)
-            LookupText.Text = $"That release has {disc.Count()} songs and the {(album.IsRecording ? "recording" : "CD")} {album.Songs.Count}: check the names{(album.IsRecording ? " and the splits" : "")}.";
+        if (!album.IsRecording && match.Tracks.Count != album.Songs.Count)
+            LookupText.Text = $"That release has {match.Tracks.Count} songs and the CD {album.Songs.Count}: check the names.";
+    }
+
+    /// <summary>How a recording's songs got their names, and what to do where they're wrong (#563).</summary>
+    private static string SaidOfSongs(CdAlbum album, DiscMatch match)
+    {
+        int songs = album.Songs.Count(s => s.Number > 0), tracks = match.Tracks.Count;
+        string disc = match.Discs > 1 ? $"disc {match.Disc}'s" : "the album's";
+        return album.Matched switch
+        {
+            SongMatch.Unknown => $"Which of {disc} {tracks} songs is this? Pick it with ▾ beside its title.",
+            SongMatch.ByLength when songs == 1 => "Found on the album by its length: check that it's the right song. ▾ beside its title picks another.",
+            SongMatch.ByLength => "Found on the album by their lengths: check the names. ▾ beside a title picks another song, and the ones after it follow on.",
+            SongMatch.InOrder when songs != tracks => $"That release has {tracks} songs and the recording {songs}: check the names and the splits. ▾ beside a title picks another song, and the ones after it follow on.",
+            _ => "The names are from MusicBrainz: check them.",
+        };
+    }
+
+    /// <summary>The album's songs, to pick the one this row is (#563).</summary>
+    private void OnPickSong(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: CdSong song } button || SongMenu(song) is not { } menu)
+            return;
+        SongGrid.SelectedItem = song;
+        menu.ShowAt(button);
+    }
+
+    internal MenuFlyout? SongMenu(CdSong song)
+    {
+        if (_album is not { Match: { } match } album || _ripping)
+            return null;
+        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        foreach (var track in match.Tracks)
+        {
+            string artist = track.Artist.Length > 0 && track.Artist != match.Release.Artist ? $" · {track.Artist}" : "";
+            string length = track.Length is { } l ? $" · {(int)l.TotalMinutes}:{l.Seconds:00}" : "";
+            var item = new MenuItem
+            {
+                // A TextBlock: a _ in a title isn't a shortcut key
+                Header = new TextBlock { Text = $"{track.Number}. {track.Title}{artist}{length}" },
+                FontWeight = track == song.OnAlbum ? Avalonia.Media.FontWeight.SemiBold : Avalonia.Media.FontWeight.Normal,
+            };
+            item.Click += (_, _) =>
+            {
+                album.Pick(song, track);
+                ShowMatches();
+            };
+            menu.Items.Add(item);
+        }
+        return menu;
     }
 
     private void ShowMatches()
@@ -367,6 +419,7 @@ public partial class CdView : UserControl
         LookupText.Text = album.Matches is null ? own
             : matches.Count == 0 ? $"MusicBrainz doesn't know this CD. {own}"
             : album.Match is null ? $"MusicBrainz knows {(matches.Count == 1 ? "a CD" : $"{matches.Count} CDs")} {(matches[0].IsExact ? "like this one." : "with songs about as long.")} {own}"
+            : album.IsRecording ? SaidOfSongs(album, album.Match)
             : album.Match.IsExact ? (matches.Count(m => m.IsExact) > 1 ? "Found on MusicBrainz, as more than one release: pick yours." : "Found on MusicBrainz.")
             : "MusicBrainz isn't sure of this one: check the names.";
     }
@@ -449,11 +502,21 @@ public partial class CdView : UserControl
             song.WillBe = step?.To is { } to ? Path.GetRelativePath(folder, to) : "";
             song.State = step is null ? "" : step.Why is { } why ? char.ToUpperInvariant(why[0]) + why[1..] : step.IsThere ? "There already" : "";
             song.IsProblem = step?.Why is not null;
+            if (song is { Rip: true, IsUnknown: true })
+            {
+                (song.State, song.IsProblem) = ("Which song is it?", true);
+                problem ??= "Pick which song it is with ▾ beside its title, or type its title and number.";
+            }
             string? year = song.Rip ? SongTools.Problem(SongFields.Year, song.Year) : null;
             if (year is not null)
             {
                 (song.State, song.IsProblem) = ("Not a year", true);
-                problem ??= $"{year} (track {song.Number}).";
+                problem ??= $"{year} (track {song.NumberText}).";
+            }
+            if (song.Rip && SongTools.Problem(SongFields.Track, song.NumberText) is { } number)
+            {
+                (song.State, song.IsProblem) = ("Not a number", true);
+                problem ??= $"{number}.";
             }
         }
         int rips = _plan.Count(p => p.Rips), there = _plan.Count(p => p.IsThere);

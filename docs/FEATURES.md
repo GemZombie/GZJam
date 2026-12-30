@@ -3126,6 +3126,14 @@ is what's playing and what's next.
   default, and at most half a song. *Play start* and *Play end* play the very sound that will be saved. Not a
   sound editor: nothing is cut out of the middle, and there are no effects, EQ or volume. Songs
   already in the collection are trimmed the same way (below).
+- **Which of the album's songs** (#563, `CdAlbum.Guess`): a CD's songs are the release's by number, but a recording
+  may be one song or side B. A title the DJ typed decides first. With as many songs as the album, they go in order.
+  With fewer, the place where the lengths fit is taken when it's plain: within 5 seconds a song, and 4 seconds
+  better than anywhere else. A single song that fits nowhere plainly is left empty and asked about; it's never
+  taken for song 1. ▾ beside a title lists the album's songs. The rows after a pick follow on, as far as one the DJ
+  picked or titled. The # is the number on the album, for the tag and the file's name, apart from the song's place
+  in the recording; typing it takes that song's names, but not over a title the DJ typed. Every disc of a
+  set is offered.
 - **Saving** goes the way of a ripped CD (`RecordingDrive` stands in for the drive): the same names, patterns,
   encoders and never writing over a file. A song's first and last 1/75 second fade, so a cut in the
   hiss doesn't click. The comment says what it was recorded from, so it can't pass for a lossless original.

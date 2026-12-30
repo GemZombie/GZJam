@@ -255,7 +255,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [Recording](https://github.com/GemZombie/GZJam/issues/523) in GZCrate: a turntable, a cassette deck
   or a mixer, and on Windows and Linux the computer's own audio, with a side split into its songs, each
   [trimmed and faded](https://github.com/GemZombie/GZJam/issues/526) as you like, then named, tagged and
-  saved like a ripped CD
+  saved like a ripped CD, [one song of an album](https://github.com/GemZombie/GZJam/issues/563) too
 - [Folders outside your library](https://github.com/GemZombie/GZJam/issues/515) opened in GZCrate, such as
   Downloads or a USB stick: tidied there with every tool, then moved or copied into your music, every new
   place shown first, with Undo

@@ -1040,8 +1040,12 @@ them into your music:
    drag the small grips at the bottom of the lower picture, one at its start and one at its end. *Play start*
    and *Play end* play a few seconds just as they'll be saved. *Fade in* and *Fade out* help where the
    sound can't stop cleanly, in the middle of applause, say. *Reset song* puts it back as GZCrate found it.
-7. Type in the names, or use *Search by name…* to find the album on MusicBrainz. Untick anything you
-   don't want, and click **Save**. Each song's comment says it's a recording, and what from.
+7. Type in the names, or use *Search by name…* to find the album on MusicBrainz. If you recorded only one
+   of its songs, or side B, GZCrate finds which songs they are by their lengths. When it can't tell, or
+   got it wrong, click **▾** beside the title and pick the song from the album: the songs after it follow
+   on. The number is the song's track number on the album, and you can type it as well.
+8. Untick anything you don't want, and click **Save**. Each song's comment says it's a recording, and
+   what from.
 
 A recording isn't lost if you close GZCrate, or open GZJam, before saving it: it's there the next time you
 click *Record*, until its songs are saved or you start a new one. One recording can be about six hours
