@@ -13,6 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 2.0.0-beta.4.
+
+## 2.0.0-beta.4 (2026-12-29)
+
+A beta of 2.0: **GZJam gets a microphone**, smart playlists, and History that knows where you
+played and who played; **GZCrate** records your records and tapes, trims and cleans up songs,
+finds duplicates and missing files, and files your whole collection by its tags. 1.12 is still
+the release for your nights while 2.0 is in beta. Try it at home first, and say what feels wrong.
+
 GZJam, new:
 
 - **History knows where you played** (#457): with a venue chosen in the room EQ, the night is saved with its
