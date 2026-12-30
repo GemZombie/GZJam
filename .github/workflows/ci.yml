@@ -9,6 +9,10 @@
 
 # macOS is pinned to macos-15 (Apple Silicon): since November 2026 macos-latest is macOS 26, whose
 # runners are short, and jobs on it sat queued till cancelled. Back to macos-latest once that's over.
+#
+# When macos-15 is short too, the repository variable MAC_RUNNER (Settings › Secrets and variables ›
+# Actions › Variables) says which Mac to use instead, such as macos-15-intel. Delete it to go back.
+# The check keeps its name, which the rules for main ask for. Runs already waiting keep their Mac.
 
 name: CI
 
@@ -36,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON((github.event_name == 'pull_request' || inputs.macos) && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-15' && vars.MAC_RUNNER || matrix.os }}
     timeout-minutes: 30
     env:
       DOTNET_NOLOGO: true
