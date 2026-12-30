@@ -60,6 +60,9 @@ internal sealed class DeleteJob
     /// <summary>The songs deleted.</summary>
     public IReadOnlyCollection<string> Songs => _songs;
 
+    /// <summary>GZJam had one of the songs, or kept something for it.</summary>
+    public bool FromLibrary => _taken.Count > 0;
+
     /// <summary>Something went.</summary>
     public bool Deleted => _files.Count > 0;
 
@@ -229,8 +232,10 @@ internal sealed class DeleteJob
         }
         try
         {
-            if (songs.Count > 0)
-                _taken.Add(_store.Library.TakeOut(songs));
+            // Only what GZJam has or keeps something for: its library isn't written for other songs.
+            var known = _store.Library.FindTracks(songs).Keys.Union(_store.Library.KeptFor(songs), StringComparer.Ordinal).ToList();
+            if (known.Count > 0)
+                _taken.Add(_store.Library.TakeOut(known));
         }
         catch (SqliteException)
         {

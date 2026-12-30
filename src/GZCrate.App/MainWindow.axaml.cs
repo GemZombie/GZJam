@@ -1772,7 +1772,7 @@ public partial class MainWindow : Window
             return null;
         // A folder's picture is its songs' too, so a cover waits for GZJam to close whoever's it is.
         bool held = job is AddToMusic or DuplicateJob or PointJob or CoverJob or TagSave { FolderPictures.Count: > 0 }
-            || CrossesMusic(job) || await Task.Run(() => library.FindTracks(FilesOf(job).ToList()).Count > 0);
+            || job is DeleteJob { FromLibrary: true } || CrossesMusic(job) || await Task.Run(() => library.FindTracks(FilesOf(job).ToList()).Count > 0);
         return held ? WhyHeld("undo")
             : job is FileRename or RecipeJob or FolderMove
                 ? await KnownToGZJamAsync((job is FolderMove folder ? folder.Done : ((job as FileRename) ?? ((RecipeJob)job).Rename)?.Done)?.Select(d => d.To).ToList() ?? [])

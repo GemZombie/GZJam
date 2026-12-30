@@ -286,6 +286,23 @@ public sealed class DeleteTests : IDisposable
         Assert.False(File.Exists(In(_downloads, "new.mp3")));
         await window.UndoAsync();
         Assert.True(File.Exists(In(_downloads, "new.mp3")));
+
+        // Unless GZJam keeps a heart for one: that's its library's.
+        _database.SetRating([In(_downloads, "new.mp3")], Rating.Loved);
+        Select(window, "Not Mine Yet");
+        await window.DeleteAsync();
+        Assert.StartsWith("Close GZJam to delete these songs", Status(window), StringComparison.Ordinal);
+        _gzjamOpen = false;
+        await window.DeleteAsync();
+        Assert.Equal("It has a heart. GZJam lets go of that too.", _asked[^1].Warning);
+        Assert.False(File.Exists(In(_downloads, "new.mp3")));
+        _gzjamOpen = true;
+        await window.UndoAsync();
+        Assert.StartsWith("Close GZJam to undo", Status(window), StringComparison.Ordinal);
+        Assert.False(File.Exists(In(_downloads, "new.mp3")));
+        _gzjamOpen = false;
+        await window.UndoAsync();
+        Assert.Equal(1, _database.GivenTo([In(_downloads, "new.mp3")]).Hearts);
         window.Close();
     }
 
