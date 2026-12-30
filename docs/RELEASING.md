@@ -7,7 +7,9 @@ on each one, and most of this page is about that.
 ## Branches
 
 - **main** is where everything goes: a short-lived branch for each issue, a pull request, the
-  checks on all three systems, then a squash merge. There's no `develop` branch.
+  checks on Linux and Windows, then a squash merge. The Mac is checked once it's merged (Actions › CI),
+  as GitHub is short of Macs: a failure there is fixed before anything else, and always before a
+  release. There's no `develop` branch.
 - **release/1.0** (and later release/1.1, …) exists only when it's needed: a fix that DJs on the
   current release need now, while main already holds unreleased features that aren't ready to
   ship. Made from the release's tag, it gets only fixes, by pull request, as main does. Most of
@@ -102,4 +104,4 @@ When main holds unreleased features, and DJs need a fix now:
    date as of 1.0.1".
 
 The rules for release/* branches match main's (changes by pull request, the checks passing), and
-CI runs on pull requests into them.
+CI runs on pull requests into them, and on a Mac once they're merged.

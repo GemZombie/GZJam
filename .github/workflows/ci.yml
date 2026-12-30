@@ -1,10 +1,11 @@
 # Check that GZJam builds and its tests pass on each OS. Day to day, builds and tests run locally;
-# this runs at important times: by hand (Actions › CI › Run workflow) and on pull requests.
+# this runs at important times: by hand (Actions › CI › Run workflow), on pull requests and once merged.
 # No packages here; those come from release.yml.
 #
-# A pull request is checked on all three systems, and must pass before it's merged (the repo's
-# rules for main and for release/* fix branches, see docs/RELEASING.md); a run by hand includes
-# macOS unless unticked. It also runs for pull requests that
+# A pull request is checked on Linux and Windows, and must pass before it's merged (the repo's
+# rules for main and for release/* fix branches, see docs/RELEASING.md). macOS is checked once it's
+# merged (#561): GitHub is short of Macs, and pull requests sat waiting for one. A newer merge takes
+# over from a run that isn't done. A run by hand has all three unless macOS is unticked. It also runs for pull requests that
 # only touch docs: a required check that never runs would leave them waiting for ever.
 
 # macOS is pinned to macos-15 (Apple Silicon): since November 2026 macos-latest is macOS 26, whose
@@ -19,6 +20,9 @@ name: CI
 on:
   pull_request:
     branches: [main, 'release/**']
+  push:
+    branches: [main, 'release/**']
+    paths-ignore: ['**.md', 'site/**', 'docs/**', 'branding/**']
   workflow_dispatch:
     inputs:
       macos:
@@ -39,21 +43,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name == 'pull_request' || inputs.macos) && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'push' && '["macos-15"]' || inputs.macos && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
     uses: ./.github/workflows/tests.yml
     with:
       name: ${{ matrix.os }}
       runner: ${{ matrix.os == 'macos-15' && vars.MAC_RUNNER || matrix.os }}
 
-  # The checks the rules for main ask for, by these names: they pass once every part has, on every
-  # system. Always run, as a check that's skipped counts as passed.
+  # The checks the rules for main ask for, by these names: they pass once every part has, on both
+  # systems. Always run, as a check that's skipped counts as passed.
   passed:
     name: Build and test (${{ matrix.os }})
     needs: test
-    if: always()
+    if: always() && github.event_name == 'pull_request'
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
