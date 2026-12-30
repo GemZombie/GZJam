@@ -287,6 +287,12 @@ on. Found something? Say so in
 **Next is 2.0**, a big one, in beta now: GZCrate beside GZJam (above), and more in GZJam itself.
 
 Still to come, in GZCrate:
+- [Your library, browsed as in GZJam](https://github.com/GemZombie/GZJam/issues/546): every song in one list with GZJam's search, your playlists, and albums as now
+- [Files](https://github.com/GemZombie/GZJam/issues/547): any folder on the computer, in your music or not, as a folder tree. A song GZJam
+  has keeps its hearts, cues and playlists
+- [Tags saved into the files, or in GZJam's library only](https://github.com/GemZombie/GZJam/issues/548), as you choose
+- [Songs GZJam doesn't have saved while it's open](https://github.com/GemZombie/GZJam/issues/549), beside ones it has, which wait until it's closed
+- [A nicer look](https://github.com/GemZombie/GZJam/issues/550)
 - [The computer's own audio on a Mac](https://github.com/GemZombie/GZJam/issues/523) in *Record*, which has it on Windows and Linux (above)
 
 **After that, 2.1:**

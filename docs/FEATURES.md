@@ -3131,3 +3131,31 @@ is what's playing and what's next.
   as it was made.
 - **Only while GZJam is closed,** and GZJam opening stops it: computer audio would record the room's music
   too. What was recorded is kept.
+
+### Design: GZCrate's Library and Files (#546–#549, 2.0)
+
+Layout approved 2026-12-30 as in `docs/mockups/gzcrate-library-and-files.html`. Not built yet. How it looks is
+apart from this, and gets mockups of its own (#550).
+
+- **Why:** GZCrate listed *My music* and opened folders side by side, both as albums, and an "album" was really a
+  folder. It wasn't plain what was being changed, the files or GZJam's library, and a folder inside the music
+  couldn't be opened as a folder at all.
+- **Two keys, Library and Files,** in place of the list of places (#515).
+- **Library** (#546) is GZJam's library: *Songs* (one list, with GZJam's search and its search words, sorted by any
+  column), *Albums* (as before, one per folder, which filing, covers and track numbers need) and the DJ's playlists,
+  smart ones too. Playlists are for finding songs; they're made and changed in GZJam.
+- **Files** (#547) is a folder tree and nothing else: the music folders first, then the rest of the computer. Any
+  folder can be opened, in the music or not. A folder lists its own songs, and those below it only with
+  *Subfolders too*, so clicking a drive doesn't read all of it.
+- **A song is the same song in both.** One in GZJam's library is marked ♪ in Files, and the library follows its file, with its
+  hearts, cues and playlists. One that isn't has only its file changed. Changes not saved belong to the song, not to
+  the list it was found in, and Undo is one for both.
+- **Where a save goes** (#548): in Library, two keys beside Save. *Into the files*, on at first, writes the files, and the
+  library follows. *GZJam's library only* keeps the change as GZJam's own song info does, and leaves the file
+  alone. The status bar says which. Covers and file names are only ever in the files. This replaces the first plan
+  (#76), to follow GZJam's *Write tags to files*: the choice should be in sight.
+- **While GZJam is open** (#549), songs in its library wait, one by one rather than a place at a time. Save does the
+  others. Nothing is written by itself when GZJam closes: the DJ presses Save. The rule stays as it was: GZCrate
+  changes GZJam's library, and the files in it, only while GZJam is closed.
+- **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
+  file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
