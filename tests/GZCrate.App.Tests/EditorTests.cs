@@ -106,9 +106,9 @@ public sealed class EditorTests : IDisposable
     public void Tracks_are_numbered_in_order_or_from_the_file_names()
     {
         var rows = Messy();
-        Assert.Equal(3, SongTools.NumbersFromFileNames(rows));
+        Assert.Equal(3, TrackNumberJob.Take(rows, TrackNumberJob.FromNames(rows)));
         Assert.Equal(["1", "2", "3"], rows.Select(r => r.TrackNumber));
-        SongTools.NumberInOrder([rows[2], rows[0]]);
+        TrackNumberJob.Take(rows, TrackNumberJob.InOrder([rows[2], rows[0]]));
         Assert.Equal(["2", "2", "1"], rows.Select(r => r.TrackNumber));
     }
 
@@ -125,7 +125,7 @@ public sealed class EditorTests : IDisposable
             row.Set(SongFields.AlbumArtist, "Various Artists");
             row.Set(SongFields.Year, "1946");
         }
-        SongTools.NumbersFromFileNames(rows);
+        TrackNumberJob.Take(rows, TrackNumberJob.FromNames(rows));
 
         var save = TagSave.Write(_database, rows.ToDictionary(r => r.Path, r => r.Pending), stop: Token);
         Assert.Equal(3, save.Written);
@@ -217,16 +217,33 @@ public sealed class EditorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Revert_forgets_the_changes_and_numbering_follows_the_table()
+    public async Task Revert_asks_and_forgets_the_changes_and_numbering_follows_the_table()
     {
         Messy();
         var window = Window(() => false);
         await window.AlbumsLoaded;
         window.FindControl<ListBox>("AlbumList")!.SelectedIndex = 0;
-        window.FindControl<Button>("NumberButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        window.ShowTrackNumbers = tracks =>
+        {
+            tracks.Way = NumberWay.InOrder;
+            tracks.Use();
+            return Task.FromResult(tracks.Result);
+        };
+        var revert = window.FindControl<Button>("RevertButton")!;
+        Assert.False(revert.IsEnabled);
+        await window.TrackNumbersAsync();
+        Assert.Equal("Numbered 3 songs as listed. Not saved yet.", window.FindControl<TextBlock>("StatusText")!.Text);
         Assert.Equal(["1", "2", "3"], window.Songs.Select(r => r.TrackNumber));
+        Assert.True(window.Songs[0].IsChanged && revert.IsEnabled);
+        string? asked = null;
+        bool yes = false;
+        window.Ask = (_, question, _) => Task.FromResult((asked = question) is not null && yes);
+        await window.AskRevertAsync();
+        Assert.Equal("Forget the changes to 3 songs? They aren't saved, and can't be brought back.", asked);
         Assert.True(window.Songs[0].IsChanged);
-        window.Revert();
+        yes = true;
+        await window.AskRevertAsync();
+        Assert.False(revert.IsEnabled);
         Assert.Equal([null, "7", null], window.Songs.Select(r => r.TrackNumber));
         Assert.All(window.Songs, r => Assert.False(r.IsChanged));
         window.Close();

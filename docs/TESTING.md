@@ -193,7 +193,7 @@ Do each while a song is playing to the room.
 
 On each system.
 - [ ] The tree has your music folders, Downloads, the drives (on Windows) and a USB stick, which comes and goes as you
-      plug it in and pull it out. Go to a folder with *Go to…*, and to another by dragging it in.
+      plug it in and pull it out. Go to a folder with *File › Open a folder…*, and to another by dragging it in.
 - [ ] In a music folder every song has a ♪. Copy a new song in while GZJam is closed: it has none.
 - [ ] Change a tag on both kinds together, *Save*, then *Undo*. Do it again and open GZJam: hearts and cues are as they were.
 - [ ] With GZJam open and playing: change tags on both kinds and save. The one without ♪ is saved, the other
@@ -240,9 +240,9 @@ On each system, with copies of songs:
 ## GZCrate: collections
 
 - [ ] In *Albums*, an album by many artists says *Collection* in gray, and *Only to fix* doesn't list it.
-- [ ] Copy one to a test folder and mark it (*Tools › Collection by various artists…*): iTunes, Music or MediaMonkey
+- [ ] Copy one to a test folder and mark it (*Tags › Collection by various artists…*): iTunes, Music or MediaMonkey
       shows one album by Various Artists, not one for each artist. *Undo* in GZCrate takes it back.
-- [ ] Mark it again: *Tools* now has a tick beside it. Choose it once more, and the mark comes off.
+- [ ] Mark it again: *Tags* now has a tick beside it. Choose it once more, and the mark comes off.
 
 ## GZCrate: where a save goes
 
@@ -313,7 +313,7 @@ On each system, with GZJam closed.
 ## GZCrate: trimming a song
 
 On each system, with GZJam closed and headphones chosen in its settings.
-- [ ] Give a live song two cues in GZJam, one in the applause at its end. In GZCrate, *Tools › Trim song…*: drag
+- [ ] Give a live song two cues in GZJam, one in the applause at its end. In GZCrate, *Songs › Trim song…*: drag
       both ends, by mouse and by finger. The lower picture follows the grip, and says cue 2 won't go along.
 - [ ] *Play start* and *Play end* play in the headphones, not the speakers, and sound clean, with and without fades.
 - [ ] *Save copy*, then open GZJam: the copy is another version of the song, and its cue is at the same note.
@@ -323,7 +323,7 @@ On each system, with GZJam closed and headphones chosen in its settings.
 ## GZCrate: cleaning up old recordings
 
 On each system, with GZJam closed and headphones chosen in its settings.
-- [ ] Select a few old songs, *Tools › Clean up old recordings…*: Space plays in the headphones, not
+- [ ] Select a few old songs, *Songs › Clean up old recordings…*: Space plays in the headphones, not
       the speakers. C goes between original and cleaned with no gap or click.
 - [ ] Moving the slider while it plays changes the hiss a moment later.
 - [ ] Unplug the headphones: *Play* says they aren't plugged in, and nothing sounds.

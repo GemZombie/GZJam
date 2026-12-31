@@ -10,7 +10,7 @@
   <DockPanel Margin="14">
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
       <TextBlock Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"
-                 Text="Run a recipe from Tools › Recipes on the songs selected: one album, or the whole collection. Every change shows first." />
+                 Text="Run a recipe from Tags › Recipes on the songs selected: one album, or the whole collection. Every change shows first." />
       <Button x:Name="CloseButton" Grid.Column="1" Content="Close" IsCancel="True" Margin="12,0,0,0" MinWidth="90" />
     </Grid>
 

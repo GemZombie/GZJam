@@ -74,7 +74,7 @@ internal sealed record RecipeStep
         _ => 1,
     };
 
-    /// <summary>The tool's name, as the Tools menu has it.</summary>
+    /// <summary>The tool's name, as the Tags menu has it.</summary>
     [JsonIgnore]
     public string Name => NameOf(Kind);
 

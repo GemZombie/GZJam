@@ -54,6 +54,7 @@ public partial class MainWindow
         SongsShowItem.Click += async (_, _) => await ShowInFilesAsync();
         SongsRenameItem.Click += async (_, _) => await RenameAsync();
         SongsLookupItem.Click += async (_, _) => await LookUpAsync();
+        SongsTrimItem.Click += async (_, _) => await TrimAsync();
         SongMenu.Opening += (_, e) =>
         {
             e.Cancel = _busy || _selected.Count == 0;

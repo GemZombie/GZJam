@@ -902,7 +902,8 @@ choose (Ctrl+A selects all). A change belongs to the song: search for something 
 and it's still there, waiting for **Save**. One Save does them all, and one **Undo** puts them back. After a
 save the list stays as it was, even if a song's new tags don't fit the search any more.
 
-Two keys beside Save choose where the tags go, and the line at the bottom says which:
+**Save** is under the tags, with how many songs are changed and not saved yet. **Revert** forgets those changes. The two
+keys above Save choose where the tags go, and the line at the bottom says which:
 
 - **Into the files** writes them into the songs' files, so every player sees them, and GZJam's library follows.
 - **Library only** keeps them in GZJam, as its song info does with *Write tags to files* off, and leaves the files as
@@ -911,6 +912,18 @@ Two keys beside Save choose where the tags go, and the line at the bottom says w
 
 *Library only* is for tags. Covers, file names, recipes and the tools that write into the files still do, and
 in *Files* a save always writes the files.
+
+### Numbering songs in GZCrate
+
+Select the songs and choose **Tags › Track numbers…**. There are three ways, and each shows every change before anything happens:
+
+- **1, 2, 3… in the order the songs are listed now.** Sort them first with a click on a column. Each folder starts from 1.
+- **From the start of the file names,** so “03 Splanky.mp3” gets a 3.
+- **Keep the numbers, and write them with two digits,** for players that would put 10 before 2. Songs with no number can
+  get one too.
+
+The first two are changes to check, and **Save**. Two digits go into the files at once, with GZJam closed, and **Undo** puts
+them back.
 
 ### Giving songs a cover in GZCrate
 
@@ -930,8 +943,8 @@ A cover you take with *Look up* goes into the songs the same way.
 ### Any folder, in GZCrate's Files
 
 **Files** shows the folders on your computer: your music folders at the top, then Downloads and the like, your drives,
-and USB sticks as you plug them in. Click a folder to list its songs, and its arrow to see the folders in it. **Go
-to…** (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrate.
+and USB sticks as you plug them in. Click a folder to list its songs, and its arrow to see the folders in it. *File ›
+Open a folder…* (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrate.
 
 - A folder lists its own songs. **Subfolders too** adds the songs in the folders below it.
 - **♪** marks a song that's in GZJam's library. When you save or rename it, the library follows, so its hearts, cues
@@ -952,7 +965,7 @@ Close GZJam first: GZCrate doesn't move your music while GZJam might be playing 
   does the same without dragging.
 - **A whole folder** is dragged the same way, with everything in it. Under the folders are **New folder**, **Rename**
   (F2) and **Move…**, for the folder that's chosen. A right-click on a folder has them too.
-- **In Library,** right-click the songs, or an album, and choose **Move to…** (Ctrl+Shift+M, or the *Tools* menu). Find the
+- **In Library,** right-click the songs, or an album, and choose **Move to…** (Ctrl+Shift+M, or the *Songs* menu). Find the
   folder by typing part of its name, or make a new one there. An album with all its songs selected moves folder and all. **Show in
   Files** goes to the folder a song is in.
 
@@ -966,7 +979,7 @@ something to know: *Ask before moving inside my music* in the *View* menu brings
 
 ### Deleting songs and folders in GZCrate
 
-Select the songs, then right-click and choose **Delete…**, or press Delete. *Delete songs…* is in the *Tools* menu too, and so is
+Select the songs, then right-click and choose **Delete…**, or press Delete. *Delete…* is in the *Songs* menu too, and so is
 *Delete the folder chosen…* when you're in *Files*. In *Albums*, with all of an album's songs selected, its folder goes with them.
 
 - GZCrate always asks first. It says how many of the songs have a heart, are in your playlists, or have cues or labels.
@@ -1025,14 +1038,14 @@ GZCrate can name your files from their tags and file them into folders, one albu
 GZCrate knows an album by many artists for a collection by itself, but other players and servers go by the
 tags. Without them, they may show such an album as twenty, one for each artist.
 
-1. Close GZJam. In *Albums*, right-click the album, or open **Tools**. **Collection by various artists…** has a tick
+1. Close GZJam. In *Albums*, right-click the album, or open **Tags**. **Collection by various artists…** has a tick
    if the album is marked now.
 2. Choose it, then click **Mark**. Each song's file gets the album artist *Various Artists* and the compilation tag,
    the one iTunes calls *Album is a compilation of songs by various artists*. The songs keep their own artists.
 3. To take the mark off, choose it again and click **Take it off**. The compilation tag goes, and so does the album
    artist if it's *Various Artists*. Any other album artist stays.
 
-To do many at once, choose **Whole collection** first, then **Tools › Mark collections…**. Every album by many artists
+To do many at once, choose **Whole collection** first, then **Tags › Mark collections…**. Every album by many artists
 is listed, with a tick on the ones marked now. Tick the ones to mark, take the tick off the others, and click the
 button: it says how many it marks and unmarks.
 
@@ -1040,7 +1053,7 @@ button: it says how many it marks and unmarks.
 
 ### Finding duplicates with GZCrate
 
-With GZJam closed and *Library* chosen, **Tools › Find duplicates…** looks through your whole collection
+With GZJam closed and *Library* chosen, **Library › Find duplicates…** looks through your whole collection
 for the same recording saved more than once. It compares songs with the same title and artist, file name
 or size by their sound, from start to end, so alternate takes, live versions and remasters aren't taken for
 copies. A few thousand likely copies take some minutes; *Stop* ends it, and nothing has changed by then.
@@ -1057,7 +1070,7 @@ copies. A few thousand likely copies take some minutes; *Stop* ends it, and noth
 ### Finding missing files with GZCrate
 
 If you moved or renamed music while GZJam wasn't looking, or a drive changed its letter, songs in your
-playlists may be gray. With GZJam closed, **Tools › Find missing files…** lists them, with what GZJam has for
+playlists may be gray. With GZJam closed, **Library › Find missing files…** lists them, with what GZJam has for
 each and the file it seems to be now.
 
 - The sure ones are ticked. Look over the others: the same song in another format, say.
@@ -1135,7 +1148,7 @@ For a live song with a minute of applause, talking before the music, or a long s
 GZCrate can save a shorter copy to play instead:
 
 1. Close GZJam, open GZCrate, and select the song.
-2. Choose *Tools › Trim song…*. The upper picture is the whole song and the lower one is a few seconds of
+2. Choose *Songs › Trim song…*. The upper picture is the whole song and the lower one is a few seconds of
    it. The parts drawn lighter won't be in the copy: at first that's the silence, or what you already set
    the song to skip in GZJam.
 3. Drag the grips at the bottom of either picture, one at the song's start and one at its end. The arrow
@@ -1157,7 +1170,7 @@ GZCrate can take the clicks, crackle and hiss out of songs from worn 78s and LPs
 copy to play instead:
 
 1. Close GZJam, open GZCrate, and select the songs, one or many.
-2. Choose *Tools › Clean up old recordings…*. Each song takes a second or two to read when you click
+2. Choose *Songs › Clean up old recordings…*. Each song takes a second or two to read when you click
    it, and GZCrate says how many clicks and how much hiss it found.
 3. Press **Space** to play it, and **C** to go between the original and the cleaned song: it stays
    at the same moment, so you hear just what changed. It plays in the headphones you chose in GZJam's

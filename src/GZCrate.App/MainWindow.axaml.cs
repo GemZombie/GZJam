@@ -76,7 +76,7 @@ public partial class MainWindow : Window
         ShowCovers = window => window.ShowDialog<CoverChoice?>(this);
         ShowCollections = window => window.ShowDialog<IReadOnlyList<CollectionChoice>?>(this);
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
-        ShowTrackNumbers = window => window.ShowDialog<IReadOnlyList<TrackStep>?>(this);
+        ShowTrackNumbers = window => window.ShowDialog<NumberChoice?>(this);
         ShowTrim = window => window.ShowDialog<TrimOrder?>(this);
         ShowClean = window => window.ShowDialog<IReadOnlyList<CleanOrder>?>(this);
         ShowAdd = window => window.ShowDialog<AddChoice?>(this);
@@ -104,7 +104,7 @@ public partial class MainWindow : Window
         Headline.Text = status.Headline;
         Detail.Text = status.Detail;
         TagFields.ItemsSource = _fields;
-        SizeChanged += (_, e) => Toolbar.Classes.Set("narrow", e.NewSize.Width < 1340);   // icons alone; the words are in their tips
+        SizeChanged += (_, e) => Toolbar.Classes.Set("narrow", e.NewSize.Width < 1000);   // icons alone; the words are in their tips
 
         SaveButton.Click += async (_, _) => await SaveAsync();
         SaveMenu.Click += async (_, _) => await SaveAsync();
@@ -112,7 +112,8 @@ public partial class MainWindow : Window
         UndoMenu.Click += async (_, _) => await UndoAsync();
         IntoFilesKey.Click += (_, _) => SaveInto(libraryOnly: false);
         LibraryOnlyKey.Click += (_, _) => SaveInto(libraryOnly: true);
-        RevertMenu.Click += (_, _) => Revert();
+        RevertButton.Click += async (_, _) => await AskRevertAsync();
+        RevertMenu.Click += async (_, _) => await AskRevertAsync();
         ReloadMenu.Click += async (_, _) => await RefreshAsync();
         ReloadButton.Click += async (_, _) => await RefreshAsync();
         ExitMenu.Click += (_, _) => Close();
@@ -120,9 +121,6 @@ public partial class MainWindow : Window
         SelectAllMenu.Click += (_, _) => SongGrid.SelectAll();
         LookupButton.Click += async (_, _) => await LookUpAsync();
         LookupMenu.Click += async (_, _) => await LookUpAsync();
-        NumberButton.Click += (_, _) => NumberTracks();
-        NumberMenu.Click += (_, _) => NumberTracks();
-        NumbersFromNamesMenu.Click += (_, _) => NumbersFromFileNames();
         TrackNumbersMenu.Click += async (_, _) => await TrackNumbersAsync();
         RenameButton.Click += async (_, _) => await RenameAsync();
         RenameMenu.Click += async (_, _) => await RenameAsync();
@@ -307,7 +305,7 @@ public partial class MainWindow : Window
     internal Func<GZJamDataWindow, Task<IReadOnlyList<DataStep>?>> ShowGZJamData { get; set; }
 
     /// <summary>Shows Track numbers; tests answer it themselves.</summary>
-    internal Func<TrackNumbersWindow, Task<IReadOnlyList<TrackStep>?>> ShowTrackNumbers { get; set; }
+    internal Func<TrackNumbersWindow, Task<NumberChoice?>> ShowTrackNumbers { get; set; }
 
     /// <summary>Shows Trim song; tests answer it themselves.</summary>
     internal Func<TrimWindow, Task<TrimOrder?>> ShowTrim { get; set; }
@@ -938,24 +936,6 @@ public partial class MainWindow : Window
 
     // ───────────── Tools ─────────────
 
-    /// <summary>Numbers the selected songs 1, 2, 3… in the table's order, each folder from 1.</summary>
-    private void NumberTracks()
-    {
-        var folders = Picked().GroupBy(r => r.Folder, StringComparer.Ordinal).Select(g => g.ToList()).ToList();
-        foreach (var rows in folders)
-            SongTools.NumberInOrder(rows);
-        int songs = folders.Sum(f => f.Count);
-        Done(folders.Count <= 1
-            ? $"Numbered {Count(songs, "song")} 1 to {songs}, in the table's order. Not saved yet."
-            : $"Numbered {Count(songs, "song")} in {folders.Count:N0} folders, each from 1, in the table's order. Not saved yet.");
-    }
-
-    private void NumbersFromFileNames()
-    {
-        int found = SongTools.NumbersFromFileNames(_selected);
-        Done(found == 0 ? "No file name here starts with a track number." : $"Took {Count(found, "track number")} from the file names. Not saved yet.");
-    }
-
     /// <summary>Fixes the case of the selected songs' tags: the choices and every change in a window first.</summary>
     internal Task FixCaseAsync() => TakeChangesAsync(songs => new CaseWindow(songs), "Fixed case");
 
@@ -1160,23 +1140,25 @@ public partial class MainWindow : Window
         : null;
 
     /// <summary>
-    /// Track numbers in the selected songs' files (#76): two digits, and songs with none numbered;
-    /// every file's change in a window first.
+    /// Track numbers for the selected songs (#588): as they're listed or from their file names, as
+    /// changes to save, or two digits in the files (#76); every song's change in a window first.
     /// </summary>
     internal Task TrackNumbersAsync()
     {
         if (_store is not { } store || !IsOpen || _busy || _selected.Count == 0)
             return Task.CompletedTask;
-        if (WhyNotRewrite("write into the files") is { } why)
-        {
-            StatusText.Text = why;
-            return Task.CompletedTask;
-        }
         var songs = Picked();
         return Working = Run(async () =>
         {
-            if (await ShowTrackNumbers(new TrackNumbersWindow(songs)) is not { } plan)
+            if (await ShowTrackNumbers(new TrackNumbersWindow(songs, whyNotWrite: WhyNotRewrite("write into the files"))) is not { } choice)
                 return;
+            var plan = choice.Plan;
+            if (choice.Way != NumberWay.TwoDigits)
+            {
+                int numbered = TrackNumberJob.Take(songs, plan);
+                Done($"{(choice.Way == NumberWay.InOrder ? $"Numbered {Count(plan.Count, "song")} as listed" : $"Took {Count(numbered, "track number")} from the file names")}. Not saved yet.");
+                return;
+            }
             if (await WhyNotNowAsync(songs, "write into the files") is { } held)
             {
                 StatusText.Text = held;
@@ -1498,7 +1480,7 @@ public partial class MainWindow : Window
 
     // ───────────── Recipes ─────────────
 
-    /// <summary>Tools › Recipes and the toolbar's Recipes: each recipe, then the window to make them.</summary>
+    /// <summary>Tags › Recipes and the toolbar's Recipes: each recipe, then the window to make them.</summary>
     private void ShowRecipeMenus()
     {
         _recipeItems.Clear();
@@ -1548,7 +1530,7 @@ public partial class MainWindow : Window
             return Task.CompletedTask;
         if (recipe.Steps.Count == 0)
         {
-            StatusText.Text = $"“{recipe.Name}” has no steps yet: add them in Tools › Recipes › Make and change recipes.";
+            StatusText.Text = $"“{recipe.Name}” has no steps yet: add them in Tags › Recipes › Make and change recipes.";
             return Task.CompletedTask;
         }
         if (WhyNotRewrite("run a recipe") is { } why)
@@ -1680,7 +1662,7 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>One of the keys beside Save.</summary>
+    /// <summary>One of the keys above Save.</summary>
     internal void SaveInto(bool libraryOnly)
     {
         if (!_busy && libraryOnly != _libraryOnly)
@@ -1944,6 +1926,16 @@ public partial class MainWindow : Window
         });
     }
 
+    /// <summary>Revert: asks first, as there's no Undo for it.</summary>
+    internal async Task AskRevertAsync()
+    {
+        if (!HasChanges || _busy)
+            return;
+        int songs = _changed.Count;
+        if (await Ask("Revert", $"Forget the changes to {Count(songs, "song")}? They aren't saved, and can't be brought back.", "Forget them"))
+            Revert();
+    }
+
     /// <summary>Forgets every change not saved.</summary>
     internal void Revert()
     {
@@ -2053,13 +2045,12 @@ public partial class MainWindow : Window
         bool open = IsOpen && !_busy;
         LookupButton.IsEnabled = LookupMenu.IsEnabled = !_busy && (_album is not null || _listing && _selected.Count > 0);
         TagFields.IsEnabled = !_busy;
-        NumberButton.IsEnabled = NumberMenu.IsEnabled = NumbersFromNamesMenu.IsEnabled = open && _selected.Count > 0;
         RenameButton.IsEnabled = RenameMenu.IsEnabled = TagKindsMenu.IsEnabled = CoversMenu.IsEnabled = TrimMenu.IsEnabled = CleanMenu.IsEnabled = GZJamDataMenu.IsEnabled = TrackNumbersMenu.IsEnabled = open && _selected.Count > 0;
         CaseMenu.IsEnabled = ReplaceMenu.IsEnabled = NamesToTagsMenu.IsEnabled = JunkMenu.IsEnabled = CollectionMenu.IsEnabled = open && _selected.Count > 0;
         GZJamDataMenu.IsEnabled &= InLibrary(_selected);   // GZJam knows no BPM or hearts for the others
         LibraryList.IsEnabled = FolderList.IsEnabled = BelowKey.IsEnabled = !_busy;
         LibraryKey.IsEnabled = !_busy && _database is not null;
-        FilesKey.IsEnabled = OpenFolderButton.IsEnabled = OpenFolderMenu.IsEnabled = !_busy && _store is not null;
+        FilesKey.IsEnabled = OpenFolderMenu.IsEnabled = !_busy && _store is not null;
         DuplicatesMenu.IsEnabled = MissingMenu.IsEnabled = !_busy && _database is not null;
         int adds = AddBar.IsVisible ? Outside().Count : 0;
         AddMenu.IsVisible = _files;
@@ -2069,7 +2060,7 @@ public partial class MainWindow : Window
         NewFolderButton.IsEnabled = !_busy && _files && _folderItem is not null;
         DeleteFolderMenu.IsVisible = _files;
         RenameFolderButton.IsEnabled = DeleteFolderMenu.IsEnabled = MoveFolderButton.IsEnabled = NewFolderButton.IsEnabled && _folderItem?.Kind == FilesItemKind.Folder;
-        RevertMenu.IsEnabled = HasChanges;
+        RevertButton.IsEnabled = RevertMenu.IsEnabled = HasChanges && !_busy;
         CoverButton.IsEnabled = CoverSongs.Count > 0 && !_busy;
         foreach (var item in _recipeItems)
             item.IsEnabled = open && _selected.Count > 0;
@@ -2082,10 +2073,10 @@ public partial class MainWindow : Window
         ReloadButton.IsEnabled = ReloadMenu.IsEnabled = !_busy;
         int changed = _changed.Count;
         string songs = !IsOpen ? "" : $"{Count(_songs?.Count ?? 0, "song")}, {_selected.Count:N0} selected";
-        string pending = changed == 0 ? "" : $"{Count(changed, "song")} changed, not saved";
         SummaryText.Text = songs;
-        PendingText.Text = pending;
-        PendingText.IsVisible = pending.Length > 0;
+        PendingText.Text = changed == 0 ? "No changes to save" : $"{Count(changed, "song")} changed, not saved";
+        PendingText.Classes.Set("changed", changed > 0);
+        PendingText.Classes.Set("muted", changed == 0);
         SaveKeys.IsEnabled = !_busy;
     }
 

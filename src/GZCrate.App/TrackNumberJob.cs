@@ -1,3 +1,4 @@
+using System.Globalization;
 using GZJam.Library;
 
 namespace GZCrate.App;
@@ -18,11 +19,45 @@ internal sealed record TrackStep(string Path, StepOutcome Outcome, string Now, s
 /// Track numbers in the files (#76): written with two digits (1 becomes 01, so players that sort
 /// by text put 10 after 9), and songs with none numbered: from the file name where it starts with
 /// a number, else by their place in file-name order. Every file shown before anything is written;
-/// songs change through a <see cref="TagJob"/>.
+/// songs change through a <see cref="TagJob"/>. Numbered as they're listed, or from their file
+/// names (#588), they're changes to save, as the tag panel's are.
 /// </summary>
 internal static class TrackNumberJob
 {
-    // ───────────── The plan ─────────────
+    // ───────────── Numbers to save ─────────────
+
+    /// <summary>1, 2, 3 in the order given (the table's), each folder from 1.</summary>
+    public static IReadOnlyList<TrackStep> InOrder(IReadOnlyList<SongRow> songs)
+    {
+        var last = new Dictionary<string, int>(StringComparer.Ordinal);
+        return songs.Select(s => Step(s, last[s.Folder] = last.GetValueOrDefault(s.Folder) + 1)).ToList();
+    }
+
+    /// <summary>The number each file name starts with ("01 - Caldonia.mp3").</summary>
+    public static IReadOnlyList<TrackStep> FromNames(IReadOnlyList<SongRow> songs) => songs.Select(s => Step(s, FileNameTags.Guess(s.FileName).Track)).ToList();
+
+    private static TrackStep Step(SongRow song, int? number)
+    {
+        string now = song.TrackNumber ?? "None";
+        if (number is not { } n)
+            return new TrackStep(song.Path, StepOutcome.Stays, now, "Stays: no number in its file name");
+        string willBe = n.ToString(CultureInfo.InvariantCulture);
+        return willBe == now ? new TrackStep(song.Path, StepOutcome.AlreadyRight, now, "Already right") : new TrackStep(song.Path, StepOutcome.Changes, now, willBe, n);
+    }
+
+    /// <summary>Takes the new numbers, as changes not saved yet. How many songs changed.</summary>
+    public static int Take(IReadOnlyList<SongRow> songs, IReadOnlyList<TrackStep> plan)
+    {
+        var numbers = plan.Where(s => s.Outcome == StepOutcome.Changes).ToDictionary(s => s.Path, s => s.WillBe, StringComparer.Ordinal);
+        foreach (var song in songs)
+        {
+            if (numbers.TryGetValue(song.Path, out string? number))
+                song.Set(SongFields.Track, number);
+        }
+        return numbers.Count;
+    }
+
+    // ───────────── The plan for the files ─────────────
 
     /// <summary>What the job would do to these songs, in the order given. Reads the files.</summary>
     public static IReadOnlyList<TrackStep> Plan(IReadOnlyList<string> songs, bool twoDigits, bool fillIn)
@@ -72,7 +107,7 @@ internal static class TrackNumberJob
         using (file)
         {
             Write(file, number);
-            string willBe = Text(file) ?? number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string willBe = Text(file) ?? number.ToString(CultureInfo.InvariantCulture);
             return willBe == now
                 ? new TrackStep(song, StepOutcome.AlreadyRight, now, "Already right")
                 : new TrackStep(song, StepOutcome.Changes, now ?? "None", willBe, number);
@@ -90,7 +125,7 @@ internal static class TrackNumberJob
             try
             {
                 int track = (int)file.Tag.Track;
-                return track > 0 ? (Text(file) ?? track.ToString(System.Globalization.CultureInfo.InvariantCulture), track, null) : (null, null, null);
+                return track > 0 ? (Text(file) ?? track.ToString(CultureInfo.InvariantCulture), track, null) : (null, null, null);
             }
             catch (Exception e) when (e is TagLib.CorruptFileException or NotSupportedException or ArgumentException or InvalidOperationException)
             {
@@ -114,7 +149,7 @@ internal static class TrackNumberJob
 
     /// <summary>The number into the file's tags: TagLib# writes it with two digits, and the album's count stays ("01/12").</summary>
     private static void Write(TagLib.File file, int number) =>
-        TagWriter.Apply(file, new Dictionary<string, string?> { [SongFields.Track] = number.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+        TagWriter.Apply(file, new Dictionary<string, string?> { [SongFields.Track] = number.ToString(CultureInfo.InvariantCulture) });
 
     // ───────────── Doing it ─────────────
 

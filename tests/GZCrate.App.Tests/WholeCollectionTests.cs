@@ -96,9 +96,15 @@ public sealed class WholeCollectionTests : IDisposable
         Assert.Equal("5 songs, 5 selected", Text(window, "SummaryText"));
         Assert.Equal("5 songs changed, not saved", Text(window, "PendingText"));
 
-        window.FindControl<Button>("NumberButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        window.ShowTrackNumbers = tracks =>
+        {
+            tracks.Way = NumberWay.InOrder;
+            tracks.Use();
+            return Task.FromResult(tracks.Result);
+        };
+        await window.TrackNumbersAsync();
         Assert.Equal(["1", "2", "3", "1", "2"], window.Songs.Select(r => r.TrackNumber));   // each folder from 1
-        Assert.Equal("Numbered 5 songs in 2 folders, each from 1, in the table's order. Not saved yet.", Text(window, "StatusText"));
+        Assert.Equal("Numbered 5 songs as listed. Not saved yet.", Text(window, "StatusText"));
 
         await window.SaveAsync();
         Assert.Equal("Saved 5 files.", Text(window, "StatusText"));
@@ -128,6 +134,7 @@ public sealed class WholeCollectionTests : IDisposable
         IReadOnlyList<string>? groups = null;
         window.ShowTrackNumbers = tracks =>
         {
+            tracks.Way = NumberWay.TwoDigits;
             tracks.FindControl<CheckBox>("OnlyChanges")!.IsChecked = false;   // the tidy album's are already right
             var view = Assert.IsType<DataGridCollectionView>(tracks.FindControl<DataGrid>("Preview")!.ItemsSource);
             groups = view.Groups!.Cast<DataGridCollectionViewGroup>().Select(g => (string)g.Key).ToList();
@@ -157,6 +164,8 @@ public sealed class WholeCollectionTests : IDisposable
         Assert.True(songs.Count > PlanWork<TrackStep>.AtOnce);
 
         var window = new TrackNumbersWindow(songs);
+        Assert.Equal("320 songs get a new number", Text(window, "SummaryText"));   // no file is read for these: at once
+        window.Way = NumberWay.TwoDigits;
         Assert.Equal("Reading 320 files…", Text(window, "SummaryText"));
         Assert.False(window.FindControl<Button>("WriteButton")!.IsEnabled);
         window.Use();   // not yet

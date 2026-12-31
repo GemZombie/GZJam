@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>GZCrate: where Save is, shorter menus, and Trim (mockup)</title>
+<style>
+*{box-sizing:border-box}
+h3{font-size:14px;margin:24px 0 3px} h3:first-child{margin-top:0} .say{color:var(--muted-foreground);font-size:13px;line-height:1.45;margin:0 0 9px}
+.w{--ground:#1A1D23;--bar:#282D37;--panel:#232730;--well:#15181D;--line:#333945;--text:#E7EAF0;--muted:#9BA4B4;--dim:#7F8898;--acc:#8FB2DC;--chg:#EDB45E;--keyA:#3B414E;--keyB:#2A2F39;--keyE:#4B5362;
+ position:relative;background:var(--ground);color:var(--text);font:12.5px "Segoe UI",system-ui,sans-serif;border:1px solid #4B5362;border-radius:4px;padding:8px;min-width:680px}
+.scroll{overflow-x:auto}.row{display:flex;gap:7px;align-items:center}.g{flex:1}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 11px;font:700 11px "Segoe UI",system-ui,sans-serif;letter-spacing:.5px;color:var(--text);background:linear-gradient(var(--keyA),var(--keyB));border:1px solid var(--keyE);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff14,0 1px 2px #0005;white-space:nowrap}
+button.key{cursor:pointer}.key.go{background:linear-gradient(#5A6476,#454D5C);border-color:#6F7A8E;color:#fff}
+.pair{display:flex}.pair .key{flex:1}.pair .key+.key{margin-left:-1px;border-radius:0}.pair .key:first-child{border-radius:4px 0 0 4px}.pair .key:last-child{border-radius:0 4px 4px 0}
+.led{width:7px;height:7px;border-radius:50%;background:#15171B}.on>.led{background:var(--acc)}.go>.led{background:#A9CBF2}
+.tool{padding:0 9px;height:28px;display:inline-flex;align-items:center}.sep{width:1px;height:20px;background:var(--keyE);margin:0 5px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.head{background:var(--bar);border-bottom:1px solid var(--line);padding:9px 12px;font-size:11px;font-weight:700;letter-spacing:.9px;color:var(--muted)}
+.foot{background:var(--bar);border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.lab{color:var(--muted);font-size:11.5px;margin-bottom:3px}.lab.c,.chg{color:var(--chg)}.field{background:var(--well);border:1px solid var(--line);border-radius:4px;height:27px;padding:5px 9px;line-height:16px}
+.r{display:grid;grid-template-columns:16px 26px 1.4fr 1fr 80px;gap:8px;align-items:center;height:28px;padding:0 10px;border-bottom:1px solid #2C313B;white-space:nowrap}.r.s{background:#3A4C64}.r span:nth-child(n+4){color:var(--muted)}.r .chg{color:var(--chg)!important}.r.h{background:var(--bar);color:var(--muted);font-size:11.5px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--chg)}
+.menus{display:flex;gap:10px;align-items:flex-start}.menus>div{flex:1}.mt{font-weight:600;padding:4px 12px}
+.menu{background:var(--bar);border:1px solid var(--keyE);border-radius:6px;padding:5px 0}.menu div{padding:4px 12px;display:flex;justify-content:space-between;gap:12px;white-space:nowrap}.menu i{font-style:normal;color:var(--dim)}.menu hr{border:0;border-top:1px solid var(--keyE);margin:5px 12px}
+.muted{color:var(--muted)}
+#wave{display:block;width:100%;height:170px;background:var(--well);border-radius:4px;cursor:default;touch-action:none}
+.side{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 11px;display:flex;flex-direction:column;gap:8px}
+.time{font:600 17px "Cascadia Mono",Consolas,monospace}.radio{display:flex;gap:8px;align-items:center}.rb{width:13px;height:13px;border-radius:50%;border:1px solid var(--keyE);background:var(--well);flex:none}.rb.y{border:4px solid var(--acc)}
+</style></head><body>
+
+<h3>1. Save sits under the tags it saves</h3>
+<p class="say">Where a save goes, what's waiting, and <b>Revert</b> (now only in the File menu) are in one place. Undo stays at the top, because it also takes back moves, renames, deletes and trims. <i>Number tracks</i> leaves the toolbar.</p>
+<div class="scroll"><div class="w">
+ <div class="row" style="gap:16px;padding:0 6px 6px"><span>File</span><span>Edit</span><span>Tags</span><span>Songs</span><span>Library</span><span>View</span><span>Help</span></div>
+ <div class="row" style="gap:2px;margin-bottom:8px"><span class="key">UNDO</span><i class="sep"></i><span class="tool">Look up</span><span class="tool">Rename files</span><span class="tool">Recipes</span><i class="sep"></i><span class="tool">Rip CD</span><span class="tool">Record</span><span class="tool">Refresh</span><span class="g"></span><span class="key"><i class="led"></i>ONLY TO FIX</span></div>
+ <div class="row" style="align-items:stretch;gap:8px">
+  <div class="p" style="width:290px;flex:none;display:flex;flex-direction:column">
+   <div class="head">TAGS OF 2 SONGS</div>
+   <div style="padding:11px 12px;display:flex;flex-direction:column;gap:9px;flex:1">
+    <div><div class="lab">Artist</div><div class="field">Count Basie</div></div>
+    <div><div class="lab">Album</div><div class="field">The Atomic Mr. Basie</div></div>
+    <div><div class="lab c">Genre</div><div class="field">Big band</div></div></div>
+   <div class="foot"><span class="chg" style="font-weight:600">2 songs changed, not saved</span>
+    <div class="pair"><span class="key on"><i class="led"></i>INTO THE FILES</span><span class="key"><i class="led"></i>LIBRARY ONLY</span></div>
+    <div class="row"><span class="key go g"><i class="led"></i>SAVE</span><span class="key">REVERT</span></div></div>
+  </div>
+  <div class="p g" id="songs"></div>
+ </div></div></div>
+
+<h3>2. Tools becomes three short menus</h3>
+<p class="say">Each is named for what it works on. A right-click on songs gets <i>Trim song…</i> too. Every shortcut stays the same.</p>
+<div class="scroll"><div class="w"><div class="menus" id="menus"></div></div></div>
+
+<h3>3. One “Track numbers…” in place of three items and the toolbar key</h3>
+<p class="say">It says what each choice does, and shows every change before anything happens.</p>
+<div class="scroll"><div class="w" style="padding:14px"><b style="font-size:14px">Track numbers for 4 songs</b>
+ <div style="display:flex;flex-direction:column;gap:7px;margin:10px 0">
+  <div class="radio"><i class="rb y"></i>1, 2, 3… in the order the songs are listed now</div>
+  <div class="radio"><i class="rb"></i>From the start of the file names (“03 Splanky.mp3” is 3)</div>
+  <div class="radio"><i class="rb"></i>Keep the numbers, and write them with two digits (1 becomes 01)</div></div>
+ <div class="p" id="nums"></div>
+ <div class="row" style="margin-top:11px"><span class="muted g">4 songs get a new number.</span><span class="key">CANCEL</span><span class="key go">NUMBER THEM</span></div></div></div>
+
+<h3>4. Trim: one picture, two handles, Crop (try it: drag START and END)</h3>
+<p class="say">Drag a handle roughly, then press <b>START</b> or <b>END</b> above the picture to see that spot close up and place it exactly. What's dimmed gets cut.</p>
+<div class="scroll"><div class="w" style="padding:14px">
+ <div class="row" style="margin-bottom:9px"><b style="font-size:15px">Caldonia · Louis Jordan</b><span class="g"></span><span class="muted">Look at</span><div class="pair" id="look"><button class="key on" data-v="0"><i class="led"></i>WHOLE SONG</button><button class="key" data-v="1"><i class="led"></i>START</button><button class="key" data-v="2"><i class="led"></i>END</button></div></div>
+ <canvas id="wave"></canvas>
+ <div class="row" style="align-items:stretch;margin-top:9px;gap:9px">
+  <div class="side"><div class="row"><span class="muted">Starts at</span><span class="time" id="ts"></span><span class="g"></span><button class="key" data-n="0,-1" aria-label="Start earlier">◀</button><button class="key" data-n="0,1" aria-label="Start later">▶</button></div><div class="row"><span class="key">PLAY START</span><span class="g"></span><span class="muted">Fade in</span><span class="field">Off ▾</span></div></div>
+  <div class="side"><div class="row"><span class="muted">Ends at</span><span class="time" id="te"></span><span class="g"></span><button class="key" data-n="1,-1" aria-label="End earlier">◀</button><button class="key" data-n="1,1" aria-label="End later">▶</button></div><div class="row"><span class="key">PLAY END</span><span class="g"></span><span class="muted">Fade out</span><span class="field">3 s ▾</span></div></div></div>
+ <div class="row" style="margin-top:12px"><span class="g"><span id="sum"></span><br><span class="muted">Saved as a new FLAC beside the song. Your own file never changes.</span></span><span class="key">RESET</span><span class="key">CANCEL</span><span class="key go">CROP</span></div>
+</div></div>
+
+<script>
+const $=q=>document.querySelector(q);
+$('#songs').innerHTML='<div class="r h"><span></span><span>#</span><span>Title</span><span>Artist</span><span>Genre</span></div>'+[['1','The Kid from Red Bank',1],['2','Duet',1],['3','After Supper',0],['4','Splanky',0],['5','Li\'l Darlin\'',0]].map(([n,t,c])=>`<div class="r ${c?'s':''}"><span>${c?'<i class="dot" style="display:block"></i>':''}</span><span>${n}</span><span>${t}</span><span>Count Basie</span><span class="${c?'chg':''}">${c?'Big band':'Swing'}</span></div>`).join('');
+$('#nums').innerHTML='<div class="r h"><span></span><span></span><span>File</span><span>Now</span><span>Will be</span></div>'+['Splanky.mp3','Duet.mp3','After Supper.mp3','Fantail.mp3'].map((f,i)=>`<div class="r"><span></span><span></span><span>${f}</span><span>none</span><span class="chg">${i+1}</span></div>`).join('');
+const M={Tags:['Look up on MusicBrainz…|Ctrl+L','Recipes|▸','-','Tags from file names…|Ctrl+T','Track numbers…','-','Fix case…|Ctrl+K','Replace…|Ctrl+H','Remove junk…|Ctrl+J','-','Covers…','Collection by various artists…','-','BPM and hearts into the files…','Make MP3 tags the same kind…'],
+Songs:['Rename files from tags…|Ctrl+R','Move to…|Ctrl+Shift+M','Add to my music…|Ctrl+M','-','Trim song…','Clean up old recordings…','-','Delete…|Delete'],
+Library:['Find duplicates…','Find missing files…','-','Read the library again|F5']};
+$('#menus').innerHTML=Object.entries(M).map(([k,v])=>`<div><div class="mt">${k}</div><div class="menu">${v.map(x=>x=='-'?'<hr>':`<div><span>${x.split('|')[0]}</span><i>${x.split('|')[1]||''}</i></div>`).join('')}</div></div>`).join('');
+
+const len=212,c=$('#wave'),x=c.getContext('2d'),G=24;let e=[6.4,196.2],view=[0,len],held=-1;
+const loud=t=>{const n=Math.abs(Math.sin(t*7.3)*Math.sin(t*2.17+1)*.5+Math.sin(t*23.1)*.3);return t<3?.02:t<6.6?.1+.12*n:t<196?.45+.5*n:t<209?.16+.2*n*(209-t)/13:.02};
+const X=t=>(t-view[0])/(view[1]-view[0])*c.clientWidth,T=p=>view[0]+p/c.clientWidth*(view[1]-view[0]);
+const F=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+function draw(){const w=c.clientWidth,h=170,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+ for(let i=0;i<w;i++){const t=T(i+.5);if(t<0||t>len)continue;const a=loud(t)*(h-G-10)/2,k=t>=e[0]&&t<=e[1];x.fillStyle=k?'#9BA4B4':'#3A414D';x.fillRect(i,G+(h-G)/2-a,1,a*2)}
+ e.forEach((t,i)=>{const p=X(t);x.fillStyle='#EDB45E';x.fillRect(p-1,0,2,h);x.font='700 11px Segoe UI,system-ui';const s=i?'END':'START',tw=x.measureText(s).width+18,l=i?p-tw:p;x.beginPath();x.roundRect(l,0,tw,G-3,3);x.fill();x.fillStyle='#15181D';x.fillText(s,l+9,15)});
+ $('#ts').textContent=F(e[0]);$('#te').textContent=F(e[1]);$('#sum').textContent=`Cuts ${F(e[0])} off the start and ${F(len-e[1])} off the end. The new song is ${F(e[1]-e[0])}.`}
+const put=(i,t)=>{e[i]=i?Math.min(len,Math.max(e[0]+1,t)):Math.max(0,Math.min(e[1]-1,t));draw()};
+const near=ev=>{const r=c.getBoundingClientRect(),p=ev.clientX-r.left,y=ev.clientY-r.top,d=e.map((t,i)=>{const q=X(t);return y<G&&(i?p<=q&&p>q-52:p>=q&&p<q+58)?0:Math.abs(p-q)});const i=d[0]<=d[1]?0:1;return d[i]<14?i:-1};
+let off=0;c.onpointerdown=ev=>{held=near(ev);if(held>=0){c.setPointerCapture(ev.pointerId);off=ev.clientX-X(e[held])}};
+c.onpointermove=ev=>{if(held>=0)put(held,T(ev.clientX-off));else c.style.cursor=near(ev)>=0?'ew-resize':'default'};c.onpointerup=c.onpointercancel=()=>held=-1;
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const[i,s]=b.dataset.n.split(',').map(Number);put(i,e[i]+s*.1)});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-v]').forEach(o=>o.classList.toggle('on',o==b));const v=+b.dataset.v;view=v?[e[v-1]-10,e[v-1]+10]:[0,len];draw()});
+new ResizeObserver(draw).observe(c);draw();
+</script></body></html>

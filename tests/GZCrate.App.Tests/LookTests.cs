@@ -73,7 +73,7 @@ public sealed class LookTests : IDisposable
     public async Task Menus_have_room_at_their_left_edge()
     {
         var window = await WindowAsync("Dark");
-        var tools = window.FindControl<MenuItem>("ToolsMenu")!;
+        var tools = window.FindControl<MenuItem>("TagsMenu")!;
         tools.Open();
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(12, window.FindControl<MenuItem>("CaseMenu")!.Padding.Left);
@@ -87,6 +87,34 @@ public sealed class LookTests : IDisposable
         cover.Flyout!.ShowAt(cover);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(12, window.FindControl<MenuItem>("CoverChooseItem")!.Padding.Left);
+        window.Close();
+    }
+
+    /// <summary>Save, where it goes and Revert, under the tags (#586): all of them seen, in the narrowest window and the widest letters.</summary>
+    [AvaloniaTheory]
+    [InlineData(1360, 820)]
+    [InlineData(900, 520)]
+    public async Task Save_and_its_keys_fit_under_the_tags(int width, int height)
+    {
+        var window = await WindowAsync("Dark");
+        (window.Width, window.Height) = (width, height);
+        Change(window, "Lindy hop", 5, 8, 10);
+        window.UpdateLayout();
+        var part = window.FindControl<Border>("SavePart")!;
+        var words = part.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();
+        Assert.Superset(new HashSet<string?> { "INTO THE FILES", "LIBRARY ONLY", "SAVE", "REVERT" }, words.Select(t => t.Text).ToHashSet());
+        foreach (string name in (string[])["IntoFilesKey", "LibraryOnlyKey", "SaveButton", "RevertButton"])
+        {
+            var key = window.FindControl<Control>(name)!;
+            var inside = (Control)key.GetVisualDescendants().OfType<StackPanel>().FirstOrDefault()! ?? key.GetVisualDescendants().OfType<TextBlock>().First();
+            Assert.True(inside.DesiredSize.Width <= key.Bounds.Width - 4, $"{name}: {inside.DesiredSize.Width} in {key.Bounds.Width}");
+            Assert.InRange(key.TranslatePoint(default, window)!.Value.Y + key.Bounds.Height, 0, height);
+        }
+        // The toolbar's words, or its icons alone in a narrow window, don't run into the key at its right.
+        var tools = window.FindControl<DockPanel>("Toolbar")!;
+        double needs = tools.Children.Sum(c => c.DesiredSize.Width);
+        Assert.True(needs <= tools.Bounds.Width, $"toolbar {needs} in {tools.Bounds.Width}");
+        TestContext.Current.TestOutputHelper?.WriteLine($"toolbar {needs} of {tools.Bounds.Width}; " + string.Join(", ", tools.Children.Select(c => c.DesiredSize.Width)));
         window.Close();
     }
 
@@ -109,7 +137,8 @@ public sealed class LookTests : IDisposable
     {
         var window = await WindowAsync(theme);
         (window.Width, window.Height) = (width, height);
-        Assert.False(window.FindControl<TextBlock>("PendingText")!.IsVisible || window.FindControl<Button>("SaveButton")!.IsEnabled);
+        Assert.False(window.FindControl<Button>("SaveButton")!.IsEnabled);
+        Assert.Equal("No changes to save", window.FindControl<TextBlock>("PendingText")!.Text);
         Change(window, "Lindy hop", 5, 8, 10);
         Assert.Equal("3 songs changed, not saved", window.FindControl<TextBlock>("PendingText")!.Text);
         Assert.True(window.FindControl<Button>("SaveButton")!.IsEnabled);
@@ -126,7 +155,7 @@ public sealed class LookTests : IDisposable
             Assert.Equal(((ISolidColorBrush)changed!).Color, ((ISolidColorBrush)Color("Lindy hop")!).Color);
         Assert.NotEqual(((ISolidColorBrush)changed!).Color, ((ISolidColorBrush)Color("Splanky")!).Color);
         window.Revert();
-        Assert.False(window.FindControl<TextBlock>("PendingText")!.IsVisible || window.FindControl<Button>("SaveButton")!.IsEnabled);
+        Assert.False(window.FindControl<Button>("SaveButton")!.IsEnabled);
         window.Close();
     }
 
