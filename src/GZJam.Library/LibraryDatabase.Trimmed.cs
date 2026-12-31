@@ -47,10 +47,65 @@ public sealed partial class LibraryDatabase
             cmd.ExecuteNonQuery();
             tx.Commit();
         }
-        SetCues(copy, GetCues(song).Where(q => InTrimmed(q.At, cut, length) is { } at && at < length)
+        MoveMoments(song, copy, cut, length);
+    }
+
+    /// <summary>A song's cues and jumps for what's left of it, moved by what was cut from the start; one in a part cut off is left out.</summary>
+    private void MoveMoments(string song, string to, TimeSpan cut, TimeSpan length)
+    {
+        SetCues(to, GetCues(song).Where(q => InTrimmed(q.At, cut, length) is { } at && at < length)
             .Select(q => q with { At = InTrimmed(q.At, cut, length)!.Value }).ToList());
-        SetJumps(copy, GetJumps(song).Where(j => InTrimmed(j.From, cut, length) is not null && InTrimmed(j.To, cut, length) is not null)
+        SetJumps(to, GetJumps(song).Where(j => InTrimmed(j.From, cut, length) is not null && InTrimmed(j.To, cut, length) is not null)
             .Select(j => new SongJump(InTrimmed(j.From, cut, length)!.Value, InTrimmed(j.To, cut, length)!.Value)).ToList());
+    }
+
+    /// <summary>What's kept of a song that goes by its time: where things are in it, and what was worked out from its sound.</summary>
+    private static readonly string[] TimedTables = ["cues", "jumps", "trims", "analysis"];
+
+    /// <summary>
+    /// GZCrate cropped a song's own file (#590): its cues and jumps move by what was cut from the start,
+    /// and where it started and ended, and its analysis, are let go. All else GZJam keeps for it stays.
+    /// What's returned puts them back (<see cref="UncropSong"/>).
+    /// </summary>
+    public TakenSongs CropSong(string path, TimeSpan cut, TimeSpan length)
+    {
+        var taken = new TakenSongs();
+        using (var c = Open())
+        {
+            using var cmd = c.CreateCommand();
+            cmd.Parameters.AddWithValue("$from", path);
+            cmd.Parameters.AddWithValue("$to", path);
+            foreach (string table in TimedTables)
+                taken.Rows.AddRange(RowsOf(cmd, table));
+        }
+        try
+        {
+            MoveMoments(path, path, cut, length);
+            using var c = Open();
+            using var cmd = c.CreateCommand();
+            cmd.Parameters.AddWithValue("$path", path);
+            cmd.CommandText = "DELETE FROM trims WHERE path = $path; DELETE FROM analysis WHERE path = $path;";
+            cmd.ExecuteNonQuery();
+        }
+        catch
+        {
+            UncropSong(path, taken);   // all of it, or nothing
+            throw;
+        }
+        return taken;
+    }
+
+    /// <summary>The song's file is as it was before <see cref="CropSong"/>: so are its cues and the rest.</summary>
+    public void UncropSong(string path, TakenSongs taken)
+    {
+        using (var c = Open())
+        {
+            using var cmd = c.CreateCommand();
+            cmd.Parameters.AddWithValue("$path", path);
+            cmd.CommandText = string.Concat(TimedTables.Select(t => $"DELETE FROM {t} WHERE path = $path;"));
+            cmd.ExecuteNonQuery();
+        }
+        PutBack(taken);
     }
 
     /// <summary>A song's heart, energy and labels.</summary>

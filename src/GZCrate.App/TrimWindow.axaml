@@ -1,50 +1,109 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="using:GZCrate.App"
+        xmlns:look="using:GZCrate.App.Look"
         x:Class="GZCrate.App.TrimWindow"
         Title="Trim song"
         Icon="/Assets/gzcrate.png"
-        Width="820" Height="500" MinWidth="680" MinHeight="460"
+        Width="860" Height="620" MinWidth="760" MinHeight="540"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-  <!-- One song's start, end and fades (#526), as a recording's songs have them, saved as a copy -->
+  <!-- One song, its START and END to drag, and Crop (#526, #589) -->
   <DockPanel Margin="14">
-    <TextBlock DockPanel.Dock="Top" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10"
-               Text="Cuts applause, talking or silence off a song’s ends. It’s saved as a FLAC copy beside the song, with “(trimmed)” in its name; the song itself never changes." />
-
-    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
-      <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap" />
-      <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80" />
-      <Button x:Name="SaveButton" Grid.Column="2" Classes="accent" Content="Save copy" Margin="8,0,0,0" MinWidth="100" IsEnabled="False" />
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,12,0,0">
+      <StackPanel VerticalAlignment="Center" Spacing="2">
+        <TextBlock x:Name="SummaryText" TextWrapping="Wrap" />
+        <TextBlock x:Name="SavesText" Classes="muted" TextWrapping="Wrap" />
+      </StackPanel>
+      <Button x:Name="ResetButton" Grid.Column="1" Content="Reset" IsEnabled="False" VerticalAlignment="Bottom" Margin="12,0,0,0" ToolTip.Tip="Put the start and end back as GZCrate found them, without fades" />
+      <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" IsCancel="True" VerticalAlignment="Bottom" Margin="8,0,0,0" MinWidth="80" />
+      <Button x:Name="SaveButton" Grid.Column="3" Classes="accent" Content="Crop" VerticalAlignment="Bottom" Margin="8,0,0,0" MinWidth="100" IsEnabled="False" />
     </Grid>
 
-    <StackPanel Spacing="8">
+    <!-- An MP3 only: any other song is saved as a copy -->
+    <StackPanel x:Name="OverPart" DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10" Margin="0,12,0,0" IsVisible="False">
+      <TextBlock Text="Save it" Classes="muted" VerticalAlignment="Center" />
+      <StackPanel Classes="pair" Orientation="Horizontal">
+        <ToggleButton x:Name="OverKey" Classes="first" AutomationProperties.Name="Over the MP3">
+          <StackPanel><Border Classes="led" /><TextBlock Text="OVER THE MP3" /></StackPanel>
+        </ToggleButton>
+        <ToggleButton x:Name="CopyKey" Classes="last" AutomationProperties.Name="As a new FLAC">
+          <StackPanel><Border Classes="led" /><TextBlock Text="AS A NEW FLAC" /></StackPanel>
+        </ToggleButton>
+      </StackPanel>
+    </StackPanel>
+
+    <ScrollViewer>
+    <StackPanel Spacing="9">
       <DockPanel>
-        <TextBlock x:Name="PlaceText" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" FontFeatures="+tnum" Margin="10,0,0,0" />
-        <TextBlock x:Name="NameText" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <StackPanel x:Name="LookKeys" DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" IsEnabled="False">
+          <TextBlock Text="Look at" Classes="muted" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <StackPanel Classes="pair" Orientation="Horizontal">
+            <ToggleButton x:Name="WholeKey" Classes="first" IsChecked="True" AutomationProperties.Name="Whole song" ToolTip.Tip="See all of the song">
+              <StackPanel><Border Classes="led" /><TextBlock Text="WHOLE SONG" /></StackPanel>
+            </ToggleButton>
+            <ToggleButton x:Name="StartKey" CornerRadius="0" Margin="-1,0,0,0" AutomationProperties.Name="Start" ToolTip.Tip="See the seconds around the start close up, to place it exactly">
+              <StackPanel><Border Classes="led" /><TextBlock Text="START" /></StackPanel>
+            </ToggleButton>
+            <ToggleButton x:Name="EndKey" Classes="last" AutomationProperties.Name="End" ToolTip.Tip="See the seconds around the end close up, to place it exactly">
+              <StackPanel><Border Classes="led" /><TextBlock Text="END" /></StackPanel>
+            </ToggleButton>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock x:Name="NameText" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
       </DockPanel>
-      <!-- All of the song, and a few seconds of it -->
-      <app:SplitWave x:Name="Whole" Height="112" HasEdges="True" HasMarks="False" />
-      <app:SplitWave x:Name="Closer" Height="112" HasEdges="True" HasMarks="False" />
-      <WrapPanel x:Name="Tools" ItemSpacing="6" LineSpacing="6" IsEnabled="False">
-        <Button x:Name="PlayButton" Content="Play" MinWidth="64" HorizontalContentAlignment="Center" ToolTip.Tip="Play the song from the line, or stop (Space)" />
-        <Button x:Name="StartButton" Content="Play start" ToolTip.Tip="Hear how the copy starts, as it will be saved" />
-        <Button x:Name="EndButton" Content="Play end" ToolTip.Tip="Hear how the copy ends, as it will be saved" />
-        <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0">
-          <TextBlock Text="Fade in" VerticalAlignment="Center" />
-          <ComboBox x:Name="FadeInBox" MinWidth="68" AutomationProperties.Name="Fade in" ToolTip.Tip="Start from silence, over this long" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0">
-          <TextBlock Text="Fade out" VerticalAlignment="Center" />
-          <ComboBox x:Name="FadeOutBox" MinWidth="68" AutomationProperties.Name="Fade out" ToolTip.Tip="End in silence, over this long: applause cut short ends better so" />
-        </StackPanel>
-        <CheckBox x:Name="SilenceCheck" Content="Leave out the silence" IsChecked="True" Margin="6,0,0,0"
-                  ToolTip.Tip="Cut the silence before and after the music, unless you set the start or end yourself" />
-        <Button x:Name="ResetButton" Content="Reset" Margin="6,0,0,0" ToolTip.Tip="Put the start and end back as GZCrate found them, without fades" />
-      </WrapPanel>
+      <app:SplitWave x:Name="Wave" Height="176" HasHandles="True" HasMarks="False" AutomationProperties.Name="The song" />
+      <StackPanel x:Name="Tools" Spacing="9" IsEnabled="False">
+        <DockPanel>
+          <Button x:Name="PlayButton" DockPanel.Dock="Left" Content="Play" MinWidth="72" HorizontalContentAlignment="Center" ToolTip.Tip="Play the song from the line, or stop (Space)" />
+          <TextBlock x:Name="PlaceText" DockPanel.Dock="Left" VerticalAlignment="Center" Classes="figures" Margin="10,0,0,0" />
+          <TextBlock Classes="muted" Text="Drag START and END. Click in the picture to play from there." VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="16,0,0,0" />
+        </DockPanel>
+        <Grid ColumnDefinitions="*,9,*">
+          <Border Classes="panel" Padding="11,9">
+            <StackPanel Spacing="8">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                  <look:HoldButton x:Name="StartEarlier" Content="◀" AutomationProperties.Name="Start earlier" ToolTip.Tip="Start a tenth of a second earlier (Left; with Shift, a second)" />
+                  <look:HoldButton x:Name="StartLater" Content="▶" AutomationProperties.Name="Start later" ToolTip.Tip="Start a tenth of a second later (Right; with Shift, a second)" />
+                </StackPanel>
+                <TextBlock Text="Starts at" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock x:Name="StartText" Classes="figures" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0" />
+              </DockPanel>
+              <DockPanel>
+                <Button x:Name="StartButton" DockPanel.Dock="Left" Content="Play start" ToolTip.Tip="Hear how it starts, as it will be saved" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <TextBlock Text="Fade in" Classes="muted" VerticalAlignment="Center" />
+                  <ComboBox x:Name="FadeInBox" MinWidth="72" AutomationProperties.Name="Fade in" ToolTip.Tip="Start from silence, over this long" />
+                </StackPanel>
+              </DockPanel>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="panel" Padding="11,9">
+            <StackPanel Spacing="8">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                  <look:HoldButton x:Name="EndEarlier" Content="◀" AutomationProperties.Name="End earlier" ToolTip.Tip="End a tenth of a second earlier (Left; with Shift, a second)" />
+                  <look:HoldButton x:Name="EndLater" Content="▶" AutomationProperties.Name="End later" ToolTip.Tip="End a tenth of a second later (Right; with Shift, a second)" />
+                </StackPanel>
+                <TextBlock Text="Ends at" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock x:Name="EndText" Classes="figures" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0" />
+              </DockPanel>
+              <DockPanel>
+                <Button x:Name="EndButton" DockPanel.Dock="Left" Content="Play end" ToolTip.Tip="Hear how it ends, as it will be saved" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <TextBlock Text="Fade out" Classes="muted" VerticalAlignment="Center" />
+                  <ComboBox x:Name="FadeOutBox" MinWidth="72" AutomationProperties.Name="Fade out" ToolTip.Tip="End in silence, over this long: applause cut short ends better so" />
+                </StackPanel>
+              </DockPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
       <TextBlock x:Name="CuesText" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
       <CheckBox x:Name="MoveCheck" IsVisible="False"
                 ToolTip.Tip="So only the copy comes up when you look for songs by them in GZJam. Undo gives them back." />
       <TextBlock x:Name="ProblemText" Foreground="{DynamicResource ProblemBrush}" TextWrapping="Wrap" />
     </StackPanel>
+    </ScrollViewer>
   </DockPanel>
 </Window>

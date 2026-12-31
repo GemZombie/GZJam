@@ -40,7 +40,8 @@ internal sealed record SongTrim(int Start, int End, int FadeIn, int FadeOut, int
 
 /// <summary>A song to save a trimmed copy of (#526).</summary>
 /// <param name="MovesMarks">Its heart, energy and labels go to the copy, rather than both having them.</param>
-internal sealed record TrimOrder(string Path, SongTrim Trim, bool MovesMarks = false) : CopyOrder(Path)
+/// <param name="OverSong">An MP3 cropped over itself (<see cref="CropJob"/>), with no copy.</param>
+internal sealed record TrimOrder(string Path, SongTrim Trim, bool MovesMarks = false, bool OverSong = false) : CopyOrder(Path)
 {
     private SongMarks? _moved;
     private TimeSpan _cut, _length;

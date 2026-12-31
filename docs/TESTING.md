@@ -314,9 +314,12 @@ On each system, with GZJam closed.
 
 On each system, with GZJam closed and headphones chosen in its settings.
 - [ ] Give a live song two cues in GZJam, one in the applause at its end. In GZCrate, *Songs › Trim song…*: drag
-      both ends, by mouse and by finger. The lower picture follows the grip, and says cue 2 won't go along.
+      START and END, by mouse and by finger, then close up with *Look at*. It says the cue in the applause goes.
 - [ ] *Play start* and *Play end* play in the headphones, not the speakers, and sound clean, with and without fades.
-- [ ] *Save copy*, then open GZJam: the copy is another version of the song, and its cue is at the same note.
+- [ ] *Over the MP3*, *Crop*: the song is shorter, plays cleanly to its end in GZJam and in another player, and has its tags, cover
+      and heart. The old one is in the Recycle Bin (Trash), and *Undo* brings it back. On a USB stick with no bin,
+      only the FLAC is offered.
+- [ ] *As a new FLAC*, *Crop*, then open GZJam: the copy is another version of the song, and its cue is at the same note.
       *Undo* in GZCrate takes the copy away.
 - [ ] Open GZJam while it plays: it goes silent, and GZJam plays normally.
 

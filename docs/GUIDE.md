@@ -1144,25 +1144,33 @@ input as one. A Mac doesn't offer its own audio to GZCrate yet.
 
 ### Trimming a song with GZCrate
 
-For a live song with a minute of applause, talking before the music, or a long silence at the end,
-GZCrate can save a shorter copy to play instead:
+For a live song with a minute of applause, talking before the music, or a long silence at the end:
 
 1. Close GZJam, open GZCrate, and select the song.
-2. Choose *Songs › Trim song…*. The upper picture is the whole song and the lower one is a few seconds of
-   it. The parts drawn lighter won't be in the copy: at first that's the silence, or what you already set
-   the song to skip in GZJam.
-3. Drag the grips at the bottom of either picture, one at the song's start and one at its end. The arrow
-   keys move the one you touched last a little at a time, and more with Shift.
+2. Choose *Songs › Trim song…*, or right-click the song. The parts drawn lighter will be cut off: at first
+   that's the silence, or what you already set the song to skip in GZJam.
+3. Drag **START** and **END** to where the song should start and end. To place one exactly, press *Start* or
+   *End* beside *Look at* to see it close up, or use its ◂ and ▸, which move it a tenth of a second (hold
+   them to keep going). The arrow keys work too, and move it more with Shift.
 4. *Play start* and *Play end* play a few seconds just as they'll be saved. Click anywhere in the picture
    and press **Space** to hear the song from there. Where the sound can't stop cleanly, in the middle of
    applause, choose a *Fade out*. *Reset* puts everything back as it was found.
-5. Click **Save copy**. It goes beside the song as `<name> (trimmed).flac`, with the song's tags and cover,
-   and into GZJam's library, where it's another version of the song. *Undo* takes it away again.
+5. For an MP3, choose where to save it (below), and click **Crop**. *Undo* takes it back.
 
-The copy has the song's heart, energy, labels, EQ and BPM, and the song keeps its own. To find only the
-copy by its heart or labels from now on, tick *Move its heart… to the copy*; *Undo* gives them back. Its cues and jumps stay at the same places in the
-music; the numbers above the pictures show where the cues are, and one in a part you cut off is left out.
-Your own file never changes. Songs over 20 minutes can't be trimmed.
+**Over the MP3** makes the MP3 itself shorter, with no loss of quality: the part you keep isn't encoded
+again. Its tags, cover, heart, labels and playlists stay as they are. The MP3 as it was goes to the Recycle
+Bin (the Trash on a Mac and Linux), and *Undo* brings it back for as long as it's there. If the drive has no
+Recycle Bin, only a new FLAC is offered. GZCrate plays the shorter MP3 and compares it with yours before it
+replaces anything, so a damaged MP3 is left alone, and it tells you.
+
+**As a new FLAC** leaves your file as it is, and is what every other kind of file gets. The copy goes beside
+the song as `<name> (trimmed).flac`, with its tags and cover, and into GZJam's library, where it's another
+version of the song. It has the song's heart, energy, labels, EQ and BPM, and the song keeps its own. To
+find only the copy by its heart or labels from now on, tick *Move its heart… to the copy*; *Undo* gives
+them back.
+
+Either way its cues and jumps stay at the same places in the music. The numbers in the picture show where
+the cues are, and one in a part you cut off is left out. Songs over 20 minutes can't be trimmed.
 
 ### Cleaning up old recordings with GZCrate
 

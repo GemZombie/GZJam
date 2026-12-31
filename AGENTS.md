@@ -140,7 +140,9 @@ These come from real nights, often from something that went wrong at one.
   music, a confirmed move, *Write into the files*); tag edits stay in GZJam's library until the
   DJ chooses to write them. When it does change a file, it does it carefully:
   - it shows what will change before anything does;
-  - it changes only that: the tags, never the audio, and other programs' tags left where they are;
+  - it changes only that: the tags, never the audio, and other programs' tags left where they are.
+    The one exception is cropping an MP3 in GZCrate (#590): asked for each time, nothing encoded again,
+    and the file as it was in the bin;
   - it can be undone;
   - it waits and tries again when another program has the file open (`BusyFile`), and says
     plainly why when it can't (a read-only file, say);
