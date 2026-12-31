@@ -68,6 +68,28 @@ public sealed class LookTests : IDisposable
         frame?.Save(Path.Combine(Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "gzjam-screenshots")).FullName, name + ".png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
     }
 
+    /// <summary>In the menu bar's menus, a right-click menu and a key's menu, the words start as far in as the lines between them (#584).</summary>
+    [AvaloniaFact]
+    public async Task Menus_have_room_at_their_left_edge()
+    {
+        var window = await WindowAsync("Dark");
+        var tools = window.FindControl<MenuItem>("ToolsMenu")!;
+        tools.Open();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(12, window.FindControl<MenuItem>("CaseMenu")!.Padding.Left);
+        tools.Close();
+        var songs = window.FindControl<ContextMenu>("SongMenu")!;
+        songs.Open(window.FindControl<DataGrid>("SongGrid")!);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(12, window.FindControl<MenuItem>("SongsMoveItem")!.Padding.Left);
+        songs.Close();
+        var cover = window.FindControl<Button>("CoverButton")!;
+        cover.Flyout!.ShowAt(cover);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(12, window.FindControl<MenuItem>("CoverChooseItem")!.Padding.Left);
+        window.Close();
+    }
+
     private static void Change(MainWindow window, string genre, params int[] rows)
     {
         var grid = window.FindControl<DataGrid>("SongGrid")!;

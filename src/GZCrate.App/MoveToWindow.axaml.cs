@@ -37,7 +37,12 @@ public partial class MoveToWindow : Window
             bool heading = FolderList.ItemsSource is IReadOnlyList<FilesItem> items && e.Index < items.Count && items[e.Index].IsHeading;
             (e.Container.IsHitTestVisible, e.Container.Focusable) = (!heading, !heading);
         };
-        FolderList.SelectionChanged += (_, _) => ShowChosen();
+        FolderList.SelectionChanged += (_, _) =>
+        {
+            if (Chosen is { } item)
+                FolderList.ScrollIntoView(item);   // it doesn't by itself (#583)
+            ShowChosen();
+        };
         FolderList.AddHandler(Button.ClickEvent, async (_, e) =>
         {
             if (e.Source is Button { DataContext: FilesItem item })

@@ -17,7 +17,8 @@
     </Grid>
     <TextBlock x:Name="WhyText" DockPanel.Dock="Bottom" Classes="muted" TextWrapping="Wrap" MinHeight="18" Margin="0,8,0,0" />
     <Border Classes="panel">
-      <ListBox x:Name="FolderList" Classes="places tree" AutomationProperties.Name="Folders">
+      <!-- As in Files: opening a folder by its arrow leaves the tree where it is (#583) -->
+      <ListBox x:Name="FolderList" Classes="places tree" AutoScrollToSelectedItem="False" AutomationProperties.Name="Folders">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="app:FilesItem">
             <Panel Background="Transparent" ToolTip.Tip="{Binding Tip}">

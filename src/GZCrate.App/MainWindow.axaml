@@ -224,7 +224,8 @@
               </DockPanel>
               </StackPanel>
             </Border>
-            <ListBox x:Name="FolderList" Classes="places tree" AutomationProperties.Name="Folders">
+            <!-- It scrolls to a folder when it's chosen, and only then: opening another by its arrow leaves the tree where it is (#583) -->
+            <ListBox x:Name="FolderList" Classes="places tree" AutoScrollToSelectedItem="False" AutomationProperties.Name="Folders">
               <ListBox.ContextMenu>
                 <ContextMenu x:Name="FolderMenu">
                   <MenuItem x:Name="FolderNewItem" Header="_New folder" />

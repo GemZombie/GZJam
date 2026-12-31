@@ -65,6 +65,9 @@ GZCrate (#76):
   found until you opened it again.
 - Fixed: replacing an MP3's cover, or making it smaller, wrote its other tags twice, and could cut a long title or album
   name short (#581).
+- Fixed: opening a folder by its arrow in *Files* or *Move to…* leaves the folder tree where it was (#583). Before, it
+  jumped to the folder you'd chosen.
+- Fixed: the words in GZCrate's menus have room at the left edge (#584).
 
 ## 2.0.0-beta.4 (2026-12-29)
 

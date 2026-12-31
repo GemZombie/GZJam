@@ -633,6 +633,39 @@ public sealed class FolderTests : IDisposable
         window.Close();
     }
 
+    /// <summary>#413 in GZJam: opening a folder by its arrow moved the tree to the folder chosen, away from the one opened.</summary>
+    [AvaloniaFact]
+    public async Task Opening_a_folder_by_its_arrow_keeps_the_tree_where_it_was()
+    {
+        for (int n = 0; n < 60; n++)
+            Directory.CreateDirectory(In(_downloads, $"Folder {n:00}/In it"));
+        var window = await WindowAsync();
+        await window.OpenFolderAsync(In(_downloads, "Folder 50"));
+        await window.Tree.Looked;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        var list = window.FindControl<ListBox>("FolderList")!;
+        Assert.True(list.Scroll!.Offset.Y > 0);   // it went to the folder asked for
+        foreach (string name in (string[])["Folder 03", "Folder 03", "Folder 05"])   // opened, closed, and another
+        {
+            list.Scroll!.Offset = default;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            int count = Lines(window).Count;
+            var line = list.ContainerFromIndex(Lines(window).IndexOf(name))!;
+            var arrow = line.TranslatePoint(new Point(35, line.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(arrow, MouseButton.Left);
+            window.MouseUp(arrow, MouseButton.Left);
+            await UntilAsync(() => Lines(window).Count != count);
+            await window.Tree.Looked;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.Equal(0, list.Scroll!.Offset.Y);
+            Assert.Equal(In(_downloads, "Folder 50"), (list.SelectedItem as FilesItem)?.Path);   // still chosen
+        }
+        window.Close();
+    }
+
     private static async Task UntilAsync(Func<bool> done)
     {
         for (int i = 0; i < 200 && !done(); i++)
