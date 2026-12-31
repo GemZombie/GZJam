@@ -92,7 +92,6 @@ public partial class MainWindow
             if (_files && _folder is not null)
                 Listed = ListFolderAsync();
         };
-        OpenFolderButton.Click += async (_, _) => await PickFolderAsync();
         OpenFolderMenu.Click += async (_, _) => await PickFolderAsync();
     }
 

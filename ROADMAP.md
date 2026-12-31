@@ -276,7 +276,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [Any folder on the computer in GZCrate](https://github.com/GemZombie/GZJam/issues/547), as a folder tree, in your music or not. A song GZJam has keeps its
   hearts, cues and playlists; of the others, only the file changes
 - [Tags saved into the files, or in GZJam's library only](https://github.com/GemZombie/GZJam/issues/548), as you choose
-  with two keys beside *Save* in GZCrate
+  with two keys above *Save* in GZCrate
 - [Songs GZJam doesn't have saved while it's open](https://github.com/GemZombie/GZJam/issues/549), beside ones it has, which are
   marked, and wait until it's closed
 - [Songs and folders moved](https://github.com/GemZombie/GZJam/issues/564) in GZCrate: dragged onto a folder, or sent there from any
@@ -287,6 +287,9 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   and playlists following, and Undo
 - [Collections](https://github.com/GemZombie/GZJam/issues/573) in GZCrate aren't albums to fix, stay together when they're
   filed, and can be marked in their files so other players keep them together too
+- [Save under the tags it saves](https://github.com/GemZombie/GZJam/issues/586) in GZCrate, with *Revert*;
+  [three short menus](https://github.com/GemZombie/GZJam/issues/587) in place of *Tools*; and
+  [one *Track numbers…* window](https://github.com/GemZombie/GZJam/issues/588) that shows every change first
 - [Folders of untagged singles](https://github.com/GemZombie/GZJam/issues/516) in GZCrate are
   mixed folders, not albums to fix, and aren't looked up on MusicBrainz as one record
 - [A sound card slow to start](https://github.com/GemZombie/GZJam/issues/521) is no longer logged as

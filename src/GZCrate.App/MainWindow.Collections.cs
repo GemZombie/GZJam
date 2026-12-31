@@ -16,9 +16,9 @@ public partial class MainWindow
     {
         CollectionMenu.Click += async (_, _) => await MarkCollectionsAsync();
         AlbumCollectionItem.Click += async (_, _) => await MarkCollectionsAsync();
-        ToolsMenu.SubmenuOpened += (_, e) =>
+        TagsMenu.SubmenuOpened += (_, e) =>
         {
-            if (e.Source == ToolsMenu)   // not a menu inside it
+            if (e.Source == TagsMenu)   // not a menu inside it
                 MarkShown = ShowMarkAsync();
         };
         AlbumMenu.Opened += (_, _) => MarkShown = ShowMarkAsync();

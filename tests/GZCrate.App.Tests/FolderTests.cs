@@ -582,7 +582,7 @@ public sealed class FolderTests : IDisposable
         window.UpdateLayout();
         double folders = window.FindControl<ListBox>("FolderList")!.Bounds.Height, songs = window.FindControl<DataGrid>("SongGrid")!.Bounds.Height;
         double path = window.FindControl<TextBlock>("FolderText")!.Bounds.Width;
-        var keys = new[] { "BelowKey", "OpenFolderButton" }.Select(k => window.FindControl<Button>(k)!).Select(k => (k.Name, k.Bounds.Width, k.DesiredSize.Width)).ToList();
+        var keys = new[] { "BelowKey" }.Select(k => window.FindControl<Button>(k)!).Select(k => (k.Name, k.Bounds.Width, k.DesiredSize.Width)).ToList();
         Shot(window, $"files-{width}-{theme}");
         var add = new AddWindow(window.Songs, _downloads, null, false, _database.GetRoots(), Path.Combine(_folder, "add.json"));
         add.Show();

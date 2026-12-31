@@ -23,28 +23,6 @@ internal static class SongTools
         return rows.All(r => r.Value(field) == first) ? first ?? "" : Keep;
     }
 
-    /// <summary>Track numbers 1, 2, 3 in the order given (the table's).</summary>
-    public static void NumberInOrder(IReadOnlyList<SongRow> rows)
-    {
-        for (int i = 0; i < rows.Count; i++)
-            rows[i].Set(SongFields.Track, (i + 1).ToString(CultureInfo.InvariantCulture));
-    }
-
-    /// <summary>Track numbers from the file names ("01 - Caldonia.mp3"). How many songs had one.</summary>
-    public static int NumbersFromFileNames(IReadOnlyList<SongRow> rows)
-    {
-        int found = 0;
-        foreach (var row in rows)
-        {
-            if (FileNameTags.Guess(row.FileName).Track is { } number)
-            {
-                row.Set(SongFields.Track, number.ToString(CultureInfo.InvariantCulture));
-                found++;
-            }
-        }
-        return found;
-    }
-
     /// <summary>
     /// Takes a release MusicBrainz knows as the album of these songs: its name, artist and first
     /// year on each, and each song's number on it, matched by title (a folder may be one disc of

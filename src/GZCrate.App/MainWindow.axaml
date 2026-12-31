@@ -17,11 +17,9 @@
         <MenuItem x:Name="SaveMenu" Header="_Save" InputGesture="Ctrl+S" />
         <MenuItem x:Name="RevertMenu" Header="_Revert changes not saved" />
         <Separator />
-        <MenuItem x:Name="OpenFolderMenu" Header="_Go to a folder…" InputGesture="Ctrl+O" />
+        <MenuItem x:Name="OpenFolderMenu" Header="_Open a folder…" InputGesture="Ctrl+O" />
         <MenuItem x:Name="RipMenu" Header="Rip a _CD" InputGesture="Ctrl+D" />
         <MenuItem x:Name="RecordMenu" Header="R_ecord" InputGesture="Ctrl+E" />
-        <Separator />
-        <MenuItem x:Name="ReloadMenu" Header="Read the _library again" InputGesture="F5" />
         <Separator />
         <MenuItem x:Name="ExitMenu" Header="E_xit" />
       </MenuItem>
@@ -31,35 +29,40 @@
         <MenuItem x:Name="FindMenu" Header="_Find songs" InputGesture="Ctrl+F" />
         <MenuItem x:Name="SelectAllMenu" Header="Select _all songs" InputGesture="Ctrl+A" />
       </MenuItem>
-      <MenuItem x:Name="ToolsMenu" Header="_Tools">
-        <MenuItem x:Name="AddMenu" Header="Add to _my music…" InputGesture="Ctrl+M" IsVisible="False" />
-        <MenuItem x:Name="MoveMenu" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
-        <MenuItem x:Name="DeleteMenu" Header="Delete son_gs…" InputGesture="Delete" />
-        <MenuItem x:Name="DeleteFolderMenu" Header="Delete the folder c_hosen…" IsVisible="False" />
+      <!-- What there is to do, by what it's done to (#587) -->
+      <MenuItem x:Name="TagsMenu" Header="_Tags">
         <MenuItem x:Name="LookupMenu" Header="_Look up on MusicBrainz…" InputGesture="Ctrl+L" />
+        <MenuItem x:Name="RecipesMenu" Header="R_ecipes" />
         <Separator />
-        <MenuItem x:Name="NumberMenu" Header="_Number tracks in table order" />
-        <MenuItem x:Name="NumbersFromNamesMenu" Header="Track numbers from _file names" />
-        <MenuItem x:Name="TrackNumbersMenu" Header="Track numbers as _01, 02 in the files…" />
         <MenuItem x:Name="NamesToTagsMenu" Header="_Tags from file names…" InputGesture="Ctrl+T" />
+        <MenuItem x:Name="TrackNumbersMenu" Header="Track _numbers…" />
         <Separator />
         <MenuItem x:Name="CaseMenu" Header="Fix _case…" InputGesture="Ctrl+K" />
-        <MenuItem x:Name="ReplaceMenu" Header="Re_place in tags…" InputGesture="Ctrl+H" />
+        <MenuItem x:Name="ReplaceMenu" Header="Re_place…" InputGesture="Ctrl+H" />
         <MenuItem x:Name="JunkMenu" Header="Remove _junk…" InputGesture="Ctrl+J" />
+        <Separator />
+        <MenuItem x:Name="CoversMenu" Header="C_overs…" />
         <MenuItem x:Name="CollectionMenu" Header="Collection by various _artists…" />
         <Separator />
-        <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
-        <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
-        <MenuItem x:Name="CoversMenu" Header="C_overs…" />
         <MenuItem x:Name="GZJamDataMenu" Header="_BPM and hearts into the files…" />
+        <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
+      </MenuItem>
+      <MenuItem x:Name="SongsMenu" Header="_Songs">
+        <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
+        <MenuItem x:Name="MoveMenu" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
+        <MenuItem x:Name="AddMenu" Header="Add to _my music…" InputGesture="Ctrl+M" IsVisible="False" />
         <Separator />
-        <MenuItem x:Name="TrimMenu" Header="Trim _song…" />
+        <MenuItem x:Name="TrimMenu" Header="_Trim song…" />
         <MenuItem x:Name="CleanMenu" Header="Clean _up old recordings…" />
         <Separator />
+        <MenuItem x:Name="DeleteMenu" Header="_Delete…" InputGesture="Delete" />
+        <MenuItem x:Name="DeleteFolderMenu" Header="Delete the folder c_hosen…" IsVisible="False" />
+      </MenuItem>
+      <MenuItem x:Name="LibraryMenu" Header="_Library">
         <MenuItem x:Name="DuplicatesMenu" Header="Find _duplicates…" />
-        <MenuItem x:Name="MissingMenu" Header="Find m_issing files…" />
+        <MenuItem x:Name="MissingMenu" Header="Find _missing files…" />
         <Separator />
-        <MenuItem x:Name="RecipesMenu" Header="R_ecipes" />
+        <MenuItem x:Name="ReloadMenu" Header="_Read the library again" InputGesture="F5" />
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem x:Name="OnlyToFixMenu" Header="Only albums _to fix" ToggleType="CheckBox" />
@@ -74,27 +77,10 @@
     <Border DockPanel.Dock="Top" Padding="10,4,10,8">
       <DockPanel x:Name="Toolbar">
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button x:Name="SaveButton" Classes="accent" AutomationProperties.Name="Save" ToolTip.Tip="Write the changes into the files (Ctrl+S)">
-            <StackPanel><Border Classes="led" /><TextBlock Text="SAVE" /></StackPanel>
-          </Button>
-          <!-- Where a save goes (#548): only in Library, as Files is about the files themselves -->
-          <StackPanel x:Name="SaveKeys" Classes="pair" Orientation="Horizontal" Margin="4,0,0,0">
-            <ToggleButton x:Name="IntoFilesKey" Classes="first" IsChecked="True" AutomationProperties.Name="Into the files"
-                          ToolTip.Tip="Save writes the tags into the files, and GZJam's library follows">
-              <StackPanel><Border Classes="led" /><TextBlock Text="INTO THE FILES" /></StackPanel>
-            </ToggleButton>
-            <ToggleButton x:Name="LibraryOnlyKey" Classes="last" AutomationProperties.Name="Library only"
-                          ToolTip.Tip="Save keeps the tags in GZJam's library, as GZJam's song info does. The files stay as they are.">
-              <StackPanel><Border Classes="led" /><TextBlock Text="LIBRARY ONLY" /></StackPanel>
-            </ToggleButton>
-          </StackPanel>
-          <Button x:Name="UndoButton" Content="Undo" Margin="4,0,0,0" ToolTip.Tip="Put everything back as it was before the last save or job (Ctrl+Z)" />
+          <Button x:Name="UndoButton" Content="Undo" ToolTip.Tip="Put everything back as it was before the last save or job (Ctrl+Z)" />
           <Border Width="1" Margin="8,4" Background="{DynamicResource KeyEdgeBrush}" />
           <Button x:Name="LookupButton" Classes="tool" AutomationProperties.Name="Look up" ToolTip.Tip="Find the album on MusicBrainz, and take its names, year, track numbers and cover (Ctrl+L)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M10.5 3.5A7 7 0 1 1 10.5 17.5A7 7 0 1 1 10.5 3.5Z M15.5 15.5L20.5 20.5" /></Viewbox><TextBlock Text="Look up" /></StackPanel>
-          </Button>
-          <Button x:Name="NumberButton" Classes="tool" AutomationProperties.Name="Number tracks" ToolTip.Tip="Number the selected songs 1, 2, 3… in the table's order">
-            <StackPanel><Viewbox Classes="icon"><Path Data="M4 4.5L5.5 3.5V9.5 M4 9.5H7 M4 14.5A1.5 1.5 0 0 1 7 14.5C7 16 4 17.5 4 20.5H7.5 M11 6.5H20.5 M11 12H20.5 M11 17.5H20.5" /></Viewbox><TextBlock Text="Number tracks" /></StackPanel>
           </Button>
           <Button x:Name="RenameButton" Classes="tool" AutomationProperties.Name="Rename files" ToolTip.Tip="Rename the selected songs' files from their tags, with a pattern like %track% - %title% (Ctrl+R)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M4 20H8L19 9A2.8 2.8 0 0 0 15 5L4 16Z M13.5 6.5L17.5 10.5" /></Viewbox><TextBlock Text="Rename files" /></StackPanel>
@@ -130,10 +116,7 @@
         <TextBlock x:Name="GZJamState" DockPanel.Dock="Right" Classes="muted" Margin="16,0,0,0" VerticalAlignment="Center" />
         <Button x:Name="StopButton" DockPanel.Dock="Right" Content="Stop" MinHeight="22" VerticalAlignment="Center" IsVisible="False" Margin="12,0,0,0"
                 ToolTip.Tip="Stop after the file it's on. The files done stay done, and Undo puts them back." />
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" Margin="0,0,16,0">
-          <TextBlock x:Name="SummaryText" Classes="muted" />
-          <TextBlock x:Name="PendingText" Margin="6,0,0,0" Classes="changed" FontWeight="SemiBold" IsVisible="False" />
-        </StackPanel>
+        <TextBlock x:Name="SummaryText" DockPanel.Dock="Left" Classes="muted" Margin="0,0,16,0" />
         <TextBlock x:Name="StatusText" Classes="muted" TextTrimming="CharacterEllipsis" />
       </DockPanel>
     </Border>
@@ -214,14 +197,10 @@
                 <Button x:Name="RenameFolderButton" Content="Rename" ToolTip.Tip="Give the folder chosen another name (F2). GZJam's library follows its songs." />
                 <Button x:Name="MoveFolderButton" Content="Move…" ToolTip.Tip="Move the folder chosen, and all that's in it, into another. Or drag it there." />
               </WrapPanel>
-              <DockPanel>
-                <Button x:Name="OpenFolderButton" DockPanel.Dock="Right" Content="Go to…" Margin="6,0,0,0"
-                        ToolTip.Tip="Choose a folder, and go to it in the tree (Ctrl+O). Or drag a folder here." />
-                <ToggleButton x:Name="BelowKey" HorizontalAlignment="Left" AutomationProperties.Name="Subfolders too"
-                              ToolTip.Tip="List the songs in the folders inside this one too">
-                  <StackPanel><Border Classes="led" /><TextBlock Text="SUBFOLDERS TOO" /></StackPanel>
-                </ToggleButton>
-              </DockPanel>
+              <ToggleButton x:Name="BelowKey" HorizontalAlignment="Left" AutomationProperties.Name="Subfolders too"
+                            ToolTip.Tip="List the songs in the folders inside this one too">
+                <StackPanel><Border Classes="led" /><TextBlock Text="SUBFOLDERS TOO" /></StackPanel>
+              </ToggleButton>
               </StackPanel>
             </Border>
             <!-- It scrolls to a folder when it's chosen, and only then: opening another by its arrow leaves the tree where it is (#583) -->
@@ -317,6 +296,29 @@
         <DockPanel>
           <Border DockPanel.Dock="Top" Classes="pane-header">
             <TextBlock x:Name="TagsHeader" Classes="caps" Text="TAGS" />
+          </Border>
+          <!-- What's changed, where it goes, and Save, under the tags they're about (#586) -->
+          <Border x:Name="SavePart" DockPanel.Dock="Bottom" Classes="pane-header" BorderThickness="0,1,0,0" Padding="12,9,12,10">
+            <StackPanel Spacing="8">
+              <TextBlock x:Name="PendingText" Classes="muted" Text="No changes to save" TextTrimming="CharacterEllipsis" />
+              <!-- Only in Library (#548), as Files is about the files themselves -->
+              <Grid x:Name="SaveKeys" Classes="pair" ColumnDefinitions="*,*">
+                <ToggleButton x:Name="IntoFilesKey" Classes="first" Padding="4,0" IsChecked="True" AutomationProperties.Name="Into the files"
+                              ToolTip.Tip="Save writes the tags into the files, and GZJam's library follows">
+                  <StackPanel><Border Classes="led" /><TextBlock Text="INTO THE FILES" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="LibraryOnlyKey" Grid.Column="1" Classes="last" Padding="4,0" AutomationProperties.Name="Library only"
+                              ToolTip.Tip="Save keeps the tags in GZJam's library, as GZJam's song info does. The files stay as they are.">
+                  <StackPanel><Border Classes="led" /><TextBlock Text="LIBRARY ONLY" /></StackPanel>
+                </ToggleButton>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto">
+                <Button x:Name="SaveButton" Classes="accent" HorizontalAlignment="Stretch" AutomationProperties.Name="Save" ToolTip.Tip="Write the changes into the files (Ctrl+S)">
+                  <StackPanel><Border Classes="led" /><TextBlock Text="SAVE" /></StackPanel>
+                </Button>
+                <Button x:Name="RevertButton" Grid.Column="1" Margin="8,0,0,0" Content="Revert" ToolTip.Tip="Forget the changes that aren't saved" />
+              </Grid>
+            </StackPanel>
           </Border>
           <ScrollViewer>
             <StackPanel Margin="12,10,12,8" Spacing="12">
@@ -414,6 +416,7 @@
               <Separator />
               <MenuItem x:Name="SongsRenameItem" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
               <MenuItem x:Name="SongsLookupItem" Header="_Look up on MusicBrainz…" InputGesture="Ctrl+L" />
+              <MenuItem x:Name="SongsTrimItem" Header="_Trim song…" />
               <Separator />
               <MenuItem x:Name="SongsDeleteItem" Header="_Delete…" InputGesture="Delete" />
             </ContextMenu>

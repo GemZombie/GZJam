@@ -227,7 +227,7 @@ public sealed class RecipeTests : IDisposable
         Assert.Equal(before, File.ReadAllBytes(one));
 
         await window.RunRecipeAsync(new Recipe { Name = "Nothing yet" });
-        Assert.Equal("“Nothing yet” has no steps yet: add them in Tools › Recipes › Make and change recipes.", window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.Equal("“Nothing yet” has no steps yet: add them in Tags › Recipes › Make and change recipes.", window.FindControl<TextBlock>("StatusText")!.Text);
         window.Close();
     }
 

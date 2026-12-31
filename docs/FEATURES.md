@@ -3176,7 +3176,7 @@ apart from this (#550, below).
 - **A song is the same song in both.** One in GZJam's library is marked ♪ in Files, and the library follows its file, with its
   hearts, cues and playlists. One that isn't has only its file changed. Changes not saved belong to the song, not to
   the list it was found in, and Undo is one for both.
-- **Where a save goes** (#548): in Library, two keys beside Save. *Into the files*, on at first, writes the files, and the
+- **Where a save goes** (#548): in Library, two keys by Save. *Into the files*, on at first, writes the files, and the
   library follows. *GZJam's library only* keeps the change as GZJam's own song info does, and leaves the file
   alone. The status bar says which. Covers and file names are only ever in the files. This replaces the first plan
   (#76), to follow GZJam's *Write tags to files*: the choice should be in sight.
@@ -3206,7 +3206,7 @@ apart from this (#550, below).
   does, never marked to be written into the file later. The key is remembered (`gzcrate-save.json`) and hidden in Files. With *Library
   only* on, new covers and songs GZJam doesn't have wait, and the status bar says so; a recipe still writes into the
   files, and its window says so. The dot is GZJam's, beside the tag's name. Undo goes tag by tag, so an edit made in GZJam since
-  stays. The keys took the album filter's room in the toolbar: it's above the albums now, as the search is above the songs.
+  stays. The keys are under the tags with Save (#586). The album filter is above the albums, as the search is above the songs.
 - **Considered:** albums grouped by their tags (a search for `album:` in *Songs* finds those), and writing a library song's
   file while GZJam is open and leaving GZJam to notice (it could show the old tags, or have the song on a deck).
 
@@ -3287,4 +3287,10 @@ screens in `docs/mockups/gzcrate-look.html`.
   without asking for it.
 - **Touch** follows GZJam's *Touch mode* (`Look/TouchSizes`), read when GZCrate starts, so it's chosen once for both.
 - **Narrow or low windows:** the toolbar shows its icons alone, and the record screen's keys shrink so the songs keep their room.
+- **Save is under the tags** (#586), as everything it writes is typed or shown there: what's changed, where it goes, Save and
+  Revert, which asks, as there's no Undo for it. The line is there with nothing changed too, so the panel doesn't jump at the first
+  letter typed. *Undo* is in the toolbar: it takes back jobs that aren't about tags. Drawn in `docs/mockups/gzcrate-menus-save-trim.html`.
+- **Menus by what they work on** (#587): *Tags*, *Songs*, *Library*. One *Tools* menu had grown to 20 items.
+- **Track numbers in one window** (#588): as listed and from the file names are changes to save, and need no closed GZJam; two
+  digits are written into the files, as a tag not saved holds a plain number. A recipe's step keeps its two choices.
 - **Not chosen:** *Sleeves* (big covers, artists as a record crate's dividers) and *Workbench* (the old look, tidied up).

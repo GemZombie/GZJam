@@ -93,6 +93,37 @@ public sealed class TrackNumberTests : IDisposable
         Assert.Equal(new TrackStep(bonus, StepOutcome.Changes, "None", "02", 2), fillOnly[1]);   // second by name of the two
     }
 
+    /// <summary>Every way to number them, seen before it's done, and the files left alone until Save (#588).</summary>
+    [AvaloniaFact]
+    public void The_window_shows_what_each_way_does()
+    {
+        Mp3("Jump/03 - Caldonia.mp3", "9"); Mp3("Jump/05 - Beware.mp3", "2"); Mp3("Jump/Saturday Night.mp3"); Mp3("Blues/01 - Buzz Me.mp3", "1");
+        new LibraryScanner(_database).Scan(_root, cancellationToken: Token);
+        var songs = _database.Search(null, cancellationToken: Token).OrderByDescending(t => t.Path, StringComparer.Ordinal).Select(t => new SongRow(t)).ToList();
+        var window = new TrackNumbersWindow(songs, whyNotWrite: "Close GZJam first.");
+        string? Summary() => window.FindControl<TextBlock>("SummaryText")!.Text;
+        var use = window.FindControl<Button>("WriteButton")!;
+
+        Assert.Equal([("None", "1"), ("2", "Already right"), ("9", "3"), ("1", "Already right")], window.Plan.Select(s => (s.Now, s.WillBe)));   // each folder from 1
+        Assert.Equal("2 songs get a new number · 2 already right", Summary());
+        Assert.Equal(("Number them", false), (use.Content, window.FindControl<CheckBox>("FillInBox")!.IsVisible));
+
+        window.Way = NumberWay.FromNames;
+        Assert.Equal([("None", "Stays: no number in its file name"), ("2", "5"), ("9", "3"), ("1", "Already right")], window.Plan.Select(s => (s.Now, s.WillBe)));
+        Assert.Equal("2 songs get a new number · 1 already right · 1 stay", Summary());
+
+        window.Way = NumberWay.TwoDigits;   // into the files, which can't be now
+        Assert.Equal(("Close GZJam first.", false, "Write"), (Summary(), use.IsEnabled, use.Content));
+        Assert.Empty(window.Plan);
+        window.Use();
+        Assert.Null(window.Result);
+
+        window.Way = NumberWay.FromNames;
+        window.Use();
+        Assert.Equal(2, TrackNumberJob.Take(songs, window.Result!.Plan));
+        Assert.Equal([null, "5", "3", "1"], songs.Select(s => s.TrackNumber));
+    }
+
     [AvaloniaFact]
     public async Task The_window_writes_the_numbers_and_Undo_puts_the_files_back()
     {
@@ -107,6 +138,7 @@ public sealed class TrackNumberTests : IDisposable
         window.ShowTrackNumbers = tracks =>
         {
             title = tracks.Title;
+            tracks.Way = NumberWay.TwoDigits;
             summary = tracks.FindControl<TextBlock>("SummaryText")!.Text;
             tracks.Use();
             return Task.FromResult(tracks.Result);
@@ -115,8 +147,10 @@ public sealed class TrackNumberTests : IDisposable
         await window.AlbumsLoaded;
         window.FindControl<ListBox>("AlbumList")!.SelectedIndex = 0;
 
+        // GZJam might be playing one, so the files wait; numbers to save later don't.
         await window.TrackNumbersAsync();
-        Assert.Equal("Close GZJam to write into the files: GZCrate never changes a file GZJam might be playing.", window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.Equal("Close GZJam to write into the files: GZCrate never changes a file GZJam might be playing.", summary);
+        Assert.Equal(oneBefore, File.ReadAllBytes(one));
         gzjamOpen = false;
         window.Fields.Single(f => f.Field == SongFields.Year).Text = "1946";   // looks at GZJam again
         window.Revert();

@@ -38,7 +38,7 @@ GZCrate (#76):
   playlists. The others have only their files changed. A folder can hold both, and one Save and one Undo
   do them all. While GZJam is open, Save does the songs it doesn't have, and the others wait. This replaces the list of
   opened folders; *Add to my music…* works as before. Files works before GZJam has made a library, too.
-- **Tags into the files, or in GZJam's library only** (#548): two keys beside *Save* choose. *Into the files* works as
+- **Tags into the files, or in GZJam's library only** (#548): two keys above *Save* choose. *Into the files* works as
   before. *Library only* keeps the tags in GZJam, as its song info does, and leaves the files as they are. A dot
   marks a tag the file doesn't have, and Undo takes back either kind. The box that filters albums is now above their list.
 - **See what waits for GZJam** (#549): while GZJam is open, changed songs in its library are marked *Waits*, and a line above the
@@ -51,15 +51,22 @@ GZCrate (#76):
 - **Drop a picture on the cover** (#568): select the songs and drag a picture onto their cover, from a folder or a web page, or
   press the cover to choose or paste one. *Save* puts it into the songs themselves, and Undo brings the old covers back. A single in
   a mixed folder can have a cover of its own. A cover from *Look up* goes into the songs now too, instead of beside them as `folder.jpg`.
-- **Delete songs and folders** (#570): right-click and choose *Delete…*, use the Tools menu, or press Delete. GZCrate asks
+- **Delete songs and folders** (#570): right-click and choose *Delete…*, use the *Songs* menu, or press Delete. GZCrate asks
   first, and says how many have a heart or are in your playlists. A file another program has open for a moment is tried again (#576).
   They go to the Recycle Bin (the Trash on a Mac and Linux), never away for
   good, and Undo brings them back with their hearts, cues and playlists.
 - **Collections aren't a problem to fix** (#573, #578): an album by many artists says *Collection · 20 artists* in gray and stays
   out of *Only to fix*. One band's album with a few guests and no album artist is still listed there. *Rename files* keeps a
-  collection together under *Various Artists* instead of giving each artist a folder. *Tools › Collection by various artists…*
+  collection together under *Various Artists* instead of giving each artist a folder. *Tags › Collection by various artists…*
   writes *Various Artists* and the compilation tag into the files, for one album or all of them at once, so other players
   keep them together too. A tick shows what's marked now; choose it again to take the mark off. Undo puts the files back.
+- **Save sits under the tags it saves** (#586), with how many songs are changed, where the tags go, and *Revert*, which asks
+  first. *Undo* stays at the top, as it also takes back moves, deletes and copies.
+- **Three short menus in place of *Tools*** (#587): *Tags*, *Songs* and *Library*, each named for what it works on. The
+  shortcuts are the same. *Trim song…* is in the songs' right-click menu too, and *Go to…* in *Files* is now *File › Open a
+  folder…* (Ctrl+O).
+- **One *Track numbers…* window** (#588) in place of three menu items and *Number tracks*: number songs as they're listed, from their
+  file names, or with two digits, and see every change first.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 - Fixed: a new cover shows after *Save*, and the old one after Undo (#580). Before, GZCrate showed the cover it had first
   found until you opened it again.

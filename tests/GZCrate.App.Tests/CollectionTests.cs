@@ -310,11 +310,11 @@ public sealed class CollectionTests : IDisposable
             Shot(window, $"collections-1-list-{theme}");
             window.Ask = (_, _, _) => Task.FromResult(true);
             await window.MarkCollectionsAsync();
-            Part<MenuItem>(window, "ToolsMenu").Open();
+            Part<MenuItem>(window, "TagsMenu").Open();
             await window.MarkShown;
             Assert.True(Part<MenuItem>(window, "CollectionMenu").IsChecked);
             Shot(window, $"collections-3-menu-{theme}");
-            Part<MenuItem>(window, "ToolsMenu").Close();
+            Part<MenuItem>(window, "TagsMenu").Close();
             var marking = new CollectionWindow(window.AllAlbums.Where(a => a.IsCollection).Select((a, i) => (a, i == 0)).ToList());
             marking.Show();
             Shot(marking, $"collections-2-mark-{theme}");
