@@ -57,8 +57,10 @@ public partial class MainWindow
         };
         FolderList.SelectionChanged += (_, _) =>
         {
-            if (!_choosingFolder && FolderList.SelectedItem is FilesItem item)
-                Choose(item);
+            if (_choosingFolder || FolderList.SelectedItem is not FilesItem item)
+                return;
+            FolderList.ScrollIntoView(item);   // it doesn't by itself (#583)
+            Choose(item);
         };
         FolderList.AddHandler(Button.ClickEvent, async (_, e) =>
         {

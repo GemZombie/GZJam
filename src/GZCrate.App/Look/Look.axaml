@@ -250,6 +250,11 @@
     <Setter Property="RenderTransform" Value="rotate(90deg)" />
   </Style>
 
+  <!-- Menus: their words start where the lines between them do. The compact theme leaves 4 pixels (#584) -->
+  <Style Selector="MenuItem MenuItem, ContextMenu MenuItem, MenuFlyoutPresenter MenuItem">
+    <Setter Property="Padding" Value="12,4" />
+  </Style>
+
   <!-- Under the search box as it's typed in -->
   <Style Selector="Border.suggestions">
     <Setter Property="Background" Value="{DynamicResource BarBrush}" />

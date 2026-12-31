@@ -735,6 +735,31 @@ public sealed class MoveTests : IDisposable
         to.Close();
     }
 
+    /// <summary>As in Files (#583): opening a folder by its arrow leaves the tree where it is.</summary>
+    [AvaloniaFact]
+    public async Task Move_to_stays_where_it_was_scrolled_when_a_folder_is_opened()
+    {
+        for (int n = 0; n < 60; n++)
+            Directory.CreateDirectory(Music($"Folder {n:00}/In it"));
+        var to = new MoveToWindow("Move 3 songs to", [_music], new FilesTree { Places = () => [], Sticks = () => [] }, Music("Folder 50"), _ => null);
+        to.Show();
+        await to.Working;
+        await to.Tree.Looked;
+        Dispatcher.UIThread.RunJobs();
+        to.UpdateLayout();
+        var list = Part<ListBox>(to, "FolderList");
+        Assert.True(list.Scroll!.Offset.Y > 0);   // it opens at the folder they're in
+        list.Scroll!.Offset = default;
+        Dispatcher.UIThread.RunJobs();
+        await to.Tree.OpenAsync(to.Tree.Items.Single(i => i.Name == "Folder 03"));
+        Dispatcher.UIThread.RunJobs();
+        to.UpdateLayout();
+        Assert.Contains(to.Tree.Items, i => i.Name == "In it");
+        Assert.Equal(0, list.Scroll!.Offset.Y);
+        Assert.Equal("Folder 50", (list.SelectedItem as FilesItem)?.Name);
+        to.Close();
+    }
+
     private static void Shot(Window window, string name)
     {
         Dispatcher.UIThread.RunJobs();
