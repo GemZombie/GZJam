@@ -13,7 +13,7 @@ internal sealed record AsideChoice(IReadOnlyList<(string Copy, string Kept)> Son
 
 /// <summary>
 /// Find duplicates (#490): every song there are copies of, the best copy ticked to keep, and each
-/// to hear in the headphones, at the same moment as the last one. Closes with the copies to put
+/// to hear, at the same moment as the last one. Closes with the copies to put
 /// aside, or null for Cancel. It makes no sound while GZJam is open.
 /// </summary>
 public partial class DuplicatesWindow : Window

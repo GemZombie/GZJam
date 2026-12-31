@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         ShowGZJamData = window => window.ShowDialog<IReadOnlyList<DataStep>?>(this);
         ShowTrackNumbers = window => window.ShowDialog<NumberChoice?>(this);
         ShowTrim = window => window.ShowDialog<TrimOrder?>(this);
+        NewPlayer = () => new ComparePlayer(Output);
         ShowClean = window => window.ShowDialog<IReadOnlyList<CleanOrder>?>(this);
         ShowAdd = window => window.ShowDialog<AddChoice?>(this);
         ShowDuplicates = window => window.ShowDialog<AsideChoice?>(this);
@@ -142,7 +143,7 @@ public partial class MainWindow : Window
         CdPane.Albums = () => _albums;
         CdPane.WhyNot = () => _gzjamOpen ? "Close GZJam to rip: GZCrate leaves the computer to the music while it's open." : null;
         CdPane.RipAsked += async order => await RipAsync(order);
-        _soundPlayer = soundPlayer ?? new SoundPlayer(GZJamPaths.SettingsFile);
+        _soundPlayer = soundPlayer ?? new SoundPlayer(Output);
         RecordPane.SetUp(soundSources ?? new SoundSources(), _soundPlayer);
         RecordButton.Click += async (_, _) => await OpenRecordingAsync();
         RecordMenu.Click += async (_, _) => await OpenRecordingAsync();
@@ -171,6 +172,7 @@ public partial class MainWindow : Window
         SetUpDeleting();
         SetUpDragging();
         SetUpCover();
+        SetUpListening();
         AddButton.Click += async (_, _) => await AddToMusicAsync();
         AddMenu.Click += async (_, _) => await AddToMusicAsync();
         DragDrop.SetAllowDrop(this, true);
@@ -332,7 +334,7 @@ public partial class MainWindow : Window
     internal string RenameSettingsFile { get; set; } = RenameSettings.DefaultFile;
 
     /// <summary>What Trim song and Clean up old recordings play with; tests have one that makes no sound.</summary>
-    internal Func<IComparePlayer> NewPlayer { get; set; } = () => new ComparePlayer(GZJamPaths.SettingsFile);
+    internal Func<IComparePlayer> NewPlayer { get; set; }
 
     /// <summary>Shows what a recipe will change; tests answer it themselves.</summary>
     internal Func<RecipeRunWindow, Task<RecipePlan?>> ShowRecipeRun { get; set; }
@@ -694,6 +696,8 @@ public partial class MainWindow : Window
             if (job.Done.Count > 0)
             {
                 _last = job;
+                if (job.Moves)
+                    ListeningFollows(job.Done);
                 await ReloadAsync(moved: job.Moves ? job.Done : []);
             }
             StatusText.Text = (job.Done.Count == 0 ? "No songs were added." : $"{(job.Moves ? "Moved" : "Copied")} {Count(job.Done.Count, "song")} into {choice.Into}: "
@@ -731,6 +735,7 @@ public partial class MainWindow : Window
         CloseCd();
         LeaveFiles();
         _recordOpen = true;
+        RestListening();
         CloseAlbums();
         RecordPane.Songs.MusicBrainz = _musicBrainz ??= new MusicBrainz(MusicBrainz.NewClient());
         RecordPane.Songs.Roots = database.GetRoots();
@@ -1260,6 +1265,7 @@ public partial class MainWindow : Window
         var songs = Picked();
         return Working = Run(async () =>
         {
+            RestListening();
             if (await ShowClean(new CleanWindow(songs, NewPlayer(), _isGZJamOpen)) is not { Count: > 0 } orders)
                 return;
             var job = await SaveCopiesAsync("Cleaning", store, orders);
@@ -1292,6 +1298,7 @@ public partial class MainWindow : Window
         var song = Picked()[0];
         return Working = Run(async () =>
         {
+            RestListening();
             var (cues, set, marks) = await Task.Run(() => (store.Library.GetCues(song.Path), store.Library.GetTrim(song.Path), store.Library.GetSongMarks(song.Path)));
             string? WhyNotOver() => song.IsChanged ? "Save or revert this song's changes to crop the MP3 itself" : CropJob.WhyNot(song.Path, Bin);
             if (await ShowTrim(new TrimWindow(song, cues, set, marks, NewPlayer(), _isGZJamOpen, WhyNotOver)) is not { } order)
@@ -1327,6 +1334,7 @@ public partial class MainWindow : Window
             return;
         }
         _last = job;
+        ListenAfresh(order.Path);
         await ReloadAsync(new HashSet<string>(StringComparer.Ordinal) { order.Path });
         StatusText.Text = $"Cropped “{name}”: it's {TrimWindow.Time(job.Length)} now. The MP3 as it was is in the {RecycleBin.Name}, and Undo brings it back.";
     }
@@ -1491,6 +1499,7 @@ public partial class MainWindow : Window
             }
             StatusText.Text = unread.Trim();
             var roots = library.GetRoots();
+            RestListening();
             if (await ShowDuplicates(new DuplicatesWindow(found, roots, _soundPlayer!, _isGZJamOpen)) is not { } choice)
                 return;
             if (WhyNotLibrary("put copies aside") is { } opened)
@@ -1611,6 +1620,7 @@ public partial class MainWindow : Window
     {
         if (moved.Count == 0)
             return;
+        ListeningFollows(moved);
         bool album = _album is not null;
         if (written is null)
         {
@@ -1826,6 +1836,8 @@ public partial class MainWindow : Window
                     int count = added.Done.Count;
                     var failed = await Writing(added.Moves ? "Putting back" : "Taking away", count, (progress, _) => added.Undo(progress), canStop: false);
                     _last = null;
+                    if (added.Moves)
+                        ListeningFollows([.. added.Done.Select(d => (d.To, d.From))]);
                     await ReloadAsync(moved: [.. added.Done.Select(d => (d.To, d.From))]);
                     StatusText.Text = Said(count - failed.Count(f => added.Done.Any(d => d.To == f.Path)), added.Moves ? "Put back" : "Took away", failed, added.Moves ? "song" : "copy", added.Moves ? null : "copies");
                     break;
@@ -1892,6 +1904,7 @@ public partial class MainWindow : Window
                         break;
                     }
                     _last = null;
+                    ListenAfresh(cropped.Path);
                     await ReloadAsync(new HashSet<string>(StringComparer.Ordinal) { cropped.Path });
                     StatusText.Text = $"Put back “{name}” as it was.";
                     break;
@@ -2121,6 +2134,7 @@ public partial class MainWindow : Window
         PendingText.Classes.Set("changed", changed > 0);
         PendingText.Classes.Set("muted", changed == 0);
         SaveKeys.IsEnabled = !_busy;
+        ShowListening();
     }
 
     /// <summary>While GZJam is open: the changed songs that wait for it to close are marked, and a line above the songs says so.</summary>
@@ -2211,6 +2225,8 @@ public partial class MainWindow : Window
     private async Task Run(Func<Task> work)
     {
         _busy = true;
+        if (_player is { HoldsFile: true } && _heard is { } held)
+            ListenAfresh(held);   // the job may write into its file, or move it
         Refresh();
         try
         {
@@ -2317,6 +2333,10 @@ public partial class MainWindow : Window
         base.OnClosed(e);
         _stop?.Cancel();
         RecordPane.CloseDown();
+        _listenTimer?.Stop();
+        _drawing?.Cancel();
+        _listenAsked++;
+        _player?.Dispose();
         _searching?.Cancel();
         _last = null;   // its backups on disk go
         KeepFolder();

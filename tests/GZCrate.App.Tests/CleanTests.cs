@@ -367,13 +367,13 @@ public sealed class CleanTests : IDisposable
     public void The_headphones_are_those_chosen_in_GZJam()
     {
         string settings = Path.Combine(_folder, "settings.json");
-        Assert.Null(ComparePlayer.Headphones(settings));
+        Assert.Null(PlayOutput.Chosen(settings, "CueDevice"));
         File.WriteAllText(settings, "{ \"CueDevice\": null }");
-        Assert.Null(ComparePlayer.Headphones(settings));
+        Assert.Null(PlayOutput.Chosen(settings, "CueDevice"));
         File.WriteAllText(settings, "{ \"MainDevice\": { \"Name\": \"Speakers\", \"Driver\": \"a\" }, \"CueDevice\": { \"Name\": \"Headphones\", \"Driver\": \"b\" } }");
-        Assert.Equal(new GZJam.Audio.AudioDevicePreference("Headphones", "b"), ComparePlayer.Headphones(settings));
+        Assert.Equal(new GZJam.Audio.AudioDevicePreference("Headphones", "b"), PlayOutput.Chosen(settings, "CueDevice"));
 
-        using var player = new ComparePlayer(settings);
+        using var player = new ComparePlayer(() => PlayOutput.Find(settings, phones: true));
         player.Load(new Recording([new float[Rate]], Rate));
         Assert.Equal("The headphones chosen in GZJam (Headphones) aren't plugged in.", player.Play());   // never the speakers instead
         Assert.False(player.Playing);

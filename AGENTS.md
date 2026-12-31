@@ -23,8 +23,8 @@ The bar for 1.0 was "a reliable night", not feature parity with club DJ software
 bulk tagging, renaming and filing files (#332), CD ripping (#41), cleaned copies of recordings
 (#275). When a feature rewrites many files, runs for minutes, or needs a dense power-user screen,
 it belongs in GZCrate, not GZJam. GZCrate protects GZJam's library above all: it refuses a
-library of another version, saves only while GZJam is closed, and its player never sounds in the
-room.
+library of another version, saves only while GZJam is closed, and plays nothing while GZJam is open. With
+GZJam closed its players may use the main output (#593); they stop and let it go the moment GZJam opens.
 
 ## The rule above the others: no stutters, ever
 

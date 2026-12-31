@@ -1,7 +1,5 @@
 using System.Runtime.InteropServices;
-using System.Text.Json;
 using GZJam.Audio;
-using GZJam.Library;
 using ManagedBass;
 using Sound = ManagedBass.Bass;
 
@@ -31,11 +29,10 @@ internal interface IComparePlayer : IDisposable
 }
 
 /// <summary>
-/// How GZCrate plays a song it cleans (#275): in the headphones chosen in GZJam's settings, or the computer's
-/// usual output if none are. If the headphones aren't plugged in it says so, rather than play from
-/// the speakers. The output is opened when Play is pressed, never sooner.
+/// How GZCrate plays a song it cleans (#275) or trims: on the output its player uses
+/// (<see cref="PlayOutput"/>), opened when Play is pressed, never sooner.
 /// </summary>
-internal sealed class ComparePlayer(string settingsFile) : IComparePlayer
+internal sealed class ComparePlayer(Func<(AudioDevice? Device, string? Why)> output) : IComparePlayer
 {
     private CompareMix? _mix;
     private Recording? _sound;
@@ -82,7 +79,7 @@ internal sealed class ComparePlayer(string settingsFile) : IComparePlayer
         try
         {
             var engine = SongReader.Engine;
-            var (device, why) = Output(settingsFile);
+            var (device, why) = output();
             if (device is null)
                 return why;
             if (_device is { } old && old != device.Index)
@@ -148,29 +145,4 @@ internal sealed class ComparePlayer(string settingsFile) : IComparePlayer
     }
 
     public void Dispose() => Release();
-
-    /// <summary>Where GZCrate plays: the headphones chosen in GZJam's settings, or the computer's usual output if none are; or why it can't.</summary>
-    internal static (AudioDevice? Device, string? Why) Output(string settingsFile)
-    {
-        var chosen = Headphones(settingsFile);
-        var device = chosen is null ? SongReader.Engine.GetDefaultDevice() : SongReader.Engine.FindDevice(chosen);
-        return (device, device is not null ? null
-            : chosen is null ? "This computer has no sound output to play on."
-            : $"The headphones chosen in GZJam ({chosen.Name}) aren't plugged in.");
-    }
-
-    /// <summary>The headphones chosen in GZJam's settings; null if none are, or there are no settings.</summary>
-    internal static AudioDevicePreference? Headphones(string settingsFile)
-    {
-        try
-        {
-            using var settings = JsonDocument.Parse(File.ReadAllText(settingsFile));
-            return settings.RootElement.TryGetProperty("CueDevice", out var headphones) && headphones.ValueKind == JsonValueKind.Object
-                ? headphones.Deserialize<AudioDevicePreference>() : null;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
-        {
-            return null;
-        }
-    }
 }

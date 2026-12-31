@@ -21,6 +21,7 @@ public partial class App : Application
                 KeepsBackups = true,
                 FoldersFile = FolderSettings.DefaultFile,
                 SaveSettingsFile = SaveSettings.DefaultFile,
+                ListenSettingsFile = ListenSettings.DefaultFile,
                 MoveSettingsFile = MoveSettings.DefaultFile,
             };
         }

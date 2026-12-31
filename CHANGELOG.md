@@ -28,6 +28,11 @@ GZCrate (#76):
   list. One bright key in each window is the one that changes your files. In the song list only the tag you changed is colored, not the whole row, and the track,
   title, artist, album, year and genre come first. With *Touch mode* on in GZJam, GZCrate's keys
   and rows are finger-sized too, from the next time you open it.
+- **Listen through your collection** (#593): a player under the songs, in *Library* and in *Files*, with each song's
+  waveform to click in. Double-click a song, or press Enter; Space pauses, N goes to the next song, and ← and → go 10
+  seconds back or on. With *Play on*, the next song in the list starts by itself. It plays out loud or in the headphones, as you choose with
+  *Speakers* and *Phones*, and *Trim*, *Clean up* and the others follow that choice. Tag, rename or
+  move a song while you hear it. It works while GZJam is closed, and goes silent the moment GZJam opens.
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
   suggestions, and columns to sort by, now with hearts, BPM and length. *Albums* is the list you know, and your
   playlists are there too, smart ones as well. Changes you haven't saved belong to the song, so they're still

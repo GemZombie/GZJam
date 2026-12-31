@@ -48,6 +48,11 @@
         <MenuItem x:Name="TagKindsMenu" Header="Make MP3 tags the same _kind…" />
       </MenuItem>
       <MenuItem x:Name="SongsMenu" Header="_Songs">
+        <MenuItem x:Name="PlaySongMenu" Header="_Listen to it" InputGesture="Enter" />
+        <MenuItem x:Name="PauseMenu" Header="_Play or pause" InputGesture="Space" />
+        <MenuItem x:Name="NextSongMenu" Header="Hear the _next one" InputGesture="N" />
+        <MenuItem x:Name="PreviousSongMenu" Header="Hear the one _before" InputGesture="Shift+N" />
+        <Separator />
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
         <MenuItem x:Name="MoveMenu" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
         <MenuItem x:Name="AddMenu" Header="Add to _my music…" InputGesture="Ctrl+M" IsVisible="False" />
@@ -128,7 +133,7 @@
         <TextBlock x:Name="Detail" Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
 
-      <Grid x:Name="Editor" IsVisible="False" ColumnDefinitions="292,Auto,292,Auto,*" Margin="10,0">
+      <Grid x:Name="Editor" IsVisible="False" ColumnDefinitions="292,Auto,292,Auto,*" RowDefinitions="*,Auto" Margin="10,0">
         <!-- ───────────── Albums ───────────── -->
         <Border Classes="panel">
         <DockPanel>
@@ -411,6 +416,8 @@
                   IsReadOnly="True" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True">
           <DataGrid.ContextMenu>
             <ContextMenu x:Name="SongMenu">
+              <MenuItem x:Name="SongsPlayItem" Header="L_isten to it" InputGesture="Enter" />
+              <Separator />
               <MenuItem x:Name="SongsMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
               <MenuItem x:Name="SongsShowItem" Header="_Show in Files" />
               <Separator />
@@ -422,11 +429,15 @@
             </ContextMenu>
           </DataGrid.ContextMenu>
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="" Width="22" CanUserSort="False" CanUserResize="False">
+            <DataGridTemplateColumn Header="" Width="26" CanUserSort="False" CanUserResize="False">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="app:SongRow">
-                  <Ellipse Width="7" Height="7" Fill="{DynamicResource ChangedBrush}" IsVisible="{Binding IsChanged}"
-                           ToolTip.Tip="Changed, not saved yet" />
+                  <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Path Data="M0 0L8 4.5L0 9Z" Fill="{DynamicResource PlayingBrush}" VerticalAlignment="Center" IsVisible="{Binding IsHeard}"
+                          ToolTip.Tip="In the player" />
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource ChangedBrush}" VerticalAlignment="Center" IsVisible="{Binding IsChanged}"
+                             ToolTip.Tip="Changed, not saved yet" />
+                  </StackPanel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
@@ -434,7 +445,7 @@
             <look:SongColumn Header="♪" Binding="{Binding Mark}" SortMemberPath="InLibrary" Width="28" IsVisible="False" />
             <look:SongColumn Header="♥" Binding="{Binding Heart}" Width="30" />
             <look:SongColumn Header="#" Field="{x:Static lib:SongFields.Track}" IsQuiet="True" IsFigures="True" Binding="{Binding TrackNumber}" SortMemberPath="TrackSort" Width="40" />
-            <look:SongColumn Header="Title" Field="{x:Static lib:SongFields.Title}" Binding="{Binding Title}" Width="172" />
+            <look:SongColumn Header="Title" MarksHeard="True" Field="{x:Static lib:SongFields.Title}" Binding="{Binding Title}" Width="172" />
             <look:SongColumn Header="Artist" Field="{x:Static lib:SongFields.Artist}" IsQuiet="True" Binding="{Binding Artist}" Width="116" />
             <look:SongColumn Header="Album" Field="{x:Static lib:SongFields.Album}" IsQuiet="True" Binding="{Binding Album}" Width="126" />
             <look:SongColumn Header="Year" Field="{x:Static lib:SongFields.Year}" IsQuiet="True" IsFigures="True" Binding="{Binding Year}" SortMemberPath="YearSort" Width="52" />
@@ -449,6 +460,46 @@
         </DataGrid>
         </Panel>
         </DockPanel>
+        </Border>
+
+        <!-- ───────────── The player (#593): hear a song, decide, hear the next ───────────── -->
+        <Border x:Name="ListenPane" Grid.Row="1" Grid.ColumnSpan="5" Classes="panel" Background="{DynamicResource BarBrush}" Margin="0,8,0,0" Padding="10,8">
+          <!-- Two rows; in a low window one, with the keys at its end (LayOutListening) -->
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="7">
+              <Button x:Name="PreviousSongKey" AutomationProperties.Name="The song before" ToolTip.Tip="To the song's start, or the one before it (Shift+N)">
+                <Path Data="M2 0V10 M12 0L4.5 5L12 10Z" Width="13" Height="10" Fill="{DynamicResource IconBrush}" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.6" StrokeJoin="Round" />
+              </Button>
+              <ToggleButton x:Name="PlayKey" Grid.Column="1" Classes="run" MinWidth="88" AutomationProperties.Name="Play or pause"
+                            ToolTip.Tip="Play or pause (Space). Enter or a double-click plays the song selected. ← and → go 10 seconds back or on">
+                <StackPanel><Border Classes="led" /><TextBlock x:Name="PlayKeyText" Text="PLAY" /></StackPanel>
+              </ToggleButton>
+              <Button x:Name="NextSongKey" Grid.Column="2" AutomationProperties.Name="The next song" ToolTip.Tip="Hear the next song in the list (N)">
+                <Path Data="M11 0V10 M1 0L8.5 5L1 10Z" Width="13" Height="10" Fill="{DynamicResource IconBrush}" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.6" StrokeJoin="Round" />
+              </Button>
+              <c:SeekBar x:Name="ListenSeek" Grid.Column="3" Height="42" Fill="#8FB2DC" CornerRadius="4" AutomationProperties.Name="Where in the song" />
+              <TextBlock x:Name="ListenTime" Grid.Column="4" Classes="figures" MinWidth="96" TextAlignment="Right" VerticalAlignment="Center" />
+              <StackPanel x:Name="ListenKeys" Orientation="Horizontal" Spacing="7">
+                <ToggleButton x:Name="PlayOnKey" AutomationProperties.Name="Play on to the next song" ToolTip.Tip="When a song ends, the next one in the list starts">
+                  <StackPanel><Border Classes="led" /><TextBlock Text="PLAY ON" /></StackPanel>
+                </ToggleButton>
+                <Grid Classes="pair" ColumnDefinitions="Auto,Auto">
+                  <ToggleButton x:Name="SpeakersKey" Classes="first" AutomationProperties.Name="Speakers"
+                                ToolTip.Tip="Out loud: through the main output chosen in GZJam, or this computer's own if that isn't plugged in. Only while GZJam is closed.">
+                    <StackPanel><Border Classes="led" /><TextBlock Text="SPEAKERS" /></StackPanel>
+                  </ToggleButton>
+                  <ToggleButton x:Name="PhonesKey" Grid.Column="1" Classes="last" AutomationProperties.Name="Phones"
+                                ToolTip.Tip="In the headphones chosen in GZJam">
+                    <StackPanel><Border Classes="led" /><TextBlock Text="PHONES" /></StackPanel>
+                  </ToggleButton>
+                </Grid>
+                <TextBlock x:Name="VolumeLabel" Classes="muted" Text="Volume" VerticalAlignment="Center" Margin="7,0,0,0" />
+                <Slider x:Name="ListenVolume" Margin="0,-10" Maximum="100" SmallChange="5" LargeChange="10" VerticalAlignment="Center" AutomationProperties.Name="Volume" />
+              </StackPanel>
+              <DockPanel x:Name="ListenWords" VerticalAlignment="Center">
+                <TextBlock x:Name="ListenTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock x:Name="ListenArtist" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </DockPanel>
+            </Grid>
         </Border>
       </Grid>
     </Panel>
