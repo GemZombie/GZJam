@@ -8,16 +8,16 @@ using GZJam.Library;
 namespace GZCrate.App;
 
 /// <summary>
-/// Trims a song the DJ already has (#526): its start and end dragged in the picture, and fades, as
-/// for a recording's songs (<see cref="RecordView"/>). It opens with the start and end the DJ set in
-/// GZJam, if any. Closes with the copy to save, or null for Cancel. It makes no sound and saves
-/// nothing while GZJam is open: the room's sound is GZJam's.
+/// Trims a song the DJ already has (#526): START and END dragged in the picture, or placed exactly
+/// close up (#589), and fades. It opens with the silence at its ends left out, or the start and end
+/// the DJ set in GZJam. <i>Crop</i> closes it with what to save, over an MP3 itself (#590) or as a copy;
+/// Cancel with null. It makes no sound and saves nothing while GZJam is open: the room's sound is GZJam's.
 /// </summary>
 public partial class TrimWindow : Window
 {
     private const int Second = RecordedSound.FramesPerSecond;
 
-    /// <summary>What the closer look shows, in frames.</summary>
+    /// <summary>What's seen close up, in frames.</summary>
     private const double CloseUp = 20 * Second;
 
     /// <summary>How much of the start or end is played to check it, past its fade.</summary>
@@ -29,6 +29,9 @@ public partial class TrimWindow : Window
     private static readonly int[] FadeTimes = [0, 1, 2, 3, 5, 10];
     private static readonly SongEdge Start = new(0, IsEnd: false), End = new(0, IsEnd: true);
 
+    /// <summary>Kept while GZCrate is open: an MP3 is cropped itself, or a copy is saved.</summary>
+    private static bool s_over = true;
+
     private readonly SongRow? _row;
     private readonly IReadOnlyList<SongCue> _cues = [];
     private readonly ManualTrim _set;
@@ -39,16 +42,23 @@ public partial class TrimWindow : Window
     private SoundPicture? _picture;
     private SongSplits? _splits;
     private double _playedFrom;   // where in the song what's loaded in the player starts, in frames
-    private bool _showing, _dragging;
+    private bool _showing, _dragging, _over;
+    private readonly bool _hasMarks;
+    private readonly Func<string?>? _whyNotOver;
 
     public TrimWindow() => InitializeComponent();
 
     /// <param name="cues">The song's cues in GZJam, to show where they are.</param>
     /// <param name="set">Where the DJ set it to start and end in GZJam.</param>
     /// <param name="marks">The song's heart, energy and labels, to offer to move to the copy.</param>
-    internal TrimWindow(SongRow song, IReadOnlyList<SongCue> cues, ManualTrim set, SongMarks marks, IComparePlayer player, Func<bool> isGZJamOpen) : this()
+    /// <param name="whyNotOver">Why an MP3 can't be cropped itself, read off the window's thread; null from it: it can.</param>
+    internal TrimWindow(SongRow song, IReadOnlyList<SongCue> cues, ManualTrim set, SongMarks marks, IComparePlayer player, Func<bool> isGZJamOpen,
+        Func<string?>? whyNotOver = null) : this()
     {
-        MoveCheck.IsVisible = !marks.IsEmpty;
+        _hasMarks = !marks.IsEmpty;
+        bool isMp3 = song.Path.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase);
+        _whyNotOver = isMp3 ? whyNotOver : null;
+        ShowSaves();
         MoveCheck.Content = $"Move its {DescribeMarks(marks)} to the copy, off this song";
         (_row, _cues, _set, _player, _isGZJamOpen) = (song, cues, set, player, isGZJamOpen);
         NameText.Text = string.Join(" · ", new[] { song.Title ?? song.FileName, song.Artist }.Where(t => !string.IsNullOrEmpty(t)));
@@ -64,21 +74,24 @@ public partial class TrimWindow : Window
                     Fade(ReferenceEquals(box, FadeOutBox) ? End : Start, FadeTimes[box.SelectedIndex] * Second);
             };
         }
-        foreach (var wave in (SplitWave[])[Whole, Closer])
+        Wave.EdgeChosen += edge =>
         {
-            wave.EdgeChosen += edge =>
-            {
-                _dragging = true;
-                ChooseEdge(edge, look: ReferenceEquals(wave, Whole));
-            };
-            wave.EdgeMoved += (edge, to) => MoveEdge(edge, to, look: ReferenceEquals(wave, Whole));
-            wave.PlaceChosen += at => ChoosePlace(at, look: ReferenceEquals(wave, Whole));
-            wave.Dropped += () => _dragging = false;
-        }
+            _dragging = true;
+            ChooseEdge(edge);
+        };
+        Wave.EdgeMoved += (edge, to) => MoveEdge(edge, to);
+        Wave.PlaceChosen += ChoosePlace;
+        Wave.Dropped += () => _dragging = false;
+        WholeKey.Click += (_, _) => LookAt(null);
+        StartKey.Click += (_, _) => LookAt(Start);
+        EndKey.Click += (_, _) => LookAt(End);
+        foreach (var (key, edge, by) in ((RepeatButton, SongEdge, int)[])[(StartEarlier, Start, -1), (StartLater, Start, 1), (EndEarlier, End, -1), (EndLater, End, 1)])
+            key.Click += (_, _) => Nudge(edge, by * Second / 10.0);
+        OverKey.Click += (_, _) => SaveOver(true);
+        CopyKey.Click += (_, _) => SaveOver(false);
         PlayButton.Click += (_, _) => PlayOrStop();
         StartButton.Click += (_, _) => PlayEdge(Start);
         EndButton.Click += (_, _) => PlayEdge(End);
-        SilenceCheck.IsCheckedChanged += (_, _) => LeaveOutSilence();
         ResetButton.Click += (_, _) => Reset();
         CancelButton.Click += (_, _) => Close(null);
         SaveButton.Click += (_, _) => Save();
@@ -109,12 +122,14 @@ public partial class TrimWindow : Window
     private async Task OpenAsync(string path)
     {
         var stop = _stop.Token;
+        string? whyNotOver = null;
         try
         {
             (_song, _picture, _splits) = await Task.Run(() =>
             {
                 var song = SongReader.Read(path, stop, SongTrim.Longest);
                 var picture = SoundPicture.Of(song, stop);
+                whyNotOver = _whyNotOver?.Invoke();
                 return (song, picture, SongSplits.One(picture.Levels(), trims: true));
             }, stop);
         }
@@ -137,15 +152,43 @@ public partial class TrimWindow : Window
             _splits.MoveEdge(Start, FrameAt(start));
         if (_set is { End: not null, FadeOut: true })
             _splits.Fade(End, UsualFade * Second);
-        foreach (var wave in (SplitWave[])[Whole, Closer])
+        (Wave.Sound, Wave.Splits) = (_picture, _splits);
+        Wave.Cues = _cues.Select(q => (q.At.TotalSeconds * Second, q.Number)).ToList();
+        Tools.IsEnabled = LookKeys.IsEnabled = true;
+        if (_whyNotOver is not null)
         {
-            (wave.Sound, wave.Splits) = (_picture, _splits);
-            wave.Cues = _cues.Select(q => (q.At.TotalSeconds * Second, q.Number)).ToList();
+            OverPart.IsVisible = true;
+            OverKey.IsEnabled = whyNotOver is null;
+            _whyCopy = whyNotOver;
+            _over = s_over && whyNotOver is null;
+            ShowSaves();
         }
-        Whole.View = (0, _picture.Frames);
-        Tools.IsEnabled = true;
-        ChooseEdge(Start, look: true);
+        LookAt(null);
+        ChooseEdge(Start);
         Show(changed: true);
+    }
+
+    private string? _whyCopy;
+
+    // ───────────── Over the MP3, or a copy ─────────────
+
+    /// <summary>An MP3 is cropped itself, or a FLAC copy is saved.</summary>
+    internal void SaveOver(bool over)
+    {
+        s_over = over;
+        _over = over && OverKey.IsEnabled;
+        ShowSaves();
+        Show(changed: true);
+    }
+
+    /// <summary>What Crop will do with the DJ's file, said before it's pressed.</summary>
+    private void ShowSaves()
+    {
+        OverKey.IsChecked = _over;
+        CopyKey.IsChecked = !_over;
+        MoveCheck.IsVisible = _hasMarks && !_over;
+        SavesText.Text = _over ? $"Saved over the MP3, with no loss of quality. The MP3 as it was goes to the {RecycleBin.Name}, and Undo brings it back."
+            : (_whyCopy is { } why ? why + ". " : "") + "Saved as a new FLAC beside the song. Your own file never changes.";
     }
 
     private static int FrameAt(TimeSpan at) => (int)Math.Round(at.TotalSeconds * Second);
@@ -153,28 +196,35 @@ public partial class TrimWindow : Window
     // ───────────── Its start, end and fades ─────────────
 
     /// <summary>Goes to the song's start or end, and takes hold of it for the arrow keys.</summary>
-    internal void ChooseEdge(SongEdge edge, bool look = true)
+    internal void ChooseEdge(SongEdge edge)
     {
         if (_splits is not { } splits)
             return;
         _player!.Stop();
-        Whole.ChosenEdge = Closer.ChosenEdge = edge;
-        GoTo(splits.PlaceOf(edge));
-        if (look)
-            LookAt(edge);
+        Wave.ChosenEdge = edge;
+        Wave.At = splits.PlaceOf(edge);
+        InSight(Wave.At);
         Show();
     }
 
-    internal void MoveEdge(SongEdge edge, int to, bool look = false)
+    internal void MoveEdge(SongEdge edge, int to)
     {
         if (_splits is not { } splits)
             return;
         _player!.Stop();
         splits.MoveEdge(edge, to);
-        GoTo(splits.PlaceOf(edge));
-        if (look)
-            LookAt(edge);
+        Wave.At = splits.PlaceOf(edge);
+        InSight(Wave.At);
         Show(changed: true);
+    }
+
+    /// <summary>A little earlier or later.</summary>
+    private void Nudge(SongEdge edge, double by)
+    {
+        if (_splits is not { } splits)
+            return;
+        Wave.ChosenEdge = edge;
+        MoveEdge(edge, splits.PlaceOf(edge) + (int)Math.Round(by, MidpointRounding.AwayFromZero));
     }
 
     internal void Fade(SongEdge edge, int frames)
@@ -184,35 +234,53 @@ public partial class TrimWindow : Window
         Show(changed: true);
     }
 
-    private void LeaveOutSilence()
-    {
-        if (_splits is not { } splits)
-            return;
-        splits.Trims = SilenceCheck.IsChecked == true;
-        ChooseEdge(Closer.ChosenEdge ?? Start);
-        Show(changed: true);
-    }
-
     internal void Reset()
     {
         _splits?.Uncrop(0);
-        ChooseEdge(Closer.ChosenEdge ?? Start);
+        ChooseEdge(Wave.ChosenEdge ?? Start);
         Show(changed: true);
+    }
+
+    // ───────────── The picture ─────────────
+
+    private bool SeesWhole => WholeKey.IsChecked == true;
+
+    /// <summary>All of the song (null), or the seconds around its start or end.</summary>
+    internal void LookAt(SongEdge? edge)
+    {
+        (WholeKey.IsChecked, StartKey.IsChecked, EndKey.IsChecked) = (edge is null, edge == Start, edge == End);
+        if (_picture is null)
+            return;
+        if (edge is not { } close)
+        {
+            Wave.View = (0, _picture.Frames);
+            Show();
+            return;
+        }
+        double at = _splits!.PlaceOf(close);
+        Wave.View = (at - CloseUp / 2, at + CloseUp / 2);
+        ChooseEdge(close);
+    }
+
+    /// <summary>Close up, a place out of the picture is brought into it; not under a finger that's dragging.</summary>
+    private void InSight(double at)
+    {
+        if (!SeesWhole && !_dragging && (at < Wave.View.From || at > Wave.View.To))
+            Wave.View = (at - CloseUp / 2, at + CloseUp / 2);
     }
 
     // ───────────── Listening ─────────────
 
     /// <summary>Somewhere in the song: it's played from there, at once if it's playing.</summary>
-    internal void ChoosePlace(int at, bool look = true)
+    internal void ChoosePlace(int at)
     {
         if (_picture is null)
             return;
         bool playing = _player!.Playing;
         _player.Stop();
-        Whole.ChosenEdge = Closer.ChosenEdge = null;
-        GoTo(at);
-        if (look)
-            Closer.View = (at - CloseUp / 2, at + CloseUp / 2);
+        Wave.ChosenEdge = null;
+        Wave.At = at;
+        InSight(at);
         if (playing)
             PlayOrStop();
         Show();
@@ -224,16 +292,16 @@ public partial class TrimWindow : Window
             return;
         if (player.Playing)
             player.Stop();
-        else if (Closer.ChosenEdge == End)
+        else if (Wave.ChosenEdge == End)
         {
             PlayEdge(End);   // from there on is what isn't saved
             return;
         }
         else
         {
-            if (Whole.At >= _picture!.Frames - Second / 2)
-                GoTo(0);
-            Play(song, 0, Whole.At);
+            if (Wave.At >= _picture!.Frames - Second / 2)
+                Wave.At = 0;
+            Play(song, 0, Wave.At);
         }
         Show();
     }
@@ -280,23 +348,14 @@ public partial class TrimWindow : Window
         if (_player!.Playing)
         {
             double at = _playedFrom + _player.Position.TotalSeconds * Second;
-            GoTo(at);
-            if (!_dragging && (at < Closer.View.From || at > Closer.View.To - Second))
-                Closer.View = (at - 2 * Second, at - 2 * Second + CloseUp);   // on to the next page
+            Wave.At = at;
+            if (!SeesWhole && !_dragging && (at < Wave.View.From || at > Wave.View.To - Second))
+                Wave.View = (at - 2 * Second, at - 2 * Second + CloseUp);   // on to the next page
         }
         Show();
     }
 
     // ───────────── What's shown ─────────────
-
-    private void GoTo(double at) => Whole.At = Closer.At = at;
-
-    /// <summary>The closer look at the start or end: more of the song than of what's cut off.</summary>
-    private void LookAt(SongEdge edge)
-    {
-        double from = _splits!.PlaceOf(edge) - CloseUp * (edge.IsEnd ? 0.8 : 0.2);
-        Closer.View = (from, from + CloseUp);
-    }
 
     /// <param name="changed">What's kept changed, not only where it's playing.</param>
     private void Show(bool changed = false)
@@ -304,10 +363,9 @@ public partial class TrimWindow : Window
         SaveButton.IsEnabled = Trim is { IsWhole: false } && !_isGZJamOpen();
         if (_splits is not { } splits || Trim is not { } trim)
             return;
-        Whole.InvalidateVisual();
-        Closer.InvalidateVisual();
+        Wave.InvalidateVisual();
         PlayButton.Content = _player!.Playing ? "Stop" : "Play";
-        PlaceText.Text = $"{Time(Whole.At)} / {Time(trim.Frames)}";
+        PlaceText.Text = $"{Time(Wave.At)} / {Time(trim.Frames)}";
         if (!changed)
             return;
         _showing = true;
@@ -315,8 +373,9 @@ public partial class TrimWindow : Window
         FadeOutBox.SelectedIndex = Array.IndexOf(FadeTimes, splits.FadeOf(End) / Second);
         _showing = false;
         ResetButton.IsEnabled = splits.IsCropped(0);
+        (StartText.Text, EndText.Text) = (Time(trim.Start), Time(trim.End));
         SummaryText.Text = Describe(trim);
-        CuesText.Text = DescribeCues(trim, _cues);
+        CuesText.Text = DescribeCues(trim, _cues, _over);
         CuesText.IsVisible = CuesText.Text.Length > 0;
     }
 
@@ -324,27 +383,30 @@ public partial class TrimWindow : Window
     internal static string Describe(SongTrim trim)
     {
         if (trim.IsWhole)
-            return "Nothing is cut yet: drag the song's start or end.";
+            return "Nothing is cut yet: drag START or END.";
         var cuts = new List<string>();
         if (trim.Start > 0)
             cuts.Add($"{Time(trim.Start)} off the start");
         if (trim.End < trim.Frames)
             cuts.Add($"{Time(trim.Frames - trim.End)} off the end");
-        return cuts.Count == 0 ? $"Nothing is cut, only faded: {Time(trim.Frames)}." : $"Cuts {string.Join(" and ", cuts)}. The copy is {Time(trim.End - trim.Start)}.";
+        return cuts.Count == 0 ? $"Nothing is cut, only faded: {Time(trim.Frames)}." : $"Cuts {string.Join(" and ", cuts)}. The song will be {Time(trim.End - trim.Start)}.";
     }
 
-    /// <summary>What becomes of the song's cues on the copy; empty if it has none.</summary>
-    internal static string DescribeCues(SongTrim trim, IReadOnlyList<SongCue> cues)
+    /// <summary>What becomes of the song's cues; empty if it has none.</summary>
+    /// <param name="over">The song itself is cropped, rather than a copy.</param>
+    internal static string DescribeCues(SongTrim trim, IReadOnlyList<SongCue> cues, bool over = false)
     {
         TimeSpan cut = TimeSpan.FromSeconds((double)trim.Start / Second), length = TimeSpan.FromSeconds((double)(trim.End - trim.Start) / Second);
         var gone = cues.Where(q => LibraryDatabase.InTrimmed(q.At, cut, length) is not { } at || at >= length).Select(q => q.Number).Order().ToList();
         if (cues.Count == 0)
             return "";
+        if (gone.Count == 0 && over)
+            return cues.Count == 1 ? "Its cue stays at the same place in the music." : "Its cues stay at the same places in the music.";
         if (gone.Count == 0)
             return cues.Count == 1 ? "Its cue goes along, at the same place in the music." : "Its cues go along, at the same places in the music.";
         string which = gone.Count == 1 ? $"Cue {gone[0]} is" : $"Cues {string.Join(", ", gone.SkipLast(1))} and {gone[^1]} are";
-        return $"{which} in a part that's cut off, so the copy won't have {(gone.Count == 1 ? "it" : "them")}."
-            + (gone.Count < cues.Count ? " The others go along, at the same places in the music." : "");
+        return $"{which} in a part that's cut off, {(over ? $"and {(gone.Count == 1 ? "goes" : "go")} with it" : $"so the copy won't have {(gone.Count == 1 ? "it" : "them")}")}."
+            + (gone.Count == cues.Count ? "" : over ? " The others stay at the same places in the music." : " The others go along, at the same places in the music.");
     }
 
     /// <summary>What the song is marked with: "heart, energy and labels".</summary>
@@ -360,9 +422,11 @@ public partial class TrimWindow : Window
         return has.Count < 2 ? string.Concat(has) : $"{string.Join(", ", has.SkipLast(1))} and {has[^1]}";
     }
 
-    private static string Time(double frames)
+    private static string Time(double frames) => Time(TimeSpan.FromSeconds(frames / Second));
+
+    /// <summary>"3:09.8".</summary>
+    internal static string Time(TimeSpan at)
     {
-        var at = TimeSpan.FromSeconds(frames / Second);
         return string.Create(CultureInfo.CurrentCulture, $"{(int)at.TotalMinutes}:{at.Seconds:00}{CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator}{at.Milliseconds / 100}");
     }
 
@@ -370,23 +434,23 @@ public partial class TrimWindow : Window
     {
         if (_row is null || Trim is not { IsWhole: false } trim || _isGZJamOpen())
             return;
-        Result = new TrimOrder(_row.Path, trim, MoveCheck is { IsVisible: true, IsChecked: true });
+        Result = new TrimOrder(_row.Path, trim, MoveCheck is { IsVisible: true, IsChecked: true }, _over);
         Close(Result);
     }
 
     private void OnKey(object? sender, KeyEventArgs e)
     {
-        if (_splits is not { } splits || e.Source is ComboBox or ComboBoxItem || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
+        if (_splits is null || e.Source is ComboBox or ComboBoxItem || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
             return;
         if (e.Key == Key.Space && e.KeyModifiers == KeyModifiers.None && e.Source is not CheckBox)
             PlayOrStop();
         else if (e.Key is Key.Left or Key.Right && e.Source is SplitWave)
         {
-            int step = (e.KeyModifiers == KeyModifiers.Shift ? Second : Second / 10) * (e.Key == Key.Left ? -1 : 1);
-            if (Closer.ChosenEdge is { } edge)
-                MoveEdge(edge, splits.PlaceOf(edge) + step, look: splits.PlaceOf(edge) + step < Closer.View.From || splits.PlaceOf(edge) + step > Closer.View.To);
+            double step = (e.KeyModifiers == KeyModifiers.Shift ? Second : Second / 10.0) * (e.Key == Key.Left ? -1 : 1);
+            if (Wave.ChosenEdge is { } edge)
+                Nudge(edge, step);
             else
-                ChoosePlace(Math.Clamp((int)Whole.At + step, 0, _picture!.Frames), look: false);
+                ChoosePlace(Math.Clamp((int)(Wave.At + step), 0, _picture!.Frames));
         }
         else
             return;

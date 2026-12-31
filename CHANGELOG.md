@@ -67,6 +67,12 @@ GZCrate (#76):
   folder…* (Ctrl+O).
 - **One *Track numbers…* window** (#588) in place of three menu items and *Number tracks*: number songs as they're listed, from their
   file names, or with two digits, and see every change first.
+- **Trim a song in one picture** (#589): drag *START* and *END*, look closer at either one, move them by a tenth of a second with
+  the arrows, and press *Crop*. Before, there were two pictures of the same song with small grips under them.
+- **Crop an MP3 over itself, with no loss of quality** (#590): the MP3 gets shorter and nothing in it is encoded again, so it
+  sounds just as it did, fades too if you want them. Its tags, cover, heart and playlists stay, its cues move along, and the MP3 as
+  it was goes to the Recycle Bin (the Trash on a Mac and Linux), where Undo gets it back. You can still save a new FLAC beside it
+  instead, as for every other kind of file.
 - Fixed: years and track numbers sort as numbers, 2 before 10.
 - Fixed: a new cover shows after *Save*, and the old one after Undo (#580). Before, GZCrate showed the cover it had first
   found until you opened it again.

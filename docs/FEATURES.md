@@ -3095,12 +3095,23 @@ is what's playing and what's next.
 
 ### Status: GZCrate trims songs you already have (#526, 2.0)
 
-- **The same picture and grips as a recording's songs** (`TrimWindow`, `SplitWave`), for one song at a time:
-  each has its own start and end, so nothing is gained by doing many at once. Both pictures have grips.
+- **One picture with a START and an END to drag** (#589, `TrimWindow`, `SplitWave.HasHandles`), for one song at a time:
+  each has its own start and end, so nothing is gained by doing many at once. It first had a recording's two pictures
+  with grips under them, and it wasn't plain which to use. *Look at* brings one end closer in the same picture.
 - **It opens with a suggestion:** the start and end the DJ set in GZJam (and a 5-second fade, if the end fades
-  there), or else without the silence at the ends, found as for a recording. *Save copy* works once
+  there), or else without the silence at the ends, found as for a recording. *Crop* works once
   something is cut or faded.
-- **A copy, never the file,** saved as a cleaned one is (`CopyJob`, shared by the two): 16-bit FLAC at the
+- **An MP3 can be cropped itself** (#590, `Mp3Cut`, `CropJob`), and is unless the DJ picks the copy (remembered while GZCrate is
+  open). Its frames are kept byte for byte and never encoded again. A silent frame in front holds what the first ones borrow from
+  those before them (the bit reservoir), and the LAME header says how much to skip, so it starts and ends at the exact sample. A
+  fade lowers each frame's own volume (`global_gain`, in steps of 1.5 dB), as does the 1/40 second at an end that's cut.
+  - **Checked before it's used:** the new MP3 is decoded and compared with the song, sample by sample. If they differ, as with
+    damaged frames, the song isn't touched and the window says why. Tried on 118 real MP3s and 13 kinds made by ffmpeg.
+  - **The MP3 as it was goes to the bin,** so there's a way back; where there's no bin, only the copy is offered. Undo puts it back
+    with its cues, jumps, start and end, unless the file changed since.
+  - **Tags stay as they are,** but for the few that give the old length or places in the file (TLEN, MLLT, iTunSMPB).
+  - A song with tags not saved yet has to be saved first, as its file is read again.
+- **Otherwise a copy, never the file,** saved as a cleaned one is (`CopyJob`, shared by the two): 16-bit FLAC at the
   song's own rate. Sound that was 16-bit and isn't faded comes out bit for bit. An end that's cut fades for
   1/75 second, so it doesn't click; one that isn't cut is left alone.
 - **Cues move with the music** (`CopyToTrimmed`): each cue and jump by as much as was cut from the start. One

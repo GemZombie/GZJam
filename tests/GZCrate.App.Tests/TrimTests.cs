@@ -267,7 +267,8 @@ public sealed class TrimTests : IDisposable
         Assert.InRange(window.Trim!.Start, 2.6 * Second, 3 * Second);
         Assert.InRange(window.Trim.End, 23 * Second, 24 * Second);
         Assert.Equal("Its cues go along, at the same places in the music.", window.CuesText.Text);
-        window.SilenceCheck.IsChecked = false;
+        window.MoveEdge(new SongEdge(0, IsEnd: false), 0);
+        window.MoveEdge(new SongEdge(0, IsEnd: true), 28 * Second);
         Assert.True(window.Trim.IsWhole);
         Assert.False(window.SaveButton.IsEnabled);
         Assert.StartsWith("Nothing is cut yet", window.SummaryText.Text);
@@ -275,22 +276,32 @@ public sealed class TrimTests : IDisposable
         // The end by the mouse, in the picture of all of it.
         window.UpdateLayout();
         var end = new SongEdge(0, IsEnd: true);
-        var grip = window.Whole.GripOf(end).Center;
-        Avalonia.Point At(Avalonia.Point p) => Avalonia.VisualExtensions.TranslatePoint(window.Whole, p, window)!.Value;
+        var grip = window.Wave.HandleOf(isEnd: true).Center;
+        Avalonia.Point At(Avalonia.Point p) => Avalonia.VisualExtensions.TranslatePoint(window.Wave, p, window)!.Value;
         window.MouseDown(At(grip), MouseButton.Left);
-        window.MouseMove(At(new(window.Whole.XOf(20 * Second) + grip.X - window.Whole.XOf(28 * Second), grip.Y)));
-        window.MouseUp(At(new(window.Whole.XOf(20 * Second) + grip.X - window.Whole.XOf(28 * Second), grip.Y)), MouseButton.Left);
+        var to = new Avalonia.Point(window.Wave.XOf(20 * Second) + grip.X - window.Wave.XOf(28 * Second), grip.Y);
+        window.MouseMove(At(to));
+        window.MouseUp(At(to), MouseButton.Left);
         Assert.InRange(window.Trim.End, 19.9 * Second, 20.1 * Second);
         Assert.Equal("Cue 2 is in a part that's cut off, so the copy won't have it. The others go along, at the same places in the music.", window.CuesText.Text);
 
-        // And by the arrow keys, to where it's wanted.
+        // Close up, where a tenth of a second is seen; by its key, and by the arrow keys.
+        window.LookAt(end);
+        Assert.Equal(20 * Second, window.Wave.View.To - window.Wave.View.From, 1.0);
+        Assert.InRange(window.Trim.End, window.Wave.View.From, window.Wave.View.To);
+        int was = window.Trim.End;
+        window.EndEarlier.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Assert.InRange(was - window.Trim.End, 7, 8);
+        window.LookAt(null);
+        Assert.Equal((0, 28 * Second), window.Wave.View);
+        window.Wave.Focus();
         window.MoveEdge(end, 20 * Second);
         window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.Shift);
         Assert.Equal(19 * Second, window.Trim.End);
         window.MoveEdge(new SongEdge(0, IsEnd: false), 4 * Second);
         window.FadeOutBox.SelectedIndex = 2;
         Assert.Equal((0, 2 * Second), (window.Trim.FadeIn, window.Trim.FadeOut));
-        Assert.Equal("Cuts 0:04.0 off the start and 0:09.0 off the end. The copy is 0:15.0.", window.SummaryText.Text);
+        Assert.Equal("Cuts 0:04.0 off the start and 0:09.0 off the end. The song will be 0:15.0.", window.SummaryText.Text);
 
         // Its end is heard as it's saved, and the line follows.
         window.PlayEdge(end);
@@ -298,7 +309,7 @@ public sealed class TrimTests : IDisposable
         Assert.Equal(7, player.Sound!.Length.TotalSeconds, 2);
         player.Position = S(3);
         window.Tick();
-        Assert.Equal(15 * Second, window.Whole.At, 1.0);
+        Assert.Equal(15 * Second, window.Wave.At, 1.0);
         window.ChoosePlace(6 * Second);
         Assert.Equal((28, 6), ((int)player.Sound.Length.TotalSeconds, (int)player.Position.TotalSeconds));   // the song itself, from there
 

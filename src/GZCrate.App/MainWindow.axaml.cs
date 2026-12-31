@@ -1271,9 +1271,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// A shorter copy of the song selected (#526), without the applause or silence at its ends:
-    /// shown in a window first, then saved beside it, with its cues moved to match. The song itself
-    /// never changes.
+    /// The song selected without the applause or silence at its ends: shown in a window first, then
+    /// saved as a copy beside it (#526), or, for an MP3, over the song itself with nothing encoded again
+    /// (#590). Its cues move to match.
     /// </summary>
     internal Task TrimAsync()
     {
@@ -1293,13 +1293,42 @@ public partial class MainWindow : Window
         return Working = Run(async () =>
         {
             var (cues, set, marks) = await Task.Run(() => (store.Library.GetCues(song.Path), store.Library.GetTrim(song.Path), store.Library.GetSongMarks(song.Path)));
-            if (await ShowTrim(new TrimWindow(song, cues, set, marks, NewPlayer(), _isGZJamOpen)) is not { } order)
+            string? WhyNotOver() => song.IsChanged ? "Save or revert this song's changes to crop the MP3 itself" : CropJob.WhyNot(song.Path, Bin);
+            if (await ShowTrim(new TrimWindow(song, cues, set, marks, NewPlayer(), _isGZJamOpen, WhyNotOver)) is not { } order)
                 return;
+            if (order.OverSong)
+            {
+                await CropAsync(store, order);
+                return;
+            }
             var job = await SaveCopiesAsync("Trimming", store, [order]);
             StatusText.Text = (job.Made.Count == 0 ? "No copy was saved." : $"Saved “{Path.GetFileName(job.Made[0])}” beside the song."
                     + (!job.IsAdded && (cues.Count > 0 || !marks.IsEmpty) ? " GZJam opened first, so the song's cues and marks stayed with it." : ""))
                 + Failed(job.Failed) + StoppedText(job.Stopped);
         });
+    }
+
+    private async Task CropAsync(SongStore store, TrimOrder order)
+    {
+        CropJob job;
+        _cleaning = true;
+        try
+        {
+            job = await Writing("Cropping", 1, (_, stop) => InBackground(() => CropJob.Run(store, order, Bin, stop, () => !_isGZJamOpen())), noun: "song", always: true);
+        }
+        finally
+        {
+            _cleaning = false;
+        }
+        string name = Path.GetFileName(order.Path);
+        if (!job.Done)
+        {
+            StatusText.Text = $"“{name}” wasn't cropped, and is as it was: {job.Why}.";
+            return;
+        }
+        _last = job;
+        await ReloadAsync(new HashSet<string>(StringComparer.Ordinal) { order.Path });
+        StatusText.Text = $"Cropped “{name}”: it's {TrimWindow.Time(job.Length)} now. The MP3 as it was is in the {RecycleBin.Name}, and Undo brings it back.";
     }
 
     /// <summary>Saves cleaned or trimmed copies of songs, for Undo to take away.</summary>
@@ -1851,6 +1880,20 @@ public partial class MainWindow : Window
                     _last = null;
                     await ReloadAsync();
                     StatusText.Text = Said(cleaned.Made.Count - left.Count, "Took away", left, $"{cleaned.Kind} copy", $"{cleaned.Kind} copies");
+                    break;
+                }
+                case CropJob cropped:
+                {
+                    string? stays = await Writing("Putting back", 1, (_, _) => InBackground(cropped.Undo), canStop: false, noun: "song");
+                    string name = Path.GetFileName(cropped.Path);
+                    if (stays is not null)
+                    {
+                        StatusText.Text = $"“{name}” stayed as it is: {stays}.";
+                        break;
+                    }
+                    _last = null;
+                    await ReloadAsync(new HashSet<string>(StringComparer.Ordinal) { cropped.Path });
+                    StatusText.Text = $"Put back “{name}” as it was.";
                     break;
                 }
                 case DuplicateJob aside:

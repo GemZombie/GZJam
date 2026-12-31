@@ -11,15 +11,16 @@ namespace GZCrate.App;
 /// A recording drawn (#523), with a line for each mark: its start, each split, numbered with the
 /// song after it, and its end. All of it, or a few seconds of it to put a split just right, where
 /// each song's own start and end have a grip at the bottom too (#526). A mark or a grip is dragged
-/// by the mouse or a finger; anywhere else moves the place to play from. A song to trim is drawn
-/// the same way, with its cues in place of the marks.
+/// by the mouse or a finger; anywhere else moves the place to play from. A song to trim has only its
+/// START and END, as handles with their names on (#589), and its cues.
 /// </summary>
 internal sealed class SplitWave : Control
 {
     /// <summary>How near a mark is taken hold of, in pixels: a finger is wide.</summary>
     private const double Near = 12;
 
-    private const double Flag = 15;   // the strip above the wave, with the marks' numbers
+    /// <summary>The strip above the wave, with the marks' numbers, or a song's START and END, as tall as a finger needs.</summary>
+    private double Flag => HasHandles ? 26 : 15;
 
     private readonly Lazy<Cursor> _moves = new(() => new Cursor(StandardCursorType.SizeWestEast));
     /// <summary>The grips on a song's start and end: into the song, so those of two songs that touch are side by side.</summary>
@@ -61,6 +62,9 @@ internal sealed class SplitWave : Control
 
     /// <summary>Each song's start and end can be taken hold of: in the closer look.</summary>
     public bool HasEdges { get; set; }
+
+    /// <summary>It's one song to trim: its start and end are handles over the wave, START and END.</summary>
+    public bool HasHandles { get; set; }
 
     /// <summary>The song's start or end chosen; null for none.</summary>
     public SongEdge? ChosenEdge { get; set; }
@@ -138,8 +142,8 @@ internal sealed class SplitWave : Control
             var (first, last) = marks.Songs[0];
             var color = frame >= first && frame < last ? text : left;   // one cut off is drawn as what's around it
             double x = Math.Round(XOf(frame));
-            context.FillRectangle(color, new Rect(x, 0, 1, Bounds.Height));
-            DrawFlag(context, number.ToString(CultureInfo.CurrentCulture), x, color, toLeft: false);
+            context.FillRectangle(color, new Rect(x, HasHandles ? Flag : 0, 1, Bounds.Height));
+            DrawFlag(context, number.ToString(CultureInfo.CurrentCulture), x, color, toLeft: false, HasHandles ? Bounds.Height - 14 : 0);
         }
         for (int i = 0; HasMarks && i < marks.Marks.Count; i++)
         {
@@ -154,6 +158,20 @@ internal sealed class SplitWave : Control
             bool end = i == marks.Marks.Count - 1;
             string label = end ? "End" : (i + 1).ToString(CultureInfo.CurrentCulture);
             DrawFlag(context, label, x, line, toLeft: end);
+        }
+        if (HasHandles)
+        {
+            foreach (bool isEnd in (bool[])[false, true])
+            {
+                var handle = HandleOf(isEnd);
+                double x = Math.Round(XOf(marks.PlaceOf(new SongEdge(0, isEnd))));
+                x = Math.Clamp(x, x < -2 || x > Bounds.Width + 2 ? double.MinValue : 1, x < -2 || x > Bounds.Width + 2 ? double.MaxValue : Bounds.Width - 1);   // at the song's very end: seen as wide as elsewhere
+                context.FillRectangle(changed, new Rect(x - 1, 0, 2, Bounds.Height));
+                context.DrawRectangle(changed, null, new RoundedRect(handle, 3));
+                var name = HandleName(isEnd);
+                context.DrawText(name, new Point(handle.X + (handle.Width - name.Width) / 2, handle.Y + (handle.Height - name.Height) / 2));
+            }
+            return;
         }
         if (!HasEdges)
             return;
@@ -178,13 +196,24 @@ internal sealed class SplitWave : Control
     }
 
     /// <summary>A mark's number, in the strip above the wave.</summary>
-    private void DrawFlag(DrawingContext context, string label, double x, IBrush color, bool toLeft)
+    private void DrawFlag(DrawingContext context, string label, double x, IBrush color, bool toLeft, double y = 0)
     {
         var words = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, weight: FontWeight.SemiBold), 10.5, Brush("FieldBrush"));
         double wide = words.Width + 8;
-        var flag = new Rect(toLeft ? x - wide : x, 0, wide, Flag - 1);
+        var flag = new Rect(toLeft ? x - wide : x, y, wide, 14);
         context.FillRectangle(color, flag);
-        context.DrawText(words, new Point(flag.X + 4, (Flag - 1 - words.Height) / 2));
+        context.DrawText(words, new Point(flag.X + 4, y + (14 - words.Height) / 2));
+    }
+
+    private FormattedText HandleName(bool isEnd) => new(isEnd ? "END" : "START", CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+        new Typeface(FontFamily.Default, weight: FontWeight.Bold), 11, Brush("FieldBrush"));
+
+    /// <summary>The START or END handle: on the side that's cut, or on the other where that has no room for it.</summary>
+    internal Rect HandleOf(bool isEnd)
+    {
+        double x = XOf(Splits!.PlaceOf(new SongEdge(0, isEnd))), wide = HandleName(isEnd).Width + 18;
+        bool left = isEnd ? x + wide > Bounds.Width : x - wide >= 0;
+        return new Rect(left ? x - wide : x, 0, wide, Flag - 3);
     }
 
     /// <summary>Where a song's start or end is taken hold of.</summary>
@@ -200,6 +229,13 @@ internal sealed class SplitWave : Control
     /// </summary>
     internal SongEdge? EdgeAt(Point point)
     {
+        if (HasHandles && Splits is { } song)
+        {
+            // The handle itself, or its line anywhere down the wave; the nearer line where both are.
+            var near = ((bool[])[false, true]).Select(isEnd => (IsEnd: isEnd, On: HandleOf(isEnd).Contains(point), Away: Math.Abs(point.X - XOf(song.PlaceOf(new SongEdge(0, isEnd))))))
+                .Where(e => e.On || e.Away < Near).OrderByDescending(e => e.On).ThenBy(e => e.Away).ToList();
+            return near.Count > 0 ? new SongEdge(0, near[0].IsEnd) : null;
+        }
         if (!HasEdges || Splits is not { } splits || point.Y < Flag)
             return null;
         bool low = point.Y >= Bounds.Height - GripTall - 6;
