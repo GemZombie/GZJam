@@ -110,10 +110,15 @@ public partial class MainWindow
                 StatusText.Text = $"Couldn't take the picture: {why ?? "GZCrate can't read it"}.";
                 return;
             }
-            int given = await GiveCoverAsync(songs, cover);
-            Done(given == 0 ? $"{(songs.Count == 1 ? "The song has" : "The songs have")} this cover already."
-                : $"A new cover for {Count(given, "song")}. Not saved yet.");
+            await GiveAndSayAsync(songs, cover);
         });
+    }
+
+    private async Task GiveAndSayAsync(IReadOnlyList<SongRow> songs, NewCover cover)
+    {
+        int given = await GiveCoverAsync(songs, cover);
+        Done(given == 0 ? $"{(songs.Count == 1 ? "The song has" : "The songs have")} this cover already."
+            : $"A new cover for {Count(given, "song")}. Not saved yet.");
     }
 
     /// <summary>Gives the songs a new cover to save. How many: one that has it in its file already keeps it.</summary>
@@ -132,7 +137,8 @@ public partial class MainWindow
         CoverFullItem.IsVisible = cover?.Whole is not null;
         if (cover?.Whole is { } whole)
             CoverFullItem.Header = $"Keep it full size ({CoverImages.Describe(whole)})";
-        CoverBackItem.IsVisible = cover is not null;
+        ListCovers();
+        CoverBackItem.IsVisible = cover is not null && !HasCoverChoice;   // < keep > is that, in the list
     }
 
     /// <summary>The new cover as it came, for each song given it.</summary>
@@ -167,19 +173,30 @@ public partial class MainWindow
             _shownCover = cover;
         }
         NewCover.IsVisible = cover is not null;
-        CoverText.Text = cover is null ? songs.Count == 0 ? "" : "Drop a picture here, or press the cover to choose one."
-            : $"{cover.From}, {CoverImages.Describe(cover.Picture)}{(cover.Whole is { } whole && CoverImages.Size(whole) is var (w, h) ? $", made smaller from {w}×{h}" : "")}. "
-                + $"Save puts it into {Count(songs.Count(r => r.Cover == cover), "song")}.";
+        LookAtCovers(songs);
+        ShowCoverWords();
         AlbumArt.SetCache(Cover, _files && _selected.FirstOrDefault() is { InLibrary: false } ? OtherArt : _art);
         Cover.SongPath = _selected.FirstOrDefault()?.Path ?? _album?.FirstSong;
     }
 
-    private static Bitmap? Picture(byte[] picture)
+    /// <summary>What's said beside the cover, and the arrow on it when there are covers to choose from.</summary>
+    private void ShowCoverWords()
+    {
+        var songs = CoverSongs;
+        var cover = _shownCover ?? CoverForAll;
+        CoverArrow.IsVisible = HasCoverChoice;
+        CoverText.Text = cover is null
+            ? songs.Count == 0 ? "" : HasCoverChoice ? CoverChoiceWords() : "Drop a picture here, or press the cover to choose one."
+            : $"{cover.From}, {CoverImages.Describe(cover.Picture)}{(cover.Whole is { } whole && CoverImages.Size(whole) is var (w, h) ? $", made smaller from {w}×{h}" : "")}. "
+                + $"Save puts it into {Count(songs.Count(r => r.Cover == cover), "song")}.";
+    }
+
+    private static Bitmap? Picture(byte[] picture, int width = 320)
     {
         try
         {
             using var stream = new MemoryStream(picture);
-            return Bitmap.DecodeToWidth(stream, 320);
+            return Bitmap.DecodeToWidth(stream, width);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException or IOException)
         {
