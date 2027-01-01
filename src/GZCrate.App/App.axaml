@@ -39,6 +39,7 @@
           <SolidColorBrush x:Key="GoEdgeBrush" Color="#3A4352" />
           <SolidColorBrush x:Key="GoTextBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="LedOffBrush" Color="#A3A9B3" />
+          <SolidColorBrush x:Key="MarkOffBrush" Color="#B4BAC4" />
           <SolidColorBrush x:Key="LedOnBrush" Color="#2F78C4" />
           <SolidColorBrush x:Key="GoLedBrush" Color="#A9CBF2" />
           <SolidColorBrush x:Key="ThumbBrush" Color="#6D7685" />
@@ -129,6 +130,7 @@
           <SolidColorBrush x:Key="GoEdgeBrush" Color="#6F7A8E" />
           <SolidColorBrush x:Key="GoTextBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="LedOffBrush" Color="#15171B" />
+          <SolidColorBrush x:Key="MarkOffBrush" Color="#4A5263" />
           <SolidColorBrush x:Key="LedOnBrush" Color="#8FB2DC" />
           <SolidColorBrush x:Key="GoLedBrush" Color="#A9CBF2" />
           <SolidColorBrush x:Key="ThumbBrush" Color="#8C95A5" />

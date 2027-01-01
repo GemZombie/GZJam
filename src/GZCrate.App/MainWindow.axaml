@@ -24,7 +24,7 @@
         <MenuItem x:Name="ExitMenu" Header="E_xit" />
       </MenuItem>
       <MenuItem Header="_Edit">
-        <MenuItem x:Name="UndoMenu" Header="_Undo last save" InputGesture="Ctrl+Z" />
+        <MenuItem x:Name="UndoMenu" Header="_Undo" InputGesture="Ctrl+Z" />
         <Separator />
         <MenuItem x:Name="FindMenu" Header="_Find songs" InputGesture="Ctrl+F" />
         <MenuItem x:Name="SelectAllMenu" Header="Select _all songs" InputGesture="Ctrl+A" />
@@ -52,6 +52,13 @@
         <MenuItem x:Name="PauseMenu" Header="_Play or pause" InputGesture="Space" />
         <MenuItem x:Name="NextSongMenu" Header="Hear the _next one" InputGesture="N" />
         <MenuItem x:Name="PreviousSongMenu" Header="Hear the one _before" InputGesture="Shift+N" />
+        <MenuItem x:Name="PlayOnMenu" Header="Play on to the next _one" ToggleType="CheckBox" />
+        <Separator />
+        <!-- GZJam's own for the song (#594), filled as it opens -->
+        <MenuItem x:Name="RatingMenu" Header="R_ating" />
+        <MenuItem x:Name="EnergyMenu" Header="_Energy" />
+        <MenuItem x:Name="LabelsMenu" Header="La_bels" />
+        <MenuItem x:Name="PlaylistsMenu" Header="Pla_ylists" />
         <Separator />
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
         <MenuItem x:Name="MoveMenu" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
@@ -70,6 +77,8 @@
         <MenuItem x:Name="ReloadMenu" Header="_Read the library again" InputGesture="F5" />
       </MenuItem>
       <MenuItem Header="_View">
+        <MenuItem x:Name="ColumnsMenu" Header="_Columns" />
+        <Separator />
         <MenuItem x:Name="OnlyToFixMenu" Header="Only albums _to fix" ToggleType="CheckBox" />
         <MenuItem x:Name="AskMoveMenu" Header="_Ask before moving inside my music" ToggleType="CheckBox" />
       </MenuItem>
@@ -82,7 +91,7 @@
     <Border DockPanel.Dock="Top" Padding="10,4,10,8">
       <DockPanel x:Name="Toolbar">
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button x:Name="UndoButton" Content="Undo" ToolTip.Tip="Put everything back as it was before the last save or job (Ctrl+Z)" />
+          <Button x:Name="UndoButton" Content="Undo" ToolTip.Tip="Put back what the last save or job changed, or the last heart, label or playlist (Ctrl+Z)" />
           <Border Width="1" Margin="8,4" Background="{DynamicResource KeyEdgeBrush}" />
           <Button x:Name="LookupButton" Classes="tool" AutomationProperties.Name="Look up" ToolTip.Tip="Find the album on MusicBrainz, and take its names, year, track numbers and cover (Ctrl+L)">
             <StackPanel><Viewbox Classes="icon"><Path Data="M10.5 3.5A7 7 0 1 1 10.5 17.5A7 7 0 1 1 10.5 3.5Z M15.5 15.5L20.5 20.5" /></Viewbox><TextBlock Text="Look up" /></StackPanel>
@@ -418,6 +427,11 @@
             <ContextMenu x:Name="SongMenu">
               <MenuItem x:Name="SongsPlayItem" Header="L_isten to it" InputGesture="Enter" />
               <Separator />
+              <MenuItem x:Name="SongsRatingItem" Header="R_ating" />
+              <MenuItem x:Name="SongsEnergyItem" Header="_Energy" />
+              <MenuItem x:Name="SongsLabelsItem" Header="La_bels" />
+              <MenuItem x:Name="SongsPlaylistsItem" Header="_Playlists" />
+              <Separator />
               <MenuItem x:Name="SongsMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
               <MenuItem x:Name="SongsShowItem" Header="_Show in Files" />
               <Separator />
@@ -443,15 +457,44 @@
             </DataGridTemplateColumn>
             <look:SongColumn Header="Waits" IsWaiting="True" Binding="{Binding WaitsText}" SortMemberPath="Waits" Width="56" IsVisible="False" />
             <look:SongColumn Header="♪" Binding="{Binding Mark}" SortMemberPath="InLibrary" Width="28" IsVisible="False" />
-            <look:SongColumn Header="♥" Binding="{Binding Heart}" Width="30" />
+            <DataGridTemplateColumn Header="♥" Width="34" CanUserResize="False" SortMemberPath="Rating">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="app:SongRow">
+                  <Button Classes="tool cell" Tag="heart" Focusable="False" IsVisible="{Binding InLibrary}" AutomationProperties.Name="Heart"
+                          ToolTip.Tip="Would you play this for a dance? Tap: ♥ yes, then broken heart: no, then unrated.">
+                    <c:RatingIcon Rating="{Binding Rating}" Outline="{DynamicResource MarkOffBrush}" Width="15" Height="15" />
+                  </Button>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="Energy" Width="62" SortMemberPath="Energy">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="app:SongRow">
+                  <Button Classes="tool cell" Tag="energy" Focusable="False" IsVisible="{Binding InLibrary}" AutomationProperties.Name="Energy" ToolTip.Tip="Energy. Tap: low, medium, high, then unset.">
+                    <c:EnergyIcon Energy="{Binding Energy}" Lit="{DynamicResource IconBrush}" Unlit="{DynamicResource MarkOffBrush}" Width="16" Height="13" />
+                  </Button>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
             <look:SongColumn Header="#" Field="{x:Static lib:SongFields.Track}" IsQuiet="True" IsFigures="True" Binding="{Binding TrackNumber}" SortMemberPath="TrackSort" Width="40" />
             <look:SongColumn Header="Title" MarksHeard="True" Field="{x:Static lib:SongFields.Title}" Binding="{Binding Title}" Width="172" />
             <look:SongColumn Header="Artist" Field="{x:Static lib:SongFields.Artist}" IsQuiet="True" Binding="{Binding Artist}" Width="116" />
+            <DataGridTemplateColumn Header="Labels" Width="110" SortMemberPath="LabelsSort">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="app:SongRow">
+                  <Panel Background="Transparent" ClipToBounds="True" ToolTip.Tip="{Binding LabelsSort}">
+                    <c:LabelChips ItemsSource="{Binding Labels}" HorizontalAlignment="Left" Margin="6,0,0,0" />
+                  </Panel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
             <look:SongColumn Header="Album" Field="{x:Static lib:SongFields.Album}" IsQuiet="True" Binding="{Binding Album}" Width="126" />
             <look:SongColumn Header="Year" Field="{x:Static lib:SongFields.Year}" IsQuiet="True" IsFigures="True" Binding="{Binding Year}" SortMemberPath="YearSort" Width="52" />
             <look:SongColumn Header="Genre" Field="{x:Static lib:SongFields.Genre}" IsQuiet="True" Binding="{Binding Genre}" Width="80" />
             <look:SongColumn Header="BPM" IsFigures="True" IsRight="True" Binding="{Binding Bpm}" SortMemberPath="BpmSort" Width="46" />
             <look:SongColumn Header="Time" IsQuiet="True" IsFigures="True" IsRight="True" Binding="{Binding Time}" SortMemberPath="TimeSort" Width="54" />
+            <look:SongColumn Header="Played" IsQuiet="True" IsFigures="True" Binding="{Binding Played}" SortMemberPath="PlayedSort" Width="66" />
+            <look:SongColumn Header="Added" IsQuiet="True" IsFigures="True" Binding="{Binding Added}" SortMemberPath="AddedUtc" Width="140" />
             <look:SongColumn Header="File name" IsQuiet="True" Binding="{Binding FileName}" Width="230" />
             <look:SongColumn Header="Album artist" Field="{x:Static lib:SongFields.AlbumArtist}" IsQuiet="True" Binding="{Binding AlbumArtist}" Width="130" />
             <look:SongColumn Header="Comment" Field="{x:Static lib:SongFields.Comment}" IsQuiet="True" Binding="{Binding Comment}" Width="140" />
@@ -464,8 +507,8 @@
 
         <!-- ───────────── The player (#593): hear a song, decide, hear the next ───────────── -->
         <Border x:Name="ListenPane" Grid.Row="1" Grid.ColumnSpan="5" Classes="panel" Background="{DynamicResource BarBrush}" Margin="0,8,0,0" Padding="10,8">
-          <!-- Two rows; in a low window one, with the keys at its end (LayOutListening) -->
-            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="7">
+          <!-- Three rows; in a low window one, with the keys at its end and the marks behind one (LayOutListening) -->
+            <Grid x:Name="ListenGrid" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="7">
               <Button x:Name="PreviousSongKey" AutomationProperties.Name="The song before" ToolTip.Tip="To the song's start, or the one before it (Shift+N)">
                 <Path Data="M2 0V10 M12 0L4.5 5L12 10Z" Width="13" Height="10" Fill="{DynamicResource IconBrush}" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.6" StrokeJoin="Round" />
               </Button>
@@ -479,6 +522,9 @@
               <c:SeekBar x:Name="ListenSeek" Grid.Column="3" Height="42" Fill="#8FB2DC" CornerRadius="4" AutomationProperties.Name="Where in the song" />
               <TextBlock x:Name="ListenTime" Grid.Column="4" Classes="figures" MinWidth="96" TextAlignment="Right" VerticalAlignment="Center" />
               <StackPanel x:Name="ListenKeys" Orientation="Horizontal" Spacing="7">
+                <Button x:Name="MarksKey" Content="Mark" IsVisible="False" ToolTip.Tip="A heart, an energy, labels and playlists for the song you hear">
+                  <Button.Flyout><Flyout Placement="TopEdgeAlignedRight" /></Button.Flyout>
+                </Button>
                 <ToggleButton x:Name="PlayOnKey" AutomationProperties.Name="Play on to the next song" ToolTip.Tip="When a song ends, the next one in the list starts">
                   <StackPanel><Border Classes="led" /><TextBlock Text="PLAY ON" /></StackPanel>
                 </ToggleButton>
@@ -499,6 +545,30 @@
                 <TextBlock x:Name="ListenTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <TextBlock x:Name="ListenArtist" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
               </DockPanel>
+              <!-- What the song heard is given (#594), kept at once -->
+              <WrapPanel x:Name="MarksRow" Grid.Row="2" Grid.ColumnSpan="6" ItemSpacing="7" LineSpacing="7">
+                <Grid Classes="pair" ColumnDefinitions="Auto,Auto">
+                  <ToggleButton x:Name="HeartKey" Classes="first" AutomationProperties.Name="I'd play it" ToolTip.Tip="I'd play it for a dance (H). Again takes the heart off">
+                    <StackPanel><Border Classes="led" /><c:RatingIcon x:Name="HeartIcon" Outline="{DynamicResource IconBrush}" Width="16" Height="16" /></StackPanel>
+                  </ToggleButton>
+                  <ToggleButton x:Name="BrokenHeartKey" Grid.Column="1" Classes="last" AutomationProperties.Name="I wouldn't play it" ToolTip.Tip="I wouldn't play it (X). Again takes the broken heart off">
+                    <StackPanel><Border Classes="led" /><c:RatingIcon Rating="Rejected" Width="16" Height="16" /></StackPanel>
+                  </ToggleButton>
+                </Grid>
+                <Button x:Name="EnergyKey" AutomationProperties.Name="Energy" ToolTip.Tip="Energy (E): low, medium, high, then unset">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <c:EnergyIcon x:Name="EnergyKeyIcon" Lit="{DynamicResource IconBrush}" Unlit="{DynamicResource MarkOffBrush}" Width="16" Height="13" VerticalAlignment="Center" />
+                    <TextBlock Text="ENERGY" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="LabelsKey" Content="Labels ▾" ToolTip.Tip="Labels for the song you hear: the ones it has are ticked">
+                  <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" /></Button.Flyout>
+                </Button>
+                <Button x:Name="PlaylistsKey" Content="Playlists ▾" ToolTip.Tip="Put the song you hear in a playlist, or take it out: the ones it's in are ticked">
+                  <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" /></Button.Flyout>
+                </Button>
+                <c:LabelChips x:Name="HeardLabels" />
+              </WrapPanel>
             </Grid>
         </Border>
       </Grid>

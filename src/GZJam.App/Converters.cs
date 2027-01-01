@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
+using GZJam.UI;
 
 namespace GZJam.App;
 
@@ -36,43 +37,11 @@ public static class Format
         _ => "th",
     });
 
-    /// <summary>
-    /// When a file arrived (#383), as a file manager says it, in the computer's own format:
-    /// "Today 8:42 PM", "Yesterday 6:10 PM", then "11/3/2026 8:42 PM"; "" for none.
-    /// </summary>
-    public static string Added(DateTime? utc, DateTime? nowUtc = null)
-    {
-        if (utc is not { } then)
-            return "";
-        DateTime now = (nowUtc ?? DateTime.UtcNow).ToLocalTime();
-        DateTime local = then.ToLocalTime();
-        string time = local.ToString("t", CultureInfo.CurrentCulture);
-        return (now.Date - local.Date).Days switch
-        {
-            0 => "Today " + time,
-            1 => "Yesterday " + time,
-            _ => local.ToString("d", CultureInfo.CurrentCulture) + " " + time,
-        };
-    }
+    /// <inheritdoc cref="When.Added" />
+    public static string Added(DateTime? utc, DateTime? nowUtc = null) => When.Added(utc, nowUtc);
 
-    /// <summary>How long ago, briefly: "Today", "3 days", "2 wk", "5 mo", "2 yr"; "" for never.</summary>
-    public static string Ago(DateTime? utc, DateTime? nowUtc = null)
-    {
-        if (utc is not { } then)
-            return "";
-        DateTime now = (nowUtc ?? DateTime.UtcNow).ToLocalTime();
-        DateTime local = then.ToLocalTime();
-        int days = (now.Date - local.Date).Days;
-        return days switch
-        {
-            <= 0 => "Today",
-            1 => "1 day",
-            < 14 => $"{days} days",
-            < 60 => $"{days / 7} wk",
-            < 730 => $"{days / 30} mo",
-            _ => $"{days / 365} yr",
-        };
-    }
+    /// <inheritdoc cref="When.Ago" />
+    public static string Ago(DateTime? utc, DateTime? nowUtc = null) => When.Ago(utc, nowUtc);
 }
 
 public static class Converters

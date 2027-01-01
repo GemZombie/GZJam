@@ -20,9 +20,12 @@ public sealed class RatingIcon : Control
     public static readonly StyledProperty<bool> ShowUnratedProperty =
         AvaloniaProperty.Register<RatingIcon, bool>(nameof(ShowUnrated), true);
 
+    /// <summary>The outline of an unrated track's heart: GZJam's, unless the window is a light one.</summary>
+    public static readonly StyledProperty<IBrush?> OutlineProperty =
+        AvaloniaProperty.Register<RatingIcon, IBrush?>(nameof(Outline), new ImmutableSolidColorBrush(Color.Parse("#4A5263")));
+
     public static readonly IBrush LovedBrush = new ImmutableSolidColorBrush(Color.Parse("#D9545C"));
     private static readonly IBrush RejectedBrush = new ImmutableSolidColorBrush(Color.Parse("#7A8292"));
-    private static readonly IPen UnratedPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#4A5263")), 1.6);
 
     // In a 24 x 24 box.
     private static readonly Geometry Heart = Geometry.Parse("M12 20.5L4.2 12.7a4.8 4.8 0 0 1 6.8-6.8L12 6.9l1-1a4.8 4.8 0 0 1 6.8 6.8z");
@@ -35,7 +38,7 @@ public sealed class RatingIcon : Control
     private static Matrix Tilt(double radians, double dx, double dy) =>
         Matrix.CreateTranslation(-12, -20) * Matrix.CreateRotation(radians) * Matrix.CreateTranslation(12 + dx, 20 + dy);
 
-    static RatingIcon() => AffectsRender<RatingIcon>(RatingProperty, ShowUnratedProperty);
+    static RatingIcon() => AffectsRender<RatingIcon>(RatingProperty, ShowUnratedProperty, OutlineProperty);
 
     public Rating Rating
     {
@@ -47,6 +50,12 @@ public sealed class RatingIcon : Control
     {
         get => GetValue(ShowUnratedProperty);
         set => SetValue(ShowUnratedProperty, value);
+    }
+
+    public IBrush? Outline
+    {
+        get => GetValue(OutlineProperty);
+        set => SetValue(OutlineProperty, value);
     }
 
     public override void Render(DrawingContext context)
@@ -71,7 +80,7 @@ public sealed class RatingIcon : Control
                 break;
             default:
                 if (ShowUnrated)
-                    context.DrawGeometry(null, UnratedPen, Heart);
+                    context.DrawGeometry(null, new Pen(Outline, 1.6), Heart);
                 break;
         }
     }
@@ -89,10 +98,26 @@ public sealed class EnergyIcon : Control
     public static readonly StyledProperty<bool> ShowUnsetProperty =
         AvaloniaProperty.Register<EnergyIcon, bool>(nameof(ShowUnset), true);
 
-    private static readonly IBrush Lit = new ImmutableSolidColorBrush(Color.Parse("#C3C9D4"));
-    private static readonly IBrush Unlit = new ImmutableSolidColorBrush(Color.Parse("#2F3542"));
+    /// <summary>The bars lit and not: GZJam's, unless the window is a light one.</summary>
+    public static readonly StyledProperty<IBrush> LitProperty =
+        AvaloniaProperty.Register<EnergyIcon, IBrush>(nameof(Lit), new ImmutableSolidColorBrush(Color.Parse("#C3C9D4")));
 
-    static EnergyIcon() => AffectsRender<EnergyIcon>(EnergyProperty, ShowUnsetProperty);
+    public static readonly StyledProperty<IBrush> UnlitProperty =
+        AvaloniaProperty.Register<EnergyIcon, IBrush>(nameof(Unlit), new ImmutableSolidColorBrush(Color.Parse("#2F3542")));
+
+    static EnergyIcon() => AffectsRender<EnergyIcon>(EnergyProperty, ShowUnsetProperty, LitProperty, UnlitProperty);
+
+    public IBrush Lit
+    {
+        get => GetValue(LitProperty);
+        set => SetValue(LitProperty, value);
+    }
+
+    public IBrush Unlit
+    {
+        get => GetValue(UnlitProperty);
+        set => SetValue(UnlitProperty, value);
+    }
 
     public Energy Energy
     {

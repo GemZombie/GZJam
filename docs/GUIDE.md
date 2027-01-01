@@ -894,8 +894,8 @@ GZCrate's left side has two keys. **Library** is GZJam's library, and **Files** 
   `bpm:120-140`, `-played:90`) and suggestions as you type. Ctrl+F goes to it, and a click on a column sorts.
 - **Albums** lists your albums, one for each folder, with what's wrong in their tags. *Only to fix* shows just
   those. An album by many artists says *Collection* in gray: that's nothing to fix.
-- **Playlists** are the ones you made in GZJam, smart ones too, each in its own order. They're here to find songs
-  by; make and change them in GZJam.
+- **Playlists** are the ones you made in GZJam, smart ones too, each in its own order. Songs go in and out of them
+  here too (below), all but the smart ones, which fill themselves.
 
 Select the songs, then change their tags or use a tool. In *Songs* and playlists nothing is selected until you
 choose (Ctrl+A selects all). A change belongs to the song: search for something else, or open its album,
@@ -931,6 +931,21 @@ and in *Files*, so you can hear new downloads too. Close GZJam first: while GZJa
 
 With loudness matching on in GZJam, songs GZJam has measured play about as loud as each other here too. If you're connected to a venue's
 sound system, *Speakers* plays through it, so choose *Phones* there.
+
+### Hearts, labels and playlists in GZCrate
+
+They're the same ones as in GZJam, and you can give them in either app. In GZCrate, close GZJam first.
+
+- **For the song you hear**, use the keys under the player: the heart (**H**), the broken heart (**X**) and **Energy** (**E**: low,
+  medium, high, then unset). *Labels* and *Playlists* open a list with the song's own ticked. They go to the song that's
+  playing, whichever one is selected. In a low window they're behind the *Mark* key.
+- **For the songs you select**, choose them in the *Songs* menu, or right-click. A label or playlist is ticked when all
+  the songs have it, and says *(some)* when only some do. Choose it to give it to all of them, and again to take it away.
+- **In the list**, click a heart or an energy to change it.
+- Nothing needs saving: they're kept at once, in GZJam's library and never in the files. **Undo** takes them back one by one.
+- A song that's in a playlist already isn't added twice. Smart playlists, and those that follow a server or iTunes, fill themselves, so they aren't listed.
+- **View › Columns** chooses what the song list shows: energy, labels, when a song was last played, when its file arrived, and the
+  rest. Drag a column's heading to move it.
 
 ### Numbering songs in GZCrate
 

@@ -356,6 +356,7 @@ public partial class MainWindow
         SongGrid.ItemsSource = _songs = songs;
         _choosingSongs = false;
         SelectSongs(chosen);
+        ReadAdded();
     }
 
     /// <summary>Selects these songs of those in the table, and no others.</summary>
