@@ -67,6 +67,27 @@ internal static class MoveDialogs
         return dialog;
     }
 
+    /// <summary>Asks for a name of any kind (#594), a label's or a playlist's; closes with it, or null.</summary>
+    public static Window Words(string title, string detail, string name, string yes)
+    {
+        var dialog = Small(title);
+        var box = new TextBox { Text = name, Name = "NameBox" };
+        var (ok, no) = (Yes(yes), No());
+        void Show() => ok.IsEnabled = !string.IsNullOrWhiteSpace(box.Text) && box.Text.Trim() != name;
+        box.TextChanged += (_, _) => Show();
+        ok.Click += (_, _) => dialog.Close(box.Text!.Trim());
+        no.Click += (_, _) => dialog.Close(null);
+        dialog.Content = Stack(new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+            new TextBlock { Text = detail, TextWrapping = TextWrapping.Wrap, Classes = { "muted" } }, box, Keys(no, ok));
+        Show();
+        dialog.Opened += (_, _) =>
+        {
+            box.Focus();
+            box.SelectAll();
+        };
+        return dialog;
+    }
+
     private static Window Small(string title) => new()
     {
         Title = title,

@@ -130,6 +130,8 @@ public partial class MainWindow : Window
         NamesToTagsMenu.Click += async (_, _) => await TagsFromNamesAsync();
         JunkMenu.Click += async (_, _) => await RemoveJunkAsync();
         SetUpCollections();
+        SetUpMarks();
+        SetUpColumns();
         TagKindsMenu.Click += async (_, _) => await MakeTagsOneKindAsync();
         CoversMenu.Click += async (_, _) => await CoversAsync();
         GZJamDataMenu.Click += async (_, _) => await GZJamDataIntoFilesAsync();
@@ -279,6 +281,8 @@ public partial class MainWindow : Window
         {
             if (!ReferenceEquals(value, _lastJob))
                 (_lastJob as IDisposable)?.Dispose();
+            if (value is not null)
+                _marks.Clear();   // older than it
             _lastJob = value;
         }
     }
@@ -517,6 +521,7 @@ public partial class MainWindow : Window
         SongGrid.ItemsSource = _songs;
         SongGrid.SelectAll();
         ShowSelection();
+        ReadAdded();
     }
 
     /// <summary>Opens an album: its songs in the table, all selected. Changes to other albums wait, unsaved, until Save.</summary>
@@ -1820,6 +1825,8 @@ public partial class MainWindow : Window
 
     internal Task UndoAsync()
     {
+        if (_store is not null && !_busy && (_marks.Count > 0 || !Marking.IsCompleted))
+            return Working = UndoMarkAsync();
         if (_store is null || _last is not { } last || _busy)
             return Task.CompletedTask;
         return Working = Run(async () =>
@@ -2097,7 +2104,7 @@ public partial class MainWindow : Window
         GZJamState.Foreground = this.TryFindResource(waits ? "ChangedBrush" : "MutedBrush", ActualThemeVariant, out var brush) ? brush as Avalonia.Media.IBrush : null;
         bool can = !_busy && WhyNotSave() is null;
         SaveButton.IsEnabled = SaveMenu.IsEnabled = can;
-        UndoButton.IsEnabled = UndoMenu.IsEnabled = !_busy && _last is not null;
+        UndoButton.IsEnabled = UndoMenu.IsEnabled = !_busy && (_last is not null || _marks.Count > 0);
         bool open = IsOpen && !_busy;
         LookupButton.IsEnabled = LookupMenu.IsEnabled = !_busy && (_album is not null || _listing && _selected.Count > 0);
         TagFields.IsEnabled = !_busy;
@@ -2222,10 +2229,10 @@ public partial class MainWindow : Window
         : _stoppedForGZJam ? " Stopped when GZJam opened: do it again once GZJam is closed to go on."
         : " Stopped before the rest: do it again to go on.";
 
-    private async Task Run(Func<Task> work)
+    private async Task Run(Func<Task> work, bool onFiles = true)
     {
         _busy = true;
-        if (_player is { HoldsFile: true } && _heard is { } held)
+        if (onFiles && _player is { HoldsFile: true } && _heard is { } held)
             ListenAfresh(held);   // the job may write into its file, or move it
         Refresh();
         try

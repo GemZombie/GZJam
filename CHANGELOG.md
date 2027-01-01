@@ -33,6 +33,10 @@ GZCrate (#76):
   seconds back or on. With *Play on*, the next song in the list starts by itself. It plays out loud or in the headphones, as you choose with
   *Speakers* and *Phones*, and *Trim*, *Clean up* and the others follow that choice. Tag, rename or
   move a song while you hear it. It works while GZJam is closed, and goes silent the moment GZJam opens.
+- **Hearts, energy, labels and playlists in GZCrate** (#594): give them to the songs you select, or to the one you're hearing
+  with the keys under the player (H for a heart, X for a broken one, E for energy). They're GZJam's own, kept at once, and
+  *Undo* takes each back. The song list shows them too, with when each song was last played and when it arrived, and
+  *View › Columns* turns off what you don't need. Drag the columns into the order you like, and they stay so.
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
   suggestions, and columns to sort by, now with hearts, BPM and length. *Albums* is the list you know, and your
   playlists are there too, smart ones as well. Changes you haven't saved belong to the song, so they're still

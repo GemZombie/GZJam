@@ -3178,7 +3178,7 @@ apart from this (#550, below).
 - **Two keys, Library and Files,** in place of the list of places (#515).
 - **Library** (#546) is GZJam's library: *Songs* (one list, with GZJam's search and its search words, sorted by any
   column), *Albums* (as before, one per folder, which filing, covers and track numbers need) and the DJ's playlists,
-  smart ones too. Playlists are for finding songs; they're made and changed in GZJam.
+  smart ones too. Playlists were only for finding songs at first; since #594 songs go in and out of them here too.
 - **Files** (#547) is a folder tree and nothing else: the music folders first, then the rest of the computer. Any
   folder can be opened, in the music or not. A folder lists its own songs, and those below it only with
   *Subfolders too*, so clicking a drive doesn't read all of it.
@@ -3296,6 +3296,20 @@ while DJing; doing them in both apps is on purpose. The plan, with what follows 
   own analysis does more. Loudness matching is GZJam's too, for songs it has measured.
 - **Other windows that play** (Trim, Clean up, Duplicates) and a recording take the output, and the player waits where it was. Nothing plays while GZCrate records,
   as it may be recording the computer's own sound.
+
+### Status: GZCrate gives hearts, energy, labels and playlists (#594, 2.0)
+
+- **At once, not with Save** (`MarkJob`): they're GZJam's own and never in a file, so there's nothing to write, and GZJam keeps them at once too.
+  Only while GZJam is closed, and after the day's backup, like all GZCrate changes there.
+- **Undo takes back marks before the last save or job** (`_marks`, above `_last`): a heart given after a big save must never cost that save its Undo.
+  It puts back only what's still as it was left, so a change made in GZJam since stays.
+- **The player's keys are for the song heard,** never the one selected: while listening, the DJ looks at others. With no song in the player they say so.
+- **A playlist gets a song once.** In GZJam adding it twice is a plan for a night; here it's nearly always a slip. Smart playlists, and a
+  server's or iTunes', aren't listed.
+- **A song stays in the list** when a mark means the search would no longer find it: the list must not jump under the next click. A playlist that's
+  open does follow what's put in and taken out.
+- **A music server** is told of hearts as from GZJam (`AddServerHeartsOut`), when GZJam is next open.
+- **Added** is the file's own date, read only while its column is shown, and not stored.
 
 ### GZCrate's look (#550, 2.0)
 

@@ -217,6 +217,14 @@ On each system, with GZJam closed, and a main output and headphones chosen in it
 - [ ] Open GZJam while a song plays: it goes silent at once, and GZJam plays normally, with exclusive mode on too (**Windows**).
 - [ ] By finger: the waveform, the keys and the volume.
 
+## GZCrate: hearts, labels and playlists
+
+On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed.
+- [ ] Listen through ten songs and give them hearts, energy, labels and playlists, by key, mouse and finger. Nothing stutters, and *Undo* takes each back.
+- [ ] Open GZJam: they're all there. In GZCrate the keys are off while it's open.
+- [ ] Select some hundred songs and put a label on them: it takes a moment at most.
+- [ ] Drag columns and turn some off, and open GZCrate again: they're as you left them, in *Library* and in *Files*.
+
 ## GZCrate: moving songs and folders
 
 With a copy of a few albums as the music folder, and GZJam closed:

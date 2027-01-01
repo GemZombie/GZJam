@@ -271,6 +271,23 @@ public sealed partial class LibraryDatabase
         return names;
     }
 
+    /// <summary>How many of these files each playlist has (#594), a file in it twice counted once. A playlist with none of them isn't there.</summary>
+    public IReadOnlyDictionary<long, int> CountInPlaylists(IEnumerable<string> paths)
+    {
+        var wanted = paths.ToHashSet(StringComparer.Ordinal);
+        var counts = new Dictionary<long, int>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT DISTINCT playlist_id, path FROM playlist_entries;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            if (wanted.Contains(r.GetString(1)))
+                counts[r.GetInt64(0)] = counts.GetValueOrDefault(r.GetInt64(0)) + 1;
+        }
+        return counts;
+    }
+
     /// <summary>
     /// Makes an empty playlist, in <paramref name="folderId"/> or at the top. A name already taken
     /// there gets a number ("Saturday 2"), so a playlist is never silently merged into another;
