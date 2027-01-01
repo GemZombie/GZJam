@@ -7,7 +7,7 @@ namespace GZCrate.App;
 /// playlist. Kept in the library at once, as GZJam keeps it, and never in the files. Undo puts back
 /// only what's still as it was left: what's been changed in GZJam since stays. Run off the UI thread.
 /// </summary>
-internal sealed class MarkJob
+internal sealed partial class MarkJob
 {
     private readonly Action _undo;
 
@@ -16,6 +16,9 @@ internal sealed class MarkJob
 
     /// <summary>The songs changed; none when there was nothing to do.</summary>
     public IReadOnlyCollection<string> Paths { get; }
+
+    /// <summary>There's something for Undo to take back.</summary>
+    public bool Changed { get => field || Paths.Count > 0; private init; }
 
     /// <summary>The playlists are others now, or hold others.</summary>
     public bool ChangesPlaylists { get; }
@@ -150,7 +153,7 @@ internal sealed class MarkJob
             TakeBack(library, made.Id, paths);
             if (library.GetPlaylistEntries(made.Id).Count == 0)
                 library.DeletePlaylist(made.Id);
-        }, playlists: true) { Said = said(made.Name), Made = made };
+        }, playlists: true) { Changed = true, Said = said(made.Name), Made = made };
     }
 
     /// <summary>A label's old name and its new one.</summary>
@@ -158,4 +161,7 @@ internal sealed class MarkJob
 
     /// <summary>The playlist made.</summary>
     public PlaylistInfo? Made { get; private init; }
+
+    /// <summary>The folder of playlists made.</summary>
+    public long? MadeFolder { get; private init; }
 }

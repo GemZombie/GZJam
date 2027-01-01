@@ -320,8 +320,14 @@ public partial class MainWindow
         try
         {
             var job = await Task.Run(() => give(library));
-            if (job.Paths.Count > 0 || job.Made is not null)
+            if (job.Changed)
                 _marks.Push(job);
+            // A number a playlist had before it was deleted may be this one's now: a key set to that one isn't for this.
+            if (job.Made is { } made)
+                foreach (var key in _keys.Where(k => k.Playlist == made.Id).ToList())
+                    SetKey(key.Number, null);
+            if (job.MadeFolder is { } folder)
+                _openFolders.Add(folder);   // made to put things in
             if (job.Renamed is { } label)
                 KeysFollow(label.From, label.To);
             await ShowMarkedAsync(job);
@@ -385,17 +391,27 @@ public partial class MainWindow
         if (job.ChangesPlaylists)
         {
             ReadHeardIn();
-            Playlists = ReadPlaylistsAgainAsync(Playlists);
-            if (!_files && _listing && _at.Playlist is { IsOwnSongs: true })
-                await (Listed = SearchAsync(keep: true));   // the one open may have them, or not any more
+            string? searched = _at.Playlist?.Search;
+            if (await ListPlaylistsAsync())
+                Playlists = CountSmartAsync();
+            bool shown = !_files && _listing;
+            if (_at.Playlist is { } open && _playlists.All(p => p.Id != open.Id))
+            {
+                // It's gone.
+                if (shown)
+                    OpenItem(_songsItem);
+                else
+                    _at = _songsItem;
+            }
+            else if (shown && _at.Playlist is { } playlist)
+            {
+                ShowWhatIsSearched();   // it may have another name
+                if (playlist.IsOwnSongs || playlist.Search != searched)
+                    await (Listed = SearchAsync(keep: true));   // the one open may have them, or not any more
+            }
         }
         ShowListening();
 
-        async Task ReadPlaylistsAgainAsync(Task before)
-        {
-            await before;
-            await ReadPlaylistsAsync();
-        }
         static void Take(Track track, SongMarks marks) => (track.Rating, track.Energy, track.Labels) = (marks.Rating, marks.Energy, marks.Labels);
     }
 }

@@ -37,6 +37,9 @@ internal sealed class LibraryItem(LibraryItemKind kind, string name, long id = 0
     /// <summary>It only opens and closes what's under it.</summary>
     public bool Folds => Kind is LibraryItemKind.Playlists or LibraryItemKind.Folder;
 
+    /// <summary>The heading over the playlists, with the key that makes another.</summary>
+    public bool IsHeading => Kind == LibraryItemKind.Playlists;
+
     public Thickness Indent { get; } = new(depth * 16, 1, 0, 1);
 
     public bool IsExpanded

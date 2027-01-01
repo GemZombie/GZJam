@@ -238,6 +238,13 @@
     <Setter Property="IsVisible" Value="False" />
   </Style>
 
+  <!-- A key in a line of a list -->
+  <Style Selector="Button.small">
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="FontSize" Value="11.5" />
+  </Style>
+
   <!-- A heart or an energy in the table, to tap (#594) -->
   <Style Selector="Button.tool.cell">
     <Setter Property="Padding" Value="7,0" />
@@ -406,13 +413,22 @@
     <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
   </Style>
   <!-- What's being dragged would land in this folder (#564) -->
-  <Style Selector="ListBox.tree ListBoxItem.drop /template/ ContentPresenter#PART_ContentPresenter, ListBox.tree ListBoxItem.drop:selected /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="ListBox.places ListBoxItem.drop /template/ ContentPresenter#PART_ContentPresenter, ListBox.places ListBoxItem.drop:selected /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
+  <Style Selector="ListBox.places ListBoxItem.drop">
+    <Setter Property="Padding" Value="11,4,8,4" />
+  </Style>
   <Style Selector="ListBox.tree ListBoxItem.drop">
     <Setter Property="Padding" Value="2,0,8,0" />
+  </Style>
+  <!-- Where the songs being dragged would go in the playlist (#596) -->
+  <Style Selector="Border.order-line">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Height" Value="3" />
+    <Setter Property="CornerRadius" Value="1" />
   </Style>
   <Style Selector="Border.drag-tag">
     <Setter Property="Background" Value="{DynamicResource BarBrush}" />

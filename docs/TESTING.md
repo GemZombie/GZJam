@@ -225,6 +225,14 @@ On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed
 - [ ] Select some hundred songs and put a label on them: it takes a moment at most.
 - [ ] Drag columns and turn some off, and open GZCrate again: they're as you left them, in *Library* and in *Files*.
 
+## GZCrate: playlists
+
+On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed.
+- [ ] Make a folder, a playlist in it and a smart playlist from a search. Fill the playlist by dragging songs onto it.
+- [ ] Put a playlist of some fifty songs in order by dragging, by mouse and by finger. The list scrolls near its top and bottom, and stays put when you let go.
+- [ ] Press **Delete** in a playlist: the song is out of it, and its file is still there.
+- [ ] Delete the folder, then *Undo*. Open GZJam: it's all as it was, in the same order.
+
 ## GZCrate: number keys
 
 On each system, with a copy of your music and library, and GZJam closed.

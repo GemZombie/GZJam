@@ -117,8 +117,8 @@ public sealed class LibraryTests : IDisposable
         Songs();
         _database.SetRating([In("April/02.mp3")], Rating.Loved);
         var window = await WindowAsync();
-        Assert.Equal(["Songs", "Albums"], window.LibraryItems.Select(i => i.Name));
-        Assert.Equal(["5", "3"], window.LibraryItems.Select(i => i.CountText));
+        Assert.Equal(["Songs", "Albums", "Playlists"], window.LibraryItems.Select(i => i.Name));
+        Assert.Equal(["5", "3", "0"], window.LibraryItems.Select(i => i.CountText));
         Assert.Equal(5, window.Songs.Count);
         Assert.Equal("5 songs, 0 selected", Text(window, "SummaryText"));   // a tag typed never goes to all of them by itself
         Assert.False(window.FindControl<ToggleButton>("OnlyToFix")!.IsVisible);

@@ -88,6 +88,7 @@ public partial class MainWindow : Window
         AskDelete = async question => (await MoveDialogs.Question(question, "Delete").ShowDialog<MoveAnswer>(this)).Yes;
         AskMove = question => MoveDialogs.Question(question).ShowDialog<MoveAnswer>(this);
         ShowMoveTo = window => window.ShowDialog<string?>(this);
+        AskSmart = window => window.ShowDialog<SmartSearch?>(this);
         AskName = window => window.ShowDialog<string?>(this);
         CdPane.ShowLookup = window => ShowLookup(window);
         RecordPane.Songs.ShowLookup = window => ShowLookup(window);
@@ -172,6 +173,7 @@ public partial class MainWindow : Window
         SetUpFiles();
         SetUpMoving();
         SetUpDeleting();
+        SetUpPlaylists();
         SetUpDragging();
         SetUpCover();
         SetUpListening();
@@ -2257,7 +2259,7 @@ public partial class MainWindow : Window
             _ = MoveToAsync();
             e.Handled = true;
         }
-        if (!e.Handled && DeleteKey(e))
+        if (!e.Handled && (PlaylistKey(e) || DeleteKey(e)))
             e.Handled = true;
         if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None && _files && FolderList.IsKeyboardFocusWithin)
         {

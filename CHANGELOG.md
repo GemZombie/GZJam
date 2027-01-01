@@ -40,6 +40,9 @@ GZCrate (#76):
 - **Number keys that file the song you hear** (#595): set 1 to 9 under the player to a label, a playlist or a folder. One press puts the
   song there, and the key lights up while it has it. Press it again to take the song off a label or playlist. A folder
   key moves the file, and the song plays on.
+- **Make and change playlists in GZCrate** (#596): press *+ New* beside *Playlists* for a playlist, a smart playlist or a folder to
+  keep them in. Drag songs onto a playlist to add them, and up or down in it to put them in order. Right-click a playlist to
+  rename, move or delete it, or to change what a smart one searches for. *Undo* takes back each change. Close GZJam first.
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
   suggestions, and columns to sort by, now with hearts, BPM and length. *Albums* is the list you know, and your
   playlists are there too, smart ones as well. Changes you haven't saved belong to the song, so they're still
