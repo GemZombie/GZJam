@@ -2355,6 +2355,7 @@ public partial class MainWindow : Window
         _listenAsked++;
         _player?.Dispose();
         _searching?.Cancel();
+        _looking?.Cancel();
         _last = null;   // its backups on disk go
         KeepFolder();
         _art?.Dispose();

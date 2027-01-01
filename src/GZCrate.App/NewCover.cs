@@ -9,6 +9,9 @@ namespace GZCrate.App;
 /// </summary>
 internal sealed record NewCover(byte[] Picture, string From, byte[]? Whole = null)
 {
+    /// <summary>The same for the same picture, whoever gave it (<see cref="CoverLook.KeyOf"/>).</summary>
+    public string Key { get; } = CoverLook.KeyOf(Picture);
+
     /// <summary>The picture made ready for songs, no bigger than covers are kept; null when it isn't one.</summary>
     public static NewCover? Of(byte[] data, string from)
     {

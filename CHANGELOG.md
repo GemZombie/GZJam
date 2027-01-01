@@ -54,6 +54,8 @@ GZCrate (#76):
   GZJam's cues, so they're on the deck on the night. Drag one to move it, and tap its number to go there.
 - **Give all the selected songs one song's tag** (#606): where the songs differ and a tag says *< keep >*, the arrow in its box lists
   what they have, such as the years of an album's songs. Choose one and they all get it. *< keep >* in the list puts each song's own back.
+- **Give all the selected songs one song's cover** (#609): when their covers differ, or some have none, press the cover. The covers
+  they have are listed as small pictures. Choose one and they all get it, with *Save*. *Undo* brings the old ones back.
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
   suggestions, and columns to sort by, now with hearts, BPM and length. *Albums* is the list you know, and your
   playlists are there too, smart ones as well. Changes you haven't saved belong to the song, so they're still

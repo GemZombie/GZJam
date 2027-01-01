@@ -3367,6 +3367,9 @@ An experiment the maintainer wants to judge in use (2026-12-31): if the keys don
 - **The most common first,** with how many songs have each: that's nearly always the right one. *(empty)* is listed when some songs have none. At most 40.
 - **What was saved stays in the list** after one is chosen, so a wrong choice is swapped without *Revert*, which forgets every other change too.
 - Typing works as before, and nothing is written until Save.
+- **The cover too** (#609): the songs' covers are listed in the cover's own menu, as pictures, since a file name or a size says nothing. Two are the same
+  only when they're the same to the last byte. A borrowed one goes into the others as it is, even a big one, so the song it came from
+  isn't written. The files are read for it in the background (the library doesn't keep which songs share a picture), so at most 500 songs.
 
 ### GZCrate's look (#550, 2.0)
 

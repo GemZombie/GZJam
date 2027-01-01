@@ -1054,6 +1054,10 @@ the cover, and choose *Choose a picture…* or *Paste a picture*. With no song s
 - When every song in a folder has the new cover, a picture that was already in the folder (`cover.jpg`, `folder.jpg`) is
   replaced too, so no player shows the old one. GZCrate doesn't put a new one there.
 
+**To give one song's cover to the others,** select them all, with the song that has the right one. When their covers differ, or some have
+none, there's an arrow on the cover. Press it, and choose from the covers the songs have. Each shows how many songs have it, and its
+size. *< keep >* puts each song's own back, until you save. (It's for up to 500 songs at once.)
+
 A cover you take with *Look up* goes into the songs the same way.
 
 ### Any folder, in GZCrate's Files

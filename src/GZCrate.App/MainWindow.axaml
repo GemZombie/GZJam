@@ -365,6 +365,11 @@
                   <Panel>
                     <c:AlbumArt x:Name="Cover" CornerRadius="4" Accent="{DynamicResource DimBrush}" Well="{DynamicResource CoverWellBrush}" Edge="{DynamicResource LineBrush}" />
                     <Image x:Name="NewCover" Stretch="UniformToFill" IsVisible="False" />
+                    <!-- The songs' covers differ: pressed, they're listed (#609) -->
+                    <Border x:Name="CoverArrow" IsVisible="False" Width="24" Height="22" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4"
+                            CornerRadius="4" Background="{DynamicResource CoverWellBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                      <TextBlock Text="▾" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
                     <Border x:Name="CoverDrop" IsVisible="False" BorderThickness="3" CornerRadius="4" BorderBrush="{DynamicResource AccentBrush}" />
                   </Panel>
                 </Button>

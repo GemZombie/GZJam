@@ -345,6 +345,135 @@ public sealed class CoverDropTests : IDisposable
         window.Close();
     }
 
+    private static async Task LookedAsync(MainWindow window)
+    {
+        await window.CoversLooked;
+        Settle(window);
+    }
+
+    /// <summary>A press on the cover, and what its menu lists: "✓" marks the choice.</summary>
+    private static List<string> Listed(MainWindow window)
+    {
+        var button = Part<Button>(window, "CoverButton");
+        var at = button.TranslatePoint(new Point(90, 90), window)!.Value;   // on the arrow
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Settle(window);
+        return ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Where(i => i.IsVisible)
+            .Select(i => (Avalonia.Automation.AutomationProperties.GetName(i) ?? (string)i.Header!) + (i.IsChecked ? " ✓" : "")).ToList();
+    }
+
+    private static async Task ChooseAsync(MainWindow window, string name)
+    {
+        var menu = (MenuFlyout)Part<Button>(window, "CoverButton").Flyout!;
+        var item = menu.Items.OfType<MenuItem>().Single(i => Avalonia.Automation.AutomationProperties.GetName(i) == name);
+        Assert.True(item.Bounds.Height > 20, $"{name}: {item.Bounds}");
+        var at = item.TranslatePoint(new Point(30, item.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Settle(window);
+        await window.Working;
+        await LookedAsync(window);
+    }
+
+    /// <summary>The selected songs' covers are listed (#609): one of them goes to all, is swapped for another, and taken back.</summary>
+    [AvaloniaFact]
+    public async Task One_song_s_cover_is_given_to_all_the_selected_ones()
+    {
+        byte[] big = Picture(1400, 1400, SKColors.SeaGreen);   // bigger than a new cover is kept: it's borrowed as it is
+        Put(_apollo, Red);
+        Put(_mason, big);
+        DateTime masons = File.GetLastWriteTimeUtc(_mason);
+        string red = $"Apollo Jump, {CoverImages.Describe(Red)}", green = $"Mason Flyer, {CoverImages.Describe(big)}", keep = "< keep >, each song's own";
+        string[] rest = ["Choose a picture…", "Paste a picture"];
+        var window = await WindowAsync();
+        Select(window, "Apollo Jump", "Mason Flyer", "Savoy");
+        await LookedAsync(window);
+        Assert.True(Part<Border>(window, "CoverArrow").IsVisible);
+        Assert.Equal("2 different covers, and 1 song with none. Press the cover to give one of them to all.", Said(window));
+        Assert.Equal([keep + " ✓", red, green, .. rest], Listed(window));
+
+        // The first song's: it has it, so what's said is about the other two.
+        await ChooseAsync(window, red);
+        Assert.Equal("A new cover for 2 songs. Not saved yet.", Status(window));
+        Assert.Equal($"From “Apollo Jump”, {CoverImages.Describe(Red)}. Save puts it into 2 songs.", Said(window));
+        Assert.Equal([keep, red + " ✓", green, .. rest], Listed(window));
+        await ChooseAsync(window, green);
+        Assert.Equal(["Apollo Jump", "Savoy"], window.Songs.Where(s => s.IsChanged).Select(s => s.Title).Order());
+        Assert.True(Part<Image>(window, "NewCover").IsVisible);
+        Assert.Equal([keep, red, green + " ✓", .. rest], Listed(window));
+        await ChooseAsync(window, keep);
+        Assert.DoesNotContain(window.Songs, s => s.IsChanged);
+        Assert.Equal([keep + " ✓", red, green, .. rest], Listed(window));
+        await ChooseAsync(window, green);
+        Assert.Equal((Red, big, null), (CoverOf(_apollo), CoverOf(_mason), CoverOf(_savoy)), CoversSame);   // nothing written yet
+
+        await window.SaveAsync();
+        await LookedAsync(window);
+        Assert.Equal((big, big, big), (CoverOf(_apollo), CoverOf(_mason), CoverOf(_savoy)), CoversSame);
+        Assert.Equal(masons, File.GetLastWriteTimeUtc(_mason));
+        Assert.False(Part<Border>(window, "CoverArrow").IsVisible);   // they share it now
+        Assert.Equal(rest, Listed(window));
+        Part<Button>(window, "CoverButton").Flyout!.Hide();
+        await window.UndoAsync();
+        await LookedAsync(window);
+        Assert.Equal((Red, big, null), (CoverOf(_apollo), CoverOf(_mason), CoverOf(_savoy)), CoversSame);
+        Assert.True(Part<Border>(window, "CoverArrow").IsVisible);
+
+        Select(window, "Mason Flyer");
+        await LookedAsync(window);
+        Assert.False(Part<Border>(window, "CoverArrow").IsVisible);   // one song has nobody to borrow from
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_new_cover_one_song_waits_with_and_the_folder_s_picture_can_be_borrowed_too()
+    {
+        var window = await WindowAsync();
+        Select(window, "Savoy");
+        await Drop(window, await FileHeld(window, PictureFile("red.jpg", Red)));
+        Select(window, "Apollo Jump", "Mason Flyer", "Savoy");
+        await LookedAsync(window);
+        string dropped = $"New, not saved yet, {CoverImages.Describe(Red)}";
+        Assert.Equal(["< keep >, each song's own", dropped, "Choose a picture…", "Paste a picture"], Listed(window));
+        await ChooseAsync(window, dropped);
+        Assert.All(window.Songs, s => Assert.Equal(Red, s.Cover?.Picture));
+        window.ForgetCover();
+
+        File.WriteAllBytes(Path.Combine(_music, "Incoming", "folder.jpg"), Blue);
+        Put(_savoy, Red);
+        Select(window, "Apollo Jump", "Savoy");
+        await LookedAsync(window);
+        Assert.Equal("2 different covers. Press the cover to give one of them to all.", Said(window));
+        await window.BorrowCoverAsync(_apollo);
+        Assert.Equal(Blue, window.Songs.Single(s => s.Title == "Savoy").Cover?.Picture);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Dark", 1360, 820)]
+    [InlineData("Light", 1360, 820)]
+    [InlineData("Dark", 900, 560)]
+    public async Task How_the_songs_covers_are_listed(string theme, int width, int height)
+    {
+        Put(_apollo, Red);
+        Put(_mason, Blue);
+        Put(Song("Incoming/shout.mp3", "Shout, Sister, Shout"), Blue);
+        var window = await WindowAsync();
+        window.RequestedThemeVariant = theme == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        (window.Width, window.Height) = (width, height);
+        Select(window, "Apollo Jump", "Mason Flyer", "Savoy", "Shout, Sister, Shout");
+        await LookedAsync(window);
+        Assert.Equal(["< keep >, each song's own ✓", $"2 songs, {CoverImages.Describe(Blue)}", $"Apollo Jump, {CoverImages.Describe(Red)}"], Listed(window).Take(3));
+        var words = Part<TextBlock>(window, "CoverText");
+        Assert.True(words.Bounds.Height < Part<Button>(window, "CoverButton").Bounds.Height, $"the words {words.Bounds}");
+        using var frame = window.CaptureRenderedFrame()!;
+        string shots = Path.Combine(Path.GetTempPath(), "gzjam-screenshots");
+        Directory.CreateDirectory(shots);
+        frame.Save(Path.Combine(shots, $"gzcrate-covers-{theme}-{width}.png"), new PngBitmapEncoderOptions());
+        window.Close();
+    }
+
     /// <summary>What the cover shows, once the art thread is done: red, blue, or no picture.</summary>
     private static async Task<string> ShownAsync(MainWindow window, string expected)
     {
