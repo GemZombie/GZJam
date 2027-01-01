@@ -276,11 +276,12 @@ public sealed class CropTests : IDisposable
         _database.SetCues(path, [new(1, S(5))]);
         _database.SetRating([path], Rating.Loved);
         byte[] before = File.ReadAllBytes(path);
-        var window = new MainWindow(LibraryStatus.Of(_database.DatabasePath), () => false) { NewPlayer = () => new CleanTests.QuietPlayer(), Bin = TestBin };
+        var window = new MainWindow(LibraryStatus.Of(_database.DatabasePath), () => false) { NewPlayer = () => new CleanTests.QuietPlayer(), NewSongPlayer = () => new QuietSongs(), Bin = TestBin };
         window.Show();
         await window.AlbumsLoaded;
         window.Open(window.AllAlbums[0]);
         window.SongGrid.SelectAll();
+        await window.ListenAsync(window.Songs[0]);
         bool copy = false;
         string? saves = null, cues = null;
         window.ShowTrim = async trim =>
@@ -299,10 +300,12 @@ public sealed class CropTests : IDisposable
         Assert.Equal("Its cue stays at the same place in the music.", cues);
         Assert.StartsWith("Cropped “01 Caldonia.mp3”: it's 0:10.0 now.", window.StatusText.Text);
         Assert.Equal([new SongCue(1, S(3))], _database.GetCues(path));
+        Assert.Equal([new SongCue(1, S(3))], window.Cues);   // in the player too
         Assert.Single(window.Songs);
 
         await window.UndoAsync();
         Assert.Equal("Put back “01 Caldonia.mp3” as it was.", window.StatusText.Text);
+        Assert.Equal([new SongCue(1, S(5))], window.Cues);
         Assert.Equal(before, File.ReadAllBytes(path));
 
         copy = true;

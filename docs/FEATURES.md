@@ -3351,6 +3351,14 @@ An experiment the maintainer wants to judge in use (2026-12-31): if the keys don
 - **Versions aren't folded into one row** here. Each file has its own tags to put right. The column sorts them together instead.
 - **Menus filled as they open** use GZJam's `FlyoutMenus`, in the shared project now: on Windows a menu's window keeps the size it opens with.
 
+### Status: cues are set in GZCrate (#598, 2.0)
+
+- **GZJam's cues, by GZJam's rules:** four at most, the lowest free number first, and none within a second of another. The rules are `SongCue`'s,
+  shared by both apps, and the flags are the same `SeekBar`'s.
+- **On the song heard,** like the other keys under the player, and kept at once with Undo. Not for songs outside the library: they have nowhere to keep them.
+- **No jumps, fades or trims here.** Those are about how a deck plays a song on the night, and are heard best there. A cue only marks a place.
+- **Low windows** leave the cue keys out. C, the flags and the waveform's menu still do everything.
+
 ### GZCrate's look (#550, 2.0)
 
 Chosen 2026-12-30 from three in `docs/mockups/gzcrate-looks.html` (A, "GZJam's sibling"), and drawn for the other

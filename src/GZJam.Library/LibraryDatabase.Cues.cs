@@ -3,7 +3,19 @@ using Microsoft.Data.Sqlite;
 namespace GZJam.Library;
 
 /// <summary>A cue the DJ marked in a song: a numbered point (1 to 4) to go to at a tap, like the outro.</summary>
-public readonly record struct SongCue(int Number, TimeSpan At);
+public readonly record struct SongCue(int Number, TimeSpan At)
+{
+    /// <summary>Two cues closer than this are the same place.</summary>
+    public static readonly TimeSpan Spacing = TimeSpan.FromSeconds(1);
+
+    /// <summary>The number the next cue gets: the lowest one free; 0 when there's none.</summary>
+    public static int NextNumber(IReadOnlyList<SongCue> cues) =>
+        Enumerable.Range(1, LibraryDatabase.MaxCues).FirstOrDefault(n => cues.All(c => c.Number != n));
+
+    /// <summary>The number of a cue that's at a place already, if one is.</summary>
+    public static int? Near(IEnumerable<SongCue> cues, TimeSpan at) =>
+        cues.Where(c => (c.At - at).Duration() < Spacing).Select(c => (int?)c.Number).FirstOrDefault();
+}
 
 public sealed partial class LibraryDatabase
 {

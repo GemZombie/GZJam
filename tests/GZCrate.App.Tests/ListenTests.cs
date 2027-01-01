@@ -436,7 +436,7 @@ public sealed class ListenTests : IDisposable
         window.Close();
     }
 
-    private static Waveform Wave()
+    internal static Waveform Wave()
     {
         const int slices = 1000;
         byte[] low = new byte[slices], mid = new byte[slices], high = new byte[slices], loud = new byte[slices];

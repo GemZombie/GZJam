@@ -50,6 +50,8 @@ GZCrate (#76):
   played a song, and the year. *Near the song you hear* finds songs of about its BPM.
 - **Versions of one song in GZCrate** (#597): right-click a song › *Versions* to hear each one and choose the one GZJam plays
   first. Put together versions GZJam missed, or take one out that isn't. The *Versions* column shows how many a song has.
+- **Set cues in GZCrate** (#598): press **C** as you listen, or right-click the waveform, to mark up to four places in a song. They're
+  GZJam's cues, so they're on the deck on the night. Drag one to move it, and tap its number to go there.
 - **Browse your library as in GZJam** (#546): *Songs* lists every song, with GZJam's search box, its search words and
   suggestions, and columns to sort by, now with hearts, BPM and length. *Albums* is the list you know, and your
   playlists are there too, smart ones as well. Changes you haven't saved belong to the song, so they're still

@@ -91,6 +91,24 @@ internal sealed partial class MarkJob
         }) { ChangesSongs = true, Said = said(were.Count, failed) };
     }
 
+    // ───────────── Cues ─────────────
+
+    /// <summary>Sets a song's cues (#598), by the ones it has; none given: they can't be that, and what's said says why.</summary>
+    public static MarkJob SetCues(LibraryDatabase library, string path, Func<IReadOnlyList<SongCue>, (IReadOnlyList<SongCue>? Cues, string Said)> to, Func<string, string> done)
+    {
+        var were = library.GetCues(path);
+        var (cues, said) = to(were);
+        if (cues is null)
+            return new MarkJob([], () => { }) { Said = said };
+        library.SetCues(path, cues);
+        var left = library.GetCues(path);
+        return new MarkJob(were.SequenceEqual(left) ? [] : [path], () =>
+        {
+            if (library.GetCues(path).SequenceEqual(left))
+                library.SetCues(path, were);
+        }) { Said = done(said) };
+    }
+
     // ───────────── Versions of one song ─────────────
 
     /// <summary>"Play this version first": the one on its song's row in GZJam, ahead of the one played most; or not any more.</summary>

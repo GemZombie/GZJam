@@ -988,6 +988,18 @@ A BPM that's half or double what you'd count is the usual mistake. With the song
 For a whole album or more, select the songs, right-click and choose **BPM**. *Undo* takes each change back. The BPM is kept in GZJam's library.
 To put it in the files too, use *Tags › BPM and hearts into the files…*.
 
+### Setting cues in GZCrate
+
+Mark up to four places in a song as you listen, such as where the band comes in or a good place to end. They're the same as
+[GZJam's cue keys](#cue-keys), so they're on the deck on the night. Close GZJam first.
+
+- **C** or **+ Cue** marks where the song is now. Or right-click the waveform (hold a finger on it) and choose *Cue 1 here*.
+- **Tap a cue's number** beside *+ Cue* to go there.
+- **Drag its flag** on the waveform to move it. To remove it, right-click the waveform and choose *Remove cue*.
+- They're kept at once, in GZJam's library, and **Undo** takes each change back. The song has to be in your library.
+
+In a low window there's no room for the keys: use **C** and the waveform's menu.
+
 ### Versions of one song in GZCrate
 
 GZJam shows a song you have several times as one row, and plays one version first (see [Versions of the same song](#versions-of-the-same-song)).

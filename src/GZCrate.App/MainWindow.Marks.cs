@@ -23,6 +23,7 @@ public partial class MainWindow
     {
         SetUpKeys();
         SetUpBpm();
+        SetUpCues();
         SongsMenu.SubmenuOpened += (_, e) =>
         {
             if (e.Source == SongsMenu)   // not a menu inside it
@@ -404,6 +405,8 @@ public partial class MainWindow
         }
         if (job.ChangesLabels)
             SongSearchBox.Forget();
+        if (_heard is { } heard && job.Paths.Contains(heard))
+            ReadCues();
         if (job.ChangesPlaylists)
         {
             ReadHeardIn();

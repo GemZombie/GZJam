@@ -392,9 +392,6 @@ public sealed partial class DeckViewModel : ObservableObject
 
     // ───────────── Cues ─────────────
 
-    /// <summary>Two cues closer than this are the same place.</summary>
-    private static readonly TimeSpan CueSpacing = TimeSpan.FromSeconds(1);
-
     private List<SongCue> _cues = [];
 
     /// <summary>The song's cues, by number: a key for each over the waveform.</summary>
@@ -405,7 +402,7 @@ public sealed partial class DeckViewModel : ObservableObject
     public bool CanAddCue => _cues.Count < LibraryDatabase.MaxCues;
 
     /// <summary>The number the next cue gets: the lowest one free.</summary>
-    public int NextCueNumber => Enumerable.Range(1, LibraryDatabase.MaxCues).FirstOrDefault(n => _cues.All(c => c.Number != n));
+    public int NextCueNumber => SongCue.NextNumber(_cues);
 
     /// <summary>The cues as fractions of the file, for the waveform.</summary>
     public IReadOnlyList<GZJam.UI.Controls.CueMarker> CueMarkers => Deck.Length <= TimeSpan.Zero
@@ -422,7 +419,7 @@ public sealed partial class DeckViewModel : ObservableObject
             ShowHint("Four cues already: remove one first");
             return false;
         }
-        if (_cues.Where(c => (c.At - at).Duration() < CueSpacing).Select(c => c.Number).FirstOrDefault() is > 0 and int near)
+        if (SongCue.Near(_cues, at) is { } near)
         {
             ShowHint($"Cue {near} is already there");
             return false;
@@ -452,7 +449,7 @@ public sealed partial class DeckViewModel : ObservableObject
     {
         if (Track is null || _cues.All(c => c.Number != number) || at < TimeSpan.Zero || at >= Deck.Length)
             return false;
-        if (_cues.Where(c => c.Number != number && (c.At - at).Duration() < CueSpacing).Select(c => c.Number).FirstOrDefault() is > 0 and int near)
+        if (SongCue.Near(_cues.Where(c => c.Number != number), at) is { } near)
         {
             ShowHint($"Cue {near} is already there");
             return false;

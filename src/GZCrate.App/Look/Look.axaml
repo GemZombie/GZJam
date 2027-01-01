@@ -272,6 +272,13 @@
   <Style Selector="Button.tap-pad:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
+  <!-- A song's cues: a key each, with the number on its flag -->
+  <Style Selector="Button.cue">
+    <Setter Property="MinWidth" Value="30" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
   <Style Selector="Path.hearing">
     <Setter Property="Data" Value="M0 0L8 4.5L0 9Z" />
     <Setter Property="Fill" Value="{DynamicResource PlayingBrush}" />

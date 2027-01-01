@@ -126,6 +126,7 @@ public partial class MainWindow
             case Key.H when !shift && !elsewhere: GiveHeard(Rating.Loved); break;
             case Key.X when !shift && !elsewhere: GiveHeard(Rating.Rejected); break;
             case Key.E when !shift && !elsewhere: NextEnergyOfHeard(); break;
+            case Key.C when !shift && !elsewhere: CueHere(); break;
             case Key.T when !shift && !elsewhere: TapKey(); break;
             case Key.Enter when !shift && inTable && _selected.Count > 0: PlaySelected(); break;
             case Key.Left or Key.Right when !shift && inTable && _heard is not null && _player?.IsLoaded == true:
@@ -386,6 +387,7 @@ public partial class MainWindow
         if (row is not null)
             row.IsHeard = true;
         ReadHeardIn();
+        ReadCues();
     }
 
     /// <summary>Files were moved or renamed: the song plays on, and so does its list.</summary>
@@ -429,6 +431,7 @@ public partial class MainWindow
         _playWanted = false;
         _player?.Unload();
         ListenSeek.Waveform = null;
+        ReadCues();   // they moved by what was cut
         ShowListening();
     }
 
@@ -458,7 +461,7 @@ public partial class MainWindow
         ListenVolume.Width = low ? 72 : 110;
         VolumeLabel.IsVisible = !low;
         // The marks are a row of their own, or in a low window behind a key.
-        PlayOnKey.IsVisible = !low;
+        PlayOnKey.IsVisible = CueKeys.IsVisible = !low;   // the cues are in the waveform's menu too
         MarksKey.IsVisible = low;
         var flyout = (Flyout)MarksKey.Flyout!;
         if (low != ReferenceEquals(flyout.Content, MarksRow))
@@ -523,6 +526,7 @@ public partial class MainWindow
         ListenVolume.Value = _listen.Volume * 100;
         _showingListen = false;
         ShowMarks(row);
+        ShowCues(why is null && loaded, row is { InLibrary: true }, length);
     }
 
     private static string Clock(TimeSpan at) => at.TotalHours >= 1 ? $"{(int)at.TotalHours}:{at.Minutes:00}:{at.Seconds:00}" : $"{at.Minutes}:{at.Seconds:00}";
