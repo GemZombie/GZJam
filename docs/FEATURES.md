@@ -3311,11 +3311,12 @@ while DJing; doing them in both apps is on purpose. The plan, with what follows 
 - **A music server** is told of hearts as from GZJam (`AddServerHeartsOut`), when GZJam is next open.
 - **Added** is the file's own date, read only while its column is shown, and not stored.
 
-### Status: GZCrate has number keys (#595, 2.0)
+### Status: GZCrate has Quick sort, its number keys (#595, 2.0)
 
 An experiment the maintainer wants to judge in use (2026-12-31): if the keys don't earn their place they change or go. All of it is in
 `MainWindow.Keys.cs` and `NumberKey.cs`, and one row of the player, so taking it out is easy.
 
+- **Called Quick sort** (#608): "+ Number keys" didn't tell the maintainer what they were for. The menu that sets one says so in its first line, for fingers too.
 - **They act on the song heard,** like the heart beside them, and never on the selection.
 - **A key keeps its number** when others are taken away: fingers learn them. **+** takes the lowest number that's free.
 - **A label or a playlist is a switch,** lit while the song has it. A folder key moves the file (`MoveSongsAsync`), so a second press can't take it back; Undo does.

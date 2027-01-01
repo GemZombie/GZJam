@@ -1017,11 +1017,11 @@ Right-click a song › **Versions**:
 - **Not a version of this song** if GZJam put two different songs together.
 - **Versions of one song** for ones GZJam missed, with a title spelled another way, say. Select them all first.
 
-### Number keys: filing what you hear
+### Quick sort: filing what you hear
 
 When you sort a pile of songs into the same few places, give each place a number. Then it's one press a song, and **N** for the next.
 
-- Click **+ Number keys** under the player and choose a label, a playlist or a folder for key 1, then **+** for the next, up to 9.
+- Click **+ Quick sort** under the player and choose a label, a playlist or a folder for key 1, then **+** for the next, up to 9.
 - Press the number while a song plays, or click its key. The key is lit while the song has that label, is in that playlist or is in that folder.
 - Press it again to take the label off, or the song out of the playlist. A folder key moves the file, as *Move to…* does, and the
   song plays on. It asks first only if there's something you should know, such as the song leaving GZJam's library.

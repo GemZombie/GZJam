@@ -236,7 +236,7 @@ On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed
 ## GZCrate: BPM, filters and versions
 
 On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed.
-- [ ] Open *Labels*, *Playlists*, *Filter*, *+* and *Listen again*, and right-click a song and a number key: each menu is whole, the first time too.
+- [ ] Open *Labels*, *Playlists*, *Filter*, *+* and *Listen again*, and right-click a song and a Quick sort key: each menu is whole, the first time too.
 - [ ] Play a song through the speakers and tap along with **T**, then on the pad by finger. It's within 1 BPM of GZJam's for a steady song.
 - [ ] Select an album and listen for its BPM again in a range. The music plays on without a stutter. Open GZJam meanwhile: it stops.
 - [ ] *Undo* it. Open GZJam: the BPMs are as they were.
@@ -249,7 +249,7 @@ On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed
 - [ ] Drag a flag, by mouse and by finger. The song doesn't jump.
 - [ ] Open GZJam and load the song: its cues are at the same places.
 
-## GZCrate: number keys
+## GZCrate: Quick sort
 
 On each system, with a copy of your music and library, and GZJam closed.
 - [ ] Set keys to two labels, a playlist and a folder, and sort twenty songs with them and **N**, with the keyboard only, the number pad too. Is it faster than the menus?

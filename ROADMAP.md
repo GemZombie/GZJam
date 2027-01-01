@@ -277,7 +277,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [A player in GZCrate](https://github.com/GemZombie/GZJam/issues/593), to hear song after song and decide where each one
   goes, out loud or in the headphones, while GZJam is closed
 - [Hearts, energy, labels and playlists in GZCrate](https://github.com/GemZombie/GZJam/issues/594), for the songs you select or the one you're hearing
-- [Number keys in GZCrate](https://github.com/GemZombie/GZJam/issues/595) that put the song you're hearing in a label, a playlist or a folder with one press
+- [Quick sort in GZCrate](https://github.com/GemZombie/GZJam/issues/595): number keys that put the song you're hearing in a label, a playlist or a folder with one press
 - [Playlists made and changed in GZCrate](https://github.com/GemZombie/GZJam/issues/596): in order, in folders, and smart ones too
 - [BPM, filters and versions in GZCrate](https://github.com/GemZombie/GZJam/issues/597): tap a song's BPM as you hear it, find songs by GZJam's filters, and say which version is played first
 - [Cues set in GZCrate](https://github.com/GemZombie/GZJam/issues/598): mark places in a song as you listen, ready on GZJam's deck
