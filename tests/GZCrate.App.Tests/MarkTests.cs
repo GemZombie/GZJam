@@ -273,6 +273,27 @@ public sealed class MarkTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_smart_playlist_follows_a_label_renamed_and_Undo_gives_it_the_search_it_had()
+    {
+        _database.AddLabel([Splanky], "Lindy");
+        _database.AddLabel([Corner], "Slow");
+        var both = _database.CreateSmartPlaylist("Both", "label:Lindy OR label:Slow");
+        var slow = _database.CreateSmartPlaylist("Slow ones", "label:Slow");
+        string Search(PlaylistInfo playlist) => _database.GetPlaylists().Single(p => p.Id == playlist.Id).Search!;
+        var window = await WindowAsync();
+        await SelectAsync(window, "Corner Pocket");
+        _name = "Lindy";
+        await ChooseAsync(window, "LabelsMenu", "Rename a label", "Slow  (1)");
+        Assert.Equal(("label:Lindy OR label:Lindy", "label:Lindy"), (Search(both), Search(slow)));
+        Assert.Equal("label:Lindy", window.LibraryItems.Single(i => i.Name == "Slow ones").Playlist!.Search);
+
+        _database.SetPlaylistSearch(slow.Id, "label:Lindy heart:yes");   // changed in GZJam since: that stays
+        await window.UndoAsync();
+        Assert.Equal(("label:Lindy OR label:Slow", "label:Lindy heart:yes"), (Search(both), Search(slow)));
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Songs_go_into_playlists_once_and_come_out_to_where_they_were()
     {
         var folder = _database.CreatePlaylistFolder("Dances", null);
