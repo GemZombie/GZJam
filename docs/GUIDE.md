@@ -902,6 +902,11 @@ choose (Ctrl+A selects all). A change belongs to the song: search for something 
 and it's still there, waiting for **Save**. One Save does them all, and one **Undo** puts them back. After a
 save the list stays as it was, even if a song's new tags don't fit the search any more.
 
+With several songs selected, a tag they don't share says *< keep >*: each song keeps its own. Type over it to give them
+all the same, or press the **▾** in the box (**Alt+↓** from the keyboard) for a list of what the songs have, and how many have each.
+Choose one and every selected song gets it: the right year for the one song that has it wrong, say. Until you save, the list still has
+them all, so you can choose another, or *< keep >* to put each song's own back.
+
 **Save** is under the tags, with how many songs are changed and not saved yet. **Revert** forgets those changes. The two
 keys above Save choose where the tags go, and the line at the bottom says which:
 

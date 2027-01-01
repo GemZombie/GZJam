@@ -106,6 +106,7 @@ public partial class MainWindow : Window
         Headline.Text = status.Headline;
         Detail.Text = status.Detail;
         TagFields.ItemsSource = _fields;
+        SetUpValues();
         SizeChanged += (_, e) => Toolbar.Classes.Set("narrow", e.NewSize.Width < 1000);   // icons alone; the words are in their tips
 
         SaveButton.Click += async (_, _) => await SaveAsync();
