@@ -349,18 +349,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// The ranges offered when a tempo was detected wrongly. Each is under double, so there's
-    /// only one choice between half and double time; neighbors overlap.
-    /// </summary>
-    public static IReadOnlyList<(BpmRange Range, string Label)> BpmRanges { get; } =
-    [
-        (new BpmRange(60, 110), "Slow (60–110)"),
-        (new BpmRange(100, 160), "Medium (100–160)"),
-        (new BpmRange(140, 220), "Up-tempo (140–220)"),
-        (new BpmRange(200, 320), "Fast (200–320)"),
-    ];
-
-    /// <summary>
     /// Detects tracks' BPMs again within a range the DJ chose (null: back to automatic), and
     /// remembers the choice. With a range, the detected BPM is shown even if the tag has one.
     /// </summary>

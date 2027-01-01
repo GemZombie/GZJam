@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
-namespace GZJam.App.Views;
+namespace GZJam.UI.Controls;
 
 /// <summary>
 /// Menus whose choices change, so they're filled as they're wanted. A menu's window takes its
@@ -15,7 +15,7 @@ namespace GZJam.App.Views;
 /// activated by the keyboard, before it opens; a right-click menu once as it opens, and opened
 /// again if it came out too small.
 /// </summary>
-internal static class FlyoutMenus
+public static class FlyoutMenus
 {
     public static void FillBeforeOpening(Button button, MenuFlyout menu, Action fill)
     {
@@ -106,7 +106,7 @@ internal static class FlyoutMenus
     /// size of what the menu last showed, so a folder's menu opened after a bigger one's had empty
     /// rows' worth of space under its own. (Height only: its width is the widest row's either way.)
     /// </summary>
-    internal static bool WrongSize(ContextMenu menu) =>
+    public static bool WrongSize(ContextMenu menu) =>
         TooSmall(menu) || (menu.IsOpen && TopLevel.GetTopLevel(menu) is { } window and not Window
             && window.ClientSize.Height > menu.DesiredSize.Height + 1);
 
@@ -117,7 +117,7 @@ internal static class FlyoutMenus
     /// off on the right, each row laid out at its own width, the first time or two it opened
     /// (#232). Opened again, its rows already measured, it's the right size.
     /// </summary>
-    internal static bool TooSmall(ContextMenu menu) =>
+    public static bool TooSmall(ContextMenu menu) =>
         menu.IsOpen && TopLevel.GetTopLevel(menu) is { } window and not Window
         && (menu.DesiredSize.Width > window.ClientSize.Width + 0.5 || menu.DesiredSize.Height > window.ClientSize.Height + 0.5);
 }

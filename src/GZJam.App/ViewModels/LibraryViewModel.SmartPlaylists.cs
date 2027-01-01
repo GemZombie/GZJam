@@ -47,7 +47,7 @@ public sealed partial class LibraryViewModel
 
     /// <summary>Whether the open smart playlist filters on <paramref name="field"/>, either way round.</summary>
     private bool OpenSearchHas(string field) =>
-        SelectedPlaylist?.Search is { } search && LibraryDatabase.SearchTokens(search).Any(t => IsFieldFilter(t, field));
+        SelectedPlaylist?.Search is { } search && SearchFilters.OnField(search, field) is not null;
 
     /// <summary>"14 songs · 46:20 · 3 played tonight · bpm:120-140 rating:yes": the search last, as it can be long.</summary>
     private string SmartSummary(PlaylistInfo playlist)

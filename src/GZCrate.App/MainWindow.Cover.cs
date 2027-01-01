@@ -40,7 +40,7 @@ public partial class MainWindow
         CoverPasteItem.Click += async (_, _) => await PasteCoverAsync();
         CoverFullItem.Click += (_, _) => CoverAtFullSize();
         CoverBackItem.Click += (_, _) => ForgetCover();
-        ((MenuFlyout)CoverButton.Flyout!).Opening += (_, _) => ShowCoverMenu();
+        FillAsWanted(CoverButton, _ => ShowCoverMenu());
         CoverButton.KeyDown += async (_, e) =>
         {
             if (e.Key != Key.V || e.KeyModifiers != (OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control))

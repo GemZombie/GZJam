@@ -1,4 +1,4 @@
-namespace GZJam.App.ViewModels;
+namespace GZJam.Audio;
 
 /// <summary>
 /// Works out a tempo from taps along to the beat. The BPM is the best straight line through every

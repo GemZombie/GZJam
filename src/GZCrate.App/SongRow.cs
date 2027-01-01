@@ -120,12 +120,18 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Places)));
     }
 
-    /// <summary>Its heart, energy or labels are others now (#594): its changes not saved stay.</summary>
+    /// <summary>Its heart, energy, labels, BPM or versions are others now (#594, #597): its changes not saved stay.</summary>
     public void MarksChanged()
     {
-        foreach (string property in new[] { nameof(Rating), nameof(Energy), nameof(Labels) })
+        foreach (string property in new[] { nameof(Rating), nameof(Energy), nameof(Labels), nameof(Bpm), nameof(Versions) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
     }
+
+    /// <summary>How many versions of it the library has (#597); nothing for a song with only one.</summary>
+    public string Versions => InLibrary && Track.VersionCount > 1 ? Track.VersionCount.ToString("N0") : "";
+
+    /// <summary>Sorts the songs with versions first, each song's together.</summary>
+    public string VersionsSort => Versions.Length > 0 ? "0" + Track.VersionKey : "1";
 
     public string? Bpm => Track.Bpm?.ToString("0");
     public string? Time => Track.Duration <= TimeSpan.Zero ? null : Track.Duration.ToString(Track.Duration.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");

@@ -965,6 +965,41 @@ They're GZJam's playlists, under *Library* on the left. Close GZJam to change th
 A song that's in a playlist twice is on one line, with both places, such as *2, 6*. Dragging it moves the first. Playlists that come from a server or iTunes get their songs
 there, so here you can only rename, move or delete them.
 
+### Finding songs with filters in GZCrate
+
+**Filter**, beside the search box in *Library*, finds songs by BPM, label, energy, heart, when you played them, or year. Each choice is
+written in the search box, such as `energy:high`, so you can see it, change it or take it out. Choose from several to narrow it down.
+The key is lit while a filter is in the box.
+
+- **BPM › Near the song you hear** finds songs of about the same BPM as the one in the player.
+- **Save as smart playlist…** keeps the search as a playlist that fills itself.
+
+### Putting a BPM right
+
+A BPM that's half or double what you'd count is the usual mistake. With the song playing, use the **BPM** key under the player:
+
+- **Tap it:** press **T** on each beat, or tap the *TAP* pad. After four taps you see the BPM. Go on until it says *steady*, then press
+  **Enter** or *SET*.
+- **Halve** and **Double** say what it will be.
+- **Type it…** if you know it.
+- **Listen again** has GZCrate listen to the song once more, in a range you choose: slow, medium, up-tempo or fast. *Automatic* goes
+  back to the BPM in the file's tag, or the one GZJam found.
+
+For a whole album or more, select the songs, right-click and choose **BPM**. *Undo* takes each change back. The BPM is kept in GZJam's library.
+To put it in the files too, use *Tags › BPM and hearts into the files…*.
+
+### Versions of one song in GZCrate
+
+GZJam shows a song you have several times as one row, and plays one version first (see [Versions of the same song](#versions-of-the-same-song)).
+In GZCrate every file has its own line, and the **Versions** column says how many there are. Click its heading to bring them all to the top, each song's together.
+
+Right-click a song › **Versions**:
+
+- **Choose a version** in the list to hear it. Try each, and keep the best one.
+- **Play this version first in GZJam** makes it the one that loads and queues there.
+- **Not a version of this song** if GZJam put two different songs together.
+- **Versions of one song** for ones GZJam missed, with a title spelled another way, say. Select them all first.
+
 ### Number keys: filing what you hear
 
 When you sort a pile of songs into the same few places, give each place a number. Then it's one press a song, and **N** for the next.

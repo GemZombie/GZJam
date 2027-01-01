@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using GZJam.App.ViewModels;
 using GZJam.App.Views;
+using GZJam.Audio;
 
 namespace GZJam.App.Tests;
 
