@@ -3359,6 +3359,14 @@ An experiment the maintainer wants to judge in use (2026-12-31): if the keys don
 - **No jumps, fades or trims here.** Those are about how a deck plays a song on the night, and are heard best there. A cue only marks a place.
 - **Low windows** leave the cue keys out. C, the flags and the waveform's menu still do everything.
 
+### Status: a tag's values listed, to give one to every selected song (#606, 2.0)
+
+- **Why:** as in Mp3tag. One song of an album has the wrong year, and the right one is on the song beside it: typing it again is work, and a chance to get it wrong.
+- **An arrow only where there's a choice:** several songs are selected and they differ. One song, or a tag they share, has a plain box.
+- **The most common first,** with how many songs have each: that's nearly always the right one. *(empty)* is listed when some songs have none. At most 40.
+- **What was saved stays in the list** after one is chosen, so a wrong choice is swapped without *Revert*, which forgets every other change too.
+- Typing works as before, and nothing is written until Save.
+
 ### GZCrate's look (#550, 2.0)
 
 Chosen 2026-12-30 from three in `docs/mockups/gzcrate-looks.html` (A, "GZJam's sibling"), and drawn for the other

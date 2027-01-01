@@ -385,7 +385,13 @@
                         <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" IsVisible="{Binding IsLibraryEdit}"
                                  ToolTip.Tip="Kept in GZJam's library: the file says otherwise. GZJam's song info can write it into the file, or go back to the file's." />
                       </StackPanel>
-                      <TextBox Text="{Binding Text}" Classes.keep="{Binding IsKeep}" IsEnabled="{Binding IsEnabled}" />
+                      <TextBox Text="{Binding Text}" Classes.keep="{Binding IsKeep}" IsEnabled="{Binding IsEnabled}">
+                        <!-- What the selected songs have, to choose from (#606) -->
+                        <TextBox.InnerRightContent>
+                          <Button Classes="values" Content="▾" Focusable="False" IsVisible="{Binding HasValues}" AutomationProperties.Name="{Binding Label, StringFormat='The selected songs\' values: {0}'}"
+                                  ToolTip.Tip="What the selected songs have: choose one for all of them (Alt+↓)" />
+                        </TextBox.InnerRightContent>
+                      </TextBox>
                       <TextBlock Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}"
                                  Foreground="{DynamicResource ProblemBrush}" FontSize="11" TextWrapping="Wrap" />
                     </StackPanel>

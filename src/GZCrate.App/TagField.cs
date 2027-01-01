@@ -12,7 +12,6 @@ internal sealed class TagField(string field, string label) : INotifyPropertyChan
 {
     private IReadOnlyList<SongRow> _rows = [];
     private string _text = "";
-    private bool _showing;
 
     public string Field { get; } = field;
     public string Label { get; } = label;
@@ -29,7 +28,7 @@ internal sealed class TagField(string field, string label) : INotifyPropertyChan
             if (value == _text)
                 return;
             _text = value;
-            if (!_showing && value != SongTools.Keep && SongTools.Problem(Field, value) is null)
+            if (value != SongTools.Keep && SongTools.Problem(Field, value) is null)
             {
                 foreach (var row in _rows)
                     row.Set(Field, value);
@@ -48,6 +47,34 @@ internal sealed class TagField(string field, string label) : INotifyPropertyChan
 
     public bool IsEnabled => _rows.Count > 0;
 
+    /// <summary>The songs don't all have the same, saved or changed: there are values to choose from (#606).</summary>
+    public bool HasValues { get; private set; }
+
+    /// <summary>
+    /// What the songs have, and how many have it, the most first: as saved, so one chosen can be
+    /// swapped for another, then what they were given since. Null: none.
+    /// </summary>
+    public IReadOnlyList<(string? Value, int Songs)> Values()
+    {
+        var saved = Count(r => r.Saved(Field));
+        return [.. saved, .. Count(r => r.Value(Field)).Where(now => saved.All(was => was.Value != now.Value))];
+
+        List<(string? Value, int Songs)> Count(Func<SongRow, string?> of) =>
+            _rows.GroupBy(of).Select(g => (g.Key, g.Count())).OrderByDescending(g => g.Item2).ToList();
+    }
+
+    /// <summary>Every song has this now.</summary>
+    public bool Is(string? value) => _rows.All(r => r.Value(Field) == value);
+
+    /// <summary>Back to each song's own, as saved.</summary>
+    public void KeepEach()
+    {
+        foreach (var row in _rows)
+            row.Set(Field, row.Saved(Field));
+        ShowText();
+        Raise(nameof(Text), nameof(IsKeep), nameof(IsChanged), nameof(Problem));
+    }
+
     public string? Problem => IsKeep ? null : SongTools.Problem(Field, _text);
 
     /// <summary>Shows these songs' value (selection changed, or a tool changed them).</summary>
@@ -57,17 +84,12 @@ internal sealed class TagField(string field, string label) : INotifyPropertyChan
     {
         _rows = rows;
         IsLibraryEdit = edited is { Count: > 0 } && rows.Any(r => r.InLibrary && edited[r.Path].Any(f => SongFields.Same(f, Field)));
-        _showing = true;
-        try
-        {
-            _text = SongTools.Common(rows, Field);
-        }
-        finally
-        {
-            _showing = false;
-        }
-        Raise(nameof(Text), nameof(IsKeep), nameof(IsChanged), nameof(Problem), nameof(IsEnabled), nameof(IsLibraryEdit));
+        HasValues = rows.Count > 1 && (rows.Any(r => r.Saved(Field) != rows[0].Saved(Field)) || rows.Any(r => r.Value(Field) != rows[0].Value(Field)));
+        ShowText();
+        Raise(nameof(Text), nameof(IsKeep), nameof(IsChanged), nameof(Problem), nameof(IsEnabled), nameof(IsLibraryEdit), nameof(HasValues));
     }
+
+    private void ShowText() => _text = SongTools.Common(_rows, Field);
 
     public static IReadOnlyList<TagField> All() =>
         SongRow.Fields.Select(f => new TagField(f, SongFields.Describe(f))).ToList();

@@ -166,13 +166,16 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
 
     /// <summary>A field as it'll be: the change if there is one, else the library's.</summary>
     public string? Value(string field) =>
-        _pending.TryGetValue(field, out var value) ? value : Normal(SongFields.ValueOf(Track, field));
+        _pending.TryGetValue(field, out var value) ? value : Saved(field);
+
+    /// <summary>A field as it's saved, whatever was changed since.</summary>
+    public string? Saved(string field) => Normal(SongFields.ValueOf(Track, field));
 
     /// <summary>Changes a field; back to what the library has, it's no longer a change.</summary>
     public void Set(string field, string? value)
     {
         value = Normal(value);
-        if (value == Normal(SongFields.ValueOf(Track, field)))
+        if (value == Saved(field))
         {
             if (!_pending.Remove(field))
                 return;

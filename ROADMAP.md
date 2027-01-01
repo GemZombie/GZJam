@@ -281,6 +281,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [Playlists made and changed in GZCrate](https://github.com/GemZombie/GZJam/issues/596): in order, in folders, and smart ones too
 - [BPM, filters and versions in GZCrate](https://github.com/GemZombie/GZJam/issues/597): tap a song's BPM as you hear it, find songs by GZJam's filters, and say which version is played first
 - [Cues set in GZCrate](https://github.com/GemZombie/GZJam/issues/598): mark places in a song as you listen, ready on GZJam's deck
+- [One song's tag given to all the selected songs](https://github.com/GemZombie/GZJam/issues/606) in GZCrate, chosen from a list of what they have
 - [Any folder on the computer in GZCrate](https://github.com/GemZombie/GZJam/issues/547), as a folder tree, in your music or not. A song GZJam has keeps its
   hearts, cues and playlists; of the others, only the file changes
 - [Tags saved into the files, or in GZJam's library only](https://github.com/GemZombie/GZJam/issues/548), as you choose

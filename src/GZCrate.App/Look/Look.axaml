@@ -355,6 +355,22 @@
   <Style Selector="TextBox /template/ Border#PART_BorderElement">
     <Setter Property="BoxShadow" Value="{DynamicResource SunkShadow}" />
   </Style>
+  <!-- The arrow in a tag's box, for a list of what the songs have -->
+  <Style Selector="Button.values">
+    <Setter Property="Width" Value="{DynamicResource FieldHeight}" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.values /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="Button.values:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
   <Style Selector="TextBox.keep">
     <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
     <Setter Property="FontStyle" Value="Italic" />
