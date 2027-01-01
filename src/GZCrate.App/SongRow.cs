@@ -108,6 +108,18 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
 
     public string Added => When.Added(AddedUtc);
 
+    /// <summary>Where it is in the playlist that's open (#596), from 1; the first place of a song that's in it twice.</summary>
+    public int? Place { get; private set; }
+
+    /// <summary>"3", or "3, 9" for a song that's in the playlist twice.</summary>
+    public string Places { get; private set; } = "";
+
+    public void SetPlaces(IReadOnlyList<int>? places)
+    {
+        (Place, Places) = (places is [var first, ..] ? first : null, string.Join(", ", places ?? []));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Places)));
+    }
+
     /// <summary>Its heart, energy or labels are others now (#594): its changes not saved stay.</summary>
     public void MarksChanged()
     {

@@ -21,7 +21,7 @@ internal sealed record ColumnSettings
 public partial class MainWindow
 {
     // The title always, and those that come and go by themselves.
-    private static readonly string[] s_fixedColumns = ["", "Title", "Waits", "♪"];
+    private static readonly string[] s_fixedColumns = ["", "Order", "Title", "Waits", "♪"];
 
     private string _columnsFile = "";
     private CancellationTokenSource? _readingAdded;

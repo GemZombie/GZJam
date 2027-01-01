@@ -947,6 +947,24 @@ They're the same ones as in GZJam, and you can give them in either app. In GZCra
 - **View › Columns** chooses what the song list shows: energy, labels, when a song was last played, when its file arrived, and the
   rest. Drag a column's heading to move it.
 
+### Making and changing playlists in GZCrate
+
+They're GZJam's playlists, under *Library* on the left. Close GZJam to change them here.
+
+- **+ New** beside *Playlists* makes a playlist, a smart playlist or a folder for playlists. So does the *Library* menu.
+- **To add songs,** drag them onto a playlist, or right-click them and choose *Playlists*.
+- **To put them in order,** open the playlist and drag songs up or down. Or select them and press **Alt+↑** or **Alt+↓**. The *Order*
+  column shows each song's place. If you sorted the list by something else, click *Order* to get the playlist's own order back.
+- **To take songs out,** select them in the playlist and press **Delete**. The files stay. To delete the files themselves, right-click and choose *Delete…*.
+- **Right-click a playlist or a folder** (or hold a finger on it) to play it from the top, rename it (**F2**), move it to a folder or
+  delete it. You can also drag it onto a folder, or onto *Playlists* to take it out of its folder.
+- **A smart playlist** is a search with a name. Search in *Songs* first, then **+ New › New smart playlist…**, and your search is filled in.
+  It says how many songs it finds as you type. To change it later, right-click it and choose *Change its search…*.
+- **Undo** takes back each change, a deleted folder with all its playlists too.
+
+A song that's in a playlist twice is on one line, with both places, such as *2, 6*. Dragging it moves the first. Playlists that come from a server or iTunes get their songs
+there, so here you can only rename, move or delete them.
+
 ### Number keys: filing what you hear
 
 When you sort a pile of songs into the same few places, give each place a number. Then it's one press a song, and **N** for the next.

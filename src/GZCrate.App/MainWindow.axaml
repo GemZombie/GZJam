@@ -59,6 +59,7 @@
         <MenuItem x:Name="EnergyMenu" Header="_Energy" />
         <MenuItem x:Name="LabelsMenu" Header="La_bels" />
         <MenuItem x:Name="PlaylistsMenu" Header="Pla_ylists" />
+        <MenuItem x:Name="TakeOutMenu" InputGesture="Delete" IsVisible="False" />
         <Separator />
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
         <MenuItem x:Name="MoveMenu" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
@@ -73,6 +74,10 @@
       <MenuItem x:Name="LibraryMenu" Header="_Library">
         <MenuItem x:Name="DuplicatesMenu" Header="Find _duplicates…" />
         <MenuItem x:Name="MissingMenu" Header="Find _missing files…" />
+        <Separator />
+        <MenuItem x:Name="NewPlaylistMenu" Header="New _playlist…" />
+        <MenuItem x:Name="NewSmartMenu" Header="New _smart playlist…" />
+        <MenuItem x:Name="NewPlaylistFolderMenu" Header="New _folder for playlists…" />
         <Separator />
         <MenuItem x:Name="ReloadMenu" Header="_Read the library again" InputGesture="F5" />
       </MenuItem>
@@ -186,12 +191,17 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <ListBox x:Name="LibraryList" DockPanel.Dock="Top" Classes="places" AutomationProperties.Name="Library">
+            <ListBox.ContextMenu>
+              <ContextMenu x:Name="PlaylistMenu" />
+            </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="app:LibraryItem">
                 <DockPanel Margin="{Binding Indent}" Background="Transparent" ToolTip.Tip="{Binding Tip}">
                   <Viewbox DockPanel.Dock="Left" Classes="icon place" Margin="0,0,9,0" VerticalAlignment="Center"><Path Data="{Binding Icon}" /></Viewbox>
                   <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Classes="dim figures" FontSize="11.5" Margin="8,0,2,0" VerticalAlignment="Center" />
                   <Viewbox DockPanel.Dock="Right" Classes="icon fold" Classes.open="{Binding IsExpanded}" Width="13" Height="13" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding Folds}"><Path Data="M9 5L16 12L9 19" /></Viewbox>
+                  <Button DockPanel.Dock="Right" Classes="small" Tag="new" Content="+ New" Focusable="False" Margin="8,-3,0,-3" IsVisible="{Binding IsHeading}"
+                          AutomationProperties.Name="New playlist" ToolTip.Tip="Make a playlist, a smart playlist or a folder for them" />
                   <TextBlock Classes="name" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </DataTemplate>
@@ -431,6 +441,7 @@
               <MenuItem x:Name="SongsEnergyItem" Header="_Energy" />
               <MenuItem x:Name="SongsLabelsItem" Header="La_bels" />
               <MenuItem x:Name="SongsPlaylistsItem" Header="_Playlists" />
+              <MenuItem x:Name="SongsTakeOutItem" InputGesture="Delete" IsVisible="False" />
               <Separator />
               <MenuItem x:Name="SongsMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
               <MenuItem x:Name="SongsShowItem" Header="_Show in Files" />
@@ -455,6 +466,8 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
+            <!-- A playlist's own order (#596): there only while one is open -->
+            <look:SongColumn Header="Order" IsQuiet="True" IsFigures="True" Binding="{Binding Places}" SortMemberPath="Place" Width="58" IsVisible="False" />
             <look:SongColumn Header="Waits" IsWaiting="True" Binding="{Binding WaitsText}" SortMemberPath="Waits" Width="56" IsVisible="False" />
             <look:SongColumn Header="♪" Binding="{Binding Mark}" SortMemberPath="InLibrary" Width="28" IsVisible="False" />
             <DataGridTemplateColumn Header="♥" Width="34" CanUserResize="False" SortMemberPath="Rating">
@@ -501,6 +514,9 @@
             <look:SongColumn Header="Folder" IsQuiet="True" Binding="{Binding Folder}" Width="300" />
           </DataGrid.Columns>
         </DataGrid>
+        <Panel x:Name="OrderLineArea" IsHitTestVisible="False" ClipToBounds="True">
+          <Border x:Name="OrderLine" Classes="order-line" VerticalAlignment="Top" IsVisible="False" />
+        </Panel>
         </Panel>
         </DockPanel>
         </Border>

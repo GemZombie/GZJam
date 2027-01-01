@@ -27,16 +27,21 @@ public partial class MainWindow
     /// <summary>The Delete key (Command and Backspace on a Mac), for the list it's pressed in.</summary>
     private bool DeleteKey(KeyEventArgs e)
     {
-        if (!(e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None || OperatingSystem.IsMacOS() && e.Key == Key.Back && e.KeyModifiers == KeyModifiers.Meta))
+        if (!IsDelete(e))
             return false;
         if (_files && FolderList.IsKeyboardFocusWithin)
             _ = DeleteFolderAsync(_folderItem?.Path);
+        else if (SongGrid.IsKeyboardFocusWithin && PlaylistOpen is not null)
+            TakeOut();
         else if (SongGrid.IsKeyboardFocusWithin || AlbumList.IsKeyboardFocusWithin)
             _ = DeleteAsync();
         else
             return false;
         return true;
     }
+
+    private static bool IsDelete(KeyEventArgs e) =>
+        e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None || OperatingSystem.IsMacOS() && e.Key == Key.Back && e.KeyModifiers == KeyModifiers.Meta;
 
     /// <summary>Delete…: the album open, folder and all, when all of it is selected; else the songs selected.</summary>
     internal Task DeleteAsync() => WholeAlbum() is { } folder ? DeleteFolderAsync(folder) : DeleteSongsAsync(Picked());

@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:look="using:GZCrate.App.Look"
+        x:Class="GZCrate.App.SmartPlaylistWindow"
+        Title="Smart playlist"
+        Icon="/Assets/gzcrate.png"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- A search kept by name (#596), with how many songs it finds as it's typed -->
+  <StackPanel Margin="18" Spacing="10">
+    <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <TextBlock Classes="muted" TextWrapping="Wrap"
+               Text="Its songs are the ones its search finds, found again each time you open it. Words from any tag, or search words: label:Lindy bpm:140-180 rating:yes" />
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+      <TextBlock Text="Search" VerticalAlignment="Center" />
+      <look:SearchField x:Name="SearchBox" Grid.Column="1" />
+      <TextBlock x:Name="NameLabel" Grid.Row="1" Text="Name" VerticalAlignment="Center" />
+      <TextBox x:Name="NameBox" Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Name" />
+    </Grid>
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+        <Button x:Name="CancelButton" Content="Cancel" IsCancel="True" />
+        <Button x:Name="SaveButton" Classes="accent" IsDefault="True" MinWidth="90" HorizontalContentAlignment="Center" />
+      </StackPanel>
+      <TextBlock x:Name="FoundText" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </DockPanel>
+  </StackPanel>
+</Window>

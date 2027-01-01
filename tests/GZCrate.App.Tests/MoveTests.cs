@@ -581,14 +581,14 @@ public sealed class MoveTests : IDisposable
         Assert.True(menu.IsOpen);
         menu.Close();
 
-        window.GoToLibrary();   // no folders to drop on, and the menu all the same
+        window.GoToLibrary();   // here it's for playlists, and the menu opens all the same
         await window.Listed;
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         menu = Part<DataGrid>(window, "SongGrid").ContextMenu!;
         finger = window.TouchBegin(SongAt(window, "Savoy"));
         await UntilAsync(() => window.IsDragging);
-        Assert.Null(Tag(window));
+        Assert.Equal("“Savoy”", Tag(window));
         window.TouchEnd(finger, SongAt(window, "Savoy"));
         Assert.True(menu.IsOpen);
         Assert.Equal(["Savoy"], Chosen(window));

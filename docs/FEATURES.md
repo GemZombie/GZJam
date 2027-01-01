@@ -3178,7 +3178,7 @@ apart from this (#550, below).
 - **Two keys, Library and Files,** in place of the list of places (#515).
 - **Library** (#546) is GZJam's library: *Songs* (one list, with GZJam's search and its search words, sorted by any
   column), *Albums* (as before, one per folder, which filing, covers and track numbers need) and the DJ's playlists,
-  smart ones too. Playlists were only for finding songs at first; since #594 songs go in and out of them here too.
+  smart ones too. Playlists were only for finding songs at first; since #594 songs go in and out of them here too, and since #596 they're made here.
 - **Files** (#547) is a folder tree and nothing else: the music folders first, then the rest of the computer. Any
   folder can be opened, in the music or not. A folder lists its own songs, and those below it only with
   *Subfolders too*, so clicking a drive doesn't read all of it.
@@ -3322,6 +3322,20 @@ An experiment the maintainer wants to judge in use (2026-12-31): if the keys don
 - **A folder key doesn't ask,** as the DJ chose the folder when setting it, unless there's a warning. A folder in the music that's gone is made again: GZCrate
   takes a folder away when its last song leaves, and the key must still work.
 - **Keys follow** a label's new name, a playlist's (by its id) and a folder moved or renamed here. They're kept in `gzcrate-keys.json`, on this computer.
+
+### Status: playlists are made and changed in GZCrate (#596, 2.0)
+
+- **GZJam's playlists, GZJam's rules:** names, folders and smart searches go through the same library methods. At once and each with Undo, as
+  hearts are (`MarkJob.Playlists.cs`), and only while GZJam is closed.
+- **Delete can be undone,** which GZJam can't do yet. `RemovePlaylist` and `RemovePlaylistFolder` keep what they took, and `PutBack` puts it back under the
+  same number with its links to servers, so a number key set to it, and GZJam's sync, still know it. It still asks first when there's something in it.
+- **The list on the left** has *+ New* on its heading, which is there even with no playlists yet: otherwise nobody would find where to make the first.
+- **Order** is a column that's there only in a playlist. Songs are dragged only in that order and with no search: in any other, "here" has no meaning,
+  and it says what to click. A list that changed stays scrolled where it was.
+- **Delete in a playlist takes songs out of it,** and never deletes files: that's what the key does in every player. Deleting the files is in the menu.
+- **A song that's in a playlist twice** is one line, as everywhere in GZCrate (one song, one set of tags), with both its places. Its first is the one moved.
+- **A new playlist isn't opened,** as the next thing is to drag songs to it from the list that's open. A smart one is, to see what it found.
+- **Dragging** is one piece of code for Files and Library (`MainWindow.MoveDrag.cs`): each drag says what it can go into, and why not.
 
 ### GZCrate's look (#550, 2.0)
 

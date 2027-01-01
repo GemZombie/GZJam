@@ -7,7 +7,7 @@ namespace GZCrate.App;
 
 /// <summary>
 /// Library (#546): GZJam's, as GZJam shows it. Songs is every song in one list, with GZJam's
-/// search; Albums, one per folder; and the playlists, to find songs by (they're made in GZJam).
+/// search; Albums, one per folder; and the playlists (made and changed in MainWindow.Playlists).
 /// A song is the same row in all of them, so its changes not saved are there wherever it's found.
 /// </summary>
 public partial class MainWindow
@@ -22,6 +22,7 @@ public partial class MainWindow
     private List<SongRow> _listed = [];   // the songs found, in the order they were
     private bool _listing;   // they're in the table
     private bool _files;   // Files is on, not Library
+    private int _playlistsAsked;
     private bool _choosingItem, _settingSearch, _playlistsWereOpen;
     private CancellationTokenSource? _searching;
 
@@ -81,32 +82,60 @@ public partial class MainWindow
     /// <summary>The playlists as GZJam has them now, then how many songs each smart one finds.</summary>
     private async Task ReadPlaylistsAsync()
     {
+        if (await ListPlaylistsAsync())
+            await CountSmartAsync();
+    }
+
+    /// <summary>Lists them as they are now; false when they couldn't be read, or are being read again already.</summary>
+    private async Task<bool> ListPlaylistsAsync()
+    {
         if (_database is not { } database)
-            return;
+            return false;
+        int asked = ++_playlistsAsked;
         try
         {
-            (_playlistFolders, _playlists) = await Task.Run(() => (database.GetPlaylistFolders(), database.GetPlaylists()));
+            var (folders, playlists) = await Task.Run(() => (database.GetPlaylistFolders(), database.GetPlaylists()));
+            if (asked != _playlistsAsked)
+                return false;
+            (_playlistFolders, _playlists) = (folders, playlists);
             ShowLibraryItems();
             ReadHeardIn();
             ShowKeyButtons();
+            return true;
+        }
+        catch (SqliteException)
+        {
+            return false;   // GZJam is changing the library: as they were, until the next Refresh
+        }
+    }
+
+    private async Task CountSmartAsync()
+    {
+        if (_database is not { } database)
+            return;
+        int asked = _playlistsAsked;
+        try
+        {
             var search = SongSearch.From(SettingsFile);
             foreach (var smart in _playlists.Where(p => p.IsSmart).ToList())
             {
                 int found = (await Task.Run(() => search.Find(database, "", smart))).Songs.Count;
+                if (asked != _playlistsAsked)
+                    return;
                 if (_playlistItems.TryGetValue(smart.Id, out var item))
                     item.Count = found;
             }
         }
         catch (SqliteException)
         {
-            // GZJam is changing the library: as they were, until the next Refresh.
+            // As above.
         }
     }
 
     private void ShowLibraryItems()
     {
         List<LibraryItem> items = [_songsItem, _albumsItem];
-        if (_playlists.Count + _playlistFolders.Count > 0)
+        if (_database is not null)
         {
             _playlistsItem.Count = _playlists.Count;
             items.Add(_playlistsItem);
@@ -181,6 +210,7 @@ public partial class MainWindow
         }
         ShowKeys();
         LibraryList.IsVisible = !_files;
+        Column("Order").IsVisible = !_files && _at.Playlist is { IsSmart: false };
         LibraryList.MaxHeight = albums ? 190 : double.PositiveInfinity;
         FilesPart.IsVisible = _files;
         AlbumsPart.IsVisible = OnlyToFix.IsVisible = OnlyToFixMenu.IsEnabled = albums;
@@ -260,11 +290,13 @@ public partial class MainWindow
         (_at, _listing) = (item, true);
         _settingSearch = true;
         SongSearchBox.Text = item.Search;
-        SongSearchBox.Placeholder = item.Kind == LibraryItemKind.Songs ? "Search songs" : $"Search in {item.Name}";
+        ShowWhatIsSearched();
         _settingSearch = false;
         ShowLeft();
         Listed = SearchAsync();
     }
+
+    private void ShowWhatIsSearched() => SongSearchBox.Placeholder = _at.Kind == LibraryItemKind.Songs ? "Search songs" : $"Search in {_at.Name}";
 
     private void CloseList()
     {
@@ -320,7 +352,11 @@ public partial class MainWindow
     private void ShowFound(FoundSongs found, bool keep)
     {
         var chosen = keep ? _selected.Select(r => r.Path).ToHashSet(StringComparer.Ordinal) : null;
-        ShowList(RowsFor(found.Songs), sorted: true, chosen);
+        var rows = RowsFor(found.Songs);
+        if (found.Places is { } places)
+            foreach (var row in rows)
+                row.SetPlaces(places.GetValueOrDefault(row.Path));
+        ShowList(rows, sorted: true, chosen);
         FoundText.Text = (found.Songs.Count == 0 && _at.Search.Length > 0 ? "No songs found" : Count(found.Songs.Count, "song"))
             + (found.NotHere > 0 ? $" · {found.NotHere:N0} not in your music folders" : "");
     }
@@ -350,6 +386,7 @@ public partial class MainWindow
             return;
         }
         var sort = sorted ? _songs?.SortDescriptions.ToList() ?? [] : [];
+        var top = chosen is null ? null : ShownRows().FirstOrDefault()?.DataContext as SongRow;
         _listed = rows;
         var songs = new DataGridCollectionView(rows);
         foreach (var by in sort)
@@ -358,6 +395,13 @@ public partial class MainWindow
         SongGrid.ItemsSource = _songs = songs;
         _choosingSongs = false;
         SelectSongs(chosen);
+        // The same list, changed: it stays where it was scrolled to.
+        if (top is not null && rows.Count > 0 && songs.IndexOf(top) > 0)
+        {
+            SongGrid.UpdateLayout();
+            SongGrid.ScrollIntoView(songs[^1], null);
+            SongGrid.ScrollIntoView(top, null);
+        }
         ReadAdded();
     }
 

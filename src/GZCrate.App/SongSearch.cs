@@ -4,7 +4,11 @@ using GZJam.Library;
 namespace GZCrate.App;
 
 /// <summary>What a list found: its songs that are here, and how many a playlist has besides, outside the music folders or gone.</summary>
-internal sealed record FoundSongs(IReadOnlyList<Track> Songs, int NotHere);
+internal sealed record FoundSongs(IReadOnlyList<Track> Songs, int NotHere)
+{
+    /// <summary>In a playlist, each song's places in it, by its path (#596).</summary>
+    public IReadOnlyDictionary<string, List<int>>? Places { get; init; }
+}
 
 /// <summary>
 /// GZJam's search (#546), with what it goes by in GZJam: how near <c>~bpm:</c> is, and the venue for
@@ -41,9 +45,16 @@ internal sealed record SongSearch(double NearBpm, string? Venue)
         var notIn = playlist is { IsSmart: true } ? DownloadRoots(library) : null;
         var songs = new List<Track>();
         var paths = new HashSet<string>(StringComparer.Ordinal);
+        var places = playlist is { IsSmart: false } ? new Dictionary<string, List<int>>(StringComparer.Ordinal) : null;
         int notHere = 0;
         foreach (var song in library.Search(text, cancellationToken: stop, nearBpm: NearBpm, playlist: playlist?.Id, notInRoots: notIn, venue: Venue))
         {
+            if (song.PlaylistNumber is { } place && places is not null)
+            {
+                if (!places.TryGetValue(song.Path, out var its))
+                    places[song.Path] = its = [];
+                its.Add(place);
+            }
             if (!paths.Add(song.Path))
                 continue;   // in the playlist twice: one song to tidy
             if (song.IsMissing || song.RootId == 0)
@@ -51,8 +62,13 @@ internal sealed record SongSearch(double NearBpm, string? Venue)
             else
                 songs.Add(song);
         }
-        return new FoundSongs(songs, notHere);
+        return new FoundSongs(songs, notHere) { Places = places };
     }
+
+    /// <summary>How many songs a smart playlist would find, in all the music.</summary>
+    public int Count(LibraryDatabase library, string search, CancellationToken stop) =>
+        library.Search(search, cancellationToken: stop, nearBpm: NearBpm, notInRoots: DownloadRoots(library), venue: Venue)
+            .Where(s => !s.IsMissing && s.RootId != 0).Select(s => s.Path).Distinct(StringComparer.Ordinal).Count();
 
     private static List<long> DownloadRoots(LibraryDatabase library)
     {
