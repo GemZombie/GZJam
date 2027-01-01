@@ -10,7 +10,7 @@ using Path = System.IO.Path;
 namespace GZCrate.App;
 
 /// <summary>
-/// The number keys (#595): 1 to 9 under the player, each set by the DJ to a label, a playlist or a
+/// Quick sort, the number keys (#595, #608): 1 to 9 under the player, each set by the DJ to a label, a playlist or a
 /// folder. One press files the song that's heard there. For a label or a playlist a second press takes
 /// it out again, and the key is lit while the song has it. A folder key moves the file.
 /// </summary>
@@ -58,6 +58,8 @@ public partial class MainWindow
     {
         into.Clear();
         var now = _keys.FirstOrDefault(k => k.Number == number);
+        // What it's for, in sight: a tooltip is never seen by finger.
+        into.Add(new MenuItem { Header = $"Press {number} to file the song you hear:", IsEnabled = false });
         var labels = new MenuItem { Header = $"_Label for key {number}" };
         foreach (var label in Read(l => l.GetLabels(), []))
             labels.Items.Add(Chosen(label.Name, now is { Kind: NumberKeyKind.Label } && now.Name == label.Name, () => SetKey(number, new NumberKey(number, NumberKeyKind.Label, label.Name))));
@@ -145,7 +147,7 @@ public partial class MainWindow
         if (_keys.FirstOrDefault(k => k.Number == number) is not { } key)
             StatusText.Text = $"Key {number} isn't set yet: choose what it does with + under the player.";
         else if (HeardRow is not { } row)
-            StatusText.Text = "Play a song first: the number keys are for the song you hear.";
+            StatusText.Text = "Play a song first: Quick sort files the song you hear.";
         else if (key.Kind == NumberKeyKind.Folder)
             MoveByKey(row, key.Folder!);
         else if (WhyNotMark(row.InLibrary ? [row] : []) is { } why)
@@ -231,7 +233,7 @@ public partial class MainWindow
             _keyButtons[key.Number] = button;
             MarksRow.Children.Insert(at++, button);
         }
-        AddKey.Content = _keys.Count == 0 ? "+ Number keys" : "+";
+        AddKey.Content = _keys.Count == 0 ? "+ Quick sort" : "+";
         AddKey.IsVisible = _keys.Count < NumberKey.Most;
         ShowKeysLit();
     }

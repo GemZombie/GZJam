@@ -161,7 +161,7 @@ public sealed class NumberKeyTests : IDisposable
     {
         _database.AddLabel([Corner], "Lindy");
         var window = await WindowAsync();
-        Assert.Equal("+ Number keys", Part<Button>(window, "AddKey").Content);
+        Assert.Equal("+ Quick sort", Part<Button>(window, "AddKey").Content);
         await SetAsync(window, null, "Label for key 1", "Lindy");
         _name = "Balboa";
         await SetAsync(window, null, "Label for key 2", "New label…");
@@ -169,7 +169,7 @@ public sealed class NumberKeyTests : IDisposable
         Assert.Equal("+", Part<Button>(window, "AddKey").Content);
         Assert.Equal((false, false), Shown(window, 1));
         await PressAsync(window, Key.D1);
-        Assert.Equal("Play a song first: the number keys are for the song you hear.", Said(window));
+        Assert.Equal("Play a song first: Quick sort files the song you hear.", Said(window));
 
         await SelectAsync(window, "Splanky");
         await PressAsync(window, Key.Enter);
@@ -352,6 +352,36 @@ public sealed class NumberKeyTests : IDisposable
         string shots = Path.Combine(Path.GetTempPath(), "gzjam-screenshots");
         Directory.CreateDirectory(shots);
         frame!.Save(Path.Combine(shots, $"gzcrate-keys-{(dark ? "dark" : "light")}-{width}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        window.Close();
+    }
+
+    /// <summary>Before any key is set, the button and its menu say what they're for (#608), with no mouse to hover.</summary>
+    [AvaloniaTheory]
+    [InlineData(false, 1360, 820)]
+    [InlineData(true, 1360, 820)]
+    [InlineData(true, 900, 700)]
+    public async Task Quick_sort_says_what_it_does_before_a_key_is_set(bool dark, int width, int height)
+    {
+        var window = await WindowAsync();
+        window.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        (window.Width, window.Height) = (width, height);
+        await SelectAsync(window, "Splanky");
+        await PressAsync(window, Key.Enter);
+        var add = Part<Button>(window, "AddKey");
+        Assert.Equal("+ Quick sort", add.Content);
+        Assert.InRange(add.TranslatePoint(new Point(add.Bounds.Width, 0), window)!.Value.X, 0, width);
+        var flyout = (MenuFlyout)add.Flyout!;
+        var at = add.TranslatePoint(new Point(add.Bounds.Width / 2, add.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);   // a real press: that's what fills it, before it opens
+        window.MouseUp(at, MouseButton.Left);
+        await SettledAsync(window);
+        Assert.True(((MenuItem)flyout.Items[0]!).Bounds.Width > 150, $"the first line {((MenuItem)flyout.Items[0]!).Bounds}");
+        Assert.Equal(["Press 1 to file the song you hear:", "Label for key 1", "Playlist for key 1", "Folder for key 1…"], flyout.Items.Select(Name));
+        Assert.False(((MenuItem)flyout.Items[0]!).IsEnabled);
+        using var frame = window.CaptureRenderedFrame();
+        string shots = Path.Combine(Path.GetTempPath(), "gzjam-screenshots");
+        Directory.CreateDirectory(shots);
+        frame!.Save(Path.Combine(shots, $"gzcrate-quicksort-{(dark ? "dark" : "light")}-{width}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         window.Close();
     }
 
