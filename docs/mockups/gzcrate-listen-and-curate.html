@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GZCrate: listen and curate</title><style>
+*{box-sizing:border-box}
+h3{font-size:14px;margin:24px 0 3px} h3:first-child{margin-top:0} .say{color:var(--muted-foreground);font-size:13px;line-height:1.45;margin:0 0 9px}
+.w{--ground:#1A1D23;--bar:#282D37;--panel:#232730;--well:#15181D;--line:#333945;--text:#E7EAF0;--muted:#9BA4B4;--dim:#7F8898;--acc:#8FB2DC;--chg:#EDB45E;--keyA:#3B414E;--keyB:#2A2F39;--keyE:#4B5362;
+ position:relative;background:var(--ground);color:var(--text);font:12.5px "Segoe UI",system-ui,sans-serif;border:1px solid #4B5362;border-radius:4px;padding:8px;min-width:680px}
+.scroll{overflow-x:auto}.row{display:flex;gap:7px;align-items:center}.g{flex:1}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 11px;font:700 11px "Segoe UI",system-ui,sans-serif;letter-spacing:.5px;color:var(--text);background:linear-gradient(var(--keyA),var(--keyB));border:1px solid var(--keyE);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff14,0 1px 2px #0005;white-space:nowrap}
+button.key{cursor:pointer}.key.go{background:linear-gradient(#5A6476,#454D5C);border-color:#6F7A8E;color:#fff}
+.pair{display:flex}.pair .key{flex:1}.pair .key+.key{margin-left:-1px;border-radius:0}.pair .key:first-child{border-radius:4px 0 0 4px}.pair .key:last-child{border-radius:0 4px 4px 0}
+.led{width:7px;height:7px;border-radius:50%;background:#15171B}.on>.led{background:var(--acc)}.go>.led{background:#A9CBF2}
+.tool{padding:0 9px;height:28px;display:inline-flex;align-items:center}.sep{width:1px;height:20px;background:var(--keyE);margin:0 5px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.head{background:var(--bar);border-bottom:1px solid var(--line);padding:9px 12px;font-size:11px;font-weight:700;letter-spacing:.9px;color:var(--muted)}
+.foot{background:var(--bar);border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.lab{color:var(--muted);font-size:11.5px;margin-bottom:3px}.lab.c,.chg{color:var(--chg)}.field{background:var(--well);border:1px solid var(--line);border-radius:4px;height:27px;padding:5px 9px;line-height:16px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--chg)}
+.menus{display:flex;gap:10px;align-items:flex-start}.menus>div{flex:1}.mt{font-weight:600;padding:4px 12px}
+.menu{background:var(--bar);border:1px solid var(--keyE);border-radius:6px;padding:5px 0}.menu div{padding:4px 12px;display:flex;justify-content:space-between;gap:12px;white-space:nowrap}.menu i{font-style:normal;color:var(--dim)}.menu hr{border:0;border-top:1px solid var(--keyE);margin:5px 12px}
+.muted{color:var(--muted)}
+#wave{display:block;width:100%;height:170px;background:var(--well);border-radius:4px;cursor:default;touch-action:none}
+.side{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 11px;display:flex;flex-direction:column;gap:8px}
+.time{font:600 17px "Cascadia Mono",Consolas,monospace}.radio{display:flex;gap:8px;align-items:center}.rb{width:13px;height:13px;border-radius:50%;border:1px solid var(--keyE);background:var(--well);flex:none}.rb.y{border:4px solid var(--acc)}
+
+.r{display:grid;grid-template-columns:20px 44px 1.5fr 1fr 1.1fr 40px;gap:8px;align-items:center;height:29px;padding:0 10px;border-bottom:1px solid #2C313B;white-space:nowrap;cursor:default}.r>*{overflow:hidden;text-overflow:ellipsis}
+.r.s{background:#3A4C64}.r.h{background:var(--bar);color:var(--muted);font-size:11.5px}.r .q{color:var(--muted)}.r.now .t{color:#7FD08A;font-weight:600}
+.item{padding:6px 12px;display:flex;justify-content:space-between;gap:8px}.item i{font-style:normal;color:var(--dim)}.item.open{border-left:3px solid var(--acc);padding-left:9px;color:var(--acc);font-weight:600}
+.listen{background:var(--bar);border:1px solid var(--line);border-radius:6px;margin-top:8px;padding:9px 11px;display:flex;flex-direction:column;gap:9px}
+#pw{display:block;flex:1;min-width:0;height:46px;background:var(--well);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.key.sm{padding:0 9px}.key b{color:var(--dim);font:600 11px "Cascadia Mono",Consolas,monospace}.key.on b{color:var(--acc)}.key .n{letter-spacing:0;font-weight:600;font-size:12px}
+.key.on{border-color:#7389A6;background:linear-gradient(#475367,#343D4C)}
+.kind{color:var(--dim);font-size:11px}.bars{display:inline-flex;gap:2px;align-items:flex-end}.bars i{width:3px;background:#4B5362;border-radius:1px}.bars i.y{background:#7FD08A}
+.said{min-height:17px}.wrap{flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.4}td,th{text-align:left;vertical-align:top;padding:7px 14px 7px 0;border-top:1px solid var(--border)}th{border-top:0;color:var(--muted-foreground);font-weight:600}
+</style></head><body>
+
+<h3>1. Listen, decide, next (try it: play, click the picture, press the keys)</h3>
+<p class="say">The player stays under the songs in Library and in Files, so new downloads can be heard too. Every key acts on <b>the song you hear</b>, and it's saved at once, with Undo. Click the window, then use Space, N, H, X and 1 to 6. It plays through the speakers or the headphones while GZJam is closed, and stops as soon as GZJam opens.</p>
+<div class="scroll"><div class="w" id="win" tabindex="0" style="outline:none">
+ <div class="row" style="align-items:stretch;gap:8px">
+  <div class="p" style="width:158px;flex:none"><div class="head">LIBRARY</div>
+   <div class="item open"><span>Songs</span><i>4,812</i></div><div class="item"><span>Albums</span><i>391</i></div>
+   <div class="row" style="padding:9px 8px 5px 12px"><span class="kind" style="font-weight:700;letter-spacing:.9px">PLAYLISTS</span><span class="g"></span><span class="key sm" style="height:22px">+ NEW</span></div>
+   <div class="item"><span>Friday</span><i id="fri">31</i></div><div class="item"><span>Beginner class</span><i>18</i></div><div class="item"><span>Not heard lately</span><i>204</i></div></div>
+  <div class="p g"><div class="row" style="padding:7px 8px;background:var(--bar);border-bottom:1px solid var(--line)"><span class="field g muted">Search songs</span><span class="key sm">FILTER ▾</span></div><div id="songs"></div></div>
+ </div>
+ <div class="listen">
+  <div class="row"><button class="key sm" id="prev" aria-label="Song before">⏮</button><button class="key go" id="play" style="width:74px"></button><button class="key sm" id="next" aria-label="Next song">⏭</button><canvas id="pw"></canvas><span class="time" style="font-size:13px;width:92px;text-align:right" id="tm"></span></div>
+  <div class="row"><span class="g" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b id="ti" style="font-size:13.5px"></b> <span class="muted" id="ar"></span></span><button class="key sm" id="on"><i class="led"></i>PLAY ON</button><div class="pair" id="out"><button class="key sm on"><i class="led"></i>SPEAKERS</button><button class="key sm"><i class="led"></i>PHONES</button></div><span class="muted">Volume</span><span style="width:74px;height:6px;background:var(--well);border:1px solid var(--line);border-radius:3px;position:relative"><i style="position:absolute;left:66%;top:-6px;width:9px;height:16px;border-radius:2px;background:linear-gradient(#C6CCD6,#7F8898)"></i></span></div>
+  <div class="row wrap" id="marks"></div>
+  <div class="said muted" id="said"></div>
+ </div></div></div>
+
+<h3>2. You choose what the numbers do</h3>
+<p class="say">Each number files the song in one place: a label, a playlist or a folder. A label or playlist key lights when the song has it, and pressing it again takes it off. A folder key moves the file there, as <i>Move to…</i> does.</p>
+<div class="scroll"><div class="w"><div class="menus" id="menus"></div></div></div>
+
+<h3>3. What GZCrate gets, and what stays in GZJam</h3>
+<div style="overflow-x:auto"><table><tr><th>In both</th><th>Only in GZJam</th></tr>
+<tr><td>Hearts and broken hearts, energy, labels</td><td>Queue, decks, auto-play, venues and room EQ</td></tr>
+<tr><td>Playlists, folders of playlists and smart playlists: make, fill, reorder, rename, delete</td><td>Jumps, tempo and each song's EQ</td></tr>
+<tr><td>BPM: tap it, halve or double it, or find it again</td><td>History (GZCrate shows <i>Played</i>)</td></tr>
+<tr><td>GZJam's Filter menu, and choosing the columns: Energy, Labels, Played, Added</td><td>Music servers and downloads</td></tr>
+<tr><td>Versions of one song, and which is played first</td><td>Importing from iTunes, Mixxx and others</td></tr>
+<tr><td>Cues, set on the waveform</td><td></td></tr></table></div>
+
+<script>
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const S=[["Splanky","Count Basie",129,216,1,2,["Lindy"],[]],["Moten Swing","Bennie Moten",112,203,0,0,[],[]],["Peckin'","Johnny Hodges",148,178,0,0,[],[]],["Blues in Hoss' Flat","Count Basie",138,195,0,0,[],[]],["Tuxedo Junction","Erskine Hawkins",104,207,1,1,["Lindy","Beginner"],["Friday"]],["Night Train","Oscar Peterson",96,291,-1,0,[],[]]]
+ .map(([t,a,bpm,len,h,e,l,p])=>({t,a,bpm,len,h,e,l,p}));
+const K=[["Lindy","label"],["Balboa","label"],["Blues","label"],["Friday","playlist"],["Beginner class","playlist"],["Slow","folder"]];
+let i=1,at=41,playing=false,on=true,said="";
+$$('#out button').forEach(b=>b.onclick=()=>$$('#out button').forEach(o=>o.classList.toggle('on',o==b)));
+const heart=(broken,c)=>`<svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M7 12.4 1.3 6.6A3.4 3.4 0 0 1 6.2 1.9L7 2.8l.8-.9a3.4 3.4 0 0 1 4.9 4.7Z" fill="${c}"/>${broken?'<path d="M7.6 2.2 5.4 5.4l2.8 1.7-1.7 4" stroke="#1A1D23" stroke-width="1.7" fill="none"/>':''}</svg>`;
+const bars=n=>`<span class="bars">${[5,8,11].map((h,j)=>`<i class="${j<n?'y':''}" style="height:${h}px"></i>`).join('')}</span>`;
+const F=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const has=(s,[n,k])=>k=='label'?s.l.includes(n):k=='playlist'?s.p.includes(n):s.f==n;
+function show(){const s=S[i];
+ $('#songs').innerHTML='<div class="r h"><span>♥</span><span>Energy</span><span>Title</span><span>Artist</span><span>Labels</span><span style="text-align:right">BPM</span></div>'+S.map((q,j)=>`<div class="r ${j==i?'s now':''}" data-i="${j}"><span>${q.h?heart(q.h<0,q.h<0?'#7F8898':'#E0707A'):''}</span><span>${q.e?bars(q.e):''}</span><span class="t">${j==i&&playing?'▶ ':''}${q.t}</span><span class="q">${q.a}</span><span class="q">${q.l.join(', ')}</span><span class="q" style="text-align:right">${q.bpm}</span></div>`).join('');
+ $$('#songs [data-i]').forEach(r=>{r.onclick=()=>{i=+r.dataset.i;at=0;said='';show()};r.ondblclick=()=>{playing=true;show()}});
+ $('#ti').textContent=s.t;$('#ar').textContent='· '+s.a;$('#play').innerHTML='<i class="led"></i>'+(playing?'PAUSE':'PLAY');$('#on').classList.toggle('on',on);
+ $('#marks').innerHTML=`<button class="key sm ${s.h>0?'on':''}" data-h="1" aria-label="Heart">${heart(0,s.h>0?'#E0707A':'#9BA4B4')}<b>H</b></button><button class="key sm ${s.h<0?'on':''}" data-h="-1" aria-label="Broken heart">${heart(1,s.h<0?'#E7EAF0':'#9BA4B4')}<b>X</b></button><button class="key sm ${s.e?'on':''}" id="en" aria-label="Energy">${bars(s.e)}<b>E</b></button><i class="sep"></i>`+
+  K.map((k,j)=>`<button class="key sm ${has(s,k)?'on':''}" data-k="${j}"><b>${j+1}</b><span class="n">${k[1]=='folder'?'▸ ':k[1]=='playlist'?'♫ ':''}${k[0]}</span></button>`).join('')+'<button class="key sm" aria-label="Add a key">+</button>';
+ $$('[data-h]').forEach(b=>b.onclick=()=>rate(+b.dataset.h));$('#en').onclick=energy;$$('[data-k]').forEach(b=>b.onclick=()=>file(+b.dataset.k));
+ $('#fri').textContent=30+S.filter(q=>q.p.includes('Friday')).length;$('#said').textContent=said;wave()}
+const rate=h=>{const s=S[i];s.h=s.h==h?0:h;said=s.h>0?`“${s.t}” has a heart.`:s.h<0?`“${s.t}” has a broken heart.`:`“${s.t}” has no heart.`;show()};
+const energy=()=>{const s=S[i];s.e=(s.e+1)%4;said=`Energy: ${['none','low','medium','high'][s.e]}.`;show()};
+const file=j=>{const s=S[i],[n,k]=K[j];if(k=='folder'){s.f=s.f==n?null:n;said=s.f?`Moved “${s.t}” to ${n}. It plays on. Undo puts it back.`:`Put “${s.t}” back where it was.`}else{const a=k=='label'?s.l:s.p,x=a.indexOf(n);x<0?a.push(n):a.splice(x,1);said=x<0?`Added “${s.t}” to ${k=='label'?'the label ':''}${n}.`:`Took “${s.t}” out of ${n}.`}show()};
+const go=d=>{i=(i+d+S.length)%S.length;at=0;said='';show()};
+const c=$('#pw'),x=c.getContext('2d');
+function wave(){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1,s=S[i];c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+ for(let p=0;p<w;p+=3){const t=p/w,n=Math.abs(Math.sin(p*.31+i*5)*Math.sin(p*.083+i)),a=(t<.02||t>.97?.08:t<.12?.25+.2*n:.4+.55*n)*(h-6)/2;x.fillStyle=t<at/s.len?'#8FB2DC':'#5C6675';x.fillRect(p,h/2-a,2,a*2)}
+ x.fillStyle='#fff';x.fillRect(at/s.len*w,0,1.5,h);$('#tm').textContent=F(at)+' / '+F(s.len)}
+c.onpointerdown=e=>{at=(e.clientX-c.getBoundingClientRect().left)/c.clientWidth*S[i].len;playing=true;show()};
+$('#play').onclick=()=>{playing=!playing;show()};$('#next').onclick=()=>go(1);$('#prev').onclick=()=>go(-1);$('#on').onclick=()=>{on=!on;show()};
+$('#win').onkeydown=e=>{const k=e.key.toLowerCase();if(k==' '){playing=!playing;show()}else if(k=='n')go(1);else if(k=='h')rate(1);else if(k=='x')rate(-1);else if(k=='e')energy();else if(k=='arrowdown')go(1);else if(k=='arrowup')go(-1);else if(K[+k-1])file(k-1);else return;e.preventDefault()};
+setInterval(()=>{if(!playing)return;at+=.25;if(at>=S[i].len){if(on)go(1);else{playing=false;show()}}else wave()},250);
+const M={'Right-click a number':['Label|▸','Playlist|▸','Folder…','-','Take this key away'],'Right-click songs':['Play|Space','-','Rating|▸','Energy|▸','Labels|▸','BPM|▸','Add to playlist|▸','Versions of one song|▸','-','Move to…|Ctrl+Shift+M','Rename, Look up, Trim…','Delete…|Delete'],'Right-click a playlist':['Play from the top','Change its search…','Rename…','Move to|▸','-','Delete…']};
+$('#menus').innerHTML=Object.entries(M).map(([k,v])=>`<div><div class="mt">${k}</div><div class="menu">${v.map(q=>q=='-'?'<hr>':`<div><span>${q.split('|')[0]}</span><i>${q.split('|')[1]||''}</i></div>`).join('')}</div></div>`).join('');
+new ResizeObserver(wave).observe(c);show();
+</script></body></html>

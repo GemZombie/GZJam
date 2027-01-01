@@ -913,6 +913,25 @@ keys above Save choose where the tags go, and the line at the bottom says which:
 *Library only* is for tags. Covers, file names, recipes and the tools that write into the files still do, and
 in *Files* a save always writes the files.
 
+### Listening in GZCrate
+
+The player under the songs is for going through your music and deciding where each song belongs. It works in *Library*
+and in *Files*, so you can hear new downloads too. Close GZJam first: while GZJam is open, the sound is its own.
+
+- **Double-click a song** to hear it, or select it and press **Enter**. It's green in the list while it's in the player.
+- **Space** pauses, and starts again from there. **N** goes to the next song in the list, and **Shift+N** to the song's start, then to
+  the one before. **←** and **→** go 10 seconds back or on, or click the waveform to go anywhere.
+- **Play on** starts the next song when one ends. Off, it stops there.
+- **Speakers** plays out loud, through the main output you chose in GZJam, or the computer's own if that one isn't
+  plugged in. **Phones** plays in the headphones you chose in GZJam. The other windows that play songs, such as *Trim song*,
+  use the one that's lit.
+- You can tag, rename, move or delete the song while you hear it. Delete it, and the next one plays.
+- If only the song you hear is selected, the selection goes along to the next, so you always see its tags. Select
+  another song, or type in a tag, and it stays where you are.
+
+With loudness matching on in GZJam, songs GZJam has measured play about as loud as each other here too. If you're connected to a venue's
+sound system, *Speakers* plays through it, so choose *Phones* there.
+
 ### Numbering songs in GZCrate
 
 Select the songs and choose **Tags › Track numbers…**. There are three ways, and each shows every change before anything happens:
@@ -1061,7 +1080,7 @@ copies. A few thousand likely copies take some minutes; *Stop* ends it, and noth
 - **Keep** is ticked for the best copy: the better format or bitrate, then the one GZJam knows more about.
   Tick another to keep it too, or untick one to put it aside. One copy always stays.
 - Songs on several albums stay on each. Untick *Keep a song on every album it's on* to keep just one.
-- **Play** (or Space) plays the selected copy in the headphones chosen in GZJam. Select another copy while it
+- **Play** (or Space) plays the selected copy. Select another copy while it
   plays, and that one goes on from the same moment.
 - **Put aside** moves the other copies to a folder outside your music, *Duplicates from GZCrate* beside your
   music folder unless you choose another. Their hearts, cues, playlists and plays go to the copy you keep.
@@ -1117,7 +1136,7 @@ them into your music:
    over and click **Record more**.
 5. Look over the splits between the songs. The upper picture is the whole recording and the lower one is
    a few seconds of it. Drag a split to move it, or choose it and use the arrow keys. **Play** (or
-   Space) plays from the line, in the headphones you chose in GZJam. *Split here* starts a new song at
+   Space) plays from the line, out loud or in the headphones, as chosen beside the player. *Split here* starts a new song at
    the line, and *Remove split* joins two songs. The parts drawn lighter are silence, and aren't saved.
 6. Trim a song that starts or ends in the wrong place (applause, talking, a count-in): click its row, and
    drag the small grips at the bottom of the lower picture, one at its start and one at its end. *Play start*
@@ -1181,8 +1200,8 @@ copy to play instead:
 2. Choose *Songs › Clean up old recordings…*. Each song takes a second or two to read when you click
    it, and GZCrate says how many clicks and how much hiss it found.
 3. Press **Space** to play it, and **C** to go between the original and the cleaned song: it stays
-   at the same moment, so you hear just what changed. It plays in the headphones you chose in GZJam's
-   settings, or on the computer's usual output if you chose none.
+   at the same moment, so you hear just what changed. It plays out loud or in the headphones,
+   as you chose with *Speakers* and *Phones* in the main window.
 4. Move the slider to suit the song: *Clicks only* leaves the hiss as it is, *Usual* suits most songs,
    and *Strong* takes out more, which can dull the music. Untick any song that sounds better as it was.
 5. Click **Save copies**. Each goes beside its song as `<name> (cleaned).flac`, with the song's tags

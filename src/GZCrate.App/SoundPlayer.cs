@@ -22,8 +22,8 @@ internal interface ISoundPlayer : IDisposable
     void Stop();
 }
 
-/// <summary>Where the cleaned songs are heard too (<see cref="ComparePlayer"/>): the headphones chosen in GZJam, or the usual output.</summary>
-internal sealed class SoundPlayer(string settingsFile) : ISoundPlayer
+/// <summary>On the output GZCrate's player uses (<see cref="PlayOutput"/>).</summary>
+internal sealed class SoundPlayer(Func<(AudioDevice? Device, string? Why)> output) : ISoundPlayer
 {
     private int _stream;
     private int? _device;
@@ -55,7 +55,7 @@ internal sealed class SoundPlayer(string settingsFile) : ISoundPlayer
         Stop();
         try
         {
-            var (device, why) = ComparePlayer.Output(settingsFile);
+            var (device, why) = output();
             if (device is null)
                 return why;
             SongReader.Engine.EnsureInitialized(device.Index);

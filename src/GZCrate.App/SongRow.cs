@@ -55,6 +55,19 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
         }
     }
 
+    /// <summary>It's the song in the player (#593).</summary>
+    public bool IsHeard
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsHeard)));
+        }
+    }
+
     public string WaitsText => Waits ? "Waits" : "";
 
     /// <summary>♪ on a song GZJam's library has.</summary>

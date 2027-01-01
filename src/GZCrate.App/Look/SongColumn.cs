@@ -23,6 +23,9 @@ public sealed class SongColumn : DataGridTextColumn
     /// <summary>Against the right edge, so tempos and lengths line up.</summary>
     public bool IsRight { get; set; }
 
+    /// <summary>The song in the player stands out here (#593).</summary>
+    public bool MarksHeard { get; set; }
+
     protected override Control GenerateElement(DataGridCell cell, object dataItem)
     {
         var text = base.GenerateElement(cell, dataItem);
@@ -36,6 +39,8 @@ public sealed class SongColumn : DataGridTextColumn
             {
                 Converter = new FuncValueConverter<string?, bool>(fields => fields?.Split('|').Contains(field) == true),
             }, null!);
+        if (MarksHeard)
+            text.BindClass("heard", new Binding(nameof(SongRow.IsHeard)), null!);
         return text;
     }
 }

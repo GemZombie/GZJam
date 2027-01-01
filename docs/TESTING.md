@@ -205,6 +205,18 @@ On each system.
 - [ ] Close GZCrate and open it again: *Files* opens where it was, and a stick that's gone says so.
 - [ ] **macOS:** if it asks to allow access to Downloads or the stick, allow it: the songs are listed.
 
+## GZCrate: listening
+
+On each system, with GZJam closed, and a main output and headphones chosen in its settings.
+- [ ] Double-click songs in *Library* and *Files*: each starts within a moment, with its waveform, and nothing stutters while
+      you search, scroll and save tags.
+- [ ] *Speakers* and *Phones* change over while a song plays, and it goes on from the same place. Unplug the headphones: *Phones* says so, and nothing
+      sounds from the speakers. Unplug the main output: *Speakers* plays through the computer's own.
+- [ ] Let a song end with *Play on* lit: the next one starts, and its tags show. Type in a tag as a song ends: what you type stays.
+- [ ] Rename, move and delete the song that's playing. *Undo* brings it back.
+- [ ] Open GZJam while a song plays: it goes silent at once, and GZJam plays normally, with exclusive mode on too (**Windows**).
+- [ ] By finger: the waveform, the keys and the volume.
+
 ## GZCrate: moving songs and folders
 
 With a copy of a few albums as the music folder, and GZJam closed:
@@ -270,7 +282,7 @@ On each system, with the speakers turned low at first.
 
 On each system, with GZJam closed.
 - [ ] Copy an album's folder inside your music, and convert one of its songs to another format: *Find duplicates…*
-      lists them all. *Play* sounds in the headphones, and going to the other copy keeps the moment.
+      lists them all. *Play* sounds, and going to the other copy keeps the moment.
 - [ ] Put them aside, open GZJam: the songs kept have the hearts and playlists. Close it, and *Undo* in GZCrate.
 - [ ] Rename a folder and change a song's tags in another program with GZJam closed: *Find missing files…* finds
       what was in a playlist, and the playlist plays in GZJam again.
@@ -312,10 +324,10 @@ On each system, with GZJam closed.
 
 ## GZCrate: trimming a song
 
-On each system, with GZJam closed and headphones chosen in its settings.
+On each system, with GZJam closed.
 - [ ] Give a live song two cues in GZJam, one in the applause at its end. In GZCrate, *Songs › Trim song…*: drag
       START and END, by mouse and by finger, then close up with *Look at*. It says the cue in the applause goes.
-- [ ] *Play start* and *Play end* play in the headphones, not the speakers, and sound clean, with and without fades.
+- [ ] *Play start* and *Play end* play where *Speakers* or *Phones* says, and sound clean, with and without fades.
 - [ ] *Over the MP3*, *Crop*: the song is shorter, plays cleanly to its end in GZJam and in another player, and has its tags, cover
       and heart. The old one is in the Recycle Bin (Trash), and *Undo* brings it back. On a USB stick with no bin,
       only the FLAC is offered.
@@ -325,7 +337,7 @@ On each system, with GZJam closed and headphones chosen in its settings.
 
 ## GZCrate: cleaning up old recordings
 
-On each system, with GZJam closed and headphones chosen in its settings.
+On each system, with GZJam closed, headphones chosen in its settings, and *Phones* lit under the songs.
 - [ ] Select a few old songs, *Songs › Clean up old recordings…*: Space plays in the headphones, not
       the speakers. C goes between original and cleaned with no gap or click.
 - [ ] Moving the slider while it plays changes the hiss a moment later.

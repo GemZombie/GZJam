@@ -3089,9 +3089,7 @@ is what's playing and what's next.
   takes out some wear by itself. Real stereo stays stereo.
 - **Copies only:** 16-bit FLAC at the song's own rate, written as `.partial` and renamed when whole,
   never over a file. The title gets "(cleaned)", which GZJam takes for a version of the same song.
-- **Its sound:** GZCrate's only one. It opens the headphones chosen in GZJam's settings when *Play* is
-  pressed, or the default output if none are chosen. If they aren't plugged in it says so rather than
-  play from the speakers, and it lets go at once if GZJam opens.
+- **Its sound:** on the output GZCrate's player uses (`PlayOutput`, #593, below), opened when *Play* is pressed. It lets go at once if GZJam opens.
 
 ### Status: GZCrate trims songs you already have (#526, 2.0)
 
@@ -3277,6 +3275,27 @@ Asked for 2026-12-30: drop an image on the cover, as pictures in folders seem ar
   looked up too, as a folder's picture belongs to all its songs.
 - **An MP3's tag made again starts empty** (#581, `SongCovers.Fresh`): TagLib# fills a new ID3v2 tag from the ID3v1 one,
   which would double every field.
+
+### Status: GZCrate has a player (#593, 2.0)
+
+Asked for 2026-12-31: GZCrate is where people truly curate their collection, and that means hearing it. GZJam can do the same things, above all
+while DJing; doing them in both apps is on purpose. The plan, with what follows (#594 to #598), is drawn in
+`docs/mockups/gzcrate-listen-and-curate.html`.
+
+- **Out loud, but never at a dance.** GZCrate's players used to be for the headphones only. With GZJam closed there's no room to protect, so
+  *Speakers* is allowed, and where it starts. The rule now: nothing sounds while GZJam is open. The player looks ten times a second, and stops and
+  lets the output go (`ListenTick`). It doesn't start again by itself.
+- **One choice for every window** (`PlayOutput`): *Speakers* is GZJam's main output, or the computer's usual one when that isn't there, as at home without
+  the mixer. *Phones* is GZJam's headphones, and says so when they aren't plugged in: never out loud instead.
+- **From memory** (`SongPlayer`, with GZJam's `SongCache`), so the file is free: tagged, renamed, moved or deleted while it's heard. A file over 300 MB plays
+  from the disk, and is let go when a job starts.
+- **The list it was started in is the one that plays on,** whatever is searched for meanwhile (`_playOrder`), in the table's order. Moved songs keep their
+  place in it.
+- **The selection goes along** only if the song heard was the only one selected and no tag is being typed: tags must never change under the DJ's hands.
+- **The waveform** is GZJam's from its analysis. A song GZJam hasn't analyzed is drawn when it's played, and not stored: GZJam's
+  own analysis does more. Loudness matching is GZJam's too, for songs it has measured.
+- **Other windows that play** (Trim, Clean up, Duplicates) and a recording take the output, and the player waits where it was. Nothing plays while GZCrate records,
+  as it may be recording the computer's own sound.
 
 ### GZCrate's look (#550, 2.0)
 

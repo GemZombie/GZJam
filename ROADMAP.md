@@ -274,6 +274,8 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   aluminum, following your computer, and covers in the album list
 - [Your library in GZCrate, browsed as in GZJam](https://github.com/GemZombie/GZJam/issues/546): every song in one
   list with GZJam's search, your playlists, smart ones too, and albums as before
+- [A player in GZCrate](https://github.com/GemZombie/GZJam/issues/593), to hear song after song and decide where each one
+  goes, out loud or in the headphones, while GZJam is closed
 - [Any folder on the computer in GZCrate](https://github.com/GemZombie/GZJam/issues/547), as a folder tree, in your music or not. A song GZJam has keeps its
   hearts, cues and playlists; of the others, only the file changes
 - [Tags saved into the files, or in GZJam's library only](https://github.com/GemZombie/GZJam/issues/548), as you choose

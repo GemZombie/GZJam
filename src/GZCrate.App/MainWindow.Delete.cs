@@ -148,6 +148,7 @@ public partial class MainWindow
             ForgetRow(song);
         if (_folder is { } listed && folder is not null && FileSources.IsIn(listed, folder))
             await FollowAsync(Path.GetDirectoryName(folder)!);
+        ListeningLeaves(songs);
         await ReloadAsync();
         ShowFolderChosen(scroll: _files && folder is not null);
     }
