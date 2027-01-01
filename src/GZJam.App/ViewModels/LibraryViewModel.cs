@@ -446,7 +446,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The BPM filter in the search text (<c>bpm:130-150</c>, <c>~bpm:140</c>), if any.</summary>
-    public string? BpmFilter => FindBpmFilters(SearchText).LastOrDefault();
+    public string? BpmFilter => SearchFilters.Bpm(SearchText);
 
     /// <summary>The BPM button's label: "BPM", or the filter it has set ("BPM 130-150", "BPM ≈140").</summary>
     public string BpmFilterLabel => BpmFilter switch
@@ -462,71 +462,26 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     /// Puts a BPM filter in the search text in place of any already there (null: removes it), so
     /// tapping a range and typing one are the same thing.
     /// </summary>
-    public void SetBpmFilter(string? filter) => SearchText = ReplaceBpmFilter(SearchText, filter);
-
-    internal static string ReplaceBpmFilter(string text, string? filter) => ReplaceFilter(text, IsBpmFilter, filter);
-
-    /// <summary>Swaps the filters <paramref name="matches"/> picks out of the search text for <paramref name="filter"/> (null: just removes them).</summary>
-    private static string ReplaceFilter(string text, Func<string, bool> matches, string? filter)
-    {
-        var tokens = WithoutFilters(LibraryDatabase.SearchTokens(text).ToList(), matches);
-        if (filter is not null)
-            tokens.Add(filter);
-        return string.Join(' ', tokens);
-    }
-
-    /// <summary>
-    /// The tokens without those <paramref name="matches"/> picks, each taking the <c>OR</c> that
-    /// joined it with it, so what's left isn't joined by mistake (<c>rating:yes OR energy:high
-    /// basie</c> without energy is <c>rating:yes basie</c>) and no <c>OR</c> is left behind (#245).
-    /// </summary>
-    private static List<string> WithoutFilters(List<string> tokens, Func<string, bool> matches)
-    {
-        const string or = LibraryDatabase.OrWord;
-        var kept = new List<string>();
-        for (int i = 0; i < tokens.Count; i++)
-        {
-            if (!matches(tokens[i]))
-            {
-                if (tokens[i] != or || (kept.Count > 0 && kept[^1] != or))
-                    kept.Add(tokens[i]);
-                continue;
-            }
-            if (kept.Count > 0 && kept[^1] == or)
-                kept.RemoveAt(kept.Count - 1);   // "a OR this"
-            else if (i + 1 < tokens.Count && tokens[i + 1] == or)
-                i++;                             // "this OR b"
-        }
-        if (kept.Count > 0 && kept[^1] == or)
-            kept.RemoveAt(kept.Count - 1);
-        return kept;
-    }
+    public void SetBpmFilter(string? filter) => SearchText = SearchFilters.SetBpm(SearchText, filter);
 
     // ───────────── Label filter ─────────────
 
     /// <summary>The label being filtered on ("Lindy"), "none" for songs without labels, or null.</summary>
-    public string? LabelFilter => LibraryDatabase.SearchTokens(SearchText).Where(IsLabelFilter)
-        .Select(t => t[(t.IndexOf(':') + 1)..].Trim('"')).LastOrDefault(v => v.Length > 0);
+    public string? LabelFilter => SearchFilters.Label(SearchText);
 
     /// <summary>The label button's text: "Label", the label it's filtering on, or "Balboa +1" for either of two (#245).</summary>
     public string LabelFilterLabel => LabelFilter switch
     {
         null => "Label",
         var l when l.Equals("none", StringComparison.OrdinalIgnoreCase) => "No label",
-        var l when LibraryDatabase.SearchTokens(SearchText).Count(t => IsLabelFilter(t) && !t.EndsWith(':')) is var n and > 1 => $"{l} +{n - 1}",
+        var l when SearchFilters.Labels(SearchText) is var n and > 1 => $"{l} +{n - 1}",
         var l => l,
     };
 
     public bool HasLabelFilter => LabelFilter is not null;
 
     /// <summary>Filters on a label (quoted if it has spaces), "none", or (null) no label filter.</summary>
-    public void SetLabelFilter(string? label) => SearchText = ReplaceLabelFilter(SearchText, label);
-
-    internal static string ReplaceLabelFilter(string text, string? label) =>
-        ReplaceFilter(text, IsLabelFilter, label is null ? null : label.Contains(' ') ? $"label:\"{label}\"" : $"label:{label}");
-
-    private static bool IsLabelFilter(string token) =>
-        token.StartsWith("label:", StringComparison.OrdinalIgnoreCase) || token.StartsWith("labels:", StringComparison.OrdinalIgnoreCase);
+    public void SetLabelFilter(string? label) => SearchText = SearchFilters.SetLabel(SearchText, label);
 
     /// <summary>A label was renamed: a search for it follows the new name (else its results may have changed).</summary>
     public void LabelRenamed(string name, string newName)
@@ -547,7 +502,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
             if (value == _nearBpm)
                 return;
             _nearBpm = value;
-            if (FindBpmFilters(SearchText + " " + SelectedPlaylist?.Search).Any(f => f.StartsWith('~')))
+            if (LibraryDatabase.SearchTokens(SearchText + " " + SelectedPlaylist?.Search).Any(t => t.StartsWith("~bpm:", StringComparison.OrdinalIgnoreCase)))
                 RunSearch();   // the near-BPM search reaches further or less far now
         }
     }
@@ -570,7 +525,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
     /// <summary>What was played here may have changed: a search for it runs again.</summary>
     internal void VenueNightsChanged()
     {
-        if (FieldFilter("played-here") is not null || OpenSearchHas("played-here"))
+        if (SearchFilters.OnField(SearchText, "played-here") is not null || OpenSearchHas("played-here"))
             RunSearch();
     }
 
@@ -594,12 +549,6 @@ public sealed partial class LibraryViewModel : ObservableObject, IDisposable
         if (HasLabelFilter || OpenSearchHas("label") || OpenSearchHas("labels"))
             RunSearch();
     }
-
-    private static bool IsBpmFilter(string token) =>
-        token.StartsWith("bpm:", StringComparison.OrdinalIgnoreCase) || token.StartsWith("~bpm:", StringComparison.OrdinalIgnoreCase);
-
-    private static IEnumerable<string> FindBpmFilters(string text) =>
-        text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(IsBpmFilter).Select(t => t.ToLowerInvariant());
 
     /// <summary>The chip's ×: all of the source again, the search kept.</summary>
     [RelayCommand]

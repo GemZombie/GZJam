@@ -3337,6 +3337,20 @@ An experiment the maintainer wants to judge in use (2026-12-31): if the keys don
 - **A new playlist isn't opened,** as the next thing is to drag songs to it from the list that's open. A smart one is, to see what it found.
 - **Dragging** is one piece of code for Files and Library (`MainWindow.MoveDrag.cs`): each drag says what it can go into, and why not.
 
+### Status: BPM, filters and versions in GZCrate (#597, 2.0)
+
+- **One copy of each rule.** What a filter writes into a search (`SearchFilters`), the filter menus (`FilterMenus`), the BPM ranges (`BpmRange.Named`) and tap tempo
+  moved to the shared projects. GZJam's menus work as before.
+- **One Filter key,** where GZJam has BPM, Label and Filter: the song list is narrower here, and filtering isn't done in a hurry. In a narrow window the
+  count beside it goes before the search box gets too small to type in.
+- **Tapping is for the song heard,** never the one selected: that's the one the DJ is tapping along to. If the next song starts meanwhile, the taps are forgotten.
+  T works from anywhere in the window but a box being typed in. Held down, it's one tap.
+- **Halve and Double** aren't in GZJam's menu: there a range does it. Here most wrong BPMs are off by exactly that, and nothing needs listening to.
+- **Listening again** writes only what it found, a song at a time, and stops the moment GZJam opens. Undo puts back the BPM, the range and the
+  analysis that were there.
+- **Versions aren't folded into one row** here. Each file has its own tags to put right. The column sorts them together instead.
+- **Menus filled as they open** use GZJam's `FlyoutMenus`, in the shared project now: on Windows a menu's window keeps the size it opens with.
+
 ### GZCrate's look (#550, 2.0)
 
 Chosen 2026-12-30 from three in `docs/mockups/gzcrate-looks.html` (A, "GZJam's sibling"), and drawn for the other

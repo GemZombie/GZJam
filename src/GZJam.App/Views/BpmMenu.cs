@@ -32,7 +32,7 @@ internal static class BpmMenu
         menu.Items.Add(Item("Automatic", null, !mixed && !allTyped && current is null));
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "Detect in a range", IsEnabled = false });
-        foreach (var (range, label) in MainWindowViewModel.BpmRanges)
+        foreach (var (range, label) in BpmRange.Named)
             menu.Items.Add(Item(label, range, !mixed && !allTyped && current == range));
         menu.Items.Add(new Separator());
 

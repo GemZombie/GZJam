@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using GZJam.App.ViewModels;
+using GZJam.Library;
 
 namespace GZJam.App.Tests;
 
@@ -18,7 +19,7 @@ public sealed class SearchAppTests
     [InlineData("~bpm:180 rating:yes", null, "rating:yes")]
     [InlineData("", "bpm:60-110", "bpm:60-110")]
     public void A_bpm_filter_replaces_the_one_in_the_search_text(string text, string? filter, string expected) =>
-        Assert.Equal(expected, LibraryViewModel.ReplaceBpmFilter(text, filter));
+        Assert.Equal(expected, SearchFilters.SetBpm(text, filter));
 
     /// <summary>
     /// Clicked, the BPM and Label buttons (and a compact deck's ⋯) open their menus with every

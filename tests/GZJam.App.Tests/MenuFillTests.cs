@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using GZJam.App.Views;
+using GZJam.UI.Controls;
 
 namespace GZJam.App.Tests;
 

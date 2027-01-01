@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using GZJam.Library;
+using GZJam.UI.Controls;
 using Path = System.IO.Path;
 
 namespace GZCrate.App;
@@ -36,8 +37,7 @@ public partial class MainWindow
 
     private void SetUpKeys()
     {
-        var add = (MenuFlyout)AddKey.Flyout!;
-        add.Opening += (_, _) => FillKeyMenu(add.Items, Enumerable.Range(1, NumberKey.Most).First(n => _keys.All(k => k.Number != n)));
+        FillAsWanted(AddKey, items => FillKeyMenu(items, Enumerable.Range(1, NumberKey.Most).First(n => _keys.All(k => k.Number != n))));
         ShowKeyButtons();
     }
 
@@ -226,7 +226,7 @@ public partial class MainWindow
             }) + ". Right-click to change the key.");
             button.Click += (_, _) => PressKey(key.Number);
             var menu = new ContextMenu();
-            menu.Opening += (_, _) => FillKeyMenu(menu.Items, key.Number);
+            FlyoutMenus.FillAsItOpens(menu, _ => FillKeyMenu(menu.Items, key.Number));
             button.ContextMenu = menu;
             _keyButtons[key.Number] = button;
             MarksRow.Children.Insert(at++, button);

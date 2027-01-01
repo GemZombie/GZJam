@@ -59,6 +59,8 @@
         <MenuItem x:Name="EnergyMenu" Header="_Energy" />
         <MenuItem x:Name="LabelsMenu" Header="La_bels" />
         <MenuItem x:Name="PlaylistsMenu" Header="Pla_ylists" />
+        <MenuItem x:Name="BpmMenu" Header="BP_M" />
+        <MenuItem x:Name="VersionsMenu" Header="Vers_ions" />
         <MenuItem x:Name="TakeOutMenu" InputGesture="Delete" IsVisible="False" />
         <Separator />
         <MenuItem x:Name="RenameMenu" Header="_Rename files from tags…" InputGesture="Ctrl+R" />
@@ -424,6 +426,12 @@
         <Border x:Name="SearchBar" DockPanel.Dock="Top" Classes="pane-header" Padding="8,5" IsVisible="False">
           <DockPanel>
             <TextBlock x:Name="FoundText" DockPanel.Dock="Right" Classes="muted" Margin="12,0,6,0" VerticalAlignment="Center" />
+            <!-- GZJam's filters (#597): lit while one is in the box -->
+            <ToggleButton x:Name="FilterKey" DockPanel.Dock="Right" Margin="7,0,0,0" AutomationProperties.Name="Filter"
+                          ToolTip.Tip="Only some of the songs: by BPM, label, energy, heart, when you played them, or year">
+              <StackPanel><Border Classes="led" /><TextBlock Text="FILTER ▾" /></StackPanel>
+              <ToggleButton.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" /></ToggleButton.Flyout>
+            </ToggleButton>
             <look:SearchField x:Name="SongSearchBox" VerticalAlignment="Center"
                               ToolTip.Tip="Words from any tag, or GZJam's search words: artist:basie bpm:120-140 -played:90 (Ctrl+F)" />
           </DockPanel>
@@ -441,6 +449,8 @@
               <MenuItem x:Name="SongsEnergyItem" Header="_Energy" />
               <MenuItem x:Name="SongsLabelsItem" Header="La_bels" />
               <MenuItem x:Name="SongsPlaylistsItem" Header="_Playlists" />
+              <MenuItem x:Name="SongsBpmItem" Header="BP_M" />
+              <MenuItem x:Name="SongsVersionsItem" Header="Vers_ions" />
               <MenuItem x:Name="SongsTakeOutItem" InputGesture="Delete" IsVisible="False" />
               <Separator />
               <MenuItem x:Name="SongsMoveItem" Header="Mo_ve to…" InputGesture="Ctrl+Shift+M" />
@@ -506,6 +516,8 @@
             <look:SongColumn Header="Genre" Field="{x:Static lib:SongFields.Genre}" IsQuiet="True" Binding="{Binding Genre}" Width="80" />
             <look:SongColumn Header="BPM" IsFigures="True" IsRight="True" Binding="{Binding Bpm}" SortMemberPath="BpmSort" Width="46" />
             <look:SongColumn Header="Time" IsQuiet="True" IsFigures="True" IsRight="True" Binding="{Binding Time}" SortMemberPath="TimeSort" Width="54" />
+            <!-- Songs GZJam takes for versions of one (#597): sorted by this, each song's are together, on top -->
+            <look:SongColumn Header="Versions" IsQuiet="True" IsFigures="True" IsRight="True" Binding="{Binding Versions}" SortMemberPath="VersionsSort" Width="68" />
             <look:SongColumn Header="Played" IsQuiet="True" IsFigures="True" Binding="{Binding Played}" SortMemberPath="PlayedSort" Width="66" />
             <look:SongColumn Header="Added" IsQuiet="True" IsFigures="True" Binding="{Binding Added}" SortMemberPath="AddedUtc" Width="140" />
             <look:SongColumn Header="File name" IsQuiet="True" Binding="{Binding FileName}" Width="230" />
@@ -583,6 +595,41 @@
                 </Button>
                 <Button x:Name="PlaylistsKey" Content="Playlists ▾" ToolTip.Tip="Put the song you hear in a playlist, or take it out: the ones it's in are ticked">
                   <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" /></Button.Flyout>
+                </Button>
+                <!-- The song's BPM, and putting it right (#597) -->
+                <Button x:Name="BpmKey" AutomationProperties.Name="BPM" ToolTip.Tip="The song's BPM. Tap along to set it (T), halve or double it, or have it listened for again">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock x:Name="BpmText" Classes="figures" MinWidth="24" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Text="BPM ▾" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Button.Flyout>
+                    <Flyout Placement="TopEdgeAlignedLeft">
+                      <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                          <Button x:Name="TapPad" Classes="tap-pad" ClickMode="Press" Content="TAP" ToolTip.Tip="Tap along to the beat: here, or with T or the space bar" />
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <TextBlock x:Name="TapBpm" Classes="figures" FontSize="26" FontWeight="SemiBold" />
+                              <TextBlock Classes="muted" Text="BPM" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                            </StackPanel>
+                            <TextBlock x:Name="TapDetail" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <Button x:Name="TapSetButton" Grid.Column="2" Classes="accent" VerticalAlignment="Center" AutomationProperties.Name="Set" ToolTip.Tip="Make this the song's BPM (Enter). It's kept in GZJam's library, not in the file">
+                            <StackPanel><Border Classes="led" /><TextBlock Text="SET" /></StackPanel>
+                          </Button>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource KeyEdgeBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <Button x:Name="HalveKey" ToolTip.Tip="For a BPM found in double time" />
+                          <Button x:Name="DoubleKey" ToolTip.Tip="For a BPM found in half time" />
+                          <Button x:Name="TypeBpmKey" Content="Type it…" />
+                          <Button x:Name="FindBpmKey" Content="Listen again ▾" ToolTip.Tip="Have the song listened to again for its BPM, slow, medium, up-tempo or fast">
+                            <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" /></Button.Flyout>
+                          </Button>
+                        </StackPanel>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
                 </Button>
                 <!-- 1 to 9, as the DJ sets them (#595); each goes before the + -->
                 <Border x:Name="KeysGap" Width="1" Margin="3,4" Background="{DynamicResource KeyEdgeBrush}" />

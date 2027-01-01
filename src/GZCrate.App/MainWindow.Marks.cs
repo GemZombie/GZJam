@@ -8,7 +8,7 @@ using Microsoft.Data.Sqlite;
 namespace GZCrate.App;
 
 /// <summary>
-/// Hearts, energy, labels and playlists (#594), for the songs selected and for the one in the player:
+/// Hearts, energy, labels and playlists (#594), BPM and versions (#597), for the songs selected and for the one in the player:
 /// GZJam's own, kept in its library at once. There's nothing to save, and Undo takes each back. Only
 /// while GZJam is closed, as with all GZCrate changes there.
 /// </summary>
@@ -22,17 +22,19 @@ public partial class MainWindow
     private void SetUpMarks()
     {
         SetUpKeys();
+        SetUpBpm();
         SongsMenu.SubmenuOpened += (_, e) =>
         {
             if (e.Source == SongsMenu)   // not a menu inside it
                 FillMarks(MarksOfMenu, InTable);
         };
         SongMenu.Opening += (_, _) => FillMarks(MarksOfSongs, InTable);
+        SongMenu.Opened += (_, _) => FlyoutMenus.RefitIfWrongSize(SongMenu);   // some of its rows come and go
         HeartKey.Click += (_, _) => GiveHeard(Rating.Loved);
         BrokenHeartKey.Click += (_, _) => GiveHeard(Rating.Rejected);
         EnergyKey.Click += (_, _) => NextEnergyOfHeard();
-        ((MenuFlyout)LabelsKey.Flyout!).Opening += (_, _) => FillLabels(((MenuFlyout)LabelsKey.Flyout!).Items, InPlayer);
-        ((MenuFlyout)PlaylistsKey.Flyout!).Opening += (_, _) => FillPlaylists(((MenuFlyout)PlaylistsKey.Flyout!).Items, InPlayer);
+        FillAsWanted(LabelsKey, items => FillLabels(items, InPlayer));
+        FillAsWanted(PlaylistsKey, items => FillPlaylists(items, InPlayer));
         // A heart or an energy in the table is tapped, as in GZJam.
         SongGrid.AddHandler(Button.ClickEvent, (_, e) =>
         {
@@ -46,9 +48,18 @@ public partial class MainWindow
         });
     }
 
-    private (MenuItem, MenuItem, MenuItem, MenuItem) MarksOfMenu => (RatingMenu, EnergyMenu, LabelsMenu, PlaylistsMenu);
+    /// <summary>A key's menu, filled before it opens: its window keeps the size it opens with.</summary>
+    private static void FillAsWanted(Button key, Action<ItemCollection> fill)
+    {
+        var menu = (MenuFlyout)key.Flyout!;
+        FlyoutMenus.FillBeforeOpening(key, menu, () => fill(menu.Items));
+    }
 
-    private (MenuItem, MenuItem, MenuItem, MenuItem) MarksOfSongs => (SongsRatingItem, SongsEnergyItem, SongsLabelsItem, SongsPlaylistsItem);
+    private sealed record MarkMenus(MenuItem Rating, MenuItem Energy, MenuItem Labels, MenuItem Playlists, MenuItem Bpm, MenuItem Versions);
+
+    private MarkMenus MarksOfMenu => new(RatingMenu, EnergyMenu, LabelsMenu, PlaylistsMenu, BpmMenu, VersionsMenu);
+
+    private MarkMenus MarksOfSongs => new(SongsRatingItem, SongsEnergyItem, SongsLabelsItem, SongsPlaylistsItem, SongsBpmItem, SongsVersionsItem);
 
     private List<SongRow> InTable => [.. _selected];
 
@@ -59,11 +70,11 @@ public partial class MainWindow
 
     // ───────────── The menus ─────────────
 
-    private void FillMarks((MenuItem Rating, MenuItem Energy, MenuItem Labels, MenuItem Playlists) menus, List<SongRow> rows)
+    private void FillMarks(MarkMenus menus, List<SongRow> rows)
     {
         var songs = rows.Where(r => r.InLibrary).ToList();
         string? why = WhyNotMark(songs);
-        foreach (var menu in new[] { menus.Rating, menus.Energy, menus.Labels, menus.Playlists })
+        foreach (var menu in new[] { menus.Rating, menus.Energy, menus.Labels, menus.Playlists, menus.Bpm, menus.Versions })
         {
             menu.IsEnabled = why is null;
             ToolTip.SetTip(menu, why);
@@ -75,6 +86,8 @@ public partial class MainWindow
             e => new EnergyIcon { Energy = e, ShowUnset = false, Width = 14, Height = 12 }, e => SetEnergy(songs, _ => e));
         FillLabels(menus.Labels.Items, songs);
         FillPlaylists(menus.Playlists.Items, songs);
+        FillBpm(menus.Bpm.Items, songs);
+        FillVersions(menus.Versions.Items, songs);
     }
 
     private static void FillChoices<T>(ItemCollection into, (T Value, string Text)[] choices, List<SongRow> songs, Func<SongRow, T> of, Func<T, Control> icon, Action<T> choose) where T : struct
@@ -234,7 +247,7 @@ public partial class MainWindow
     private void ShowMarks(SongRow? row)
     {
         string? why = row is null ? null : WhyNotMark(row.InLibrary ? [row] : []);
-        foreach (var key in new Control[] { HeartKey, BrokenHeartKey, EnergyKey, LabelsKey, PlaylistsKey })
+        foreach (var key in new Control[] { HeartKey, BrokenHeartKey, EnergyKey, LabelsKey, PlaylistsKey, BpmKey })
             key.IsEnabled = row is not null && why is null;
         var track = row?.Track;
         HeartKey.IsChecked = track?.Rating == Rating.Loved;
@@ -243,6 +256,7 @@ public partial class MainWindow
         EnergyKeyIcon.Energy = track?.Energy ?? Energy.Unset;
         if (!ReferenceEquals(HeardLabels.ItemsSource, track?.Labels))
             HeardLabels.ItemsSource = track?.Labels;
+        ShowBpm(row);
         ShowKeysLit();
     }
 
@@ -373,16 +387,18 @@ public partial class MainWindow
         if (_database is not { } library)
             return;
         var now = await Task.Run(() => job.Paths.ToDictionary(p => p, library.GetSongMarks, StringComparer.Ordinal));
+        var read = job.ChangesSongs ? await Task.Run(() => library.FindTracks(job.Paths)) : null;
         foreach (var folder in now.GroupBy(s => Path.GetDirectoryName(s.Key) ?? ""))
         {
             var songs = AlbumIn(folder.Key)?.Songs.ToLookup(s => s.Path, StringComparer.Ordinal);
             foreach (var (path, marks) in folder)
             {
+                var song = read?.GetValueOrDefault(path);
                 foreach (var track in songs?[path] ?? [])
-                    Take(track, marks);
+                    Take(track, marks, song);
                 if (!_rows.TryGetValue(path, out var row))
                     continue;
-                Take(row.Track, marks);
+                Take(row.Track, marks, song);
                 row.MarksChanged();
             }
         }
@@ -412,6 +428,13 @@ public partial class MainWindow
         }
         ShowListening();
 
-        static void Take(Track track, SongMarks marks) => (track.Rating, track.Energy, track.Labels) = (marks.Rating, marks.Energy, marks.Labels);
+        static void Take(Track track, SongMarks marks, Track? song)
+        {
+            (track.Rating, track.Energy, track.Labels) = (marks.Rating, marks.Energy, marks.Labels);
+            if (song is null)
+                return;
+            (track.ManualBpm, track.BpmRange, track.DetectedBpm) = (song.ManualBpm, song.BpmRange, song.DetectedBpm);
+            (track.VersionKey, track.VersionCount, track.IsFirstVersion) = (song.VersionKey, song.VersionCount, song.IsFirstVersion);
+        }
     }
 }

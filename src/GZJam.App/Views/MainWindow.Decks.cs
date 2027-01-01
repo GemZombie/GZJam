@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.Platform.Storage;
 using GZJam.App.ViewModels;
 using GZJam.Library;
+using GZJam.UI.Controls;
 
 namespace GZJam.App.Views;
 

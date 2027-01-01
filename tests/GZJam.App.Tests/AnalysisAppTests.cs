@@ -89,7 +89,7 @@ public sealed class AnalysisAppTests
         Assert.InRange(Bpm(item), 177, 183);
 
         // "This one's slow": detected again between 60 and 110, it's the half-time pulse.
-        var slow = MainWindowViewModel.BpmRanges[0].Range;
+        var slow = BpmRange.Named[0].Range;
         Task detecting = app.ViewModel.DetectBpmAsync([drums], slow);
         AppHarness.WaitFor(() => detecting.IsCompleted && Bpm(item) < 110);
         Assert.InRange(Bpm(item), 87, 93);

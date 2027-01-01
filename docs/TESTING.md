@@ -233,6 +233,15 @@ On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed
 - [ ] Press **Delete** in a playlist: the song is out of it, and its file is still there.
 - [ ] Delete the folder, then *Undo*. Open GZJam: it's all as it was, in the same order.
 
+## GZCrate: BPM, filters and versions
+
+On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed.
+- [ ] Open *Labels*, *Playlists*, *Filter*, *+* and *Listen again*, and right-click a song and a number key: each menu is whole, the first time too.
+- [ ] Play a song through the speakers and tap along with **T**, then on the pad by finger. It's within 1 BPM of GZJam's for a steady song.
+- [ ] Select an album and listen for its BPM again in a range. The music plays on without a stutter. Open GZJam meanwhile: it stops.
+- [ ] *Undo* it. Open GZJam: the BPMs are as they were.
+- [ ] Choose a version to play first. In GZJam it's the one on the song's row.
+
 ## GZCrate: number keys
 
 On each system, with a copy of your music and library, and GZJam closed.

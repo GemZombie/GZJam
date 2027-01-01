@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using GZJam.Library;
+using GZJam.UI.Controls;
 
 namespace GZCrate.App;
 
@@ -21,12 +22,14 @@ public partial class MainWindow
 
     private void SetUpPlaylists()
     {
-        PlaylistMenu.Opening += (_, e) =>
+        FlyoutMenus.FillAsItOpens(PlaylistMenu, e =>
         {
-            e.Cancel = _busy || _menuItem is not { Kind: LibraryItemKind.Playlists or LibraryItemKind.Folder or LibraryItemKind.Playlist };
-            if (!e.Cancel)
+            bool has = !_busy && _menuItem is { Kind: LibraryItemKind.Playlists or LibraryItemKind.Folder or LibraryItemKind.Playlist };
+            if (e is not null)
+                e.Cancel = !has;
+            if (has)
                 FillPlaylistMenu(PlaylistMenu.Items, _menuItem!);
-        };
+        });
         LibraryList.AddHandler(Button.ClickEvent, (_, e) =>
         {
             if (e.Source is not Button { Tag: "new" } key)

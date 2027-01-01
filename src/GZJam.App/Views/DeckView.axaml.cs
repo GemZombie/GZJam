@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using GZJam.App.ViewModels;
 using GZJam.Audio;
+using GZJam.UI.Controls;
 
 namespace GZJam.App.Views;
 

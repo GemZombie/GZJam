@@ -119,13 +119,14 @@ public partial class MainWindow
         switch (e.Key)
         {
             // A key elsewhere in the window that has the focus keeps its space bar.
-            case Key.Space when !shift && !elsewhere && (inTable || inPlayer || at is not (Button or CheckBox or ListBoxItem { DataContext: LibraryItem { Folds: true } })): PlayOrPause(); break;
+            case Key.Space when !shift && !elsewhere && at != TapPad && (inTable || inPlayer || at is not (Button or CheckBox or ListBoxItem { DataContext: LibraryItem { Folds: true } })): PlayOrPause(); break;
             case Key.N when !elsewhere: Skip(shift ? -1 : 1); break;
             case >= Key.D1 and <= Key.D9 when !shift && !elsewhere: PressKey(e.Key - Key.D0); break;
             case >= Key.NumPad1 and <= Key.NumPad9 when !shift && !elsewhere: PressKey(e.Key - Key.NumPad0); break;
             case Key.H when !shift && !elsewhere: GiveHeard(Rating.Loved); break;
             case Key.X when !shift && !elsewhere: GiveHeard(Rating.Rejected); break;
             case Key.E when !shift && !elsewhere: NextEnergyOfHeard(); break;
+            case Key.T when !shift && !elsewhere: TapKey(); break;
             case Key.Enter when !shift && inTable && _selected.Count > 0: PlaySelected(); break;
             case Key.Left or Key.Right when !shift && inTable && _heard is not null && _player?.IsLoaded == true:
                 SeekTo(Player.Position + (e.Key == Key.Right ? Hop : -Hop));
@@ -475,7 +476,7 @@ public partial class MainWindow
             }
         }
         MarksRow.Margin = new Avalonia.Thickness(0, low ? 0 : 8, 0, 0);
-        MarksRow.MaxWidth = low ? 620 : double.PositiveInfinity;   // in the flyout it goes on in a second row
+        MarksRow.MaxWidth = low ? 740 : double.PositiveInfinity;   // in the flyout it goes on in a second row
         KeepWordsClear();
         ShowListening();
     }

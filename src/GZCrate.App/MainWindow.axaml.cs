@@ -170,6 +170,7 @@ public partial class MainWindow : Window
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
         AlbumFilter.TextChanged += (_, _) => ShowAlbums();
         SetUpLibrary();
+        SetUpFilter();
         SetUpFiles();
         SetUpMoving();
         SetUpDeleting();

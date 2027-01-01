@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using GZJam.App.ViewModels;
 using GZJam.Library;
+using GZJam.UI.Controls;
 
 namespace GZJam.App.Views;
 
@@ -62,28 +63,12 @@ public partial class MainWindow
         var library = Vm.Library;
         var items = FilterMenu.Items;
         items.Clear();
+        void Set(string search) => library.SearchText = search;
 
-        items.Add(Submenu("Energy", "energy",
-            ("High", "energy:high"), ("Medium", "energy:medium"), ("Low", "energy:low"),
-            ("Medium or high", "energy:2-3"), ("Not marked", "energy:none")));
-        items.Add(Submenu("Hearts", "rating",
-            ("♥ Hearted", "rating:yes"), ("Broken-hearted", "rating:no"), ("Not rated", "rating:none"),
-            ("Not broken-hearted", "-rating:no")));
-        items.Add(Submenu("Played", "played",
-            ("In the last week", "played:7"), ("In the last month", "played:30"), ("Ever", "played:yes"),
-            ("Never", "played:never"), ("Not in the last week", "-played:7"), ("Not in the last month", "-played:30")));
-        // At the DJ's venue alone (#457). With none chosen there's no "here": the menu says where to choose it.
-        if (library.Venue is { } venue)
-            items.Add(Submenu($"Played at {venue}", "played-here",
-                ("In the last week", "played-here:7"), ("In the last month", "played-here:30"), ("Ever", "played-here:yes"),
-                ("Never", "played-here:never"), ("Not in the last week", "-played-here:7"), ("Not in the last month", "-played-here:30")));
-        else
-            items.Add(new MenuItem { Header = "Played here: choose your venue in the room EQ", IsEnabled = false });
-        items.Add(Submenu("Year", "year", library.Decades()
-            .Select(d => ($"{d.Value}s  ({Format.Count(d.Count)})", $"year:{d.Value}-{int.Parse(d.Value, System.Globalization.CultureInfo.InvariantCulture) + 9}"))
-            .ToArray()));
+        // At the DJ's venue alone too (#457). With none chosen there's no "here": the menu says where to choose it.
+        FilterMenus.AddGroups(items, library.SearchText, Set, library.Venue, library.Decades(), "Played here: choose your venue in the room EQ");
         items.Add(new Separator());
-        items.Add(SearchOnlyIn());
+        items.Add(FilterMenus.SearchOnlyIn(library.SearchText, Set));
         items.Add(new Separator());
         var save = new MenuItem { Header = "Save as smart playlist…", IsEnabled = library.SearchToSave is not null };
         ToolTip.SetTip(save, "Keep this search by name under Playlists: its songs are found again each time you open it");
@@ -92,62 +77,6 @@ public partial class MainWindow
         var help = new MenuItem { Header = "How to search…" };
         help.Click += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => SearchHelp.ShowAt(SearchBox));   // once the menu has closed
         items.Add(help);
-
-        MenuItem Submenu(string header, string field, params (string Header, string Filter)[] choices)
-        {
-            var menu = new MenuItem { Header = header };
-            string? current = library.FieldFilter(field);
-            foreach (var (name, filter) in choices)
-                menu.Items.Add(Choice(name, filter, filter == current));
-            if (choices.Length == 0)
-                menu.Items.Add(new MenuItem { Header = "No years in the songs' tags", IsEnabled = false });
-            menu.Items.Add(new Separator());
-            var any = new MenuItem { Header = field == "played-here" ? "Any time, or never" : $"Any {header.ToLowerInvariant()}", IsEnabled = current is not null };
-            any.Click += (_, _) => library.SetFieldFilter(field, null);
-            menu.Items.Add(any);
-            return menu;
-
-            MenuItem Choice(string name, string filter, bool isChecked)
-            {
-                var item = new MenuItem
-                {
-                    Header = name,
-                    ToggleType = MenuItemToggleType.Radio,
-                    GroupName = $"filter-{field}",
-                    IsChecked = isChecked,
-                };
-                item.Click += (_, _) => library.SetFieldFilter(field, filter);
-                return item;
-            }
-        }
-
-        MenuItem SearchOnlyIn()
-        {
-            var menu = new MenuItem { Header = "Search only in" };
-            string? current = library.SearchedIn;
-            bool hasWords = LibraryViewModel.HasWords(library.SearchText);
-            menu.Items.Add(Place("Everywhere", null, current == ""));
-            menu.Items.Add(new Separator());
-            foreach (var (field, name) in LibraryViewModel.TextFields)
-                menu.Items.Add(Place(name, field, current == field));
-            if (!hasWords)
-                menu.Items.Add(new MenuItem { Header = "Type some words first", IsEnabled = false });
-            return menu;
-
-            MenuItem Place(string name, string? field, bool isChecked)
-            {
-                var item = new MenuItem
-                {
-                    Header = name,
-                    ToggleType = MenuItemToggleType.Radio,
-                    GroupName = "filter-search-in",
-                    IsChecked = isChecked,
-                    IsEnabled = hasWords,
-                };
-                item.Click += (_, _) => library.SearchIn(field);
-                return item;
-            }
-        }
     }
 
     /// <summary>
@@ -252,13 +181,7 @@ public partial class MainWindow
         var library = Vm.Library;
         var items = LabelFilterMenu.Items;
         items.Clear();
-        string? current = library.LabelFilter;
-        foreach (var label in Vm.GetLabels())
-            items.Add(Choice($"{label.Name}  ({label.Count})", label.Name, label.Name.Equals(current, StringComparison.OrdinalIgnoreCase)));
-        if (items.Count > 0)
-            items.Add(new Separator());
-        items.Add(Choice("Songs without a label", "none", "none".Equals(current, StringComparison.OrdinalIgnoreCase)));
-        items.Add(Choice("Any label", null, false, enabled: current is not null));
+        FilterMenus.AddLabels(items, library.SearchText, search => library.SearchText = search, Vm.GetLabels().Select(l => (l.Name, l.Count)));
         if (LabelsMenu.Rename(Vm) is { } rename)
         {
             items.Add(new Separator());
@@ -270,20 +193,6 @@ public partial class MainWindow
             IsEnabled = false,
             FontSize = 11,
         });
-
-        MenuItem Choice(string header, string? label, bool isChecked, bool enabled = true)
-        {
-            var item = new MenuItem
-            {
-                Header = header,
-                IsEnabled = enabled,
-                ToggleType = label is null ? MenuItemToggleType.None : MenuItemToggleType.Radio,
-                GroupName = "label-filter",
-                IsChecked = isChecked,
-            };
-            item.Click += (_, _) => library.SetLabelFilter(label);
-            return item;
-        }
     }
 
     private void FillBpmFilterMenu()
@@ -295,36 +204,13 @@ public partial class MainWindow
         // Near a deck's tempo as the room would hear it (with its tempo slider), as near as
         // Settings › Library says (the slider's reach to start with: anything listed could be
         // pitched to match).
-        foreach (DeckViewModel deck in Vm.ActiveDecks)
-        {
-            bool has = deck.CurrentBpm is not null;
-            int bpm = (int)Math.Round(deck.CurrentBpm ?? 0);
-            items.Add(Choice(has ? $"Near Deck {deck.Label} ({bpm} BPM)" : $"Near Deck {deck.Label}", has ? $"~bpm:{bpm}" : null, has));
-        }
-        items.Add(new Separator());
-        foreach (var (range, label) in MainWindowViewModel.BpmRanges)
-            items.Add(Choice(label, $"bpm:{range.Min}-{range.Max}"));
-        items.Add(new Separator());
-        items.Add(Choice("Any BPM", null, library.HasBpmFilter));
+        FilterMenus.AddBpm(items, library.SearchText, search => library.SearchText = search,
+            Vm.ActiveDecks.Select(deck => ($"Near Deck {deck.Label}", deck.CurrentBpm)));
         items.Add(new MenuItem
         {
             Header = "Or type filters: bpm:130-150  ~bpm:140  artist:basie\nyear:1938  rating:yes  label:slow  -played:7  -word to leave out",
             IsEnabled = false,
             FontSize = 11,
         });
-
-        MenuItem Choice(string header, string? filter, bool enabled = true)
-        {
-            var item = new MenuItem
-            {
-                Header = header,
-                IsEnabled = enabled,
-                ToggleType = filter is null ? MenuItemToggleType.None : MenuItemToggleType.Radio,
-                GroupName = "bpm-filter",
-                IsChecked = filter is not null && filter == library.BpmFilter,
-            };
-            item.Click += (_, _) => library.SetBpmFilter(filter);
-            return item;
-        }
     }
 }

@@ -40,7 +40,7 @@ public sealed class Track : INotifyPropertyChanged
     }
 
     /// <summary>The DJ chose it as the version to play first: on its song's row in the song list (#9).</summary>
-    public bool IsFirstVersion { get; init; }
+    public bool IsFirstVersion { get; set; }
 
     // The tags: read from the file, and changed in place when the DJ edits them (#129), so every
     // copy of the song on screen shows the edit.

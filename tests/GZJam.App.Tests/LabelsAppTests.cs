@@ -18,7 +18,7 @@ public sealed class LabelsAppTests
     [InlineData("label:\"female vocals\" bpm:130-150", null, "bpm:130-150")]
     [InlineData("", "none", "label:none")]
     public void A_label_filter_replaces_the_one_in_the_search_text(string text, string? label, string expected) =>
-        Assert.Equal(expected, LibraryViewModel.ReplaceLabelFilter(text, label));
+        Assert.Equal(expected, SearchFilters.SetLabel(text, label));
 
     [AvaloniaFact]
     public void Labeling_songs_shows_on_every_copy_and_the_button_filters_by_it()
@@ -39,7 +39,7 @@ public sealed class LabelsAppTests
         button.Flyout!.ShowAt(button);
         AppHarness.Settle(200);
         var items = ((MenuFlyout)button.Flyout).Items.OfType<MenuItem>().ToList();
-        Assert.Equal(["Balboa  (1)", "Lindy  (3)", "Songs without a label", "Any label"], items.Take(4).Select(i => (string)i.Header!));
+        Assert.Equal(["Balboa  (1)", "Lindy  (3)", "Songs without a label", "Any label"], items.Take(4).Select(i => (i.Header as Avalonia.Controls.TextBlock)?.Text ?? (string)i.Header!));
         items[1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         button.Flyout.Hide();
         AppHarness.Settle();

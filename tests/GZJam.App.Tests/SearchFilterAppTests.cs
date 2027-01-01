@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using GZJam.App.ViewModels;
+using GZJam.Library;
 
 namespace GZJam.App.Tests;
 
@@ -20,7 +21,7 @@ public sealed class SearchFilterAppTests
     [InlineData("rating:yes pocket:corner", "artist", "rating:yes pocket:corner")]   // nothing to move
     [InlineData("basie OR ellington", "artist", "artist:basie OR artist:ellington")]   // OR isn't a word (#245)
     public void Search_only_in_moves_the_words_into_a_field(string text, string? field, string expected) =>
-        Assert.Equal(expected, LibraryViewModel.MoveWordsInto(text, field));
+        Assert.Equal(expected, SearchFilters.MoveWordsInto(text, field));
 
     [Theory]
     [InlineData("basie jump", "")]
@@ -28,7 +29,7 @@ public sealed class SearchFilterAppTests
     [InlineData("artist:basie jump", null)]   // a mix
     [InlineData("bpm:140", null)]             // no words
     public void Where_the_words_are_searched(string text, string? expected) =>
-        Assert.Equal(expected, LibraryViewModel.SearchedInField(text));
+        Assert.Equal(expected, SearchFilters.SearchedIn(text));
 
     [Theory]
     [InlineData("basie energy:low", "energy", "energy:high", "basie energy:high")]
@@ -37,7 +38,7 @@ public sealed class SearchFilterAppTests
     [InlineData("rating:yes OR energy:high basie", "energy", null, "rating:yes basie")]   // no OR left behind (#245)
     [InlineData("energy:low OR energy:high", "energy", "energy:medium", "energy:medium")]
     public void A_filter_from_the_menu_replaces_the_one_on_its_field(string text, string field, string? filter, string expected) =>
-        Assert.Equal(expected, LibraryViewModel.ReplaceFieldFilter(text, field, filter));
+        Assert.Equal(expected, SearchFilters.SetField(text, field, filter));
 
     [AvaloniaFact]
     public void The_label_button_shows_either_of_two_labels_and_replaces_them_both()
@@ -210,7 +211,7 @@ public sealed class SearchFilterAppTests
         Assert.Equal("artist:basie energy:2-3 -played:7", app.Library.SearchText);
 
         Click(Open("Energy"), "Any energy");
-        Click(Open("Played"), "Any played");
+        Click(Open("Played"), "Any time, or never");
         Click(Open("Search only in"), "Everywhere");
         Assert.Equal("basie", app.Library.SearchText);
         Assert.DoesNotContain("on", button.Classes);
