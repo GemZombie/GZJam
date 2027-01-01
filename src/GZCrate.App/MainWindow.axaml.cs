@@ -2101,6 +2101,12 @@ public partial class MainWindow : Window
             _stoppedForGZJam = true;   // never writing a file GZJam might be playing
             stop.Cancel();
         }
+        if (gzjamWasOpen && !_gzjamOpen)
+        {
+            // The song may have been given others there.
+            ReadHeardIn();
+            ReadCues();
+        }
         ShowWaiting();
         bool waits = _gzjamOpen && !_files && !WaitBar.IsVisible;   // else the line above the songs says it
         GZJamState.Text = _store is null ? "" : waits ? "GZJam is open: close it to save" : _gzjamOpen ? "GZJam is open" : "GZJam is closed";

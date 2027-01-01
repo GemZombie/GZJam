@@ -242,6 +242,13 @@ On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed
 - [ ] *Undo* it. Open GZJam: the BPMs are as they were.
 - [ ] Choose a version to play first. In GZJam it's the one on the song's row.
 
+## GZCrate: cues
+
+On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed.
+- [ ] Mark four cues in a song: with **C**, *+ Cue* and the waveform's menu, by mouse and by holding a finger on it. Go to each: the music goes on from there.
+- [ ] Drag a flag, by mouse and by finger. The song doesn't jump.
+- [ ] Open GZJam and load the song: its cues are at the same places.
+
 ## GZCrate: number keys
 
 On each system, with a copy of your music and library, and GZJam closed.

@@ -547,9 +547,16 @@
               <Button x:Name="NextSongKey" Grid.Column="2" AutomationProperties.Name="The next song" ToolTip.Tip="Hear the next song in the list (N)">
                 <Path Data="M11 0V10 M1 0L8.5 5L1 10Z" Width="13" Height="10" Fill="{DynamicResource IconBrush}" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.6" StrokeJoin="Round" />
               </Button>
-              <c:SeekBar x:Name="ListenSeek" Grid.Column="3" Height="42" Fill="#8FB2DC" CornerRadius="4" AutomationProperties.Name="Where in the song" />
+              <c:SeekBar x:Name="ListenSeek" Grid.Column="3" Height="42" Fill="#8FB2DC" CornerRadius="4" AutomationProperties.Name="Where in the song">
+                <!-- The song's cues (#598), filled as it opens -->
+                <c:SeekBar.ContextMenu><ContextMenu x:Name="CueMenu" /></c:SeekBar.ContextMenu>
+              </c:SeekBar>
               <TextBlock x:Name="ListenTime" Grid.Column="4" Classes="figures" MinWidth="96" TextAlignment="Right" VerticalAlignment="Center" />
               <StackPanel x:Name="ListenKeys" Orientation="Horizontal" Spacing="7">
+                <!-- A key for each of the song's cues goes before the + -->
+                <StackPanel x:Name="CueKeys" Orientation="Horizontal" Spacing="4" Margin="0,0,7,0">
+                  <Button x:Name="AddCueKey" Content="+ Cue" ToolTip.Tip="Mark a cue where the song is now (C): a spot to go to at a tap in GZJam. Up to four. Right-click the waveform for more" />
+                </StackPanel>
                 <Button x:Name="MarksKey" Content="Mark" IsVisible="False" ToolTip.Tip="A heart, an energy, labels and playlists for the song you hear">
                   <Button.Flyout><Flyout Placement="TopEdgeAlignedRight" /></Button.Flyout>
                 </Button>
