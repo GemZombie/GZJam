@@ -129,7 +129,7 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal("3 songs", Text(window, "FoundText"));
         await SearchAsync(window, "rating:yes");
         Assert.Equal(["Corner Pocket"], Titles(window));
-        Assert.Equal("♥", window.Songs[0].Heart);
+        Assert.Equal(Rating.Loved, window.Songs[0].Rating);
         await SearchAsync(window, "polka");
         Assert.Empty(window.Songs);
         Assert.Equal("No songs found", Text(window, "FoundText"));

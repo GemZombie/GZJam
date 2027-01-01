@@ -22,6 +22,7 @@ public partial class App : Application
                 FoldersFile = FolderSettings.DefaultFile,
                 SaveSettingsFile = SaveSettings.DefaultFile,
                 ListenSettingsFile = ListenSettings.DefaultFile,
+                ColumnsFile = ColumnSettings.DefaultFile,
                 MoveSettingsFile = MoveSettings.DefaultFile,
             };
         }

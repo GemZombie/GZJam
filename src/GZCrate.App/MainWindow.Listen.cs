@@ -72,6 +72,7 @@ public partial class MainWindow
         NextSongKey.Click += (_, _) => Skip(1);
         PreviousSongKey.Click += (_, _) => Skip(-1);
         PlayOnKey.Click += (_, _) => Keep(_listen with { PlayOn = PlayOnKey.IsChecked == true });
+        PlayOnMenu.Click += (_, _) => Keep(_listen with { PlayOn = PlayOnMenu.IsChecked });
         SpeakersKey.Click += (_, _) => PlayThrough(phones: false);
         PhonesKey.Click += (_, _) => PlayThrough(phones: true);
         ListenVolume.ValueChanged += (_, _) =>
@@ -93,7 +94,9 @@ public partial class MainWindow
         SongsPlayItem.Click += (_, _) => PlaySelected();
         SongGrid.AddHandler(DoubleTappedEvent, (_, e) =>
         {
-            if ((e.Source as Avalonia.Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: SongRow row })
+            var at = e.Source as Avalonia.Visual;
+            if (at?.FindAncestorOfType<Button>(includeSelf: true) is null   // a heart or an energy, tapped twice
+                && at?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: SongRow row })
                 Listening = ListenAsync(row);
         }, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnListenKey, RoutingStrategies.Tunnel);   // before the table moves down on Enter, or a key pressed last takes the space bar
@@ -118,6 +121,9 @@ public partial class MainWindow
             // A key elsewhere in the window that has the focus keeps its space bar.
             case Key.Space when !shift && !elsewhere && (inTable || inPlayer || at is not (Button or CheckBox or ListBoxItem { DataContext: LibraryItem { Folds: true } })): PlayOrPause(); break;
             case Key.N when !elsewhere: Skip(shift ? -1 : 1); break;
+            case Key.H when !shift && !elsewhere: GiveHeard(Rating.Loved); break;
+            case Key.X when !shift && !elsewhere: GiveHeard(Rating.Rejected); break;
+            case Key.E when !shift && !elsewhere: NextEnergyOfHeard(); break;
             case Key.Enter when !shift && inTable && _selected.Count > 0: PlaySelected(); break;
             case Key.Left or Key.Right when !shift && inTable && _heard is not null && _player?.IsLoaded == true:
                 SeekTo(Player.Position + (e.Key == Key.Right ? Hop : -Hop));
@@ -447,6 +453,25 @@ public partial class MainWindow
         ListenSeek.Height = low ? 30 : 42;
         ListenVolume.Width = low ? 72 : 110;
         VolumeLabel.IsVisible = !low;
+        // The marks are a row of their own, or in a low window behind a key.
+        PlayOnKey.IsVisible = !low;
+        MarksKey.IsVisible = low;
+        var flyout = (Flyout)MarksKey.Flyout!;
+        if (low != ReferenceEquals(flyout.Content, MarksRow))
+        {
+            flyout.Hide();
+            if (low)
+            {
+                ListenGrid.Children.Remove(MarksRow);
+                flyout.Content = MarksRow;
+            }
+            else
+            {
+                flyout.Content = null;
+                ListenGrid.Children.Add(MarksRow);
+            }
+        }
+        MarksRow.Margin = new Avalonia.Thickness(0, low ? 0 : 8, 0, 0);
         KeepWordsClear();
         ShowListening();
     }
@@ -487,11 +512,12 @@ public partial class MainWindow
         ListenTime.Text = _heard is null ? "" : $"{Clock(at)} / {Clock(length)}";
 
         _showingListen = true;
-        PlayOnKey.IsChecked = _listen.PlayOn;
+        PlayOnKey.IsChecked = PlayOnMenu.IsChecked = _listen.PlayOn;
         SpeakersKey.IsChecked = !_listen.Phones;
         PhonesKey.IsChecked = _listen.Phones;
         ListenVolume.Value = _listen.Volume * 100;
         _showingListen = false;
+        ShowMarks(row);
     }
 
     private static string Clock(TimeSpan at) => at.TotalHours >= 1 ? $"{(int)at.TotalHours}:{at.Minutes:00}:{at.Seconds:00}" : $"{at.Minutes}:{at.Seconds:00}";

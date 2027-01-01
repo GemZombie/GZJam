@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using GZJam.Library;
+using GZJam.UI;
 
 namespace GZCrate.App;
 
@@ -86,8 +87,34 @@ internal sealed class SongRow(Track track, bool inLibrary = true) : INotifyPrope
     public string? Genre => Value(SongFields.Genre);
     public string? Comment => Value(SongFields.Comment);
 
-    /// <summary>GZJam's own for the song, to find and sort by: they aren't changed here.</summary>
-    public string Heart => Track.Rating == Rating.Loved ? "♥" : "";
+    /// <summary>GZJam's own for the song. What the DJ gives it is changed beside the songs (#594), and isn't a tag to save.</summary>
+    public Rating Rating => Track.Rating;
+    public Energy Energy => Track.Energy;
+    public IReadOnlyList<string> Labels => Track.Labels;
+    public string LabelsSort => string.Join(", ", Track.Labels);
+    public string Played => When.Ago(Track.LastPlayedUtc);
+    public DateTime? PlayedSort => Track.LastPlayedUtc;
+
+    /// <summary>When its file arrived on the drive, as GZJam's Files says it: read only while its column is shown.</summary>
+    public DateTime? AddedUtc
+    {
+        get;
+        set
+        {
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Added)));
+        }
+    }
+
+    public string Added => When.Added(AddedUtc);
+
+    /// <summary>Its heart, energy or labels are others now (#594): its changes not saved stay.</summary>
+    public void MarksChanged()
+    {
+        foreach (string property in new[] { nameof(Rating), nameof(Energy), nameof(Labels) })
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+    }
+
     public string? Bpm => Track.Bpm?.ToString("0");
     public string? Time => Track.Duration <= TimeSpan.Zero ? null : Track.Duration.ToString(Track.Duration.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
 

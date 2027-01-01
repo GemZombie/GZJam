@@ -27,23 +27,10 @@ internal static class PlayOutput
 
     /// <summary>An output chosen in GZJam's settings; null if none is, or there are no settings.</summary>
     internal static AudioDevicePreference? Chosen(string settingsFile, string output) =>
-        Setting(settingsFile, output) is { ValueKind: JsonValueKind.Object } chosen ? chosen.Deserialize<AudioDevicePreference>() : null;
+        GZJamSettings.Read(settingsFile, output) is { ValueKind: JsonValueKind.Object } chosen ? chosen.Deserialize<AudioDevicePreference>() : null;
 
     /// <summary>Whether GZJam plays every song about as loud (on, unless the DJ turned it off): GZCrate does as it does.</summary>
-    internal static bool MatchesLoudness(string settingsFile) => Setting(settingsFile, "MatchLoudness") is not { ValueKind: JsonValueKind.False };
-
-    private static JsonElement? Setting(string settingsFile, string name)
-    {
-        try
-        {
-            using var settings = JsonDocument.Parse(File.ReadAllText(settingsFile));
-            return settings.RootElement.ValueKind == JsonValueKind.Object && settings.RootElement.TryGetProperty(name, out var value) ? value.Clone() : null;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
-        {
-            return null;
-        }
-    }
+    internal static bool MatchesLoudness(string settingsFile) => GZJamSettings.Read(settingsFile, "MatchLoudness") is not { ValueKind: JsonValueKind.False };
 }
 
 /// <summary>How the DJ listens in GZCrate (#593), kept from one time to the next.</summary>

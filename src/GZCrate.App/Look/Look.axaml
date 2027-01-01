@@ -238,6 +238,35 @@
     <Setter Property="IsVisible" Value="False" />
   </Style>
 
+  <!-- A heart or an energy in the table, to tap (#594) -->
+  <Style Selector="Button.tool.cell">
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- What a key opens that isn't a menu -->
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
+    <Setter Property="Padding" Value="10" />
+    <Setter Property="MaxWidth" Value="840" />
+  </Style>
+
+  <!-- A song's labels -->
+  <Style Selector="Border.label-chip">
+    <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="5,0,5,1" />
+  </Style>
+  <Style Selector="Border.label-chip > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+
   <!-- Icons: drawn on a 24-unit square, shown at 16 -->
   <Style Selector="Viewbox.icon">
     <Setter Property="Width" Value="16" />

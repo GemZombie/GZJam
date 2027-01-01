@@ -141,6 +141,20 @@ public sealed partial class LibraryDatabase
         return stored;
     }
 
+    /// <summary>Every file that carries a label, in the library or not (#594).</summary>
+    public IReadOnlyList<string> GetFilesLabeled(string name)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT tl.path FROM track_labels tl JOIN labels l ON l.id = tl.label_id WHERE l.name = $name;";
+        cmd.Parameters.AddWithValue("$name", name);
+        using var r = cmd.ExecuteReader();
+        var paths = new List<string>();
+        while (r.Read())
+            paths.Add(r.GetString(0));
+        return paths;
+    }
+
     /// <summary>The labels on a file, alphabetically.</summary>
     public IReadOnlyList<string> GetLabels(string path)
     {
