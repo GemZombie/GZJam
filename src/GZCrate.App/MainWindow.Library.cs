@@ -87,6 +87,8 @@ public partial class MainWindow
         {
             (_playlistFolders, _playlists) = await Task.Run(() => (database.GetPlaylistFolders(), database.GetPlaylists()));
             ShowLibraryItems();
+            ReadHeardIn();
+            ShowKeyButtons();
             var search = SongSearch.From(SettingsFile);
             foreach (var smart in _playlists.Where(p => p.IsSmart).ToList())
             {

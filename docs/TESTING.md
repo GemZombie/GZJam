@@ -225,6 +225,13 @@ On each system, with a copy of your library (`GZJAM_DATA_DIR`), and GZJam closed
 - [ ] Select some hundred songs and put a label on them: it takes a moment at most.
 - [ ] Drag columns and turn some off, and open GZCrate again: they're as you left them, in *Library* and in *Files*.
 
+## GZCrate: number keys
+
+On each system, with a copy of your music and library, and GZJam closed.
+- [ ] Set keys to two labels, a playlist and a folder, and sort twenty songs with them and **N**, with the keyboard only, the number pad too. Is it faster than the menus?
+- [ ] Do it again by finger, and hold a key to change what it does.
+- [ ] In *Files*, go through a folder of downloads with a folder key: each song moves and plays on, and **N** goes on with the folder.
+
 ## GZCrate: moving songs and folders
 
 With a copy of a few albums as the music folder, and GZJam closed:

@@ -144,8 +144,11 @@ public partial class MainWindow
             && !_albums.Any(a => a != album && FileSources.IsIn(a.FullFolder, album.FullFolder))
             && WhyNotTouch(album.FullFolder, null, Roots, ServerDownloadsFolder()) is null ? album.FullFolder : null;
 
-    /// <summary>These songs into a folder: the one they were dropped on, or one to choose.</summary>
-    internal Task MoveSongsAsync(IReadOnlyList<SongRow> songs, string? into = null)
+    /// <summary>
+    /// These songs into a folder: the one they were dropped on, or one to choose. <paramref name="settled"/>: the
+    /// DJ chose it before, for a number key, so only a move with something to know is asked about.
+    /// </summary>
+    internal Task MoveSongsAsync(IReadOnlyList<SongRow> songs, string? into = null, bool settled = false)
     {
         if (_store is not { } store || _busy || songs.Count == 0)
             return Task.CompletedTask;
@@ -157,7 +160,7 @@ public partial class MainWindow
         return Working = Run(async () =>
         {
             var whyNot = WhyNotSongs(songs);
-            bool chosen = into is null;
+            bool chosen = into is null || settled;
             into ??= await ShowMoveTo(MoveTo($"Move {These(songs)} to", _lastInto ?? songs[0].Folder, whyNot));
             if (into is null)
                 return;
@@ -425,6 +428,7 @@ public partial class MainWindow
     /// <summary>A folder is somewhere else: its songs are read again there, and Files follows if it's the one listed.</summary>
     private async Task AfterFolderMovedAsync(string from, string to, IReadOnlyList<(string From, string To)> songs)
     {
+        KeysFollowFolder(from, to);
         if (_folder is { } folder && FileSources.IsIn(folder, from) && !await Task.Run(() => Directory.Exists(folder)))
         {
             string inside = Path.GetRelativePath(from, folder);

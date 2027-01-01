@@ -62,13 +62,16 @@ internal sealed class LibraryItem(LibraryItemKind kind, string name, long id = 0
 
     public string CountText => Count?.ToString("N0") ?? "";
 
+    public const string FolderIcon = "M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z",
+        PlaylistIcon = "M4 6H20 M4 12H20 M4 18H14";
+
     public Geometry Icon => IconOf(Kind switch
     {
         LibraryItemKind.Songs => "M9 17.5V5.5L19.5 3.5V15.5 M6.5 15A2.5 2.5 0 1 1 6.5 20A2.5 2.5 0 1 1 6.5 15Z M17 13A2.5 2.5 0 1 1 17 18A2.5 2.5 0 1 1 17 13Z",
         LibraryItemKind.Albums => "M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5Z M12 9.5A2.5 2.5 0 1 1 12 14.5A2.5 2.5 0 1 1 12 9.5Z",
-        LibraryItemKind.Folder => "M3.5 6A1.5 1.5 0 0 1 5 4.5H9L11.5 7H19A1.5 1.5 0 0 1 20.5 8.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z",
+        LibraryItemKind.Folder => FolderIcon,
         LibraryItemKind.Playlist when Playlist?.IsSmart == true => "M10.5 3.5A7 7 0 1 1 10.5 17.5A7 7 0 1 1 10.5 3.5Z M15.5 15.5L20.5 20.5",
-        _ => "M4 6H20 M4 12H20 M4 18H14",
+        _ => PlaylistIcon,
     });
 
     internal static Geometry IconOf(string data) => s_icons.TryGetValue(data, out var icon) ? icon : s_icons[data] = Geometry.Parse(data);

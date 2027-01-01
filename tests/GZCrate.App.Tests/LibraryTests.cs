@@ -154,6 +154,8 @@ public sealed class LibraryTests : IDisposable
         var window = await WindowAsync();
         var view = (Avalonia.Collections.DataGridCollectionView)window.FindControl<DataGrid>("SongGrid")!.ItemsSource!;
         var number = window.FindControl<DataGrid>("SongGrid")!.Columns.Single(c => (c.Header as string) == "#");
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();   // a header not laid out yet sorts nothing
         number.Sort(ListSortDirection.Descending);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(["10", "9", "2", "1", "1"], window.Songs.Select(s => s.TrackNumber));

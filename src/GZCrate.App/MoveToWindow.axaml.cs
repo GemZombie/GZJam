@@ -70,6 +70,9 @@ public partial class MoveToWindow : Window
         Working = StartAsync(start);
     }
 
+    /// <summary>What choosing a folder is for, if it isn't to move something now (#595): the window's title, and its bright key.</summary>
+    internal void Does(string what) => (Title, MoveButton.Content) = (what, what);
+
     /// <summary>Done when what's listed is there (tests wait on it).</summary>
     internal Task Working { get; private set; }
 

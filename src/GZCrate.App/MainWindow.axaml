@@ -544,6 +544,7 @@
               <DockPanel x:Name="ListenWords" VerticalAlignment="Center">
                 <TextBlock x:Name="ListenTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <TextBlock x:Name="ListenArtist" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <c:LabelChips x:Name="HeardLabels" HorizontalAlignment="Left" Margin="11,0,0,0" />
               </DockPanel>
               <!-- What the song heard is given (#594), kept at once -->
               <WrapPanel x:Name="MarksRow" Grid.Row="2" Grid.ColumnSpan="6" ItemSpacing="7" LineSpacing="7">
@@ -567,7 +568,11 @@
                 <Button x:Name="PlaylistsKey" Content="Playlists ▾" ToolTip.Tip="Put the song you hear in a playlist, or take it out: the ones it's in are ticked">
                   <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" /></Button.Flyout>
                 </Button>
-                <c:LabelChips x:Name="HeardLabels" />
+                <!-- 1 to 9, as the DJ sets them (#595); each goes before the + -->
+                <Border x:Name="KeysGap" Width="1" Margin="3,4" Background="{DynamicResource KeyEdgeBrush}" />
+                <Button x:Name="AddKey" AutomationProperties.Name="Set a number key" ToolTip.Tip="Set a number key to a label, a playlist or a folder. One press then files the song you hear there">
+                  <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" /></Button.Flyout>
+                </Button>
               </WrapPanel>
             </Grid>
         </Border>
