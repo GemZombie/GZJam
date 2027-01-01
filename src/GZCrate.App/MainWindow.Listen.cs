@@ -476,7 +476,7 @@ public partial class MainWindow
             }
         }
         MarksRow.Margin = new Avalonia.Thickness(0, low ? 0 : 8, 0, 0);
-        MarksRow.MaxWidth = low ? 620 : double.PositiveInfinity;   // in the flyout it goes on in a second row
+        MarksRow.MaxWidth = low ? 740 : double.PositiveInfinity;   // in the flyout it goes on in a second row
         KeepWordsClear();
         ShowListening();
     }
