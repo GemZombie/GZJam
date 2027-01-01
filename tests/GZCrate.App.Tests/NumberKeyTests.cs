@@ -371,8 +371,11 @@ public sealed class NumberKeyTests : IDisposable
         Assert.Equal("+ Quick sort", add.Content);
         Assert.InRange(add.TranslatePoint(new Point(add.Bounds.Width, 0), window)!.Value.X, 0, width);
         var flyout = (MenuFlyout)add.Flyout!;
-        flyout.ShowAt(add);
+        var at = add.TranslatePoint(new Point(add.Bounds.Width / 2, add.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);   // a real press: that's what fills it, before it opens
+        window.MouseUp(at, MouseButton.Left);
         await SettledAsync(window);
+        Assert.True(((MenuItem)flyout.Items[0]!).Bounds.Width > 150, $"the first line {((MenuItem)flyout.Items[0]!).Bounds}");
         Assert.Equal(["Press 1 to file the song you hear:", "Label for key 1", "Playlist for key 1", "Folder for key 1…"], flyout.Items.Select(Name));
         Assert.False(((MenuItem)flyout.Items[0]!).IsEnabled);
         using var frame = window.CaptureRenderedFrame();
