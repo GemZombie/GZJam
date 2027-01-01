@@ -23,6 +23,7 @@ public partial class App : Application
                 SaveSettingsFile = SaveSettings.DefaultFile,
                 ListenSettingsFile = ListenSettings.DefaultFile,
                 ColumnsFile = ColumnSettings.DefaultFile,
+                KeysFile = NumberKeySettings.DefaultFile,
                 MoveSettingsFile = MoveSettings.DefaultFile,
             };
         }

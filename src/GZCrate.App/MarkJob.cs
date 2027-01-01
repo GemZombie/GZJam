@@ -94,7 +94,7 @@ internal sealed class MarkJob
             }
             library.AddLabel(songs, name);
             library.RemoveLabel(songs.Where(s => !had.Contains(s)), stored!);
-        }, labels: true) { Said = merges ? $"The label {name} is one with {stored} now." : $"The label {name} is {stored} now." };
+        }, labels: true) { Renamed = stored is null ? null : (name, stored), Said = merges ? $"The label {name} is one with {stored} now." : $"The label {name} is {stored} now." };
     }
 
     /// <summary>Adds songs at a playlist's end, but for those in it already.</summary>
@@ -132,7 +132,8 @@ internal sealed class MarkJob
     public static MarkJob NewPlaylist(LibraryDatabase library, string name, long? folder, IReadOnlyList<string> paths, Func<string, string> said)
     {
         var made = library.CreatePlaylist(name, folder);
-        library.AddToPlaylist(made.Id, paths);
+        if (paths.Count > 0)
+            library.AddToPlaylist(made.Id, paths);
         return new MarkJob(paths, () =>
         {
             TakeBack(library, made.Id, paths);
@@ -140,6 +141,9 @@ internal sealed class MarkJob
                 library.DeletePlaylist(made.Id);
         }, playlists: true) { Said = said(made.Name), Made = made };
     }
+
+    /// <summary>A label's old name and its new one.</summary>
+    public (string From, string To)? Renamed { get; private init; }
 
     /// <summary>The playlist made.</summary>
     public PlaylistInfo? Made { get; private init; }

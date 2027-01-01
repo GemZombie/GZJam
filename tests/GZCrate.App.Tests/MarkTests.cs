@@ -139,7 +139,7 @@ public sealed class MarkTests : IDisposable
     {
         var bytes = File.ReadAllBytes(Splanky);
         var window = await WindowAsync();
-        Assert.False(Part<WrapPanel>(window, "MarksRow").IsEnabled);
+        Assert.False(Part<Button>(window, "LabelsKey").IsEnabled);
         await SelectAsync(window, "Splanky");
         await PressAsync(window, Key.H);
         Assert.Equal("Play a song first: that's for the song you hear.", Said(window));
@@ -359,7 +359,7 @@ public sealed class MarkTests : IDisposable
         await PressAsync(window, Key.H);
         _gzjamOpen = true;
         window.Tick();
-        Assert.False(Part<WrapPanel>(window, "MarksRow").IsEnabled);
+        Assert.False(Part<Button>(window, "LabelsKey").IsEnabled);
         Menu(window, "LabelsMenu");
         Assert.False(Part<MenuItem>(window, "LabelsMenu").IsEnabled);
         await PressAsync(window, Key.X);
@@ -384,7 +384,7 @@ public sealed class MarkTests : IDisposable
         await SelectAsync(window, "New");
         Assert.Equal(["Hearts, labels and playlists are for songs in GZJam's library."], Menu(window, "LabelsMenu"));
         await PressAsync(window, Key.Enter);
-        Assert.False(Part<WrapPanel>(window, "MarksRow").IsEnabled);
+        Assert.False(Part<Button>(window, "LabelsKey").IsEnabled);
         await PressAsync(window, Key.H);
         Assert.Equal(Rating.Unrated, _database.GetMarks(Path.Combine(elsewhere, "New.mp3")).Rating);
         window.Close();

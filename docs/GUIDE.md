@@ -947,6 +947,18 @@ They're the same ones as in GZJam, and you can give them in either app. In GZCra
 - **View › Columns** chooses what the song list shows: energy, labels, when a song was last played, when its file arrived, and the
   rest. Drag a column's heading to move it.
 
+### Number keys: filing what you hear
+
+When you sort a pile of songs into the same few places, give each place a number. Then it's one press a song, and **N** for the next.
+
+- Click **+ Number keys** under the player and choose a label, a playlist or a folder for key 1, then **+** for the next, up to 9.
+- Press the number while a song plays, or click its key. The key is lit while the song has that label, is in that playlist or is in that folder.
+- Press it again to take the label off, or the song out of the playlist. A folder key moves the file, as *Move to…* does, and the
+  song plays on. It asks first only if there's something you should know, such as the song leaving GZJam's library.
+- A folder key works for songs GZJam doesn't have yet, so you can go through new downloads in *Files* and send each into your music.
+- **Right-click** a key (or hold a finger on it) to set it to something else, or take it away. The others keep their numbers.
+- **Undo** takes back each press.
+
 ### Numbering songs in GZCrate
 
 Select the songs and choose **Tags › Track numbers…**. There are three ways, and each shows every change before anything happens:

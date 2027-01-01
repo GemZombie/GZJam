@@ -21,6 +21,7 @@ public partial class MainWindow
 
     private void SetUpMarks()
     {
+        SetUpKeys();
         SongsMenu.SubmenuOpened += (_, e) =>
         {
             if (e.Source == SongsMenu)   // not a menu inside it
@@ -151,11 +152,26 @@ public partial class MainWindow
             into.Add(new MenuItem { Header = why, IsEnabled = false });
             return;
         }
-        var (folders, playlists, have) = Read(l => (l.GetPlaylistFolders(), l.GetPlaylists(), l.CountInPlaylists(songs.Select(s => s.Path))),
-            ([], [], new Dictionary<long, int>()));
+        var have = Read(l => l.CountInPlaylists(songs.Select(s => s.Path)), new Dictionary<long, int>());
+        AddPlaylists(into, playlist => Ticked(playlist.Name, have.GetValueOrDefault(playlist.Id), songs, on => PutIn(songs, playlist, on)));
+        if (into.Count > 0)
+            into.Add(new Separator());
+        var create = new MenuItem { Header = "_New playlist…" };
+        create.Click += async (_, _) =>
+        {
+            if (await AskName(MoveDialogs.Words("New playlist", $"With {Those(songs)}", "", "Make")) is { } name)
+                Mark(library => MarkJob.NewPlaylist(library, name, null, Paths(songs), made => $"Made the playlist {made}, with {Count(songs.Count, "song")}."));
+        };
+        into.Add(create);
+    }
+
+    /// <summary>The playlists songs can be put in, in their folders. Not the ones that fill themselves: a smart one's search, a server's or iTunes' own.</summary>
+    private void AddPlaylists(ItemCollection into, Func<PlaylistInfo, MenuItem> item)
+    {
+        var (folders, playlists) = Read(l => (l.GetPlaylistFolders(), l.GetPlaylists()), ([], []));
         var inside = folders.ToLookup(f => f.ParentId);
-        // Not the ones that fill themselves: a smart playlist's search, a server's or iTunes' own.
         var own = playlists.Where(p => p.IsOwnSongs && p.Follows is null).ToLookup(p => p.FolderId);
+        Level(into, null);
 
         void Level(ItemCollection items, long? folder)
         {
@@ -167,18 +183,8 @@ public partial class MainWindow
                     items.Add(menu);
             }
             foreach (var playlist in own[folder])
-                items.Add(Ticked(playlist.Name, have.GetValueOrDefault(playlist.Id), songs, on => PutIn(songs, playlist, on)));
+                items.Add(item(playlist));
         }
-        Level(into, null);
-        if (into.Count > 0)
-            into.Add(new Separator());
-        var create = new MenuItem { Header = "_New playlist…" };
-        create.Click += async (_, _) =>
-        {
-            if (await AskName(MoveDialogs.Words("New playlist", $"With {Those(songs)}", "", "Make")) is { } name)
-                Mark(library => MarkJob.NewPlaylist(library, name, null, Paths(songs), made => $"Made the playlist {made}, with {Count(songs.Count, "song")}."));
-        };
-        into.Add(create);
     }
 
     /// <summary>Reads GZJam's library for a menu; <paramref name="none"/> if it can't be read now.</summary>
@@ -228,7 +234,8 @@ public partial class MainWindow
     private void ShowMarks(SongRow? row)
     {
         string? why = row is null ? null : WhyNotMark(row.InLibrary ? [row] : []);
-        MarksRow.IsEnabled = row is not null && why is null;
+        foreach (var key in new Control[] { HeartKey, BrokenHeartKey, EnergyKey, LabelsKey, PlaylistsKey })
+            key.IsEnabled = row is not null && why is null;
         var track = row?.Track;
         HeartKey.IsChecked = track?.Rating == Rating.Loved;
         BrokenHeartKey.IsChecked = track?.Rating == Rating.Rejected;
@@ -236,6 +243,7 @@ public partial class MainWindow
         EnergyKeyIcon.Energy = track?.Energy ?? Energy.Unset;
         if (!ReferenceEquals(HeardLabels.ItemsSource, track?.Labels))
             HeardLabels.ItemsSource = track?.Labels;
+        ShowKeysLit();
     }
 
     // ───────────── Giving and taking away ─────────────
@@ -312,8 +320,10 @@ public partial class MainWindow
         try
         {
             var job = await Task.Run(() => give(library));
-            if (job.Paths.Count > 0)
+            if (job.Paths.Count > 0 || job.Made is not null)
                 _marks.Push(job);
+            if (job.Renamed is { } label)
+                KeysFollow(label.From, label.To);
             await ShowMarkedAsync(job);
             StatusText.Text = job.Said;
         }
@@ -338,6 +348,8 @@ public partial class MainWindow
         try
         {
             await Task.Run(job.Undo);
+            if (job.Renamed is { } label)
+                KeysFollow(label.To, label.From);
             await ShowMarkedAsync(job);
             StatusText.Text = $"Undone: {job.Said}";
         }
@@ -372,6 +384,7 @@ public partial class MainWindow
             SongSearchBox.Forget();
         if (job.ChangesPlaylists)
         {
+            ReadHeardIn();
             Playlists = ReadPlaylistsAgainAsync(Playlists);
             if (!_files && _listing && _at.Playlist is { IsOwnSongs: true })
                 await (Listed = SearchAsync(keep: true));   // the one open may have them, or not any more
