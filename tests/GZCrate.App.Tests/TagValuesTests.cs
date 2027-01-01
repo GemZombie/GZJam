@@ -180,6 +180,33 @@ public sealed class TagValuesTests : IDisposable
         Assert.False(rows[0].IsChanged);
     }
 
+    /// <summary>Pressing the arrow moves the focus to its box, which scrolls into view under the mouse: the list opens all the same.</summary>
+    [AvaloniaTheory]
+    [InlineData(8)]
+    [InlineData(14)]
+    [InlineData(24)]
+    public async Task The_arrow_of_a_box_half_out_of_sight_opens_its_list(double seen)
+    {
+        var window = await WindowAsync();
+        (window.Width, window.Height) = (900, 560);
+        Settle(window);
+        var (box, arrow) = (Box(window, SongFields.Year), Arrow(window, SongFields.Year));
+        Assert.InRange(arrow.Bounds.Height, box.Bounds.Height - 1, box.Bounds.Height + 1);
+        var fields = box.FindAncestorOfType<ScrollViewer>()!;
+        fields.Offset = new Vector(0, 0);
+        Settle(window);
+        fields.Offset = new Vector(0, box.TranslatePoint(new Point(0, seen), fields)!.Value.Y - fields.Bounds.Height);
+        Settle(window);
+        Assert.Equal(fields.Bounds.Height - seen, box.TranslatePoint(default, fields)!.Value.Y, 1);
+        var at = arrow.TranslatePoint(new Point(arrow.Bounds.Width / 2, seen - 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        Settle(window);
+        window.MouseUp(at, MouseButton.Left);
+        Settle(window);
+        Assert.Equal(4, Listed(window).Count);
+        window.Close();
+    }
+
     [AvaloniaTheory]
     [InlineData("Dark", 1360, 820)]
     [InlineData("Light", 1360, 820)]
