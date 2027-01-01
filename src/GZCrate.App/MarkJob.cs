@@ -78,15 +78,26 @@ internal sealed class MarkJob
         return new MarkJob(changed, () => Set(!on), labels: true) { Said = said };
     }
 
-    /// <summary>Renames a label; with a name another has, the two become one. Undo parts them again.</summary>
+    /// <summary>
+    /// Renames a label, in the smart playlists that search for it too, as GZJam does; with a name another
+    /// has, the two become one. Undo parts them again, and gives each playlist the search it had.
+    /// </summary>
     public static MarkJob RenameLabel(LibraryDatabase library, string name, string newName)
     {
         var songs = library.GetFilesLabeled(name);
         bool merges = !string.Equals(name, newName.Trim(), StringComparison.OrdinalIgnoreCase) && library.GetLabels().Any(l => string.Equals(l.Name, newName.Trim(), StringComparison.OrdinalIgnoreCase));
         var had = merges ? library.GetFilesLabeled(newName.Trim()).ToHashSet(StringComparer.Ordinal) : [];
         string? stored = library.RenameLabel(name, newName);
+        var searches = library.GetPlaylists().Where(p => p.IsSmart).ToDictionary(p => p.Id, p => p.Search!);
+        if (stored is not null)
+            library.RenameLabelInSmartPlaylists(name, stored);
+        var follow = library.GetPlaylists().Where(p => p.IsSmart && searches.GetValueOrDefault(p.Id) is { } was && was != p.Search)
+            .Select(p => (p.Id, Was: searches[p.Id], Now: p.Search)).ToList();
         return new MarkJob(stored is null ? [] : songs, () =>
         {
+            var now = library.GetPlaylists().Where(p => p.IsSmart).ToDictionary(p => p.Id, p => p.Search);
+            foreach (var (id, was, _) in follow.Where(f => now.GetValueOrDefault(f.Id) == f.Now))
+                library.SetPlaylistSearch(id, was);
             if (!merges)
             {
                 library.RenameLabel(stored!, name);
@@ -94,7 +105,7 @@ internal sealed class MarkJob
             }
             library.AddLabel(songs, name);
             library.RemoveLabel(songs.Where(s => !had.Contains(s)), stored!);
-        }, labels: true) { Renamed = stored is null ? null : (name, stored), Said = merges ? $"The label {name} is one with {stored} now." : $"The label {name} is {stored} now." };
+        }, playlists: follow.Count > 0, labels: true) { Renamed = stored is null ? null : (name, stored), Said = merges ? $"The label {name} is one with {stored} now." : $"The label {name} is {stored} now." };
     }
 
     /// <summary>Adds songs at a playlist's end, but for those in it already.</summary>
