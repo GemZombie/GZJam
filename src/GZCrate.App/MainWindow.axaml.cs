@@ -166,7 +166,7 @@ public partial class MainWindow : Window
         RecordPane.Songs.RipAsked += async order => await RipAsync(order);
         _recipes = RecipeBook.Load(_recipesFile);
         ShowRecipeMenus();
-        AboutMenu.Click += (_, _) => StatusText.Text = $"GZCrate {About}: tidy your music collection's tags and covers, for GZJam.";
+        AboutMenu.Click += async (_, _) => await new AboutWindow().ShowDialog(this);
         OnlyToFix.IsCheckedChanged += (_, _) => { OnlyToFixMenu.IsChecked = OnlyToFix.IsChecked == true; ShowAlbums(); };
         OnlyToFixMenu.Click += (_, _) => OnlyToFix.IsChecked = OnlyToFixMenu.IsChecked;
         AlbumFilter.TextChanged += (_, _) => ShowAlbums();
@@ -373,9 +373,6 @@ public partial class MainWindow : Window
     /// <summary>GZJam's settings, which go into the backup with the library.</summary>
     internal string SettingsFile { get; set; } = GZJamPaths.SettingsFile;
 
-    private static string About =>
-        typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
-            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0] ?? "";
 
     // ───────────── Albums ─────────────
 
@@ -2221,7 +2218,7 @@ public partial class MainWindow : Window
             await Task.Run(() =>
             {
                 string settings = File.Exists(settingsFile) ? File.ReadAllText(settingsFile) : "{}";
-                LibraryBackupFile.KeepAutomatic(database, settings, DateTime.Now, About);
+                LibraryBackupFile.KeepAutomatic(database, settings, DateTime.Now, About.Version);
             });
             _backedUp = true;
         }
