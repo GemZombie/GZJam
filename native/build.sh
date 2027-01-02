@@ -13,13 +13,16 @@ case "$(uname -s)" in
       -install_name @rpath/libgzjam_dsp.dylib -o "$out" "$here/gzjam_dsp.c"
     ;;
   Linux)
+    # On ARM, GCC calls libgcc for atomics (__aarch64_cas4_sync) unless told to put the
+    # instructions inline: with no C library, there's no libgcc to call.
+    extra=
     case "$(uname -m)" in
-      aarch64|arm64) rid=linux-arm64 ;;
+      aarch64|arm64) rid=linux-arm64; extra=-mno-outline-atomics ;;
       x86_64) rid=linux-x64 ;;
       *) echo "No GZJam for $(uname -m)" >&2; exit 1 ;;
     esac
     out="$here/../lib/bass/$rid/libgzjam_dsp.so"
-    cc -O2 -Wall -Wextra -Werror -shared -fPIC -fvisibility=hidden -nostdlib -o "$out" "$here/gzjam_dsp.c"
+    cc -O2 -Wall -Wextra -Werror -shared -fPIC -fvisibility=hidden -nostdlib $extra -o "$out" "$here/gzjam_dsp.c"
     ;;
   *)
     echo "On Windows, run native\\build.cmd" >&2

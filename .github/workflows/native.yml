@@ -41,7 +41,9 @@ jobs:
         run: |
           case "${{ runner.os }}" in
             Linux) f=lib/bass/linux-$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x64)/libgzjam_dsp.so
-                   file "$f"; nm -D --defined-only "$f" | grep gz_; ldd "$f" || true ;;
+                   file "$f"; nm -D --defined-only "$f" | grep gz_; ldd "$f" || true
+                   # It must need nothing from outside itself, as it's built with no C library
+                   if nm -D --undefined-only "$f" | grep .; then echo "::error::$f needs the symbols above"; exit 1; fi ;;
             macOS) f=lib/bass/osx/libgzjam_dsp.dylib; nm -gU "$f" | grep gz_; lipo -info "$f"; otool -L "$f" ;;
             Windows) f=lib/bass/win-x64/gzjam_dsp.dll; ls -l "$f" ;;
           esac
