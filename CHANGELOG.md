@@ -13,6 +13,16 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 2.0.0-beta.6.
+
+## 2.0.0-beta.6 (2027-01-02)
+
+A beta of 2.0, with two things DJs asked for: **day mode**, dark text on a light background for a bright room, and
+**GZJam on a Raspberry Pi 5**. 1.12 is still the release for your nights while 2.0 is in beta. Try it at home first,
+and say what feels wrong.
+
+GZJam, new:
+
 - **Day mode: dark text on a light background** (#616), for playing in daylight or a bright room. Choose *Light* under
   Settings › Screen › *Colors*, or *As the computer* to follow its light or dark mode. Dark stays the default, and the
   now-playing display for the dancers stays dark.
