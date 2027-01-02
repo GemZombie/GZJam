@@ -9,8 +9,8 @@
 
   <!-- Search box -->
   <Style Selector="TextBox.search">
-    <Setter Property="Background" Value="{StaticResource WellBrush}" />
-    <Setter Property="BorderBrush" Value="#3A4152" />
+    <Setter Property="Background" Value="{DynamicResource WellBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SearchEdgeBrush}" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="MinHeight" Value="34" />
     <Setter Property="Padding" Value="34,7,30,7" />
@@ -18,17 +18,17 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBox.search:focus /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="{StaticResource WellBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WellBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
   <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="{StaticResource WellBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WellBrush}" />
   </Style>
 
   <!-- Scope chip -->
   <Style Selector="Border.chip">
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="9,3,4,3" />
@@ -40,13 +40,13 @@
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="MinHeight" Value="30" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
   <Style Selector="Button.bpm-filter.on">
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
 
   <!-- The search box's "?" (the cheat sheet), a small ring where the ✕ goes while the box is empty -->
@@ -56,23 +56,23 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{StaticResource MutedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
     <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.search-help:pointerover /template/ ContentPresenter, Button.search-help:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
 
   <!-- Suggestions under the search box (#241): rows to tap, the chosen one tinted -->
   <Style Selector="Border.suggestions">
-    <Setter Property="Background" Value="{StaticResource SettingsBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource SettingsLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SettingsBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SettingsLineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Padding" Value="5" />
@@ -86,28 +86,36 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Border.suggestion:pointerover">
-    <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
   </Style>
   <Style Selector="Border.suggestion.chosen">
-    <Setter Property="Background" Value="#3A5F8A" />
+    <Setter Property="Background" Value="{DynamicResource SuggestionChosenBrush}" />
   </Style>
   <Style Selector="Border.suggestion TextBlock.name">
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="Border.suggestion TextBlock.filter">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
   <Style Selector="Border.suggestion.chosen TextBlock.filter">
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Foreground" Value="{DynamicResource SuggestionChosenFilterBrush}" />
+  </Style>
+  <!-- Energy bars and the heart's outline, in the colors chosen (#616) -->
+  <Style Selector="c|EnergyIcon">
+    <Setter Property="Lit" Value="{DynamicResource EnergyLitBrush}" />
+    <Setter Property="Unlit" Value="{DynamicResource EnergyUnlitBrush}" />
+  </Style>
+  <Style Selector="c|RatingIcon">
+    <Setter Property="Outline" Value="{DynamicResource RatingOutlineBrush}" />
   </Style>
   <Style Selector="Border.suggestion TextBlock.detail">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="Border.suggestion.chosen TextBlock.detail">
-    <Setter Property="Foreground" Value="#D5DDEA" />
+    <Setter Property="Foreground" Value="{DynamicResource SuggestionChosenDetailBrush}" />
   </Style>
   <Style Selector="Border.suggestion.hint">
     <Setter Property="Cursor" Value="Arrow" />
@@ -116,13 +124,13 @@
     <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="Border.suggestions-hint">
-    <Setter Property="BorderBrush" Value="{StaticResource SettingsLineBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SettingsLineBrush}" />
     <Setter Property="BorderThickness" Value="0,1,0,0" />
     <Setter Property="Margin" Value="0,4,0,0" />
     <Setter Property="Padding" Value="10,6,10,3" />
   </Style>
   <Style Selector="Border.suggestions-hint TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
     <Setter Property="FontSize" Value="11.5" />
   </Style>
 
@@ -135,7 +143,7 @@
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
   <Style Selector="Button.cheat:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
   </Style>
 
   <!-- Folder tree: one list of rows (FolderList) -->
@@ -199,7 +207,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="RowBackground" Value="Transparent" />
     <Setter Property="GridLinesVisibility" Value="Horizontal" />
-    <Setter Property="HorizontalGridLinesBrush" Value="#1A1E26" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource DataGridGridLinesBrush}" />
     <Setter Property="HeadersVisibility" Value="Column" />
     <Setter Property="RowHeight" Value="30" />
     <Setter Property="FontSize" Value="12.5" />
@@ -207,7 +215,7 @@
   <Style Selector="DataGrid.tracks DataGridColumnHeader">
     <Setter Property="FontSize" Value="11" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="Padding" Value="8,0" />
     <Setter Property="MinHeight" Value="32" />
   </Style>
@@ -227,15 +235,15 @@
   </Style>
   <!-- A song's labels, after its title -->
   <Style Selector="Border.label-chip">
-    <Setter Property="Background" Value="#1C222C" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="5,0,5,1" />
   </Style>
   <Style Selector="Border.label-chip > TextBlock">
     <Setter Property="FontSize" Value="10.5" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
   <!-- Smaller under a queue row's title, so a row with labels is no taller than one without -->
   <Style Selector="ItemsControl.small Border.label-chip">
@@ -253,13 +261,13 @@
   <!-- A song still on a music server (#290): heard in the headphones, downloaded when it's wanted -->
   <Style Selector="c|ShapeIcon.server-mark.offline">
     <Setter Property="Data" Value="{StaticResource IconServerOffline}" />
-    <Setter Property="Stroke" Value="{StaticResource Deck2Brush}" />
+    <Setter Property="Stroke" Value="{DynamicResource Deck2Brush}" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="Height" Value="12" />
   </Style>
   <Style Selector="c|ShapeIcon.server-mark">
     <Setter Property="Data" Value="{StaticResource IconServer}" />
-    <Setter Property="Stroke" Value="{StaticResource TextBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource TextBrush}" />
     <Setter Property="StrokeThickness" Value="2" />
     <Setter Property="StrokeJoin" Value="Round" />
     <Setter Property="Width" Value="14" />
@@ -269,7 +277,7 @@
   </Style>
   <Style Selector="c|ShapeIcon.played-check">
     <Setter Property="Data" Value="{StaticResource IconPlayed}" />
-    <Setter Property="Stroke" Value="{StaticResource OkBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource OkBrush}" />
     <Setter Property="StrokeThickness" Value="2.6" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="StrokeJoin" Value="Round" />
@@ -280,7 +288,7 @@
   </Style>
   <Style Selector="c|ShapeIcon.missing-mark">
     <Setter Property="Data" Value="{StaticResource IconMissing}" />
-    <Setter Property="Stroke" Value="{StaticResource TextBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource TextBrush}" />
     <Setter Property="StrokeThickness" Value="2.2" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="Width" Value="11" />
@@ -309,7 +317,7 @@
 
   <!-- "in My music" on a server's song that's in My music too (#318) -->
   <Style Selector="Border.in-my-music-tag">
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="4,0" />
@@ -319,12 +327,12 @@
   </Style>
   <Style Selector="Border.in-my-music-tag TextBlock">
     <Setter Property="FontSize" Value="10" />
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
   <!-- A song's versions (#9): the chip on its row, which unfolds them, and the rows under it -->
   <Style Selector="Button.versions-chip">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="5,0" />
@@ -332,19 +340,19 @@
     <Setter Property="Margin" Value="6,0,0,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="FontSize" Value="10" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.versions-chip:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
   <Style Selector="Button.versions-chip:pointerover">
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
   <Style Selector="Button.versions-chip.open">
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
   <!-- On a deck, beside its rating, energy and EQ: as tall as the EQ chip -->
   <Style Selector="Button.versions-chip.deck-versions">
@@ -359,7 +367,7 @@
   <Style Selector="Border.version-indent">
     <Setter Property="Width" Value="12" />
     <Setter Property="Margin" Value="2,0,6,0" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1,0,0,1" />
     <Setter Property="Height" Value="9" />
     <Setter Property="VerticalAlignment" Value="Top" />
@@ -380,7 +388,7 @@
   </Style>
   <Style Selector="Border.sources-rule">
     <Setter Property="Height" Value="1" />
-    <Setter Property="Background" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource LineBrush}" />
     <Setter Property="Margin" Value="0,2,0,0" />
   </Style>
   <!-- The Playlists source's header (#423), under the sources' own rule -->
@@ -400,25 +408,25 @@
     <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="ListBox.playlists ListBoxItem:selected /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
   </Style>
   <!-- A playlist that would take the songs being dragged over it -->
   <Style Selector="ListBox.folders ListBoxItem.drop-target /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
   <Style Selector="ListBox.playlists ListBoxItem.drop-target /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
   <!-- A playlist open in the song list -->
   <Style Selector="Border.playlist-bar">
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="Padding" Value="14,7,12,7" />
-    <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
   </Style>
   <!-- A song's number in the open playlist, before its title -->
   <Style Selector="TextBlock.playlist-number">
@@ -429,7 +437,7 @@
   <!-- Where songs dragged within a playlist would go -->
   <Style Selector="Border.playlist-drop-line">
     <Setter Property="Height" Value="2" />
-    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="VerticalAlignment" Value="Top" />
     <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
@@ -455,14 +463,14 @@
 
   <!-- The queue's column names (#188): drag one to move it, the line beside it (on the title's side) to resize it -->
   <Style Selector="Border.queue-columns">
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="Padding" Value="0,4" />
   </Style>
   <Style Selector="Border.queue-columns TextBlock">
     <Setter Property="FontSize" Value="10" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Background" Value="Transparent" />
   </Style>
@@ -472,7 +480,7 @@
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
   <Style Selector="Border.queue-columns TextBlock.moving">
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
 
   <!-- An empty deck atop the queue: only its name and "Drag a song here" -->
@@ -483,19 +491,19 @@
     <Setter Property="Margin" Value="0" />
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="#1C2027" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RowRuleBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
   </Style>
   <Style Selector="ListBox.queue ListBoxItem:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#0AFFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource HoverTintBrush}" />
   </Style>
   <Style Selector="ListBox.queue ListBoxItem:selected /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
   </Style>
   <!-- The song auto-play takes next: a thin bar at its left edge -->
   <Style Selector="Border.next-bar">
     <Setter Property="Width" Value="2" />
-    <Setter Property="Background" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
     <Setter Property="HorizontalAlignment" Value="Left" />
   </Style>
 
@@ -533,11 +541,11 @@
     <Setter Property="FontSize" Value="10" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1.2" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.status.air">
-    <Setter Property="Foreground" Value="{StaticResource OnAirBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAirBrush}" />
   </Style>
   <!-- The dividers between the folders, the library and the queue: a short grip in the middle of
        the gap, so it's plain where to drag, by finger as well as mouse -->
@@ -553,12 +561,12 @@
     <Setter Property="Width" Value="36" />
     <Setter Property="Height" Value="4" />
     <Setter Property="CornerRadius" Value="2" />
-    <Setter Property="Background" Value="{StaticResource Line2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Line2Brush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Border.deck-grip:pointerover Border.deck-grip-bar">
-    <Setter Property="Background" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
   </Style>
 
   <!-- The line in place of hidden decks (#164): its on-air bar along the top edge, as on a deck -->
@@ -576,8 +584,8 @@
     <Setter Property="Margin" Value="0,0,0,4" />
   </Style>
   <Style Selector="Border.deck-row">
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
   </Style>
   <Style Selector="ItemsControl#QueueDecks ContentPresenter:nth-child(n+2) Border.deck-row">
@@ -585,11 +593,11 @@
   </Style>
   <Style Selector="ItemsControl#QueueDecks ContentPresenter:nth-last-child(1) Border.deck-row">
     <Setter Property="BorderThickness" Value="0,0,0,2" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
   </Style>
   <!-- The keys on it: ↑ from the queue's first song (#404), in the selection's blue -->
   <Style Selector="Border.deck-row.key-selected">
-    <Setter Property="Background" Value="{StaticResource SelectionActiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectionActiveBrush}" />
   </Style>
   <Style Selector="Border.deck-row.drop-ok">
     <Setter Property="Background" Value="#3322C55E" />
@@ -600,7 +608,7 @@
   <!-- One deck's next song atop the queue (#462) -->
   <Style Selector="Border.deck-row.queue-next">
     <Setter Property="BorderThickness" Value="0,0,0,2" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
     <Setter Property="Margin" Value="0,0,0,4" />
   </Style>
   <Style Selector="c|AirBar.deck-row-bar">
@@ -616,20 +624,20 @@
     <Setter Property="VerticalContentAlignment" Value="Top" />
     <Setter Property="Padding" Value="0,14" />
     <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.fold-strip:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
   </Style>
   <Style Selector="Path.strip-chevron">
     <Setter Property="Width" Value="7" />
     <Setter Property="Height" Value="12" />
     <Setter Property="Stretch" Value="Uniform" />
     <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="Fill" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
   </Style>
   <Style Selector="Button.panel-fold">
     <Setter Property="Padding" Value="8,6" />
@@ -639,7 +647,7 @@
     <Setter Property="Width" Value="14" />
     <Setter Property="Height" Value="11" />
     <Setter Property="Stretch" Value="Uniform" />
-    <Setter Property="Fill" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
   </Style>
   <Style Selector="Button.wide Path.queue-wide">
     <Setter Property="RenderTransform" Value="scaleX(-1)" />
@@ -651,20 +659,20 @@
     <Setter Property="Height" Value="14" />
     <Setter Property="Stretch" Value="Uniform" />
     <Setter Property="Fill" Value="Transparent" />
-    <Setter Property="Stroke" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource MutedBrush}" />
     <Setter Property="StrokeThickness" Value="1.6" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="StrokeJoin" Value="Round" />
   </Style>
   <Style Selector="Button.planned Path.start-clock">
-    <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
   </Style>
 
   <Style Selector="Border.splitter-grip">
     <Setter Property="Width" Value="4" />
     <Setter Property="Height" Value="36" />
     <Setter Property="CornerRadius" Value="2" />
-    <Setter Property="Background" Value="{StaticResource Line2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Line2Brush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="IsHitTestVisible" Value="False" />
@@ -699,56 +707,56 @@
   </Style>
   <!-- The keys on it: ↑ from the queue's first song (#404), edged in the selection's blue -->
   <Style Selector="Border.deck.key-selected">
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="2" />
   </Style>
   <Style Selector="Border.deck.drop-ok">
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="2" />
   </Style>
   <Style Selector="Border.deck.drop-blocked">
-    <Setter Property="BorderBrush" Value="{StaticResource OnAirBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
     <Setter Property="BorderThickness" Value="2" />
   </Style>
 
   <!-- The song being dragged, following the pointer; red edged over a deck that won't take it -->
   <!-- The song list, showing the folder that songs dragged from the queue would go to -->
   <Style Selector="Border.panel.drop-target">
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
 
   <Style Selector="Border.drag-tag">
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="11,7" />
     <Setter Property="BoxShadow" Value="0 6 18 0 #99000000" />
   </Style>
   <Style Selector="Border.drag-tag.blocked">
-    <Setter Property="BorderBrush" Value="{StaticResource OnAirBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
   </Style>
 
   <Style Selector="Border.pill">
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="7,2" />
     <Setter Property="Margin" Value="0,0,0,3" />
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
   </Style>
   <Style Selector="Border.pill > TextBlock">
     <Setter Property="FontSize" Value="10.5" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
   <Style Selector="Border.pill.air">
-    <Setter Property="Background" Value="{StaticResource OnAirBrush}" />
+    <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
   </Style>
   <Style Selector="Border.pill.air > TextBlock">
     <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Border.pill.offair > TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
 
   <!-- The limiter light in the mixer: dark until the speakers are too loud -->
@@ -756,17 +764,17 @@
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="5,1" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
   </Style>
   <Style Selector="Border.limit > TextBlock">
     <Setter Property="FontSize" Value="9.5" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1" />
-    <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
   </Style>
   <Style Selector="Border.limit.on">
-    <Setter Property="Background" Value="{StaticResource OnAirBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource OnAirBrush}" />
+    <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
   </Style>
   <Style Selector="Border.limit.on > TextBlock">
     <Setter Property="Foreground" Value="White" />
@@ -786,12 +794,12 @@
     <Setter Property="FontSize" Value="9.5" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="1" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
 
   <Style Selector="Border.hint">
-    <Setter Property="Background" Value="#E61F2430" />
-    <Setter Property="BorderBrush" Value="#39404F" />
+    <Setter Property="Background" Value="{DynamicResource HintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HintEdgeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="10,5" />
@@ -809,10 +817,10 @@
     <Setter Property="Opacity" Value="0.3" />
   </Style>
   <Style Selector="Button.readout:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#0DFFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource HoverTint2Brush}" />
   </Style>
   <Style Selector="Button.readout:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="#1AFFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource PressTintBrush}" />
   </Style>
 
   <Style Selector="Button.play">
@@ -820,16 +828,16 @@
     <Setter Property="Height" Value="{DynamicResource DeckButtonSize}" />
     <Setter Property="CornerRadius" Value="999" />
     <Setter Property="BorderThickness" Value="2" />
-    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
+    <Setter Property="Background" Value="{DynamicResource KeyBrush}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.play:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
+    <Setter Property="Background" Value="{DynamicResource KeyHoverBrush}" />
   </Style>
   <Style Selector="Button.play:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyPressedBrush}" />
+    <Setter Property="Background" Value="{DynamicResource KeyPressedBrush}" />
   </Style>
   <!-- Filling up while the live deck's pause is being held -->
   <Style Selector="Button.play.holding /template/ ContentPresenter">
@@ -866,7 +874,7 @@
   <!-- The sides as the tabs below; at the queue's usual width everything in it just fits (#187) -->
   <Style Selector="Border.autoplay">
     <Setter Property="Padding" Value="8,10,6,8" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
   </Style>
 
@@ -879,8 +887,8 @@
   </Style>
   <!-- A small dark readout window, like an LCD on a mixer -->
   <Style Selector="Border.readout-window">
-    <Setter Property="Background" Value="#07090C" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ReadoutBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="8,0" />
@@ -911,7 +919,7 @@
     <Setter Property="MinHeight" Value="{DynamicResource DeckControlHeight}" />
     <Setter Property="FontSize" Value="12" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <!-- A queue panel too narrow for the tabs as they are (#187): closer together -->
@@ -921,20 +929,20 @@
   </Style>
   <Style Selector="ToggleButton.tab:checked /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="ToggleButton.tab:checked">
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="ToggleButton.tab:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#0DFFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource HoverTint2Brush}" />
   </Style>
   <!-- One deck's played songs above the queue (#462): a line under them, as under the rows atop it -->
   <Style Selector="StackPanel#PlayedPanel">
     <Setter Property="Margin" Value="0,0,0,4" />
   </Style>
   <Style Selector="ListBox.played">
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
     <Setter Property="BorderThickness" Value="0,0,0,2" />
   </Style>
   <Style Selector="ListBox.history ListBoxItem:nth-child(1)">
@@ -943,8 +951,8 @@
 
   <!-- Top bar -->
   <Style Selector="Button.output-chip">
-    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="10,6" />
@@ -959,18 +967,18 @@
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
     <Setter Property="FontSize" Value="10" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#1AFFFFFF" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PressTintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="Button.caption:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#33FFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource PressTint2Brush}" />
   </Style>
   <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="#C42B1C" />
@@ -982,10 +990,10 @@
     <Setter Property="Height" Value="34" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
@@ -994,8 +1002,8 @@
     <Setter Property="Height" Value="34" />
     <Setter Property="Padding" Value="2" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
   <Style Selector="Button.deck-size">
@@ -1006,7 +1014,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
@@ -1018,34 +1026,34 @@
     <Setter Property="StrokeJoin" Value="Round" />
   </Style>
   <Style Selector="Button.deck-size:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
+    <Setter Property="Background" Value="{DynamicResource KeyBrush}" />
   </Style>
   <Style Selector="Button.deck-size:pointerover">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
   <!-- The size now: a raised key, lit -->
   <Style Selector="Button.deck-size.on /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
+    <Setter Property="Background" Value="{DynamicResource KeyHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
   </Style>
   <Style Selector="Button.deck-size.on">
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
 
   <!-- An icon key that's switched on: lit like a pressed hardware key -->
   <Style Selector="Button.icon-button.on">
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
 
   <Style Selector="Border.preview-bar">
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="0,1,0,0" />
     <Setter Property="Padding" Value="12,8" />
-    <Setter Property="Background" Value="#11141A" />
+    <Setter Property="Background" Value="{DynamicResource PreviewBarBrush}" />
   </Style>
   <Style Selector="Border.preview-edge">
     <Setter Property="Width" Value="2" />
-    <Setter Property="Background" Value="{StaticResource Deck2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Deck2Brush}" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="Margin" Value="-12,-8,0,-8" />
   </Style>
@@ -1054,15 +1062,15 @@
   <StyleInclude Source="avares://GZJam.UI/Styles/Settings.axaml" />
   <!-- Settings › Keys (#135): an action with no key reads dimmer, until it's waiting for one -->
   <Style Selector="Button.key-choice.none:not(.armed) TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
 
   <!-- Small icon buttons in list rows: shared with GZCrate (GZJam.UI) -->
   <StyleInclude Source="avares://GZJam.UI/Styles/RowIcons.axaml" />
   <!-- The EQ panel's frame: the app's panel colors rather than the stock flyout gray -->
   <Style Selector="FlyoutPresenter.eq, FlyoutPresenter.panel">
-    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Padding" Value="16,14" />
@@ -1080,22 +1088,22 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.deck-choice /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
   </Style>
   <Style Selector="Button.deck-choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
   </Style>
   <Style Selector="Button.deck-choice.on /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
 
   <!-- A deck's EQ button: a tiny key whose LED is lit while the song has EQ set -->
   <Style Selector="Button.eq-chip">
-    <Setter Property="Background" Value="{StaticResource KeyBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource KeyEdgeBrush}" />
+    <Setter Property="Background" Value="{DynamicResource KeyBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KeyEdgeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="5,1,6,1" />
@@ -1103,14 +1111,14 @@
     <Setter Property="FontSize" Value="9.5" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.8" />
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.eq-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource KeyHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="Button.eq-chip Border.led">
     <Setter Property="Width" Value="5" />
@@ -1118,7 +1126,7 @@
   </Style>
 
   <Style Selector="Border.well">
-    <Setter Property="Background" Value="{StaticResource WellBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WellBrush}" />
     <Setter Property="CornerRadius" Value="7" />
   </Style>
 
@@ -1129,60 +1137,60 @@
 
   <!-- The song list -->
   <Style Selector="DataGrid.tracks DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
-    <Setter Property="Fill" Value="{StaticResource RowHoverBrush}" />
+    <Setter Property="Fill" Value="{DynamicResource RowHoverBrush}" />
     <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="DataGrid.tracks DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-    <Setter Property="Fill" Value="{StaticResource SelectionInactiveBrush}" />
+    <Setter Property="Fill" Value="{DynamicResource SelectionInactiveBrush}" />
     <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="DataGrid.tracks DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
-    <Setter Property="Fill" Value="{StaticResource SelectionInactiveHoverBrush}" />
+    <Setter Property="Fill" Value="{DynamicResource SelectionInactiveHoverBrush}" />
   </Style>
   <Style Selector="DataGrid.tracks.active DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-    <Setter Property="Fill" Value="{StaticResource SelectionActiveBrush}" />
+    <Setter Property="Fill" Value="{DynamicResource SelectionActiveBrush}" />
   </Style>
   <Style Selector="DataGrid.tracks.active DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
-    <Setter Property="Fill" Value="{StaticResource SelectionActiveHoverBrush}" />
+    <Setter Property="Fill" Value="{DynamicResource SelectionActiveHoverBrush}" />
   </Style>
 
   <!-- The queue, History, and Organize music's two sides -->
   <Style Selector="ListBox.queue ListBoxItem:pointerover /template/ ContentPresenter, ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+    <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
   </Style>
   <Style Selector="ListBox.queue ListBoxItem:selected /template/ ContentPresenter, ListBox.queue ListBoxItem:selected:pressed /template/ ContentPresenter, ListBox.rows ListBoxItem:selected /template/ ContentPresenter, ListBox.rows ListBoxItem:selected:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource SelectionInactiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectionInactiveBrush}" />
   </Style>
   <Style Selector="ListBox.queue ListBoxItem:selected:pointerover /template/ ContentPresenter, ListBox.rows ListBoxItem:selected:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource SelectionInactiveHoverBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectionInactiveHoverBrush}" />
   </Style>
   <Style Selector="ListBox.queue.active ListBoxItem:selected /template/ ContentPresenter, ListBox.queue.active ListBoxItem:selected:pressed /template/ ContentPresenter, ListBox.rows.active ListBoxItem:selected /template/ ContentPresenter, ListBox.rows.active ListBoxItem:selected:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource SelectionActiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectionActiveBrush}" />
   </Style>
   <Style Selector="ListBox.queue.active ListBoxItem:selected:pointerover /template/ ContentPresenter, ListBox.rows.active ListBoxItem:selected:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource SelectionActiveHoverBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectionActiveHoverBrush}" />
   </Style>
 
   <!-- The open folder, playlist or source: where you are, not a selection. An accent bar at its
        edge (drawn inside it, so nothing moves) and its name in the accent color; a fill only
        while the keys are in that list. -->
   <Style Selector="ListBoxItem.folder-row:pointerover /template/ ContentPresenter, ListBox.playlists ListBoxItem:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+    <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
   </Style>
   <Style Selector="ListBoxItem.folder-row:selected /template/ ContentPresenter, ListBoxItem.folder-row:selected:pressed /template/ ContentPresenter, ListBox.playlists ListBoxItem:selected /template/ ContentPresenter, ListBox.playlists ListBoxItem:selected:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BoxShadow" Value="inset 3 0 0 0 #7FA3CF" />
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
   <Style Selector="ListBoxItem.folder-row:selected:pointerover /template/ ContentPresenter, ListBox.playlists ListBoxItem:selected:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource PlaceHoverBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PlaceHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
   </Style>
   <Style Selector="ListBox.folders.active ListBoxItem.folder-row:selected /template/ ContentPresenter, ListBox.playlists.active ListBoxItem:selected /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource SelectionActiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectionActiveBrush}" />
   </Style>
   <Style Selector="ListBox.folders.active ListBoxItem.folder-row:selected:pointerover /template/ ContentPresenter, ListBox.playlists.active ListBoxItem:selected:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource SelectionActiveHoverBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectionActiveHoverBrush}" />
   </Style>
 
 </Styles>

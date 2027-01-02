@@ -46,7 +46,7 @@ public sealed class StartupWindow : Window
         Closing += (_, e) => e.Cancel = !_done;
 
         var app = Application.Current!;
-        Background = (IBrush)app.FindResource("BgBrush")!;
+        this.Bind(BackgroundProperty, this.GetResourceObservable("BgBrush"));   // light or dark (#616)
         Content = new Grid
         {
             Children =
@@ -57,7 +57,7 @@ public sealed class StartupWindow : Window
                     Text = About.Version,
                     FontFamily = (FontFamily)app.FindResource("MonoFont")!,
                     FontSize = 14,
-                    Foreground = (IBrush)app.FindResource("DimBrush")!,
+                    [!TextBlock.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("DimBrush"),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(0, StartupLogoHandler.MarkSize + 56, 0, 0),

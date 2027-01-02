@@ -46,8 +46,7 @@ public partial class ConfirmDialog : Window
     /// </summary>
     public void ConfirmIsHarmless()
     {
-        if (Application.Current?.TryFindResource("AccentBrush", out object? accent) == true && accent is IBrush brush)
-            ConfirmButton.Background = brush;
-        ConfirmButton.Foreground = Brushes.Black;
+        ConfirmButton.Bind(BackgroundProperty, this.GetResourceObservable("AccentBrush"));
+        ConfirmButton.Bind(ForegroundProperty, this.GetResourceObservable("AccentTextBrush"));
     }
 }

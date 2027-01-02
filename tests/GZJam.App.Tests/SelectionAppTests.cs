@@ -17,7 +17,8 @@ public sealed class SelectionAppTests
     private static ListBox Queue(AppHarness app) => app.Window.FindControl<ListBox>("QueueList")!;
     private static ListBox Folders(AppHarness app) => app.Window.FindControl<ListBox>("FolderTree")!;
 
-    private static IBrush Brush(string key) => (IBrush)Application.Current!.FindResource(key)!;
+    // The palette has a dark and a light set (#616): the one the app is in now
+    private static IBrush Brush(string key) => Application.Current!.TryFindResource(key, Application.Current!.ActualThemeVariant, out object? brush) ? (IBrush)brush! : throw new KeyNotFoundException(key);
 
     /// <summary>A song selected in the library, one in the queue, a folder open and a playlist made.</summary>
     private static void ANight(AppHarness app)

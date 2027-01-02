@@ -3,7 +3,7 @@
         x:Class="GZJam.App.Views.PromptDialog"
         Width="400" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}"
+        Background="{DynamicResource PanelBrush}"
         Title="GZJam">
   <!-- Asks for one short piece of text, e.g. a new label's name -->
   <StackPanel Margin="20" Spacing="12">

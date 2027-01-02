@@ -40,6 +40,17 @@ public enum KeepDownloads
     NightOnly,
 }
 
+/// <summary>GZJam's colors (#616): dark, light (day mode) or as the computer is set.</summary>
+public enum Appearance
+{
+    /// <summary>Dark, for dim rooms. The default, as GZJam has always been.</summary>
+    Dark,
+    /// <summary>Dark text on a light background: day mode, for daylight and bright rooms.</summary>
+    Light,
+    /// <summary>Light or dark as the computer is, changing with it.</summary>
+    FollowComputer,
+}
+
 /// <summary>What a deck's big readout shows; tapping it cycles through these.</summary>
 public enum DeckReadout
 {
@@ -128,6 +139,9 @@ public sealed class AppSettings
     /// gestures (dragging, long-press for the menu) work either way.
     /// </summary>
     public bool TouchMode { get; set; }
+
+    /// <summary>Dark, light or as the computer is (#616). Dark by default, so nights look as they always have.</summary>
+    public Appearance Appearance { get; set; } = Appearance.Dark;
 
     /// <summary>
     /// The now-playing screen (#464): what the room hears, large, full screen on a second monitor

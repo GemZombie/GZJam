@@ -3,7 +3,7 @@
         x:Class="GZJam.App.Views.ServerChoicesDialog"
         Width="480" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}"
+        Background="{DynamicResource PanelBrush}"
         Title="GZJam">
   <!-- What to keep on the computer from a server (#283): what's starred there, and its playlists -->
   <StackPanel Margin="20" Spacing="12">

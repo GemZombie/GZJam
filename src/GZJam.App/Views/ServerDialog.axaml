@@ -3,7 +3,7 @@
         x:Class="GZJam.App.Views.ServerDialog"
         Width="440" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}"
+        Background="{DynamicResource PanelBrush}"
         Title="GZJam">
   <!-- Adds a music server, or changes one (Settings › Servers, #282): signs in before saving -->
   <StackPanel Margin="20" Spacing="12">

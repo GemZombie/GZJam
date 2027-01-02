@@ -63,8 +63,8 @@
     </Style>
     <!-- Tap tempo, over the waveform: a big pad, the BPM, SET and CANCEL. Four decks: on one line. -->
     <Style Selector="Border.tap-panel">
-      <Setter Property="Background" Value="#F00E1116" />
-      <Setter Property="BorderBrush" Value="#9DBEE6" />
+      <Setter Property="Background" Value="{DynamicResource TapPanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TapBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="6" />
@@ -76,24 +76,24 @@
       <Setter Property="VerticalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="BorderBrush" Value="#9DBEE6" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TapBrush}" />
       <Setter Property="BorderThickness" Value="2" />
-      <Setter Property="Foreground" Value="#9DBEE6" />
+      <Setter Property="Foreground" Value="{DynamicResource TapBrush}" />
       <Setter Property="FontSize" Value="17" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="Button.hw.tap-pad:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BorderBrush" Value="#9DBEE6" />
-      <Setter Property="Foreground" Value="#9DBEE6" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TapBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TapBrush}" />
     </Style>
     <!-- Each tap lights the pad, by finger, mouse or Space -->
     <Style Selector="Button.hw.tap-pad:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#4D9DBEE6" />
+      <Setter Property="Background" Value="{DynamicResource TapPressedBrush}" />
     </Style>
     <Style Selector="TextBlock.tap-bpm">
       <Setter Property="FontSize" Value="28" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#9DBEE6" />
+      <Setter Property="Foreground" Value="{DynamicResource TapBrush}" />
     </Style>
     <Style Selector="StackPanel.tap-buttons">
       <Setter Property="Spacing" Value="6" />
@@ -103,9 +103,9 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.hw.tap-set:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#9DBEE6" />
-      <Setter Property="BorderBrush" Value="#9DBEE6" />
-      <Setter Property="Foreground" Value="#0E1116" />
+      <Setter Property="Background" Value="{DynamicResource TapBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TapBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TapSetTextBrush}" />
     </Style>
     <Style Selector="v|DeckView.compact Border.tap-panel">
       <Setter Property="Padding" Value="2" />
@@ -308,7 +308,7 @@
                      Classes.dim="{Binding !HasTrack}">
             <Run Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
             <Run Text="  " />
-            <Run Text="{Binding Subtitle}" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+            <Run Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
           </TextBlock>
           <c:LabelChips x:Name="CompactDeckLabels" ItemsSource="{Binding Track?.Labels}" />
         </c:PriorityRow>
@@ -523,7 +523,7 @@
     </Grid>
     <!-- Not on a compact deck (#469): its waveform, right under it, shows how far in the song is -->
     <Panel Classes="full-only" IsHitTestVisible="False">
-      <c:AirBar x:Name="AirBar" Classes="onair-bar" Progress="{Binding AirProgress}" Fill="{StaticResource OnAirBrush}"
+      <c:AirBar x:Name="AirBar" Classes="onair-bar" Progress="{Binding AirProgress}" Fill="{DynamicResource OnAirBrush}"
                 IsVisible="{Binding IsOnAir}" IsHitTestVisible="False" />
     </Panel>
     <!-- One deck (#462): through the gap, a bar in the deck's color draining to the next song -->

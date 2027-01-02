@@ -3398,3 +3398,16 @@ screens in `docs/mockups/gzcrate-look.html`.
 - **Track numbers in one window** (#588): as listed and from the file names are changes to save, and need no closed GZJam; two
   digits are written into the files, as a tag not saved holds a plain number. A recipe's step keeps its two choices.
 - **Not chosen:** *Sleeves* (big covers, artists as a record crate's dividers) and *Workbench* (the old look, tidied up).
+
+### Status: day mode (#616, 2.0)
+
+A DJ asked for dark text on a white background. Settings › Screen › *Colors*: *Dark* (the default), *Light*, or *As the
+computer*, changed at once.
+
+- **Every color has a dark and a light value** (`GZJam.UI/Theme/Palette.axaml`, `ThemeDictionaries`), so every use is a
+  `DynamicResource`, and colors set from code are bound to the resource (`GetResourceObservable`), not looked up once.
+- **Light is GZCrate's aluminum:** the same grays, so the two apps look like siblings in light mode too. Deck colors, the
+  on-air red and the green are darker, so they still read on a light panel.
+- **Stays dark:** the now-playing display (`RequestedThemeVariant="Dark"`, it's for the dancers), and for now the hardware
+  parts drawn in code: fader slots and caps, meters and the waveforms, like screens in a metal case.
+- **Dark stays the default,** so nobody's night looks different until they choose.
