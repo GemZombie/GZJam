@@ -2,6 +2,7 @@
 #   Windows  GZJam-<version>-windows-x64-setup.exe (installer) and a portable .zip
 #   macOS    GZJam-<version>-macos-arm64.dmg (Apple Silicon) and -macos-x64.dmg (Intel)
 #   Linux    GZJam-<version>-linux-x64.deb, .rpm and .pkg.tar.zst (Arch), and a .tar.gz (with install.sh)
+#            and the same as -linux-arm64, for 64-bit ARM such as a Raspberry Pi 5 (#617)
 #
 # Pushing a version tag (git tag v0.2.0 && git push origin v0.2.0) builds them and drafts a GitHub
 # release with them attached, its notes taken from the version's section of CHANGELOG.md (a tag
@@ -39,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]   # Apple Silicon, though ci.yml may use an Intel Mac
+        os: [ubuntu-latest, windows-latest, macos-15, ubuntu-24.04-arm]   # Apple Silicon, though ci.yml may use an Intel Mac
     uses: ./.github/workflows/tests.yml
     with:
       name: ${{ matrix.os }}
@@ -58,6 +59,8 @@ jobs:
             os: ${{ vars.MAC_RUNNER || 'macos-15' }}
           - name: linux
             os: ubuntu-latest
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -87,8 +90,8 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'lib/bass/Bass.targets') }}
-          restore-keys: nuget-${{ runner.os }}-
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', 'lib/bass/Bass.targets') }}
+          restore-keys: nuget-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Version
         env:
@@ -148,12 +151,15 @@ jobs:
       # nFPM makes the .deb, .rpm and Arch package (packaging/linux/nfpm.yaml). A fixed version,
       # checked against its published checksum.
       - name: Install nFPM
-        if: matrix.name == 'linux'
+        if: startsWith(matrix.name, 'linux')
         env:
           NFPM_VERSION: 2.48.0
-          NFPM_SHA256: 6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750
+          NFPM_SHA256_X86_64: 6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750
+          NFPM_SHA256_ARM64: a9a75213763783b7669719e505474c748c5ad7dc66591a195619deb50f85c2f4
         run: |
-          file="nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          if [[ "$(uname -m)" == aarch64 ]]; then arch=arm64; NFPM_SHA256=$NFPM_SHA256_ARM64
+          else arch=x86_64; NFPM_SHA256=$NFPM_SHA256_X86_64; fi
+          file="nfpm_${NFPM_VERSION}_Linux_${arch}.tar.gz"
           curl -sSfL --retry 3 -o "$RUNNER_TEMP/$file" \
             "https://github.com/goreleaser/nfpm/releases/download/v$NFPM_VERSION/$file"
           echo "$NFPM_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
@@ -161,13 +167,14 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Package for Linux
-        if: matrix.name == 'linux'
+        if: startsWith(matrix.name, 'linux')
         env:
           GZJAM_PACKAGES: required
+          RID: ${{ matrix.name == 'linux-arm64' && 'linux-arm64' || 'linux-x64' }}
         run: |
-          dotnet publish src/GZJam.App $PUBLISH_ARGS -r linux-x64 -o publish/linux-x64
-          dotnet publish src/GZCrate.App $PUBLISH_ARGS -r linux-x64 -o publish/linux-x64
-          bash packaging/linux/package.sh publish/linux-x64 "$VERSION" dist
+          dotnet publish src/GZJam.App $PUBLISH_ARGS -r "$RID" -o "publish/$RID"
+          dotnet publish src/GZCrate.App $PUBLISH_ARGS -r "$RID" -o "publish/$RID"
+          bash packaging/linux/package.sh "publish/$RID" "$VERSION" dist "$RID"
 
       - uses: actions/upload-artifact@v7
         with:

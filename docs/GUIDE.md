@@ -31,6 +31,11 @@ guide covers everything GZJam does, from your first song to what to do if the so
    and pick the file for your computer (see the [README](../README.md#download)). The first time
    you open it, Windows or macOS may ask you to confirm, since GZJam isn't signed with a paid
    certificate.
+   On a **Raspberry Pi 5** (or another Linux computer with a 64-bit ARM processor), pick the file
+   ending `-linux-arm64`: on Raspberry Pi OS, the `.deb`. Start the Pi from an SSD rather than an SD card
+   if you can (GZJam's library lives on the drive it starts from), and plug in a USB sound card: the Pi has no
+   headphone jack, so cueing needs one. The Pi is new for GZJam, so play a few hours at home with
+   it before a night.
 2. **Add your music.** Click **+ Folder** above the folder tree and pick your music folder. GZJam
    lists its songs in a few seconds (13,000 songs take about 3), then keeps watching it: songs you
    add, rename or delete later show up by themselves. You can add more than one folder.

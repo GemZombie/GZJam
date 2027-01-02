@@ -1603,8 +1603,8 @@ Kept in step with GZJam's library, not a one-time import: Settings â€º Library â
 - **Builds:** the libraries are kept in `lib/bass/<platform>` beside BASS's own and copied with
   them (`Bass.targets`), so building GZJam needs no C compiler. `native/build.cmd` (Windows: no C
   runtime and no Windows libraries, 3.5 KB, needs only `cl.exe`), `native/build.sh` (macOS:
-  Intel and Apple Silicon in one; Linux: no C library, so any glibc), and the Native workflow,
-  which builds all three when the C file changes. `gz_version` guards against an old library.
+  Intel and Apple Silicon in one; Linux: no C library, so any glibc; x64 or arm64, as the machine
+  is), and the Native workflow, which builds all four when the C file changes. `gz_version` guards against an old library.
 - **Tested:** `MemoryPauseTests` plays a deck (a jump armed) on the real speakers, shared, while
   full compacting collections of a 12-million-object heap stop .NET for up to 0.5 s. On the old
   code the sound stopped for 1.4 s; now there are no gaps. It's skipped where the pauses come out
@@ -1612,6 +1612,27 @@ Kept in step with GZJam's library, not a one-time import: Settings â€º Library â
   jump test passes unchanged.
 - Everything else BASS runs is native already: decoding, tempo, EQ, the mixers and the exclusive
   output (BASSWASAPI feeds from the mixer itself).
+
+### Status: the Raspberry Pi 5, Linux on 64-bit ARM (#617, 2.0)
+
+A DJ asked whether GZJam runs on a Raspberry Pi 5. .NET 10, Avalonia, SQLite and SkiaSharp all
+support Linux on 64-bit ARM, and un4seen publishes every BASS add-on GZJam and GZCrate use for it.
+
+- **Libraries:** `lib/bass/linux-arm64` and `lib/bass/rip/linux-arm64`, from un4seen's Linux
+  packages (their `libs/aarch64`). `Bass.targets` takes them for `-r linux-arm64`, and for a
+  build with no RID on an ARM Linux machine. `libgzjam_dsp.so` is built for ARM by `native/build.sh`
+  on an ARM machine (the Native workflow's `ubuntu-24.04-arm` job): it uses no C library there
+  either.
+- **Packages:** the Release workflow packs on `ubuntu-24.04-arm` too: the same .deb, .rpm, Arch
+  package and .tar.gz, named `-linux-arm64` (`package.sh`'s fourth argument; nFPM's `ARCH`).
+- **Tests:** CI runs the whole suite on `ubuntu-24.04-arm` once merged and in runs by hand, as
+  it does macOS; pull requests stay on Linux and Windows. `tools/deploy-linux.sh` builds for the
+  machine's processor, so it puts a test build on a Pi as on any Linux machine.
+- **To check on a real Pi:** hours of playing through PipeWire with a library scan and analysis
+  running, the screen with four decks and waveforms, touch mode on the official touchscreen, and
+  a USB sound card for the headphones (the Pi 5 has no analog output). Analysis of a big library
+  takes longer than on a laptop; it runs in the background.
+- Supported as macOS 12 is: built and tested by CI each release, played on by hand now and then.
 
 ### Status: fades and the crossfader carried by the sound (2026-11-10, issue #359)
 

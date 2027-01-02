@@ -39,6 +39,7 @@ cat <<EOF
 | openSUSE (x64) | \`GZJam-$version-linux-x64.rpm\`: \`sudo zypper install --allow-unsigned-rpm ./GZJam-$version-linux-x64.rpm\` |
 | Arch, Manjaro (x64) | \`GZJam-$version-linux-x64.pkg.tar.zst\`: \`sudo pacman -U GZJam-$version-linux-x64.pkg.tar.zst\` |
 | Any other Linux (x64) | \`GZJam-$version-linux-x64.tar.gz\`: unpack it and run \`./install.sh\` |
+| Raspberry Pi 5, and other 64-bit ARM Linux (new: a USB sound card is needed for headphones) | The same files ending \`-linux-arm64\`: \`GZJam-$version-linux-arm64.deb\` for Raspberry Pi OS |
 
 Each one has **GZCrate** in it too, a preview of GZJam's new companion for tidying your collection's tags and covers (in the Windows installer, tick it to install it).
 

@@ -19,8 +19,14 @@ trap 'rm -rf "$work"' EXIT
 built="$(git -C "$root" rev-parse --short HEAD)"
 [[ -n "$(git -C "$root" status --porcelain)" ]] && built+=" plus uncommitted changes"
 
-echo "Building from $built..."
-dotnet publish "$root/src/GZJam.App" -c Release -r linux-x64 --self-contained -o "$work/app" -v quiet -nologo
+# Built for the machine's processor: linux-arm64 for 64-bit ARM, such as a Raspberry Pi 5 (#617)
+case "$(ssh "$host" uname -m)" in
+  aarch64|arm64) rid=linux-arm64 ;;
+  *) rid=linux-x64 ;;
+esac
+
+echo "Building from $built for $rid..."
+dotnet publish "$root/src/GZJam.App" -c Release -r "$rid" --self-contained -o "$work/app" -v quiet -nologo
 cp "$root/packaging/linux/gzjam.desktop" "$work/app/"
 tar czf "$work/gzjam.tar.gz" -C "$work/app" .
 

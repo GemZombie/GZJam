@@ -1,5 +1,5 @@
 # Builds GZJam's sound processing library (native/gzjam_dsp.c, #344) for Windows, macOS and
-# Linux. The libraries are kept in the repo beside BASS's (lib/bass/<platform>), so day-to-day
+# Linux (Intel and AMD, and 64-bit ARM for a Raspberry Pi 5, #617). The libraries are kept in the repo beside BASS's (lib/bass/<platform>), so day-to-day
 # builds need no C compiler: run this when the C file changes (it runs by itself when a push
 # changes it), download the "gzjam_dsp" artifact, and commit what's in it.
 #
@@ -21,7 +21,7 @@ jobs:
     name: Build (${{ matrix.os }})
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]   # macos-15: see ci.yml
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15]   # macos-15: see ci.yml
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -40,16 +40,20 @@ jobs:
         shell: bash
         run: |
           case "${{ runner.os }}" in
-            Linux) f=lib/bass/linux-x64/libgzjam_dsp.so; nm -D --defined-only "$f" | grep gz_; ldd "$f" || true ;;
+            Linux) f=lib/bass/linux-$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x64)/libgzjam_dsp.so
+                   file "$f"; nm -D --defined-only "$f" | grep gz_; ldd "$f" || true
+                   # It must need nothing from outside itself, as it's built with no C library
+                   if nm -D --undefined-only "$f" | grep .; then echo "::error::$f needs the symbols above"; exit 1; fi ;;
             macOS) f=lib/bass/osx/libgzjam_dsp.dylib; nm -gU "$f" | grep gz_; lipo -info "$f"; otool -L "$f" ;;
             Windows) f=lib/bass/win-x64/gzjam_dsp.dll; ls -l "$f" ;;
           esac
 
       - uses: actions/upload-artifact@v7
         with:
-          name: gzjam_dsp-${{ runner.os }}
+          name: gzjam_dsp-${{ runner.os }}-${{ runner.arch }}
           path: |
             lib/bass/linux-x64/libgzjam_dsp.so
+            lib/bass/linux-arm64/libgzjam_dsp.so
             lib/bass/osx/libgzjam_dsp.dylib
             lib/bass/win-x64/gzjam_dsp.dll
           if-no-files-found: ignore
