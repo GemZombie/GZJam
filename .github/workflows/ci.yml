@@ -5,7 +5,8 @@
 # A pull request is checked on Linux and Windows, and must pass before it's merged (the repo's
 # rules for main and for release/* fix branches, see docs/RELEASING.md). macOS is checked once it's
 # merged (#561): GitHub is short of Macs, and pull requests sat waiting for one. A newer merge takes
-# over from a run that isn't done. A run by hand has all three unless macOS is unticked. It also runs for pull requests that
+# over from a run that isn't done. 64-bit ARM Linux (a Raspberry Pi 5, #617) is checked with macOS:
+# once merged, and in runs by hand. A run by hand has all three unless macOS is unticked. It also runs for pull requests that
 # only touch docs: a required check that never runs would leave them waiting for ever.
 
 # macOS is pinned to macos-15 (Apple Silicon): since November 2026 macos-latest is macOS 26, whose
@@ -43,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'push' && '["macos-15"]' || inputs.macos && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'push' && '["macos-15","ubuntu-24.04-arm"]' || inputs.macos && '["ubuntu-latest","windows-latest","macos-15","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
     uses: ./.github/workflows/tests.yml
     with:
       name: ${{ matrix.os }}

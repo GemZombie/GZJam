@@ -2,7 +2,9 @@
 # Packs a Linux publish folder (GZJam, and GZCrate beside it, #76) into a tarball with desktop
 # entries and a per-user installer, and
 # into a .deb, an .rpm and an Arch package (#249), made by nFPM (nfpm.yaml) if it's installed.
-#   packaging/linux/package.sh <publish folder> <version> <output folder>
+#   packaging/linux/package.sh <publish folder> <version> <output folder> [linux-x64|linux-arm64]
+# The last says what the publish folder was built for (linux-x64 if left out): linux-arm64 is for
+# 64-bit ARM, such as a Raspberry Pi 5 (#617).
 # GZJAM_PACKAGES=required (as the release workflow sets it) fails without nFPM, rather than
 # making the tarball alone.
 set -euo pipefail
@@ -13,7 +15,14 @@ out="$(mkdir -p "$3" && cd "$3" && pwd)"
 
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$here/../.."
-name="GZJam-$version-linux-x64"
+rid="${4:-linux-x64}"
+case "$rid" in
+  linux-x64) arch=amd64 ;;
+  linux-arm64) arch=arm64 ;;
+  *) echo "No packages for $rid" >&2; exit 1 ;;
+esac
+
+name="GZJam-$version-$rid"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 
@@ -66,6 +75,6 @@ for packager in deb rpm archlinux; do
     rpm) file="$name.rpm" ;;
     archlinux) file="$name.pkg.tar.zst"; pkgversion="${version/-/}" ;;
   esac
-  (cd "$pkg" && VERSION="$pkgversion" nfpm package --config "$here/nfpm.yaml" --packager "$packager" \
+  (cd "$pkg" && VERSION="$pkgversion" ARCH="$arch" nfpm package --config "$here/nfpm.yaml" --packager "$packager" \
     --target "$out/$file")
 done

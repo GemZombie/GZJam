@@ -1,10 +1,12 @@
 # The .deb, .rpm and Arch package (#249), built by nFPM from a staged Linux publish folder:
-#   cd <folder from package.sh> && VERSION=1.2.0 nfpm package --config nfpm.yaml --packager deb --target <file>
+#   cd <folder from package.sh> && VERSION=1.2.0 ARCH=amd64 nfpm package --config nfpm.yaml --packager deb --target <file>
+# ARCH is amd64, or arm64 for 64-bit ARM such as a Raspberry Pi 5 (#617); nFPM names it as each
+# system does (aarch64 in the .rpm and Arch package).
 # Each installs GZJam and GZCrate (#76) in /opt/gzjam, `gzjam` and `gzcrate` commands, their
 # launcher entries and icons. Removing the
 # package leaves settings (~/.config/GZJam), the library database (~/.local/share/GZJam) and music.
 name: gzjam
-arch: amd64
+arch: ${ARCH}
 platform: linux
 version: ${VERSION}
 version_schema: semver

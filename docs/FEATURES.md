@@ -1603,8 +1603,8 @@ Kept in step with GZJam's library, not a one-time import: Settings â€º Library â
 - **Builds:** the libraries are kept in `lib/bass/<platform>` beside BASS's own and copied with
   them (`Bass.targets`), so building GZJam needs no C compiler. `native/build.cmd` (Windows: no C
   runtime and no Windows libraries, 3.5 KB, needs only `cl.exe`), `native/build.sh` (macOS:
-  Intel and Apple Silicon in one; Linux: no C library, so any glibc), and the Native workflow,
-  which builds all three when the C file changes. `gz_version` guards against an old library.
+  Intel and Apple Silicon in one; Linux: no C library, so any glibc; x64 or arm64, as the machine
+  is), and the Native workflow, which builds all four when the C file changes. `gz_version` guards against an old library.
 - **Tested:** `MemoryPauseTests` plays a deck (a jump armed) on the real speakers, shared, while
   full compacting collections of a 12-million-object heap stop .NET for up to 0.5 s. On the old
   code the sound stopped for 1.4 s; now there are no gaps. It's skipped where the pauses come out

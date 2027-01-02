@@ -6,7 +6,8 @@
     knows which platform it's being built for.
 
     Picked by target RID, or by the build OS when no RID is given (dotnet run / build).
-    lib/bass/osx holds universal binaries (Intel + Apple Silicon), so both macOS RIDs use it.
+    lib/bass/osx holds universal binaries (Intel + Apple Silicon), so both macOS RIDs use it. On Linux,
+    linux-x64 or linux-arm64 (a Raspberry Pi 5, #617), as the build machine is.
 
     GZCrate sets BassForRipping (#41): it takes lib/bass/rip too (reading CDs, and the FLAC and MP3
     encoders), beside what GZJam plays with, which it reads and plays songs with to clean them
@@ -17,6 +18,7 @@
     <BassRid Condition="$(BassRid.StartsWith('osx'))">osx</BassRid>
     <BassRid Condition="'$(BassRid)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</BassRid>
     <BassRid Condition="'$(BassRid)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">osx</BassRid>
+    <BassRid Condition="'$(BassRid)' == '' And $([MSBuild]::IsOSPlatform('Linux')) And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">linux-arm64</BassRid>
     <BassRid Condition="'$(BassRid)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</BassRid>
     <BassDir>$(MSBuildThisFileDirectory)$(BassRid)\</BassDir>
     <BassRipDir>$(MSBuildThisFileDirectory)rip\$(BassRid)\</BassRipDir>
