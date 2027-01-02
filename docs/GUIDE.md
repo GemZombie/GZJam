@@ -14,13 +14,14 @@ guide covers everything GZJam does, from your first song to what to do if the so
 4. [Decks](#decks)
 5. [The mixer](#the-mixer)
 6. [The library](#the-library)
-7. [Your own music server](#your-own-music-server)
-8. [The queue and auto-play](#the-queue-and-auto-play)
-9. [History and set lists](#history-and-set-lists)
-10. [Settings](#settings)
-11. [At a gig](#at-a-gig)
-12. [Problems](#problems)
-13. [Keys and gestures](#keys-and-gestures)
+7. [GZCrate](#gzcrate)
+8. [Your own music server](#your-own-music-server)
+9. [The queue and auto-play](#the-queue-and-auto-play)
+10. [History and set lists](#history-and-set-lists)
+11. [Settings](#settings)
+12. [At a gig](#at-a-gig)
+13. [Problems](#problems)
+14. [Keys and gestures](#keys-and-gestures)
 
 ---
 
@@ -449,6 +450,9 @@ speakers.
 ## The library
 
 The song list shows your music; the folder tree shows it as it is on disk.
+
+To tidy many songs at once (tags and covers for whole albums, filing files into folders,
+duplicates, CDs), use [GZCrate](#gzcrate), GZJam's companion app.
 
 ### Sources
 
@@ -885,7 +889,41 @@ file.
 
 Unless you turn on writing tag edits, the files are only read, never changed.
 
-### Finding songs to tidy in GZCrate
+---
+
+## GZCrate
+
+GZCrate is GZJam's companion app, the workshop for your collection. GZJam is for getting ready and playing;
+GZCrate is for the work that touches many songs at once: tags and covers for whole albums, filing and renaming
+files, finding duplicates, ripping CDs, recording records and tapes, and trimming or cleaning up songs. Keeping
+that out of GZJam keeps GZJam simple on the night. GZCrate comes with GZJam 2.0 (in beta).
+
+### Opening GZCrate
+
+- **Windows:** in the installer, tick *GZCrate*. It then has its own shortcut in the Start menu.
+- **Mac:** GZCrate.app is in the disk image beside GZJam.app. Drag it to Applications too.
+- **Linux:** it comes with GZJam, and is in your apps as GZCrate.
+
+It works on GZJam's own library, so hearts, cues, labels, playlists and plays are the same in both apps. If GZJam
+is new on this computer, or just updated, open GZJam once before GZCrate.
+
+### While GZJam is open
+
+GZCrate looks after the music GZJam might be playing:
+
+- **Close GZJam first** for anything that changes songs in its library: saving tags into their files, hearts,
+  cues and playlists, moving, renaming and deleting, ripping, saving a recording, trimming and cleaning up. GZCrate says
+  so when GZJam is open.
+- **You can still look,** search and get changes ready. *Save* writes the songs GZJam doesn't have, such as new
+  downloads in *Files*, and the rest wait, marked *Waits*, until you close GZJam and save again.
+- **It plays nothing while GZJam is open,** so the sound is GZJam's alone. With GZJam closed, GZCrate plays
+  through the outputs you chose in GZJam, and stops the moment GZJam opens.
+- Before it first changes anything each day, GZCrate makes a copy of the library, as GZJam does
+  (see [Backing up your library](#backing-up-your-library)).
+
+### Finding and tagging
+
+#### Finding songs to tidy
 
 GZCrate's left side has two keys. **Library** is GZJam's library, and **Files** is any folder on your computer
 (below). In Library:
@@ -918,59 +956,7 @@ keys above Save choose where the tags go, and the line at the bottom says which:
 *Library only* is for tags. Covers, file names, recipes and the tools that write into the files still do, and
 in *Files* a save always writes the files.
 
-### Listening in GZCrate
-
-The player under the songs is for going through your music and deciding where each song belongs. It works in *Library*
-and in *Files*, so you can hear new downloads too. Close GZJam first: while GZJam is open, the sound is its own.
-
-- **Double-click a song** to hear it, or select it and press **Enter**. It's green in the list while it's in the player.
-- **Space** pauses, and starts again from there. **N** goes to the next song in the list, and **Shift+N** to the song's start, then to
-  the one before. **←** and **→** go 10 seconds back or on, or click the waveform to go anywhere.
-- **Play on** starts the next song when one ends. Off, it stops there.
-- **Speakers** plays out loud, through the main output you chose in GZJam, or the computer's own if that one isn't
-  plugged in. **Phones** plays in the headphones you chose in GZJam. The other windows that play songs, such as *Trim song*,
-  use the one that's lit.
-- You can tag, rename, move or delete the song while you hear it. Delete it, and the next one plays.
-- If only the song you hear is selected, the selection goes along to the next, so you always see its tags. Select
-  another song, or type in a tag, and it stays where you are.
-
-With loudness matching on in GZJam, songs GZJam has measured play about as loud as each other here too. If you're connected to a venue's
-sound system, *Speakers* plays through it, so choose *Phones* there.
-
-### Hearts, labels and playlists in GZCrate
-
-They're the same ones as in GZJam, and you can give them in either app. In GZCrate, close GZJam first.
-
-- **For the song you hear**, use the keys under the player: the heart (**H**), the broken heart (**X**) and **Energy** (**E**: low,
-  medium, high, then unset). *Labels* and *Playlists* open a list with the song's own ticked. They go to the song that's
-  playing, whichever one is selected. In a low window they're behind the *Mark* key.
-- **For the songs you select**, choose them in the *Songs* menu, or right-click. A label or playlist is ticked when all
-  the songs have it, and says *(some)* when only some do. Choose it to give it to all of them, and again to take it away.
-- **In the list**, click a heart or an energy to change it.
-- Nothing needs saving: they're kept at once, in GZJam's library and never in the files. **Undo** takes them back one by one.
-- A song that's in a playlist already isn't added twice. Smart playlists, and those that follow a server or iTunes, fill themselves, so they aren't listed.
-- **View › Columns** chooses what the song list shows: energy, labels, when a song was last played, when its file arrived, and the
-  rest. Drag a column's heading to move it.
-
-### Making and changing playlists in GZCrate
-
-They're GZJam's playlists, under *Library* on the left. Close GZJam to change them here.
-
-- **+ New** beside *Playlists* makes a playlist, a smart playlist or a folder for playlists. So does the *Library* menu.
-- **To add songs,** drag them onto a playlist, or right-click them and choose *Playlists*.
-- **To put them in order,** open the playlist and drag songs up or down. Or select them and press **Alt+↑** or **Alt+↓**. The *Order*
-  column shows each song's place. If you sorted the list by something else, click *Order* to get the playlist's own order back.
-- **To take songs out,** select them in the playlist and press **Delete**. The files stay. To delete the files themselves, right-click and choose *Delete…*.
-- **Right-click a playlist or a folder** (or hold a finger on it) to play it from the top, rename it (**F2**), move it to a folder or
-  delete it. You can also drag it onto a folder, or onto *Playlists* to take it out of its folder.
-- **A smart playlist** is a search with a name. Search in *Songs* first, then **+ New › New smart playlist…**, and your search is filled in.
-  It says how many songs it finds as you type. To change it later, right-click it and choose *Change its search…*.
-- **Undo** takes back each change, a deleted folder with all its playlists too.
-
-A song that's in a playlist twice is on one line, with both places, such as *2, 6*. Dragging it moves the first. Playlists that come from a server or iTunes get their songs
-there, so here you can only rename, move or delete them.
-
-### Finding songs with filters in GZCrate
+#### Finding songs with filters
 
 **Filter**, beside the search box in *Library*, finds songs by BPM, label, energy, heart, when you played them, or year. Each choice is
 written in the search box, such as `energy:high`, so you can see it, change it or take it out. Choose from several to narrow it down.
@@ -979,57 +965,23 @@ The key is lit while a filter is in the box.
 - **BPM › Near the song you hear** finds songs of about the same BPM as the one in the player.
 - **Save as smart playlist…** keeps the search as a playlist that fills itself.
 
-### Putting a BPM right
+#### Any folder, in Files
 
-A BPM that's half or double what you'd count is the usual mistake. With the song playing, use the **BPM** key under the player:
+**Files** shows the folders on your computer: your music folders at the top, then Downloads and the like, your drives,
+and USB sticks as you plug them in. Click a folder to list its songs, and its arrow to see the folders in it. *File ›
+Open a folder…* (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrate.
 
-- **Tap it:** press **T** on each beat, or tap the *TAP* pad. After four taps you see the BPM. Go on until it says *steady*, then press
-  **Enter** or *SET*.
-- **Halve** and **Double** say what it will be.
-- **Type it…** if you know it.
-- **Listen again** has GZCrate listen to the song once more, in a range you choose: slow, medium, up-tempo or fast. *Automatic* goes
-  back to the BPM in the file's tag, or the one GZJam found.
+- A folder lists its own songs. **Subfolders too** adds the songs in the folders below it.
+- **♪** marks a song that's in GZJam's library. When you save or rename it, the library follows, so its hearts, cues
+  and playlists stay with it.
+- A song without the ♪ isn't in GZJam's library, so only its file changes.
+- Every tool works on both kinds together, with one **Undo**. A change you haven't saved shows in *Library* too: it's the
+  same song.
 
-For a whole album or more, select the songs, right-click and choose **BPM**. *Undo* takes each change back. The BPM is kept in GZJam's library.
-To put it in the files too, use *Tags › BPM and hearts into the files…*.
+While GZJam is open, **Save** writes the songs GZJam doesn't have. The others are marked *Waits*, and a line above the
+songs says so: close GZJam, then save again. GZCrate asks before closing with changes that aren't saved.
 
-### Setting cues in GZCrate
-
-Mark up to four places in a song as you listen, such as where the band comes in or a good place to end. They're the same as
-[GZJam's cue keys](#cue-keys), so they're on the deck on the night. Close GZJam first.
-
-- **C** or **+ Cue** marks where the song is now. Or right-click the waveform (hold a finger on it) and choose *Cue 1 here*.
-- **Tap a cue's number** beside *+ Cue* to go there.
-- **Drag its flag** on the waveform to move it. To remove it, right-click the waveform and choose *Remove cue*.
-- They're kept at once, in GZJam's library, and **Undo** takes each change back. The song has to be in your library.
-
-In a low window there's no room for the keys: use **C** and the waveform's menu.
-
-### Versions of one song in GZCrate
-
-GZJam shows a song you have several times as one row, and plays one version first (see [Versions of the same song](#versions-of-the-same-song)).
-In GZCrate every file has its own line, and the **Versions** column says how many there are. Click its heading to bring them all to the top, each song's together.
-
-Right-click a song › **Versions**:
-
-- **Choose a version** in the list to hear it. Try each, and keep the best one.
-- **Play this version first in GZJam** makes it the one that loads and queues there.
-- **Not a version of this song** if GZJam put two different songs together.
-- **Versions of one song** for ones GZJam missed, with a title spelled another way, say. Select them all first.
-
-### Quick sort: filing what you hear
-
-When you sort a pile of songs into the same few places, give each place a number. Then it's one press a song, and **N** for the next.
-
-- Click **+ Quick sort** under the player and choose a label, a playlist or a folder for key 1, then **+** for the next, up to 9.
-- Press the number while a song plays, or click its key. The key is lit while the song has that label, is in that playlist or is in that folder.
-- Press it again to take the label off, or the song out of the playlist. A folder key moves the file, as *Move to…* does, and the
-  song plays on. It asks first only if there's something you should know, such as the song leaving GZJam's library.
-- A folder key works for songs GZJam doesn't have yet, so you can go through new downloads in *Files* and send each into your music.
-- **Right-click** a key (or hold a finger on it) to set it to something else, or take it away. The others keep their numbers.
-- **Undo** takes back each press.
-
-### Numbering songs in GZCrate
+#### Numbering songs
 
 Select the songs and choose **Tags › Track numbers…**. There are three ways, and each shows every change before anything happens:
 
@@ -1041,7 +993,7 @@ Select the songs and choose **Tags › Track numbers…**. There are three ways,
 The first two are changes to check, and **Save**. Two digits go into the files at once, with GZJam closed, and **Undo** puts
 them back.
 
-### Giving songs a cover in GZCrate
+#### Giving songs a cover
 
 Select the songs, then drag a picture onto the cover above their tags: from a folder, or straight from a web page. Or press
 the cover, and choose *Choose a picture…* or *Paste a picture*. With no song selected in an open album, it's for the whole album.
@@ -1060,25 +1012,149 @@ size. *< keep >* puts each song's own back, until you save. (It's for up to 500 
 
 A cover you take with *Look up* goes into the songs the same way.
 
-### Any folder, in GZCrate's Files
+#### Marking collections
 
-**Files** shows the folders on your computer: your music folders at the top, then Downloads and the like, your drives,
-and USB sticks as you plug them in. Click a folder to list its songs, and its arrow to see the folders in it. *File ›
-Open a folder…* (Ctrl+O) goes straight to a folder, and so does dragging one onto GZCrate.
+GZCrate knows an album by many artists for a collection by itself, but other players and servers go by the
+tags. Without them, they may show such an album as twenty, one for each artist.
 
-- A folder lists its own songs. **Subfolders too** adds the songs in the folders below it.
-- **♪** marks a song that's in GZJam's library. When you save or rename it, the library follows, so its hearts, cues
-  and playlists stay with it.
-- A song without the ♪ isn't in GZJam's library, so only its file changes.
-- Every tool works on both kinds together, with one **Undo**. A change you haven't saved shows in *Library* too: it's the
-  same song.
+1. Close GZJam. In *Albums*, right-click the album, or open **Tags**. **Collection by various artists…** has a tick
+   if the album is marked now.
+2. Choose it, then click **Mark**. Each song's file gets the album artist *Various Artists* and the compilation tag,
+   the one iTunes calls *Album is a compilation of songs by various artists*. The songs keep their own artists.
+3. To take the mark off, choose it again and click **Take it off**. The compilation tag goes, and so does the album
+   artist if it's *Various Artists*. Any other album artist stays.
 
-While GZJam is open, **Save** writes the songs GZJam doesn't have. The others are marked *Waits*, and a line above the
-songs says so: close GZJam, then save again. GZCrate asks before closing with changes that aren't saved.
+To do many at once, choose **Whole collection** first, then **Tags › Mark collections…**. Every album by many artists
+is listed, with a tick on the ones marked now. Tick the ones to mark, take the tick off the others, and click the
+button: it says how many it marks and unmarks.
 
-### Moving songs and folders with GZCrate
+**Undo** puts the files back, whichever way you went.
 
-Close GZJam first: GZCrate doesn't move your music while GZJam might be playing it.
+### Listening and sorting
+
+#### The player
+
+The player under the songs is for going through your music and deciding where each song belongs. It works in *Library*
+and in *Files*, so you can hear new downloads too. Close GZJam first: while GZJam is open, the sound is its own.
+
+- **Double-click a song** to hear it, or select it and press **Enter**. It's green in the list while it's in the player.
+- **Space** pauses, and starts again from there. **N** goes to the next song in the list, and **Shift+N** to the song's start, then to
+  the one before. **←** and **→** go 10 seconds back or on, or click the waveform to go anywhere.
+- **Play on** starts the next song when one ends. Off, it stops there.
+- **Speakers** plays out loud, through the main output you chose in GZJam, or the computer's own if that one isn't
+  plugged in. **Phones** plays in the headphones you chose in GZJam. The other windows that play songs, such as *Trim song*,
+  use the one that's lit.
+- You can tag, rename, move or delete the song while you hear it. Delete it, and the next one plays.
+- If only the song you hear is selected, the selection goes along to the next, so you always see its tags. Select
+  another song, or type in a tag, and it stays where you are.
+
+With loudness matching on in GZJam, songs GZJam has measured play about as loud as each other here too. If you're connected to a venue's
+sound system, *Speakers* plays through it, so choose *Phones* there.
+
+#### Hearts, labels and playlists
+
+They're the same ones as in GZJam, and you can give them in either app.
+
+- **For the song you hear**, use the keys under the player: the heart (**H**), the broken heart (**X**) and **Energy** (**E**: low,
+  medium, high, then unset). *Labels* and *Playlists* open a list with the song's own ticked. They go to the song that's
+  playing, whichever one is selected. In a low window they're behind the *Mark* key.
+- **For the songs you select**, choose them in the *Songs* menu, or right-click. A label or playlist is ticked when all
+  the songs have it, and says *(some)* when only some do. Choose it to give it to all of them, and again to take it away.
+- **In the list**, click a heart or an energy to change it.
+- Nothing needs saving: they're kept at once, in GZJam's library and never in the files. **Undo** takes them back one by one.
+- A song that's in a playlist already isn't added twice. Smart playlists, and those that follow a server or iTunes, fill themselves, so they aren't listed.
+- **View › Columns** chooses what the song list shows: energy, labels, when a song was last played, when its file arrived, and the
+  rest. Drag a column's heading to move it.
+
+#### Making and changing playlists
+
+They're GZJam's playlists, under *Library* on the left.
+
+- **+ New** beside *Playlists* makes a playlist, a smart playlist or a folder for playlists. So does the *Library* menu.
+- **To add songs,** drag them onto a playlist, or right-click them and choose *Playlists*.
+- **To put them in order,** open the playlist and drag songs up or down. Or select them and press **Alt+↑** or **Alt+↓**. The *Order*
+  column shows each song's place. If you sorted the list by something else, click *Order* to get the playlist's own order back.
+- **To take songs out,** select them in the playlist and press **Delete**. The files stay. To delete the files themselves, right-click and choose *Delete…*.
+- **Right-click a playlist or a folder** (or hold a finger on it) to play it from the top, rename it (**F2**), move it to a folder or
+  delete it. You can also drag it onto a folder, or onto *Playlists* to take it out of its folder.
+- **A smart playlist** is a search with a name. Search in *Songs* first, then **+ New › New smart playlist…**, and your search is filled in.
+  It says how many songs it finds as you type. To change it later, right-click it and choose *Change its search…*.
+- **Undo** takes back each change, a deleted folder with all its playlists too.
+
+A song that's in a playlist twice is on one line, with both places, such as *2, 6*. Dragging it moves the first. Playlists that come from a server or iTunes get their songs
+there, so here you can only rename, move or delete them.
+
+#### Putting a BPM right
+
+A BPM that's half or double what you'd count is the usual mistake. With the song playing, use the **BPM** key under the player:
+
+- **Tap it:** press **T** on each beat, or tap the *TAP* pad. After four taps you see the BPM. Go on until it says *steady*, then press
+  **Enter** or *SET*.
+- **Halve** and **Double** say what it will be.
+- **Type it…** if you know it.
+- **Listen again** has GZCrate listen to the song once more, in a range you choose: slow, medium, up-tempo or fast. *Automatic* goes
+  back to the BPM in the file's tag, or the one GZJam found.
+
+For a whole album or more, select the songs, right-click and choose **BPM**. *Undo* takes each change back. The BPM is kept in GZJam's library.
+To put it in the files too, use *Tags › BPM and hearts into the files…*.
+
+#### Setting cues
+
+Mark up to four places in a song as you listen, such as where the band comes in or a good place to end. They're the same as
+[GZJam's cue keys](#cue-keys), so they're on the deck on the night.
+
+- **C** or **+ Cue** marks where the song is now. Or right-click the waveform (hold a finger on it) and choose *Cue 1 here*.
+- **Tap a cue's number** beside *+ Cue* to go there.
+- **Drag its flag** on the waveform to move it. To remove it, right-click the waveform and choose *Remove cue*.
+- They're kept at once, in GZJam's library, and **Undo** takes each change back. The song has to be in your library.
+
+In a low window there's no room for the keys: use **C** and the waveform's menu.
+
+#### Versions of one song
+
+GZJam shows a song you have several times as one row, and plays one version first (see [Versions of the same song](#versions-of-the-same-song)).
+In GZCrate every file has its own line, and the **Versions** column says how many there are. Click its heading to bring them all to the top, each song's together.
+
+Right-click a song › **Versions**:
+
+- **Choose a version** in the list to hear it. Try each, and keep the best one.
+- **Play this version first in GZJam** makes it the one that loads and queues there.
+- **Not a version of this song** if GZJam put two different songs together.
+- **Versions of one song** for ones GZJam missed, with a title spelled another way, say. Select them all first.
+
+#### Quick sort: filing what you hear
+
+When you sort a pile of songs into the same few places, give each place a number. Then it's one press a song, and **N** for the next.
+
+- Click **+ Quick sort** under the player and choose a label, a playlist or a folder for key 1, then **+** for the next, up to 9.
+- Press the number while a song plays, or click its key. The key is lit while the song has that label, is in that playlist or is in that folder.
+- Press it again to take the label off, or the song out of the playlist. A folder key moves the file, as *Move to…* does, and the
+  song plays on. It asks first only if there's something you should know, such as the song leaving GZJam's library.
+- A folder key works for songs GZJam doesn't have yet, so you can go through new downloads in *Files* and send each into your music.
+- **Right-click** a key (or hold a finger on it) to set it to something else, or take it away. The others keep their numbers.
+- **Undo** takes back each press.
+
+### Files and folders
+
+#### Tidying new music
+
+GZCrate can tidy songs that aren't in your music yet, in Downloads or on a USB stick, so they're right
+before they join your collection:
+
+1. Click **Files**, and choose the folder. Turn on *Subfolders too* if the songs are in folders inside it.
+2. Tidy its songs as you would your own: tags, *Look up*, *Rename files*, covers, recipes. *Save* and *Undo*
+   work as always, and GZJam can stay open, since these songs aren't in its library.
+3. Select the songs and click **Add to my music…** (Ctrl+M). Choose the folder they go into, whether to
+   keep their names or name them from their tags, and whether to move or copy them. From a USB stick or a
+   network drive it offers to copy; from anywhere else, to move.
+4. Look over where each song will be, and click **Add**. A song that's there already isn't added twice, and
+   nothing is written over.
+
+The songs are then in *Library*, and in GZJam (in a moment, if it's open). **Undo** puts them back, with
+GZJam closed. If you marked some of the songs in GZJam, or played them or put them in a playlist, close
+GZJam before moving them, so all that goes along. *Clean up old recordings* and *Trim song* need GZJam closed too.
+
+#### Moving songs and folders
 
 - **In Files,** drag the selected songs onto a folder. The folder they'd go into is outlined; rest on a closed one and it
   opens. With a finger, swipe the songs sideways, or hold them for a moment, then drag. **Move to…** above the songs
@@ -1097,40 +1173,7 @@ something to know: *Ask before moving inside my music* in the *View* menu brings
 - Songs moved out of your music folders leave GZJam's library, and songs moved in join it.
 - Your music folders themselves stay where they are: choose others in GZJam's Settings. So do the songs GZJam downloads from your server.
 
-### Deleting songs and folders in GZCrate
-
-Select the songs, then right-click and choose **Delete…**, or press Delete. *Delete…* is in the *Songs* menu too, and so is
-*Delete the folder chosen…* when you're in *Files*. In *Albums*, with all of an album's songs selected, its folder goes with them.
-
-- GZCrate always asks first. It says how many of the songs have a heart, are in your playlists, or have cues or labels.
-- They go to the **Recycle Bin** (the **Trash** on a Mac and Linux), so you can also put them back from there. A drive with no Recycle
-  Bin, such as many USB sticks and network drives, keeps its songs: GZCrate never deletes for good.
-- A song's own lyrics and picture go with it. When the last song of a folder goes, so do the album's cover and the folder.
-- GZJam's library and your playlists let go of the songs. What you played stays in History.
-- **Undo** brings back the last delete, with hearts, cues and places in playlists. A file you take out of the Recycle Bin yourself comes back
-  without those.
-- Your music folders themselves, the computer's own folders and songs from your server can't be deleted here. Nothing in your music
-  goes while GZJam is open.
-
-### Tidying new music with GZCrate
-
-GZCrate can tidy songs that aren't in your music yet, in Downloads or on a USB stick, so they're right
-before they join your collection:
-
-1. Click **Files**, and choose the folder. Turn on *Subfolders too* if the songs are in folders inside it.
-2. Tidy its songs as you would your own: tags, *Look up*, *Rename files*, covers, recipes. *Save* and *Undo*
-   work as always, and GZJam can stay open, since these songs aren't in its library.
-3. Select the songs and click **Add to my music…** (Ctrl+M). Choose the folder they go into, whether to
-   keep their names or name them from their tags, and whether to move or copy them. From a USB stick or a
-   network drive it offers to copy; from anywhere else, to move.
-4. Look over where each song will be, and click **Add**. A song that's there already isn't added twice, and
-   nothing is written over.
-
-The songs are then in *Library*, and in GZJam (in a moment, if it's open). **Undo** puts them back, with
-GZJam closed. If you marked some of the songs in GZJam, or played them or put them in a playlist, close
-GZJam before moving them, so all that goes along. *Clean up old recordings* and *Trim song* need GZJam closed too.
-
-### Filing songs into folders with GZCrate
+#### Filing songs into folders
 
 GZCrate can name your files from their tags and file them into folders, one album or your whole collection:
 
@@ -1153,25 +1196,22 @@ GZCrate can name your files from their tags and file them into folders, one albu
 - Songs GZJam downloaded from your server stay in its downloads folder.
 - GZCrate remembers the pattern for next time.
 
-### Marking collections with GZCrate
+#### Deleting songs and folders
 
-GZCrate knows an album by many artists for a collection by itself, but other players and servers go by the
-tags. Without them, they may show such an album as twenty, one for each artist.
+Select the songs, then right-click and choose **Delete…**, or press Delete. *Delete…* is in the *Songs* menu too, and so is
+*Delete the folder chosen…* when you're in *Files*. In *Albums*, with all of an album's songs selected, its folder goes with them.
 
-1. Close GZJam. In *Albums*, right-click the album, or open **Tags**. **Collection by various artists…** has a tick
-   if the album is marked now.
-2. Choose it, then click **Mark**. Each song's file gets the album artist *Various Artists* and the compilation tag,
-   the one iTunes calls *Album is a compilation of songs by various artists*. The songs keep their own artists.
-3. To take the mark off, choose it again and click **Take it off**. The compilation tag goes, and so does the album
-   artist if it's *Various Artists*. Any other album artist stays.
+- GZCrate always asks first. It says how many of the songs have a heart, are in your playlists, or have cues or labels.
+- They go to the **Recycle Bin** (the **Trash** on a Mac and Linux), so you can also put them back from there. A drive with no Recycle
+  Bin, such as many USB sticks and network drives, keeps its songs: GZCrate never deletes for good.
+- A song's own lyrics and picture go with it. When the last song of a folder goes, so do the album's cover and the folder.
+- GZJam's library and your playlists let go of the songs. What you played stays in History.
+- **Undo** brings back the last delete, with hearts, cues and places in playlists. A file you take out of the Recycle Bin yourself comes back
+  without those.
+- Your music folders themselves, the computer's own folders and songs from your server can't be deleted here. Nothing in your music
+  goes while GZJam is open.
 
-To do many at once, choose **Whole collection** first, then **Tags › Mark collections…**. Every album by many artists
-is listed, with a tick on the ones marked now. Tick the ones to mark, take the tick off the others, and click the
-button: it says how many it marks and unmarks.
-
-**Undo** puts the files back, whichever way you went.
-
-### Finding duplicates with GZCrate
+#### Finding duplicates
 
 With GZJam closed and *Library* chosen, **Library › Find duplicates…** looks through your whole collection
 for the same recording saved more than once. It compares songs with the same title and artist, file name
@@ -1187,7 +1227,7 @@ copies. A few thousand likely copies take some minutes; *Stop* ends it, and noth
   music folder unless you choose another. Their hearts, cues, playlists and plays go to the copy you keep.
   *Undo* puts everything back. Delete the folder yourself, once you're happy.
 
-### Finding missing files with GZCrate
+#### Finding missing files
 
 If you moved or renamed music while GZJam wasn't looking, or a drive changed its letter, songs in your
 playlists may be gray. With GZJam closed, **Library › Find missing files…** lists them, with what GZJam has for
@@ -1201,13 +1241,13 @@ each and the file it seems to be now.
 
 Songs on a music folder that isn't connected aren't missing: plug the drive in first.
 
-### Ripping a CD with GZCrate
+### Recording and fixing
 
-GZCrate, the companion app that comes with GZJam 2.0 (in beta), copies your CDs into your music
-folder:
+#### Ripping a CD
 
-1. Close GZJam: GZCrate only rips while it's closed. If GZJam is new on this computer, or just
-   updated, open it once first.
+GZCrate copies your CDs into your music folder:
+
+1. Close GZJam: GZCrate only rips while it's closed.
 2. Put the CD in, open GZCrate and click **Rip CD**.
 3. Look over the names, and fix any that are wrong. They come from MusicBrainz, or from the CD
    itself. *Search by name…* finds an album MusicBrainz didn't know by its songs' lengths.
@@ -1222,7 +1262,7 @@ asking about every CD, set *When a CD is inserted* to *Show CD* in Music › Set
 A Mac can't tell GZCrate when a song was hard to read, so give an old or scratched CD a listen
 afterward.
 
-### Recording records and tapes with GZCrate
+#### Recording records and tapes
 
 GZCrate can record a turntable, a cassette deck or a mixer, split a whole side into its songs, and save
 them into your music:
@@ -1262,7 +1302,7 @@ played: a FLAC made from an MP3 still sounds like the MP3.
 **On a Mac,** macOS asks once whether GZCrate may use the microphone: click **OK**. It counts every sound
 input as one. A Mac doesn't offer its own audio to GZCrate yet.
 
-### Trimming a song with GZCrate
+#### Trimming a song
 
 For a live song with a minute of applause, talking before the music, or a long silence at the end:
 
@@ -1292,7 +1332,7 @@ them back.
 Either way its cues and jumps stay at the same places in the music. The numbers in the picture show where
 the cues are, and one in a part you cut off is left out. Songs over 20 minutes can't be trimmed.
 
-### Cleaning up old recordings with GZCrate
+#### Cleaning up old recordings
 
 GZCrate can take the clicks, crackle and hiss out of songs from worn 78s and LPs, and save a cleaned
 copy to play instead:
