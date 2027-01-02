@@ -13,7 +13,10 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
-Nothing yet since 2.0.0-beta.5.
+GZCrate (#76):
+
+- **About GZCrate shows what GZJam's About does** (#614): *Help › About GZCrate* opens a window with the version, who made it,
+  links to the user guide and GitHub, and what GZCrate is built with, with the full license texts. Before, it only put a line in the status bar.
 
 ## 2.0.0-beta.5 (2027-01-01)
 
