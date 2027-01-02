@@ -5,7 +5,7 @@
         x:Class="GZJam.App.Views.NowPlayingWindow"
         x:DataType="vm:NowPlayingViewModel"
         Title="GZJam · Now playing"
-        Background="#07090C" ShowInTaskbar="False" CanResize="True"
+        RequestedThemeVariant="Dark" Background="#07090C" ShowInTaskbar="False" CanResize="True"
         Width="960" Height="540" WindowStartupLocation="Manual">
   <!-- The now-playing screen (#464), full screen on a second monitor facing the dancers: laid out
        for 1920 x 1080 and scaled to the screen, so it reads the same on a portable monitor or a
@@ -27,13 +27,13 @@
                   Background="#0E1116">
             <Panel>
               <!-- The small picture GZJam already has, at once; the full one over it once it's read -->
-              <c:AlbumArt x:Name="SmallArt" SongPath="{Binding ArtPath}" CornerRadius="14" Accent="{StaticResource AccentBrush}" />
+              <c:AlbumArt x:Name="SmallArt" SongPath="{Binding ArtPath}" CornerRadius="14" Accent="{DynamicResource AccentBrush}" />
               <Image x:Name="BigArt" Stretch="UniformToFill" />
             </Panel>
           </Border>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="14">
             <TextBlock x:Name="HeadingText" Text="{Binding Heading}" FontSize="30" FontWeight="Bold" LetterSpacing="6"
-                       Foreground="{StaticResource AccentBrush}" />
+                       Foreground="{DynamicResource AccentBrush}" />
             <TextBlock x:Name="TitleText" Text="{Binding Title}" FontSize="92" FontWeight="SemiBold" Foreground="#F2F4F7"
                        TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" LineHeight="104" />
             <TextBlock x:Name="ArtistText" Text="{Binding Artist}" FontSize="54" Foreground="#C5CBD5"
@@ -43,7 +43,7 @@
             <!-- How far into the song: slim, in the accent -->
             <Border Height="8" CornerRadius="4" Background="#1A1F27" Margin="0,34,0,0" ClipToBounds="True"
                     IsVisible="{Binding IsPlaying}">
-              <c:AirBar x:Name="SongBar" Progress="{Binding Progress}" Fill="{StaticResource AccentBrush}" />
+              <c:AirBar x:Name="SongBar" Progress="{Binding Progress}" Fill="{DynamicResource AccentBrush}" />
             </Border>
           </StackPanel>
         </Grid>

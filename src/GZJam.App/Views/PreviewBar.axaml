@@ -13,7 +13,7 @@
       <Border x:Name="Grip" x:FieldModifier="internal" Grid.ColumnSpan="2" Background="Transparent"
               Cursor="{Binding $parent[v:PreviewBar].GripCursor}">
         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="12">
-          <Path Data="{StaticResource IconHeadphones}" Stroke="{StaticResource Deck2Brush}" StrokeThickness="2.2"
+          <Path Data="{StaticResource IconHeadphones}" Stroke="{DynamicResource Deck2Brush}" StrokeThickness="2.2"
                 Stretch="Uniform" Width="16" Height="15" VerticalAlignment="Center" Margin="2,0,0,0" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" MaxWidth="260">
             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
@@ -22,7 +22,7 @@
         </Grid>
       </Border>
       <c:SeekBar x:Name="Seek" x:FieldModifier="internal" Grid.Column="2" Height="28" Progress="{Binding Progress}"
-                 Fill="{StaticResource Deck2Brush}" CornerRadius="3" />
+                 Fill="{DynamicResource Deck2Brush}" CornerRadius="3" />
       <TextBlock Grid.Column="3" Classes="muted mono" FontSize="12" Text="{Binding TimeText}" VerticalAlignment="Center" />
       <Button x:Name="QueueKey" x:FieldModifier="internal" Grid.Column="4" Classes="hw small" Content="QUEUE"
               IsVisible="{Binding $parent[v:PreviewBar].ShowsSongActions}"

@@ -13,6 +13,10 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+- **Day mode: dark text on a light background** (#616), for playing in daylight or a bright room. Choose *Light* under
+  Settings › Screen › *Colors*, or *As the computer* to follow its light or dark mode. Dark stays the default, and the
+  now-playing display for the dancers stays dark.
+
 GZCrate (#76):
 
 - **About GZCrate shows what GZJam's About does** (#614): *Help › About GZCrate* opens a window with the version, who made it,

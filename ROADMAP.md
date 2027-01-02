@@ -283,6 +283,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [Cues set in GZCrate](https://github.com/GemZombie/GZJam/issues/598): mark places in a song as you listen, ready on GZJam's deck
 - [One song's tag given to all the selected songs](https://github.com/GemZombie/GZJam/issues/606) in GZCrate, chosen from a list of what they have
 - [One song's cover given to all the selected songs](https://github.com/GemZombie/GZJam/issues/609) in GZCrate, chosen from the covers they have
+- [Day mode](https://github.com/GemZombie/GZJam/issues/616): dark text on a light background for daylight and bright rooms, or following the computer
 - [An About window in GZCrate](https://github.com/GemZombie/GZJam/issues/614), as GZJam's: the version, the guide, and what it's built with
 - [Any folder on the computer in GZCrate](https://github.com/GemZombie/GZJam/issues/547), as a folder tree, in your music or not. A song GZJam has keeps its
   hearts, cues and playlists; of the others, only the file changes

@@ -9,8 +9,8 @@
     <Setter Property="Width" Value="7" />
     <Setter Property="Height" Value="7" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="Background" Value="#262B33" />
-    <Setter Property="BorderBrush" Value="#111318" />
+    <Setter Property="Background" Value="{DynamicResource LedOffBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LedRimBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
@@ -18,19 +18,19 @@
     <Setter Property="BorderThickness" Value="0" />
   </Style>
   <Style Selector="Border.led.on.red">
-    <Setter Property="Background" Value="{StaticResource OnAirBrush}" />
+    <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
     <Setter Property="BoxShadow" Value="0 0 6 1 #B3F04444" />
   </Style>
   <Style Selector="Border.led.on.amber">
-    <Setter Property="Background" Value="{StaticResource Deck2Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Deck2Brush}" />
     <Setter Property="BoxShadow" Value="0 0 6 1 #B3F5A524" />
   </Style>
   <Style Selector="Border.led.on.green">
-    <Setter Property="Background" Value="{StaticResource OkBrush}" />
+    <Setter Property="Background" Value="{DynamicResource OkBrush}" />
     <Setter Property="BoxShadow" Value="0 0 6 1 #B334D399" />
   </Style>
   <Style Selector="Border.led.on.accent">
-    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BoxShadow" Value="0 0 6 1 #B37FA3CF" />
   </Style>
 </Styles>

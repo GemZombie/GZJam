@@ -12,7 +12,7 @@
               HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
       <Button x:Name="ConfirmButton" IsDefault="True" MinWidth="96" MinHeight="38"
               HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-              Background="{StaticResource OnAirBrush}" Foreground="White" />
+              Background="{DynamicResource OnAirBrush}" Foreground="White" />
     </StackPanel>
   </StackPanel>
 </Window>

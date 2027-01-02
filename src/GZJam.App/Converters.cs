@@ -62,8 +62,8 @@ public static class Converters
     public static readonly IValueConverter HandCursor = new FuncValueConverter<bool, Avalonia.Input.Cursor?>(hand =>
         hand ? new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) : null);
 
-    /// <summary>A deck's color by its label ("1": Deck1Brush), for what stands in for a deck (#177).</summary>
+    /// <summary>A deck's color by its label ("1": Deck1Brush), for what stands in for a deck (#177), in the colors chosen (#616).</summary>
     public static readonly IValueConverter DeckAccent = new FuncValueConverter<string?, Avalonia.Media.IBrush?>(label =>
         label is not null && Avalonia.Application.Current is { } app
-            && Avalonia.Controls.ResourceNodeExtensions.TryFindResource(app, $"Deck{label}Brush", out object? found) && found is Avalonia.Media.IBrush brush ? brush : null);
+            && Avalonia.Controls.ResourceNodeExtensions.TryFindResource(app, $"Deck{label}Brush", app.ActualThemeVariant, out object? found) && found is Avalonia.Media.IBrush brush ? brush : null);
 }

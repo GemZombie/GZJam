@@ -8,22 +8,22 @@
   <!-- One side of Organize music (#325): a source, and one list of the folder you're in, like the song list -->
   <UserControl.Styles>
     <Style Selector="Border.side">
-      <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.side.sending">
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="Border.side.drop">
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
     </Style>
     <Style Selector="Border.sending-edge">
       <Setter Property="Height" Value="2" />
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     </Style>
 
     <Style Selector="TabStrip.sources">
@@ -36,11 +36,11 @@
       <Setter Property="Padding" Value="10,5" />
       <Setter Property="Margin" Value="0,0,2,0" />
       <Setter Property="CornerRadius" Value="4,4,0,0" />
-      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     </Style>
     <Style Selector="TabStrip.sources TabStripItem:selected">
-      <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style Selector="TabStrip.sources TabStripItem:selected /template/ Border#PART_SelectedPipe">
       <Setter Property="IsVisible" Value="False" />
@@ -52,16 +52,16 @@
       <Setter Property="Padding" Value="2,0" />
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.crumb.here">
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.crumb:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
 
     <Style Selector="ListBox.rows ListBoxItem">
@@ -70,23 +70,23 @@
       <Setter Property="Height" Value="26" />
     </Style>
     <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
     </Style>
     <Style Selector="Grid.row.fresh">
-      <Setter Property="Background" Value="{StaticResource AccentFaintBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
     </Style>
     <Style Selector="Grid.row.drop">
-      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
     </Style>
     <Style Selector="Border.fresh-edge">
       <Setter Property="Width" Value="3" />
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
       <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
     <Style Selector="TextBlock.head">
       <Setter Property="FontSize" Value="10" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.cell.folder">
@@ -108,7 +108,7 @@
                  HorizontalAlignment="Right" Width="170" Margin="10,4,6,3" MinHeight="26" FontSize="12" Padding="8,3" />
       </Grid>
 
-      <Border Grid.Row="2" Background="{StaticResource Panel2Brush}" Padding="8,4">
+      <Border Grid.Row="2" Background="{DynamicResource Panel2Brush}" Padding="8,4">
         <ItemsControl x:Name="CrumbList" ItemsSource="{Binding Crumbs}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -140,7 +140,7 @@
             <DataTemplate DataType="vm:OrganizeItem">
               <Grid Classes="row" Classes.fresh="{Binding IsFresh}" Classes.drop="{Binding IsDropTarget}" ColumnDefinitions="30,*,120,44,48" Background="Transparent">
                 <Border Classes="fresh-edge" IsVisible="{Binding IsFresh}" />
-                <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="#8F9BB0" IsVisible="{Binding IsFolder}" />
+                <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="{DynamicResource IconBrush}" IsVisible="{Binding IsFolder}" />
                 <Button Classes="row-icon" Click="OnPreviewClick" ToolTip.Tip="Preview in headphones" IsVisible="{Binding IsSong}"
                         HorizontalAlignment="Center" VerticalAlignment="Center" Padding="4">
                   <c:ShapeIcon Data="{StaticResource IconHeadphones}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.2" Width="13" Height="12" />

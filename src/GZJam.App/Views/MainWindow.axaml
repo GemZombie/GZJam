@@ -20,7 +20,7 @@
          On Windows and macOS it is also the window's title bar: its empty space moves the window,
          and the system's own buttons sit at its end (see MainWindow.UseTopBarAsTitleBar). -->
     <Border x:Name="TopBar" DockPanel.Dock="Top" Height="{DynamicResource TopBarHeight}"
-            Background="{StaticResource BgBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+            Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
       <DockPanel>
       <!-- Windows: minimize, maximize (or restore) and close, drawn and handled by GZJam -->
       <StackPanel x:Name="CaptionButtons" DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="False">
@@ -32,7 +32,7 @@
         <!-- The logo: the waveform G and the name in its drawn letters -->
         <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" AutomationProperties.Name="GZJam">
           <c:LogoMark Width="24" Height="24" />
-          <c:Wordmark Height="12" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+          <c:Wordmark Height="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
         </StackPanel>
 
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="8,0,0,0">
@@ -58,10 +58,10 @@
                 BorderBrush="#66F5A524" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
           <!-- Narrow, a long notice is trimmed rather than pushing its Undo out of sight -->
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBlock Text="{Binding Notice}" Foreground="{StaticResource Deck2Brush}" FontSize="12.5" VerticalAlignment="Center"
+            <TextBlock Text="{Binding Notice}" Foreground="{DynamicResource Deck2Brush}" FontSize="12.5" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Notice}" />
             <Button x:Name="NoticeUndoButton" Grid.Column="1" Classes="link" Content="Undo" Click="OnNoticeUndoClick" Margin="0,-3"
-                    Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"
+                    Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                     IsVisible="{Binding NoticeUndo, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </Grid>
         </Border>
@@ -72,10 +72,10 @@
           <StackPanel Orientation="Horizontal" Spacing="2">
             <TextBlock Text="{Binding NewVersionText}" Classes="muted" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,4,0" />
             <Button x:Name="NewVersionLink" Classes="link" Content="What's new · Download" Click="OnNewVersionClick"
-                    Foreground="{StaticResource AccentBrush}" ToolTip.Tip="Opens the release page in your browser" />
+                    Foreground="{DynamicResource AccentBrush}" ToolTip.Tip="Opens the release page in your browser" />
             <Button x:Name="NewVersionDismiss" Classes="link" Padding="6" Click="OnNewVersionDismissClick"
                     ToolTip.Tip="Don't mention this version again">
-              <Path Data="{StaticResource IconClose}" Stroke="{StaticResource MutedBrush}" StrokeThickness="2.4"
+              <Path Data="{StaticResource IconClose}" Stroke="{DynamicResource MutedBrush}" StrokeThickness="2.4"
                     StrokeLineCap="Round" Stretch="Uniform" Width="8" Height="8" />
             </Button>
           </StackPanel>
@@ -89,7 +89,7 @@
                     PointerPressed="OnBackgroundStatusPressed">
           <TextBlock Classes="muted" FontSize="12" Text="{Binding BackgroundStatus}" VerticalAlignment="Center" />
           <ProgressBar Width="100" MinWidth="100" Height="4" Minimum="0" Maximum="100"
-                       Value="{Binding BackgroundPercent}" Foreground="{StaticResource AccentBrush}" />
+                       Value="{Binding BackgroundPercent}" Foreground="{DynamicResource AccentBrush}" />
           <Button x:Name="BackgroundStopButton" Classes="link" Content="Stop" Margin="0,-3" VerticalAlignment="Center"
                   IsVisible="{Binding CanStopBackground}" Click="OnBackgroundStopClick"
                   ToolTip.Tip="Stop the downloads after the song coming down: what's come so far stays, and SYNC (or Resume, for a whole server) goes on from there" />
@@ -179,9 +179,9 @@
   <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="16,4,16,16" RowSpacing="12">
 
     <!-- Audio failed to load: say so plainly; the library still works -->
-    <Border Grid.Row="0" Classes="hint" BorderBrush="{StaticResource OnAirBrush}"
+    <Border Grid.Row="0" Classes="hint" BorderBrush="{DynamicResource OnAirBrush}"
             IsVisible="{Binding AudioError, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <TextBlock Text="{Binding AudioError}" Foreground="{StaticResource OnAirBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding AudioError}" Foreground="{DynamicResource OnAirBrush}" TextWrapping="Wrap" />
     </Border>
 
     <!-- ───────────── Hidden decks: one line for what the room hears and what's next (#164) ───────────── -->
@@ -227,7 +227,7 @@
         </Grid>
         <!-- How far into the song the room is, the width of the line (#165) -->
         <c:AirBar x:Name="AirLineBar" Classes="air-line-bar" Progress="{Binding AirLine?.Now?.AirProgress, TargetNullValue=0}"
-                  Fill="{StaticResource OnAirBrush}" IsVisible="{Binding AirLine?.Now?.IsOnAir, TargetNullValue=False}" IsHitTestVisible="False" />
+                  Fill="{DynamicResource OnAirBrush}" IsVisible="{Binding AirLine?.Now?.IsOnAir, TargetNullValue=False}" IsHitTestVisible="False" />
       </Panel>
     </Border>
 
@@ -236,9 +236,9 @@
       <!-- The row is as tall as the decks or the mixer column need, whichever is more. With four
            decks, 3 sits under 1 and 4 under 2, all four the same height (MainWindow.ApplyDeckLayout). -->
       <Grid x:Name="LeftDecks" RowDefinitions="*,Auto">
-        <v:DeckView x:Name="Deck1View" Label="1" Accent="{StaticResource Deck1Brush}"
+        <v:DeckView x:Name="Deck1View" Label="1" Accent="{DynamicResource Deck1Brush}"
                     DataContext="{Binding Deck1}" />
-        <v:DeckView x:Name="Deck3View" Grid.Row="1" Label="3" Accent="{StaticResource Deck3Brush}"
+        <v:DeckView x:Name="Deck3View" Grid.Row="1" Label="3" Accent="{DynamicResource Deck3Brush}"
                     IsVisible="False" DataContext="{Binding Deck3}" />
       </Grid>
 
@@ -290,7 +290,7 @@
                           ToolTip.Tip="What the speakers are playing. One bar: mono (change in Settings)." />
             <TextBlock Grid.Row="2" Classes="fader-label" Text="PHONES" VerticalAlignment="Center" />
             <c:CrossfaderControl x:Name="CompactCueFader" Grid.Row="2" Grid.Column="1" TickCount="5" Height="{DynamicResource CompactFaderHeight}"
-                                 IndexBrush="{StaticResource Deck2Brush}" Value="{Binding CueFader}" ToolTip.Tip="{Binding CueVolumeTip}" />
+                                 IndexBrush="{DynamicResource Deck2Brush}" Value="{Binding CueFader}" ToolTip.Tip="{Binding CueVolumeTip}" />
             <ToggleButton x:Name="RoomEqCompactKey" Grid.Row="2" Grid.Column="2" Classes="hw" MinHeight="0" MinWidth="0" Padding="5,2"
                           VerticalAlignment="Center" IsChecked="{Binding RoomEq.IsShown, FallbackValue=False}" ToolTip.Tip="{Binding RoomEq.KeyTip}">
               <StackPanel Orientation="Horizontal" Spacing="4">
@@ -325,7 +325,7 @@
             <TextBlock Grid.Column="1" Classes="fader-label" Text="PHONES MIX" HorizontalAlignment="Center" />
             <TextBlock Grid.Column="2" Classes="fader-label" Text="MAIN" />
             <c:CrossfaderControl x:Name="PhonesMixFader" Grid.Row="1" Grid.ColumnSpan="3" TickCount="5"
-                                 Height="{DynamicResource PhonesMixHeight}" IndexBrush="{StaticResource Deck2Brush}"
+                                 Height="{DynamicResource PhonesMixHeight}" IndexBrush="{DynamicResource Deck2Brush}"
                                  Value="{Binding PhonesMix}" />
           </Grid>
 
@@ -338,8 +338,8 @@
             <Button x:Name="LeftSideButton" Grid.Row="1" Classes="hw side" Command="{Binding SnapTo1Command}" ToolTip.Tip="{Binding LeftTip}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Border Classes="led red" Classes.on="{Binding IsDeck1Live}" />
-                <TextBlock Text="1" Foreground="{StaticResource Deck1Brush}" />
-                <TextBlock Text="3" Foreground="{StaticResource Deck3Brush}" IsVisible="{Binding IsFourDecks}" />
+                <TextBlock Text="1" Foreground="{DynamicResource Deck1Brush}" />
+                <TextBlock Text="3" Foreground="{DynamicResource Deck3Brush}" IsVisible="{Binding IsFourDecks}" />
               </StackPanel>
             </Button>
             <!-- The room EQ (#272), between the side keys: a graphic EQ, lit while the speakers get
@@ -357,8 +357,8 @@
             <Button x:Name="RightSideButton" Grid.Row="1" Grid.Column="2" Classes="hw side" Command="{Binding SnapTo2Command}" ToolTip.Tip="{Binding RightTip}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Border Classes="led red" Classes.on="{Binding IsDeck2Live}" />
-                <TextBlock Text="2" Foreground="{StaticResource Deck2Brush}" />
-                <TextBlock Text="4" Foreground="{StaticResource Deck4Brush}" IsVisible="{Binding IsFourDecks}" />
+                <TextBlock Text="2" Foreground="{DynamicResource Deck2Brush}" />
+                <TextBlock Text="4" Foreground="{DynamicResource Deck4Brush}" IsVisible="{Binding IsFourDecks}" />
               </StackPanel>
             </Button>
           </Grid>
@@ -366,9 +366,9 @@
       </Border>
 
       <Grid x:Name="RightDecks" Grid.Column="2" RowDefinitions="*,Auto">
-        <v:DeckView x:Name="Deck2View" Classes="meter-left" Label="2" Accent="{StaticResource Deck2Brush}"
+        <v:DeckView x:Name="Deck2View" Classes="meter-left" Label="2" Accent="{DynamicResource Deck2Brush}"
                     DataContext="{Binding Deck2}" />
-        <v:DeckView x:Name="Deck4View" Grid.Row="1" Classes="meter-left" Label="4" Accent="{StaticResource Deck4Brush}"
+        <v:DeckView x:Name="Deck4View" Grid.Row="1" Classes="meter-left" Label="4" Accent="{DynamicResource Deck4Brush}"
                     IsVisible="False" DataContext="{Binding Deck4}" />
       </Grid>
     </Grid>
@@ -446,14 +446,14 @@
               <DataTemplate DataType="vm:SourceViewModel">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7" Background="Transparent">
                   <Panel Width="15">
-                    <c:ShapeIcon Data="{StaticResource IconMyMusic}" Stroke="#8F9BB0" StrokeThickness="2"
+                    <c:ShapeIcon Data="{StaticResource IconMyMusic}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2"
                           Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding IsMyMusic}" />
-                    <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
+                    <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeJoin="Round"
                           Width="15" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsServers}" />
-                    <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="#8F9BB0" IsVisible="{Binding IsFiles}" />
-                    <c:ShapeIcon Data="{StaticResource IconNote}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round" StrokeLineCap="Round"
+                    <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="{DynamicResource IconBrush}" IsVisible="{Binding IsFiles}" />
+                    <c:ShapeIcon Data="{StaticResource IconNote}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeJoin="Round" StrokeLineCap="Round"
                           Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding IsITunes}" />
-                    <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="#8F9BB0" StrokeThickness="2" StrokeLineCap="Round"
+                    <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeLineCap="Round"
                           Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsPlaylists}" />
                   </Panel>
                   <TextBlock Grid.Column="1" Classes="source-name" Classes.current="{Binding IsCurrent}" Text="{Binding Name}"
@@ -525,16 +525,16 @@
                   </Grid.ContextMenu>
                   <Panel>
                     <!-- ShapeIcon, not Path: a Path holds on to its shared shape, and the shape to the row (#407) -->
-                    <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="#8F9BB0" IsVisible="{Binding HasFolderIcon}" />
-                    <c:ShapeIcon Data="{StaticResource IconComputer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round" StrokeLineCap="Round"
+                    <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="{DynamicResource IconBrush}" IsVisible="{Binding HasFolderIcon}" />
+                    <c:ShapeIcon Data="{StaticResource IconComputer}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeJoin="Round" StrokeLineCap="Round"
                                  Width="14" Height="12" VerticalAlignment="Center" IsVisible="{Binding IsComputer}" />
-                    <c:ShapeIcon x:Name="StickMark" Data="{StaticResource IconStick}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
+                    <c:ShapeIcon x:Name="StickMark" Data="{StaticResource IconStick}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeJoin="Round"
                                  Width="10" Height="14" VerticalAlignment="Center" IsVisible="{Binding IsStick}" />
-                    <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="#8F9BB0" StrokeThickness="2" StrokeLineCap="Round"
+                    <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeLineCap="Round"
                                  Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding HasPlaylistIcon}" />
-                    <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
+                    <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeJoin="Round"
                                  Width="15" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsOnline}" />
-                    <c:ShapeIcon x:Name="ServerOfflineMark" Data="{StaticResource IconServerOffline}" Stroke="{StaticResource Deck2Brush}" StrokeThickness="2"
+                    <c:ShapeIcon x:Name="ServerOfflineMark" Data="{StaticResource IconServerOffline}" Stroke="{DynamicResource Deck2Brush}" StrokeThickness="2"
                                  StrokeJoin="Round" StrokeLineCap="Round" Width="15" Height="12" VerticalAlignment="Center"
                                  IsVisible="{Binding IsOffline}" />
                   </Panel>
@@ -582,7 +582,7 @@
                     <TextBlock DockPanel.Dock="Right" Classes="dim" Text="offline" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"
                                IsVisible="{Binding IsOffline}" />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
-                      <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
+                      <c:ShapeIcon Data="{StaticResource IconServer}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeJoin="Round"
                                    Width="15" Height="11" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </Grid>
@@ -595,7 +595,7 @@
                       <ToggleButton Classes="folder-arrow" IsChecked="{Binding IsExpanded, Mode=TwoWay}" Focusable="False" />
                     </Panel>
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
-                      <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="#8F9BB0" VerticalAlignment="Center" />
+                      <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="{DynamicResource IconBrush}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="2" Classes="dim" Text="{Binding Count}" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" />
                     </Grid>
@@ -628,7 +628,7 @@
                     <TextBlock DockPanel.Dock="Right" Classes="dim" Text="kept" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"
                                IsVisible="{Binding IsKept}" />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
-                      <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="#8F9BB0" StrokeThickness="2" StrokeLineCap="Round"
+                      <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeLineCap="Round"
                                    Width="13" Height="11" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </Grid>
@@ -655,7 +655,7 @@
                                     Focusable="False" />
                     </Panel>
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
-                      <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="#8F9BB0" VerticalAlignment="Center" />
+                      <c:ShapeIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Fill="{DynamicResource IconBrush}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="2" Classes="dim" Text="{Binding Count}" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" />
                     </Grid>
@@ -691,13 +691,13 @@
                       </ContextMenu>
                     </Grid.ContextMenu>
                     <Panel>
-                      <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="#8F9BB0" StrokeThickness="2" StrokeLineCap="Round"
+                      <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeLineCap="Round"
                             Width="13" Height="11" VerticalAlignment="Center" IsVisible="{Binding IsOwnSongs}" />
                       <!-- A smart playlist (#455): a search kept by name -->
-                      <c:ShapeIcon Classes="smart-playlist-mark" Data="{StaticResource IconSearch}" Stroke="#8F9BB0" StrokeThickness="2.2" StrokeLineCap="Round"
+                      <c:ShapeIcon Classes="smart-playlist-mark" Data="{StaticResource IconSearch}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2.2" StrokeLineCap="Round"
                             Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding IsSmart}" />
                       <!-- A server's playlist kept on the computer (#290): it follows the server -->
-                      <c:ShapeIcon x:Name="FollowsServerMark" Data="{StaticResource IconServer}" Stroke="#8F9BB0" StrokeThickness="2" StrokeJoin="Round"
+                      <c:ShapeIcon x:Name="FollowsServerMark" Data="{StaticResource IconServer}" Stroke="{DynamicResource IconBrush}" StrokeThickness="2" StrokeJoin="Round"
                             Width="14" Height="10" VerticalAlignment="Center" IsVisible="{Binding IsFromServer}" />
                     </Panel>
                     <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
@@ -726,13 +726,13 @@
               <Panel>
                 <TextBox x:Name="SearchBox" Classes="search" Text="{Binding Library.SearchText}"
                          PlaceholderText="{Binding Library.SearchPlaceholder}" />
-                <Path Data="{StaticResource IconSearch}" Stroke="{StaticResource MutedBrush}" StrokeThickness="2.2"
+                <Path Data="{StaticResource IconSearch}" Stroke="{DynamicResource MutedBrush}" StrokeThickness="2.2"
                       StrokeLineCap="Round" Stretch="Uniform" Width="14" Height="14"
                       HorizontalAlignment="Left" Margin="12,0" IsHitTestVisible="False" />
                 <Button Classes="link" HorizontalAlignment="Right" Margin="0,0,5,0" Padding="6"
                         Command="{Binding Library.ClearSearchCommand}" ToolTip.Tip="Clear search (Esc)"
                         IsVisible="{Binding Library.SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                  <Path Data="{StaticResource IconClose}" Stroke="{StaticResource MutedBrush}" StrokeThickness="2.4"
+                  <Path Data="{StaticResource IconClose}" Stroke="{DynamicResource MutedBrush}" StrokeThickness="2.4"
                         StrokeLineCap="Round" Stretch="Uniform" Width="9" Height="9" />
                 </Button>
                 <!-- While the box is empty, where the ✕ goes: the cheat sheet of filters (#241) -->
@@ -785,11 +785,11 @@
               </Button>
               <Border Grid.Column="4" Classes="chip" IsVisible="{Binding Library.HasScope}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                  <TextBlock Text="{Binding Library.ScopeText}" FontSize="12" Foreground="{StaticResource TextBrush}"
+                  <TextBlock Text="{Binding Library.ScopeText}" FontSize="12" Foreground="{DynamicResource TextBrush}"
                              VerticalAlignment="Center" MaxWidth="340" TextTrimming="CharacterEllipsis" />
                   <Button Classes="link" Padding="5" Command="{Binding Library.ClearScopeCommand}"
                           ToolTip.Tip="{Binding Library.ClearScopeTip}">
-                    <Path Data="{StaticResource IconClose}" Stroke="{StaticResource MutedBrush}" StrokeThickness="2.4"
+                    <Path Data="{StaticResource IconClose}" Stroke="{DynamicResource MutedBrush}" StrokeThickness="2.4"
                           StrokeLineCap="Round" Stretch="Uniform" Width="8" Height="8" />
                   </Button>
                 </StackPanel>
@@ -811,9 +811,9 @@
           <Border x:Name="PlaylistBar" Grid.Row="1" Classes="playlist-bar" IsVisible="{Binding Library.IsPlaylistOpen}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
               <Panel>
-                <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{StaticResource AccentBrush}" StrokeThickness="2"
+                <c:ShapeIcon Data="{StaticResource IconPlaylist}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"
                       StrokeLineCap="Round" Width="15" Height="13" VerticalAlignment="Center" IsVisible="{Binding !Library.IsSmartPlaylistOpen}" />
-                <c:ShapeIcon Data="{StaticResource IconSearch}" Stroke="{StaticResource AccentBrush}" StrokeThickness="2.2"
+                <c:ShapeIcon Data="{StaticResource IconSearch}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.2"
                       StrokeLineCap="Round" Width="15" Height="15" VerticalAlignment="Center" IsVisible="{Binding Library.IsSmartPlaylistOpen}" />
               </Panel>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -1055,7 +1055,7 @@
             <TextBlock Classes="muted" TextAlignment="Center" MaxWidth="380" TextWrapping="Wrap"
                        Text="GZJam shows your folders exactly as they are on disk, and never moves or renames your files unless you ask it to." />
             <Button Content="Add folder…" HorizontalAlignment="Center" Padding="16,8" Click="OnAddFolderClick"
-                    Background="{StaticResource AccentBrush}" Foreground="White" />
+                    Background="{DynamicResource AccentBrush}" Foreground="White" />
             <!-- The first run (#462): how the DJ plays. Gone with the empty library, as this is;
                  four decks, and this again, in Settings › Decks. -->
             <StackPanel x:Name="FirstRunDecks" Spacing="8" Margin="0,22,0,0" HorizontalAlignment="Center">
@@ -1087,7 +1087,7 @@
                          Text="{Binding Library.ServerNote}" IsVisible="{Binding Library.ServerNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <TextBlock x:Name="AlsoOnText" FontSize="12" VerticalAlignment="Center" Text="{Binding Library.AlsoOnText}"
                          IsVisible="{Binding Library.HasAlsoOn}" />
-              <Button x:Name="AlsoOnButton" Classes="link" FontSize="12" Content="Show" Foreground="{StaticResource AccentBrush}"
+              <Button x:Name="AlsoOnButton" Classes="link" FontSize="12" Content="Show" Foreground="{DynamicResource AccentBrush}"
                       Command="{Binding Library.ShowAlsoOnCommand}" IsVisible="{Binding Library.HasAlsoOn}"
                       ToolTip.Tip="The same search, there" />
             </StackPanel>
@@ -1098,7 +1098,7 @@
                        TextWrapping="Wrap" TextAlignment="Center" MaxWidth="440" Margin="16,0" />
             <!-- A typo found nothing: the search corrected, a tap away (#242) -->
             <Button x:Name="DidYouMeanButton" Classes="link" HorizontalAlignment="Center" FontSize="13"
-                    Foreground="{StaticResource AccentBrush}" Content="{Binding Library.DidYouMeanText}"
+                    Foreground="{DynamicResource AccentBrush}" Content="{Binding Library.DidYouMeanText}"
                     Command="{Binding Library.UseDidYouMeanCommand}" IsVisible="{Binding Library.HasDidYouMean}" />
           </StackPanel>
 
@@ -1396,11 +1396,11 @@
               <Panel c:FitRow.DropOrder="10" Width="24" />
             </c:FitRow>
             <!-- The lines to drag between the names, lit under the pointer (#198) -->
-            <c:FitRowLines x:Name="QueueColumnLines" Row="{Binding #QueueHeader}" Brush="{StaticResource DimBrush}"
-                           HotBrush="{StaticResource AccentBrush}" IsHitTestVisible="False" />
+            <c:FitRowLines x:Name="QueueColumnLines" Row="{Binding #QueueHeader}" Brush="{DynamicResource DimBrush}"
+                           HotBrush="{DynamicResource AccentBrush}" IsHitTestVisible="False" />
             </Panel>
           </Border>
-          <Border x:Name="QueueColumnDropLine" Grid.RowSpan="4" Width="2" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}"
+          <Border x:Name="QueueColumnDropLine" Grid.RowSpan="4" Width="2" HorizontalAlignment="Left" Background="{DynamicResource AccentBrush}"
                   IsVisible="False" IsHitTestVisible="False" />
           <!-- One deck (#462): tonight's played songs above the queue, dimmed, in the order played, so
                the night reads as one list, top to bottom. The last few, or all (scrolling). 🎧 and
@@ -1411,7 +1411,7 @@
               <TextBlock x:Name="PlayedHeader" Classes="label" Text="{Binding AirLine.PlayedHeader, FallbackValue=''}" VerticalAlignment="Center" />
               <Button x:Name="PlayedToggle" Grid.Column="1" Classes="link" Padding="0" FontSize="11" Content="{Binding AirLine.PlayedToggleText, FallbackValue=''}"
                       Command="{Binding AirLine.TogglePlayedCommand, FallbackValue={x:Null}}" IsVisible="{Binding AirLine.CanFoldPlayed, FallbackValue=False}"
-                      Foreground="{StaticResource AccentBrush}" ToolTip.Tip="All of tonight's played songs, or only the last few" />
+                      Foreground="{DynamicResource AccentBrush}" ToolTip.Tip="All of tonight's played songs, or only the last few" />
             </Grid>
             <ListBox x:Name="PlayedList" Classes="queue played" ItemsSource="{Binding AirLine.Played, FallbackValue={x:Null}}" SelectionMode="Multiple"
                      MaxHeight="260">
@@ -1532,7 +1532,7 @@
                                  Foreground="{Binding AccentLabel, Converter={x:Static app:Converters.DeckAccent}}" />
                     </c:FitRow>
                     <!-- How far into the song the room is (#165) -->
-                    <c:AirBar Classes="deck-row-bar" Progress="{Binding AirProgress}" Fill="{StaticResource OnAirBrush}"
+                    <c:AirBar Classes="deck-row-bar" Progress="{Binding AirProgress}" Fill="{DynamicResource OnAirBrush}"
                               IsVisible="{Binding IsOnAir}" IsHitTestVisible="False" />
                   </Panel>
                 </Border>
@@ -1557,7 +1557,7 @@
                               SongPath="{Binding Track.Path, FallbackValue={x:Null}}" />
                   <StackPanel c:FitRow.Key="Title" c:FitRow.Fills="True" VerticalAlignment="Center" Margin="0,6" Spacing="1">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock x:Name="QueueNowName" Classes="deck-name" Text="NOW PLAYING" Foreground="{StaticResource Deck1Brush}" />
+                      <TextBlock x:Name="QueueNowName" Classes="deck-name" Text="NOW PLAYING" Foreground="{DynamicResource Deck1Brush}" />
                       <TextBlock x:Name="QueueNowStatus" Classes="status" Classes.air="{Binding IsOnAir}" Text="{Binding Status}" FontSize="9.5" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock x:Name="QueueNowTitle" Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
@@ -1579,11 +1579,11 @@
                   <Panel c:FitRow.Key="Starts" c:FitRow.DropOrder="8" Classes="q-starts" />
                   <!-- Its time left, as the deck counts it -->
                   <TextBlock x:Name="QueueNowTimeLeft" c:FitRow.Key="Time" c:FitRow.DropOrder="13" Classes="mono q-time" Text="{Binding TimeLeftText}" FontSize="11"
-                             Margin="3,0,0,0" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Deck1Brush}" />
+                             Margin="3,0,0,0" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Deck1Brush}" />
                   <Panel c:FitRow.DropOrder="10" Classes="q-preview" Width="24" />
                 </c:FitRow>
                 <!-- How far into the song the room is (#165) -->
-                <c:AirBar Classes="deck-row-bar" Progress="{Binding AirProgress}" Fill="{StaticResource OnAirBrush}"
+                <c:AirBar Classes="deck-row-bar" Progress="{Binding AirProgress}" Fill="{DynamicResource OnAirBrush}"
                           IsVisible="{Binding IsOnAir}" IsHitTestVisible="False" />
               </Panel>
             </Border>
@@ -1598,7 +1598,7 @@
                             SongPath="{Binding Track.Path, FallbackValue={x:Null}}" />
                 <StackPanel c:FitRow.Key="Title" c:FitRow.Fills="True" VerticalAlignment="Center" Margin="0,6" Spacing="1">
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock x:Name="QueueNextName" Classes="deck-name" Text="NEXT" Foreground="{StaticResource Deck1Brush}" />
+                    <TextBlock x:Name="QueueNextName" Classes="deck-name" Text="NEXT" Foreground="{DynamicResource Deck1Brush}" />
                     <Border Classes="led red" Classes.on="{Binding StatusLight}" IsVisible="{Binding IsStarting}" Width="5" Height="5" VerticalAlignment="Center" />
                     <TextBlock x:Name="QueueNextStatus" Classes="status" Text="{Binding Status}" FontSize="9.5" VerticalAlignment="Center" />
                   </StackPanel>
@@ -1690,7 +1690,7 @@
                           <TextBlock Classes="setting-help" Classes.problem="{Binding ServerProblem}" FontSize="11"
                                      Text="{Binding ServerState}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                           <Button Classes="link" FontSize="11" Padding="0" Content="Try again" IsVisible="{Binding CanRetry}"
-                                  Click="OnQueueRetryClick" Foreground="{StaticResource AccentBrush}" />
+                                  Click="OnQueueRetryClick" Foreground="{DynamicResource AccentBrush}" />
                         </StackPanel>
                       </StackPanel>
                       <!-- More of the song, chosen from the queue's menu (Show ›, #131): for a wide queue. The text
@@ -1761,7 +1761,7 @@
                        Text="Drag tracks here&#10;or right-click › Add to queue" />
 
             <Border x:Name="QueueDropLine" Height="2" Margin="8,0" VerticalAlignment="Top"
-                    Background="{StaticResource AccentBrush}" IsVisible="False" IsHitTestVisible="False" />
+                    Background="{DynamicResource AccentBrush}" IsVisible="False" IsHitTestVisible="False" />
           </Panel>
           </Grid>
         </Grid>
@@ -1772,7 +1772,7 @@
 
   <!-- Settings, over the dimmed screen; tapping the dimmed part closes it (see MainWindow.Decks.cs). -->
   <Panel x:Name="SettingsOverlay" IsVisible="False">
-    <Border x:Name="SettingsDimmer" Background="#A6000000" PointerPressed="OnSettingsDimmerPressed" />
+    <Border x:Name="SettingsDimmer" Background="{DynamicResource DimmerBrush}" PointerPressed="OnSettingsDimmerPressed" />
     <v:SettingsPanel x:Name="SettingsPanel" DataContext="{Binding Settings}" MaxWidth="780" MaxHeight="560" Margin="24" />
   </Panel>
 

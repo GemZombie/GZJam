@@ -119,10 +119,12 @@ public partial class MainWindow
     /// <summary>The hidden decks' line (#164) in the colors of the deck it shows, as the deck itself is.</summary>
     private void ColorAirLine(DeckViewModel? deck)
     {
-        IBrush accent = deck is not null && this.TryFindResource($"Deck{deck.AccentLabel}Brush", out object? found) && found is IBrush brush
-            ? brush
-            : (IBrush)this.FindResource("MutedBrush")!;
-        AirDeckName.Foreground = AirTimeLeft.Foreground = AirPlayButton.Foreground = AirPlayButton.BorderBrush = accent;
+        // Bound to the color, not set, so it follows a change between light and dark (#616)
+        var accent = this.GetResourceObservable(deck is not null ? $"Deck{deck.AccentLabel}Brush" : "MutedBrush");
+        AirDeckName.Bind(TextBlock.ForegroundProperty, accent);
+        AirTimeLeft.Bind(TextBlock.ForegroundProperty, accent);
+        AirPlayButton.Bind(ForegroundProperty, accent);
+        AirPlayButton.Bind(BorderBrushProperty, accent);
     }
 
     private DeckView[] DeckViews => [Deck1View, Deck2View, Deck3View, Deck4View];
@@ -219,7 +221,7 @@ public partial class MainWindow
         DecksRow.ColumnDefinitions = ColumnDefinitions.Parse(single ? "*,212" : "*,212,*");
         Grid.SetColumn(RightDecks, single ? 0 : 2);
         Deck2View.Classes.Set("meter-left", !single);   // its meter on the right, as Deck 1's
-        Deck2View.Accent = (IBrush)this.FindResource(single ? "Deck1Brush" : "Deck2Brush")!;
+        Deck2View.Bind(DeckView.AccentProperty, this.GetResourceObservable(single ? "Deck1Brush" : "Deck2Brush"));
         Crossfader.IsVisible = LeftSideButton.IsVisible = RightSideButton.IsVisible = !single;
         Grid.SetColumn(RoomEqKey, single ? 0 : 1);
         Grid.SetColumnSpan(RoomEqKey, single ? 3 : 1);

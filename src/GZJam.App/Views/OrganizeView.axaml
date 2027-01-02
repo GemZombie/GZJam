@@ -14,8 +14,8 @@
       <Setter Property="CornerRadius" Value="5" />
     </Style>
     <Style Selector="Button.send.main:not(:disabled) /template/ ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="TextBlock.send-label">
       <Setter Property="FontSize" Value="12.5" />
@@ -24,27 +24,27 @@
     </Style>
     <Style Selector="TextBlock.send-note">
       <Setter Property="FontSize" Value="10.5" />
-      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="TextAlignment" Value="Center" />
     </Style>
     <Style Selector="Border#DragTag">
-      <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="8,4" />
     </Style>
     <Style Selector="Border#DragTag.refused">
-      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
       <Setter Property="Opacity" Value="0.75" />
     </Style>
   </UserControl.Styles>
 
   <Panel>
-    <Border Background="{StaticResource SettingsBrush}" BorderBrush="{StaticResource SettingsEdgeBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+    <Border Background="{DynamicResource SettingsBrush}" BorderBrush="{DynamicResource SettingsEdgeBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
       <Grid RowDefinitions="Auto,*,Auto">
-        <Border Background="{StaticResource SettingsHeadBrush}" BorderBrush="{StaticResource SettingsLineBrush}" BorderThickness="0,0,0,1" Padding="14,5,6,5">
+        <Border Background="{DynamicResource SettingsHeadBrush}" BorderBrush="{DynamicResource SettingsLineBrush}" BorderThickness="0,0,0,1" Padding="14,5,6,5">
           <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
             <TextBlock Classes="label" Text="ORGANIZE MUSIC" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">

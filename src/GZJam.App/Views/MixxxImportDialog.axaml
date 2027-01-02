@@ -5,7 +5,7 @@
         x:DataType="vm:MixxxImportViewModel"
         Width="560" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}"
+        Background="{DynamicResource PanelBrush}"
         Title="Import from Mixxx">
   <!-- Settings › Import from Mixxx: what would come over, ticked by kind -->
   <StackPanel Margin="20" Spacing="12">
@@ -19,7 +19,7 @@
     <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" />
 
     <StackPanel Spacing="10" IsVisible="{Binding HasPlan}">
-      <Border Height="1" Background="{StaticResource LineBrush}" />
+      <Border Height="1" Background="{DynamicResource LineBrush}" />
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
         <StackPanel Spacing="1">
           <TextBlock Classes="setting" Text="Ratings" />
@@ -62,7 +62,7 @@
         </StackPanel>
         <ToggleButton x:Name="HotCuesSwitch" Grid.Column="1" Classes="switch" VerticalAlignment="Center" IsChecked="{Binding HotCues}" />
       </Grid>
-      <Border Height="1" Background="{StaticResource LineBrush}" />
+      <Border Height="1" Background="{DynamicResource LineBrush}" />
       <TextBlock Classes="setting-help" Text="{Binding MissingText}" TextWrapping="Wrap"
                  IsVisible="{Binding MissingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>

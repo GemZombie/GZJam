@@ -6,7 +6,7 @@
         x:DataType="vm:SongInfoViewModel"
         Width="880" Height="680" MinWidth="700" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}"
+        Background="{DynamicResource PanelBrush}"
         c:AlbumArt.Cache="{Binding Art}"
         Title="{Binding Heading, StringFormat='{}{0} · Song info'}">
   <!--
@@ -25,7 +25,7 @@
       <Grid ColumnDefinitions="104,*" ColumnSpacing="12" Margin="0,1">
         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
           <TextBlock Classes="muted" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
-          <Ellipse Width="6" Height="6" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"
+          <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                    IsVisible="{Binding IsLibraryEdit}" ToolTip.Tip="{Binding LibraryEditTip}" />
         </StackPanel>
         <StackPanel Grid.Column="1" Spacing="2">
@@ -36,7 +36,7 @@
                       ToolTip.Tip="Take this tag off every one of the songs" />
             </TextBox.InnerRightContent>
           </TextBox>
-          <TextBlock Classes="setting-help" Foreground="{StaticResource OnAirBrush}" Text="{Binding Error}"
+          <TextBlock Classes="setting-help" Foreground="{DynamicResource OnAirBrush}" Text="{Binding Error}"
                      IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
       </Grid>
@@ -61,7 +61,7 @@
     </Style>
   </Window.Styles>
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{StaticResource Panel2Brush}" BorderBrush="{StaticResource LineBrush}"
+    <Border DockPanel.Dock="Top" Background="{DynamicResource Panel2Brush}" BorderBrush="{DynamicResource LineBrush}"
             BorderThickness="0,0,0,1" Padding="20,16">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
         <c:AlbumArt x:Name="HeaderArt" Width="76" Height="76" CornerRadius="4" VerticalAlignment="Top"
@@ -72,12 +72,12 @@
                                IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock x:Name="SummaryText" Classes="mono" FontSize="12" Margin="0,6,0,0" Text="{Binding Summary}" TextWrapping="Wrap"
                      IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <TextBlock x:Name="ProblemText" Text="{Binding Problem}" Foreground="{StaticResource OnAirBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+          <TextBlock x:Name="ProblemText" Text="{Binding Problem}" Foreground="{DynamicResource OnAirBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
                      IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
       </Grid>
     </Border>
-    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
         <TextBlock x:Name="SavedText" Classes="setting-help" Text="{Binding SavedText}" TextWrapping="Wrap" VerticalAlignment="Center" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
@@ -122,7 +122,7 @@
               <Button x:Name="AddTagButton" Grid.Column="2" Classes="hw" Content="ADD" Click="OnAddTagClick"
                       IsEnabled="{Binding NewTagName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </Grid>
-            <TextBlock Classes="setting-help" Foreground="{StaticResource OnAirBrush}" Text="{Binding NewTagError}" TextWrapping="Wrap"
+            <TextBlock Classes="setting-help" Foreground="{DynamicResource OnAirBrush}" Text="{Binding NewTagError}" TextWrapping="Wrap"
                        IsVisible="{Binding NewTagError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
 

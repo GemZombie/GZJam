@@ -14,7 +14,7 @@
       <Setter Property="Origin" Value="0" />
       <Setter Property="ResetValue" Value="0" />
       <Setter Property="Lines" Value="-24,-21,-18,-15,-12,-9,-6,-3,0,3,6" />
-      <Setter Property="Accent" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Accent" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="c|Fader.even">
       <Setter Property="Minimum" Value="0" />
@@ -22,25 +22,25 @@
       <Setter Property="Origin" Value="0" />
       <Setter Property="ResetValue" Value="0" />
       <Setter Property="Lines" Value="0,25,50,75,100" />
-      <Setter Property="Accent" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Accent" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="TextBlock.eq-value">
       <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.eq-band">
       <Setter Property="FontSize" Value="10" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="LetterSpacing" Value="1" />
-      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.eq-hz">
       <Setter Property="FontSize" Value="10" />
-      <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <!-- The mid band's frequency, a third of an octave a tap -->
@@ -50,20 +50,20 @@
       <Setter Property="Padding" Value="3,1" />
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
       <Setter Property="FontSize" Value="9" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.hz-step:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style Selector="TextBlock.eq-hz.moved">
-      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="Button.eq-action">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="{StaticResource Line2Brush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line2Brush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="10,5" />
@@ -73,8 +73,8 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.eq-action:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource TintBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
     </Style>
   </UserControl.Styles>
 
@@ -85,7 +85,7 @@
     </StackPanel>
 
     <!-- The faders, in a recessed well -->
-    <Border Background="{StaticResource WellBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+    <Border Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
             CornerRadius="4" Padding="6,10,10,8">
       <Grid ColumnDefinitions="28,*,1.4*,*,13,*,13,*" RowDefinitions="160,Auto,Auto">
         <c:EqScale Minimum="{Binding MinDb}" Maximum="{Binding MaxDb}" />
@@ -131,7 +131,7 @@
         </StackPanel>
 
         <!-- The song's level, on top of loudness matching -->
-        <Border Grid.Column="4" Grid.RowSpan="3" Width="1" Background="{StaticResource LineBrush}" HorizontalAlignment="Center" />
+        <Border Grid.Column="4" Grid.RowSpan="3" Width="1" Background="{DynamicResource LineBrush}" HorizontalAlignment="Center" />
         <c:Fader x:Name="EqGainFader" Grid.Column="5" Classes="eq" Value="{Binding Gain}"
                  Minimum="{Binding MinDb}" Maximum="{Binding MaxDb}"
                  ToolTip.Tip="This song's level, on top of loudness matching. Double-tap for 0 dB." />
@@ -146,7 +146,7 @@
 
         <!-- Evening out (a compressor): for a recording whose quiet and loud passages are far apart.
              Not in dB, so set apart from the faders on the dB scale. -->
-        <Border Grid.Column="6" Grid.RowSpan="3" Width="1" Background="{StaticResource LineBrush}" HorizontalAlignment="Center" />
+        <Border Grid.Column="6" Grid.RowSpan="3" Width="1" Background="{DynamicResource LineBrush}" HorizontalAlignment="Center" />
         <c:Fader x:Name="EqEvenFader" Grid.Column="7" Classes="even" Value="{Binding Even}" Maximum="{Binding MaxEven}"
                  ToolTip.Tip="Evens out a recording whose quiet and loud passages are far apart: the loud parts come down, the quiet ones up. Off at the bottom. Double-tap for off." />
         <Button Grid.Row="1" Grid.Column="7" Classes="link" Padding="2,4,2,2" HorizontalAlignment="Center"
@@ -162,7 +162,7 @@
     <TextBlock x:Name="LevelInfo" Classes="eq-hz" HorizontalAlignment="Left" Text="{Binding LevelText}" Margin="2,-4,0,0" />
     <!-- An uneven recording (#271): EVEN suggested, never set by itself -->
     <Grid x:Name="EvenSuggestion" ColumnDefinitions="*,Auto" Margin="2,-4,0,0" IsVisible="{Binding HasSuggestion}">
-      <TextBlock x:Name="EvenSuggestionText" FontSize="11" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"
+      <TextBlock x:Name="EvenSuggestionText" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                  Text="{Binding SuggestionText}" TextWrapping="Wrap" />
       <Button x:Name="UseEvenButton" Grid.Column="1" Classes="eq-action" HorizontalAlignment="Right" Padding="10,3"
               Command="{Binding UseSuggestionCommand}" Content="Use it"

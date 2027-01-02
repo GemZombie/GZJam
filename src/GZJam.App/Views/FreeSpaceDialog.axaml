@@ -3,7 +3,7 @@
         x:Class="GZJam.App.Views.FreeSpaceDialog"
         Width="460" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}"
+        Background="{DynamicResource PanelBrush}"
         Title="GZJam">
   <!-- Free up space… on a server (#290): its downloads removed from the computer, by what's ticked -->
   <StackPanel Margin="20" Spacing="12">
@@ -38,7 +38,7 @@
               HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
       <Button x:Name="RemoveButton" Content="Remove" MinWidth="96" MinHeight="38" IsEnabled="False"
               HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-              Background="{StaticResource OnAirBrush}" Foreground="White" />
+              Background="{DynamicResource OnAirBrush}" Foreground="White" />
     </StackPanel>
   </StackPanel>
 </Window>

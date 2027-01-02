@@ -35,10 +35,10 @@ public partial class ChoiceDialog : Window
                 VerticalContentAlignment = VerticalAlignment.Center,
                 IsDefault = i == 0,
             };
-            if (i == 0 && Application.Current?.TryFindResource("AccentBrush", out object? accent) == true && accent is IBrush brush)
+            if (i == 0)
             {
-                button.Background = brush;
-                button.Foreground = Brushes.Black;
+                button.Bind(BackgroundProperty, this.GetResourceObservable("AccentBrush"));
+                button.Bind(ForegroundProperty, this.GetResourceObservable("AccentTextBrush"));
             }
             button.Click += (_, _) => Close(index);
             Buttons.Children.Add(button);

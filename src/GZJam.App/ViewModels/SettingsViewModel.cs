@@ -33,6 +33,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _settings = settings;
         Keys = new KeysViewModel(owner);
         RefreshDevices();
+        ApplyAppearance(settings.Appearance);
     }
 
     /// <summary>Settings › Keys (#135).</summary>
@@ -332,6 +333,40 @@ public sealed partial class SettingsViewModel : ObservableObject
             Log.Info($"Touch mode {(value ? "on" : "off")}");
             OnPropertyChanged();
         }
+    }
+
+    public IReadOnlyList<Choice<Appearance>> AppearanceChoices { get; } =
+    [
+        new(Appearance.Dark, "Dark"),
+        new(Appearance.Light, "Light"),
+        new(Appearance.FollowComputer, "As the computer"),
+    ];
+
+    /// <summary>GZJam's colors (see <see cref="AppSettings.Appearance"/>), changed at once.</summary>
+    public Choice<Appearance> AppearanceChoice
+    {
+        get => AppearanceChoices.First(c => c.Value == _settings.Appearance);
+        set
+        {
+            if (value is null || value.Value == _settings.Appearance)
+                return;
+            _settings.Appearance = value.Value;
+            Log.Info($"Appearance: {value.Label}");
+            ApplyAppearance(value.Value);
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Every window takes the colors from the application's theme; the now-playing display stays dark.</summary>
+    private static void ApplyAppearance(Appearance appearance)
+    {
+        if (Avalonia.Application.Current is { } app)
+            app.RequestedThemeVariant = appearance switch
+            {
+                Appearance.Light => Avalonia.Styling.ThemeVariant.Light,
+                Appearance.FollowComputer => Avalonia.Styling.ThemeVariant.Default,
+                _ => Avalonia.Styling.ThemeVariant.Dark,
+            };
     }
 
     /// <summary>The now-playing screen on a second monitor (see <see cref="AppSettings.NowPlayingScreen"/>).</summary>

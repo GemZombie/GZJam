@@ -130,14 +130,15 @@ public partial class MainWindow
         Control Line(string example, string description, bool tap = true)
         {
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("128,*"), ColumnSpacing = 8 };
-            grid.Children.Add(new TextBlock
+            var words = new TextBlock
             {
                 Text = example,
                 FontFamily = (FontFamily)Application.Current!.FindResource("MonoFont")!,
-                Foreground = (IBrush)Application.Current!.FindResource("AccentBrush")!,
                 FontSize = 12,
                 VerticalAlignment = VerticalAlignment.Center,
-            });
+            };
+            words.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("AccentBrush"));   // light or dark (#616)
+            grid.Children.Add(words);
             var text = new TextBlock
             {
                 Text = description,

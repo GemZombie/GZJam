@@ -5,7 +5,7 @@
         x:DataType="vm:DownloadsViewModel"
         Width="760" Height="540" MinWidth="560" MinHeight="340"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}"
+        Background="{DynamicResource PanelBrush}"
         Title="Downloads · GZJam">
   <!--
     Everything coming down from the servers (#304): a line for each sync or keep running, with its
@@ -23,7 +23,7 @@
               <StackPanel Spacing="3">
                 <TextBlock Classes="setting" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Classes="setting-help" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
-                <ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding Percent}" Foreground="{StaticResource AccentBrush}" />
+                <ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding Percent}" Foreground="{DynamicResource AccentBrush}" />
               </StackPanel>
               <Button Grid.Column="1" Classes="link" Content="{Binding StopText}" Command="{Binding StopCommand}" VerticalAlignment="Center" />
             </Grid>
@@ -69,7 +69,7 @@
                   <TextBlock FontSize="11" Text="{Binding StateText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StateText}"
                              Classes.muted="{Binding !IsProblem}" Classes.problem="{Binding IsProblem}" />
                   <ProgressBar Height="3" MinWidth="0" Minimum="0" Maximum="100" Value="{Binding Percent}"
-                               Foreground="{StaticResource AccentBrush}" IsVisible="{Binding IsDownloading}" />
+                               Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding IsDownloading}" />
                 </StackPanel>
                 <Button Grid.Column="3" Classes="link" Content="Stop" Command="{Binding StopCommand}" IsVisible="{Binding CanStop}"
                         VerticalAlignment="Center" ToolTip.Tip="Stop this song: what else is coming goes on" />
@@ -82,7 +82,7 @@
   </DockPanel>
   <Window.Styles>
     <Style Selector="TextBlock.problem">
-      <Setter Property="Foreground" Value="{StaticResource OnAirBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAirBrush}" />
     </Style>
   </Window.Styles>
 </Window>

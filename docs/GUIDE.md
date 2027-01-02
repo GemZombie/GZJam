@@ -1683,7 +1683,9 @@ no title bar (and so no close button), or a touch screen. It asks first while th
   if the sound crackles or drops out, see below) and *Exclusive mode* (Windows).
 - **Decks:** *Decks* (one, two or four), *Deck size*, *Fade-out length*, *Load into playing deck* (Block it, Ask first, Allow
   it), *Pause live deck* (Tap, or Tap twice).
-- **Screen:** **Touch mode**: bigger keys, rows, menus and crossfader for fingers. Touch works
+- **Screen:** **Colors**: *Dark*, made for dim rooms; *Light*, dark text on a light background, easier to read in
+  daylight or a bright room; or *As the computer*, following its light or dark mode. The now-playing display stays dark.
+  **Touch mode**: bigger keys, rows, menus and crossfader for fingers. Touch works
   either way. **Now-playing display**: see [A screen for the dancers](#a-screen-for-the-dancers).
 - **Keys:** your own keyboard shortcuts. See [Choosing your own keys](#choosing-your-own-keys).
 - **Library:** *Import folder* (where *Add to my music* copies songs, from a server or Files), *iTunes library*, *Write tags to files*, *BPM range* (how far `~bpm:` reaches), **Back up**, **Restore** and *Reset library*.

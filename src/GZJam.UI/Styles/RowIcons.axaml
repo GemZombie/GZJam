@@ -8,16 +8,16 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="6" />
-    <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.row-icon:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#14FFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource TintBrush}" />
   </Style>
   <Style Selector="Button.row-icon.active">
-    <Setter Property="Foreground" Value="{StaticResource Deck2Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Deck2Brush}" />
   </Style>
   <Style Selector="Button.row-icon:pointerover">
-    <Setter Property="Foreground" Value="{StaticResource Deck2Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Deck2Brush}" />
   </Style>
 </Styles>
