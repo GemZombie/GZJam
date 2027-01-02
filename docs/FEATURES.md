@@ -1613,6 +1613,27 @@ Kept in step with GZJam's library, not a one-time import: Settings â€º Library â
 - Everything else BASS runs is native already: decoding, tempo, EQ, the mixers and the exclusive
   output (BASSWASAPI feeds from the mixer itself).
 
+### Status: the Raspberry Pi 5, Linux on 64-bit ARM (#617, 2.0)
+
+A DJ asked whether GZJam runs on a Raspberry Pi 5. .NET 10, Avalonia, SQLite and SkiaSharp all
+support Linux on 64-bit ARM, and un4seen publishes every BASS add-on GZJam and GZCrate use for it.
+
+- **Libraries:** `lib/bass/linux-arm64` and `lib/bass/rip/linux-arm64`, from un4seen's Linux
+  packages (their `libs/aarch64`). `Bass.targets` takes them for `-r linux-arm64`, and for a
+  build with no RID on an ARM Linux machine. `libgzjam_dsp.so` is built for ARM by `native/build.sh`
+  on an ARM machine (the Native workflow's `ubuntu-24.04-arm` job): it uses no C library there
+  either.
+- **Packages:** the Release workflow packs on `ubuntu-24.04-arm` too: the same .deb, .rpm, Arch
+  package and .tar.gz, named `-linux-arm64` (`package.sh`'s fourth argument; nFPM's `ARCH`).
+- **Tests:** CI runs the whole suite on `ubuntu-24.04-arm` once merged and in runs by hand, as
+  it does macOS; pull requests stay on Linux and Windows. `tools/deploy-linux.sh` builds for the
+  machine's processor, so it puts a test build on a Pi as on any Linux machine.
+- **To check on a real Pi:** hours of playing through PipeWire with a library scan and analysis
+  running, the screen with four decks and waveforms, touch mode on the official touchscreen, and
+  a USB sound card for the headphones (the Pi 5 has no analog output). Analysis of a big library
+  takes longer than on a laptop; it runs in the background.
+- Supported as macOS 12 is: built and tested by CI each release, played on by hand now and then.
+
 ### Status: fades and the crossfader carried by the sound (2026-11-10, issue #359)
 
 - **Why:** fade-outs, the crossfader's glide and the end of a song were stepped by the window's

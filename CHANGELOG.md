@@ -16,6 +16,9 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 - **Day mode: dark text on a light background** (#616), for playing in daylight or a bright room. Choose *Light* under
   Settings › Screen › *Colors*, or *As the computer* to follow its light or dark mode. Dark stays the default, and the
   now-playing display for the dancers stays dark.
+- **GZJam and GZCrate for the Raspberry Pi 5** (#617), and other Linux computers with a 64-bit ARM processor: the same
+  packages as for Linux, with names ending `-linux-arm64`, such as a `.deb` for Raspberry Pi OS. New, so play a few hours at home
+  before a night. The Pi has no headphone jack: cueing needs a USB sound card.
 
 GZCrate (#76):
 

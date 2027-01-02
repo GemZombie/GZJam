@@ -314,6 +314,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 - [GZJam closes cleanly](https://github.com/GemZombie/GZJam/issues/567) when the microphone you chose isn't plugged in
 - [Writing tags](https://github.com/GemZombie/GZJam/issues/504) into a song another program has
   open for a moment waits and tries again, instead of saying it couldn't.
+- [The Raspberry Pi 5](https://github.com/GemZombie/GZJam/issues/617): GZJam and GZCrate for Linux on 64-bit ARM
 
 ## Planned next
 
