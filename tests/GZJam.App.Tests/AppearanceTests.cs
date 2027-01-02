@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -75,8 +76,39 @@ public sealed class AppearanceTests
         AppHarness.Settle(200);
         app.Screenshot($"appearance-{appearance.ToString().ToLowerInvariant()}");
 
+        string name = $"appearance-{appearance.ToString().ToLowerInvariant()}";
         app.Window.OpenSettings(SettingsSection.Screen);
         AppHarness.Settle(200);
-        app.Screenshot($"appearance-{appearance.ToString().ToLowerInvariant()}-settings");
+        app.Screenshot($"{name}-settings");
+        app.Window.OpenSettings(SettingsSection.Sound);
+        AppHarness.Settle(200);
+        app.Screenshot($"{name}-settings-sound");
+        app.Window.CloseSettings();
+        AppHarness.Settle(200);
+
+        // The room EQ rolled down, with a curve
+        app.Window.FindControl<ToggleButton>("RoomEqKey")!.IsChecked = true;
+        vm.RoomEq!.NewVenue("DC");
+        vm.RoomEq.PresetCommand.Execute("boomy2");
+        AppHarness.Settle(200);
+        app.Screenshot($"{name}-room-eq");
+        app.Window.FindControl<ToggleButton>("RoomEqKey")!.IsChecked = false;
+
+        // A deck's EQ
+        var eq = app.Window.FindControl<DeckView>("Deck2View")!.FindControl<Button>("EqButton")!;
+        eq.Flyout!.ShowAt(eq);
+        AppHarness.Settle(200);
+        app.Screenshot($"{name}-deck-eq");
+        eq.Flyout.Hide();
+
+        // Compact and hidden decks
+        vm.DeckSize = DeckSize.Compact;
+        AppHarness.Settle(200);
+        app.Screenshot($"{name}-compact");
+        vm.DeckSize = DeckSize.Hidden;
+        AppHarness.Settle(200);
+        app.Screenshot($"{name}-hidden");
+        vm.DeckSize = DeckSize.Full;
+        AppHarness.Settle(200);
     }
 }

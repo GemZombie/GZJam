@@ -17,12 +17,29 @@ public sealed class RoomEqCurve : Control
     private const double LowestHz = 20, HighestHz = 20000;
     private const double TopDb = RoomEq.MaxDb + 1, BottomDb = RoomEq.MinDb - 1;
 
-    private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#262B34"));
-    private static readonly IBrush ZeroBrush = new SolidColorBrush(Color.Parse("#3A4150"));
-    private static readonly IBrush LabelBrush = new SolidColorBrush(Color.Parse("#5D6574"));
-    private static readonly IBrush FlatBrush = new SolidColorBrush(Color.Parse("#5D6574"));
+    // The palette's, dark or light (#616)
+    private IBrush Themed(string key, string dark) =>
+        this.TryFindResource(key, ActualThemeVariant, out object? found) && found is IBrush brush ? brush : new SolidColorBrush(Color.Parse(dark));
+    private IBrush GridBrush => Themed("LineBrush", "#262B34");
+    private IBrush ZeroBrush => Themed("Line2Brush", "#3A4150");
+    private IBrush LabelBrush => Themed("DimBrush", "#5D6574");
+    private IBrush FlatBrush => Themed("DimBrush", "#5D6574");
 
     static RoomEqCurve() => AffectsRender<RoomEqCurve>(EqProperty);
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ActualThemeVariantChanged += Redraw;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ActualThemeVariantChanged -= Redraw;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void Redraw(object? sender, EventArgs e) => InvalidateVisual();
 
     public RoomEq? Eq
     {
@@ -87,7 +104,7 @@ public sealed class RoomEqCurve : Control
             f.EndFigure(true);
             l.EndFigure(false);
         }
-        context.DrawGeometry(new SolidColorBrush(Colors.White, 0.06), null, fill);
+        context.DrawGeometry(Themed("HoverTint2Brush", "#0FFFFFFF"), null, fill);
         context.DrawGeometry(null, new Pen(accent, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), line);
     }
 }
