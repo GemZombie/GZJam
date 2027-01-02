@@ -13,6 +13,15 @@ picture, this is what changed. The whole routine: docs/RELEASING.md.
 
 ## Unreleased
 
+Nothing yet since 2.0.0-beta.5.
+
+## 2.0.0-beta.5 (2027-01-01)
+
+A beta of 2.0, and a big one for **GZCrate**: a new look, your whole library and any folder on your computer to browse,
+and a player, so you can listen through your songs and give them hearts, labels, playlists and cues as you go. Move and
+delete songs, drop a cover on them, and crop an MP3 with no loss of quality. GZJam itself gets two fixes. 1.12 is still
+the release for your nights while 2.0 is in beta. Try it at home first, and say what feels wrong.
+
 GZJam, fixed:
 
 - **Songs on a USB stick are read in first on Windows too** (#557): GZJam listed the stick, but didn't know
@@ -91,10 +100,11 @@ GZCrate (#76):
 - **Save sits under the tags it saves** (#586), with how many songs are changed, where the tags go, and *Revert*, which asks
   first. *Undo* stays at the top, as it also takes back moves, deletes and copies.
 - **Three short menus in place of *Tools*** (#587): *Tags*, *Songs* and *Library*, each named for what it works on. The
-  shortcuts are the same. *Trim song…* is in the songs' right-click menu too, and *Go to…* in *Files* is now *File › Open a
-  folder…* (Ctrl+O).
+  shortcuts are the same. *Trim song…* is in the songs' right-click menu too.
 - **One *Track numbers…* window** (#588) in place of three menu items and *Number tracks*: number songs as they're listed, from their
   file names, or with two digits, and see every change first.
+- **Record one song of an album, or only side B** (#563): GZCrate finds which of the album's songs they are by their lengths,
+  or you pick the song from the album's list, and it's saved with its number on the album.
 - **Trim a song in one picture** (#589): drag *START* and *END*, look closer at either one, move them by a tenth of a second with
   the arrows, and press *Crop*. Before, there were two pictures of the same song with small grips under them.
 - **Crop an MP3 over itself, with no loss of quality** (#590): the MP3 gets shorter and nothing in it is encoded again, so it
@@ -106,8 +116,6 @@ GZCrate (#76):
   found until you opened it again.
 - Fixed: replacing an MP3's cover, or making it smaller, wrote its other tags twice, and could cut a long title or album
   name short (#581).
-- Fixed: opening a folder by its arrow in *Files* or *Move to…* leaves the folder tree where it was (#583). Before, it
-  jumped to the folder you'd chosen.
 - Fixed: the words in GZCrate's menus have room at the left edge (#584).
 
 ## 2.0.0-beta.4 (2026-12-29)
@@ -169,9 +177,7 @@ GZCrate (#76):
   goes on with the other side. Trim any song by dragging its start and end, with a fade in or out where
   applause is cut short, and hear both ends just as they'll be saved (#526). Then name the songs, or
   find the album on MusicBrainz, and save them like a ripped CD: as FLAC or MP3, tagged, in your music
-  folder and GZJam's library, with a comment that says what they were recorded from. One song or side B is
-  fine too (#563): GZCrate finds which of the album's songs they are by their lengths, or you pick the
-  song from the album's list, and it's saved with its number on the album. A recording you
+  folder and GZJam's library, with a comment that says what they were recorded from. A recording you
   haven't saved is still there if GZCrate closes, or the computer goes down.
 - **Folders outside your music** (#515): *Open a folder…* (Ctrl+O), or drag one in, to tidy a download or a
   USB stick before it's in your collection. It's listed above the albums, beside *My music*, until you

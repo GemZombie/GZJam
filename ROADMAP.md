@@ -216,7 +216,7 @@ Plays MP3, FLAC, WAV, AIFF, OGG Vorbis, Opus and Apple Lossless everywhere, AAC 
 ## Finished, coming in the next release
 
 **In 2.0,** to try now in
-[2.0.0-beta.4](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.4). 2.0 stays in
+[2.0.0-beta.5](https://github.com/GemZombie/GZJam/releases/tag/v2.0.0-beta.5). 2.0 stays in
 beta until GZCrate has grown up; 1.12 is the release for your nights until then.
 
 - [History by venue](https://github.com/GemZombie/GZJam/issues/457): each night saved with where it was, and songs
@@ -237,7 +237,7 @@ beta until GZCrate has grown up; 1.12 is the release for your nights until then.
   songs, saved beside them, or made smaller, GZJam's BPM and hearts written into the files, and
   track numbers written as 01, 02. Every tool works on one album or on the whole collection at
   once, with progress and Stop for the long jobs, and recipes save the tools you use on every new
-  album, to run in one go. It backs up GZJam's library before its first change. Soft gray, or graphite in dark mode. GZJam
+  album, to run in one go. It backs up GZJam's library before its first change. GZJam
   itself stays as it is.
 - [CDs ripped](https://github.com/GemZombie/GZJam/issues/41) in GZCrate: the CD shows beside your
   library, named by MusicBrainz or by the CD itself, and its songs go into your music folder as FLAC
